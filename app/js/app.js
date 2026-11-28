@@ -1,7 +1,7 @@
 import { C, S, USERS, USER, SYNC, userInfo, loadUsers, switchUser, signOut, COURSES, COURSE, loadCourses, courseInfo, lastCourse, startedLocal, startedRemote, setCourse, switchCourse, fetchAllStates, summary, refreshFromServer,
   save, loadContent, addXP, today, addDays, daysBetween, fmtDate, parse, streak, xpToday, totalXP,
   dueWords, wordStatus, progress, retention, pace, history, nextItem, learnWord, resetAll, exportState,
-  importState, WEIGHTS, level, rank, A1_LEVEL, POST_A1_XP, memory, weekPlan, weekOf, thisWeek, goalFor, autoGoal, remainingXP, bitsOf, bitCount, bitsDone, nextBit, phraseTopics, mondayOf, overdueDays, checkRewards, openGift, nextMilestone, tierFor, TIERS, QUEST_GEMS, grammarOf, gPart, questMode, completeItem, health, AUTH, checkAuth, login, signup, changePassword, logout, isGuest, hasGuestData, startGuest, leaveGuest, claimGuest , personalize, partsGoal, partsToday, nextPick, planParts, startTimeTracking, dayCounts , unitOf } from "./store.js";
+  importState, WEIGHTS, level, rank, A1_LEVEL, POST_A1_XP, memory, weekPlan, weekOf, thisWeek, goalFor, autoGoal, remainingXP, bitsOf, bitCount, bitsDone, nextBit, phraseTopics, mondayOf, overdueDays, checkRewards, openGift, nextMilestone, tierFor, TIERS, QUEST_GEMS, grammarOf, gPart, questMode, completeItem, health, AUTH, checkAuth, login, signup, changePassword, logout, isGuest, hasGuestData, startGuest, leaveGuest, claimGuest, forgetLocal, personalize, partsGoal, partsToday, nextPick, planParts, startTimeTracking, dayCounts , unitOf } from "./store.js";
 import { setAskHost, loadQuota, askOn, askCap, askLimited, openAsk } from "./ask.js";
 import { setRemindHost, remindOn, remindersSheet, pushStatus } from "./remind.js";
 import * as ct from "./cardtime.js";
@@ -1985,6 +1985,7 @@ function loginView(msg = "") {
     const r = up ? await signup(u, nm, pw) : await login(u, pw);
     go.disabled = false;
     if (!r.ok) { er.textContent = r.error; return; }
+    if (up) forgetLocal(r.user.id);            // a new account never inherits old local data under the same name
     if (wasGuest && up) claimGuest(r.user.id); // keep what they learned as a guest
     else if (wasGuest) leaveGuest();
     await loadUsers(); await switchUser(r.user.id); unpick(); askCourse = true; document.body.classList.remove("in-lesson");
