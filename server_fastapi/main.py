@@ -791,6 +791,8 @@ class AskIn(BaseModel):
     chip_id: clip(20) = "custom"
     prev_q: clip(140) = ""
     prev_a: clip(1000) = ""
+    card: str = ""                # where it was asked (older chats on the same card, feedback 3946); ask.py clips it
+    sess: str = ""                # one id per opened sheet, so a chat's questions stay together
 
 
 class TranslateIn(BaseModel):
@@ -861,6 +863,15 @@ def translate_text(request: Request, body: TranslateIn):
         return ask.translate(DATA, me(request), body.model_dump())
     except ask.AskError as e:
         return ask_err(e)
+
+
+@app.get("/api/ask/history", tags=["study helper"])
+def ask_history(request: Request, card: str = Query("", max_length=200)):
+    """This learner's earlier chats on one card (newest last), for "Earlier on this card" in the helper sheet."""
+    denied = need(request)
+    if denied:
+        return denied
+    return ask.history(DATA, me(request) or "", card)
 
 
 @app.post("/api/ask/feedback", tags=["study helper"])
