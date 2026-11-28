@@ -135,6 +135,10 @@ if (first.cc) {
     const q = cc.find(x => x.q === title); if (!q) { fails.push(`concept: question ${k + 1} not found on screen`); break; }
     const right = q.t === "mc" || q.t === "step" || q.t === "asn" ? q.a : (q.a ? 1 : 0), miss = q === missQ;
     if (q.t === "num") { await pg.type("#na", String(q.a)); await click("#qn"); }
+    else if (q.t === "wr") {        // write it: no study helper on server.py, so the self-check runs: tick every check (right) or none (miss)
+      await pg.type("#wa", "A test answer that is long enough to be checked."); await click("#qn"); await wait(400);
+      if (!miss) await pg.$$eval(".wrchk input", xs => xs.forEach(x => x.click()));
+      await click("#qn"); }
     else { const opts = await pg.$$eval(".opt", os => os.map(o => o.dataset.k)), want = miss ? opts.find(o => o !== String(right)) : String(right);
       await click(`.opt[data-k="${want}"]`); }
     await wait(150);
