@@ -225,9 +225,26 @@ class MainActivity : ComponentActivity() {
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) askNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
     fun setReminder(hhmm: String) {
-        de.com.levelup.app.widget.Reminders.set(this, hhmm)
-        if (hhmm.isNotBlank() && android.os.Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) askNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
+        de.com.levelup.app.widget.Reminders.setLifeReminder(this, hhmm)
+        if (hhmm.isNotBlank()) askNotifications()
+    }
+    /** ⏰ the reminder list from the web (js/remind.js); asks for notifications when one is on */
+    fun setReminders(json: String) {
+        de.com.levelup.app.widget.Reminders.setList(this, json)
+        if (json.contains("\"on\":true")) askNotifications()
+    }
+    /** opens the system screen for a reminder permission: "notify", "exact" (Alarms & reminders) or "full" (full-screen alarms) */
+    fun openReminderSettings(which: String) {
+        val pkg = Uri.parse("package:$packageName")
+        val i = when {
+            which == "exact" && android.os.Build.VERSION.SDK_INT >= 31 -> Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkg)
+            which == "full" && android.os.Build.VERSION.SDK_INT >= 34 -> Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg)
+            which == "notify" && android.os.Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+                shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) -> { askNotifications(); return }
+            android.os.Build.VERSION.SDK_INT >= 26 -> Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+            else -> Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)
+        }
+        runCatching { startActivity(i) }.onFailure { toast("Open Settings › Apps › LevelUp to change this") }
     }
     fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
 
@@ -273,6 +290,15 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun setLifeReminder(hhmm: String) = a.runOnUiThread { a.setReminder(hhmm) }
         /** asks for the notification permission (Android 13+) when nudges or reminders are first needed */
         @JavascriptInterface fun askNotifications() = a.runOnUiThread { a.askNotifications() }
+        /** ⏰ reminders (js/remind.js, widget/Reminders.kt) */
+        @JavascriptInterface fun getReminders(): String = de.com.levelup.app.widget.Reminders.list(a).toString()
+        @JavascriptInterface fun setReminders(json: String) = a.runOnUiThread { a.setReminders(json) }
+        /** the open course's status ({course, day, done, streak, lastHit, due}), so a reminder that isn't needed stays quiet */
+        @JavascriptInterface fun setReminderStatus(json: String) = de.com.levelup.app.widget.Reminders.setStatus(a, json)
+        @JavascriptInterface fun testReminder(json: String) = a.runOnUiThread { a.askNotifications(); de.com.levelup.app.widget.Reminders.test(a, json) }
+        /** {notify, exact, fullScreen}: what Android allows now */
+        @JavascriptInterface fun reminderPerms(): String = de.com.levelup.app.widget.Reminders.perms(a)
+        @JavascriptInterface fun openReminderSettings(which: String) = a.runOnUiThread { a.openReminderSettings(which) }
     }
 }
 

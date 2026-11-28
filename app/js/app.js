@@ -3,6 +3,7 @@ import { C, S, USERS, USER, SYNC, userInfo, loadUsers, switchUser, signOut, COUR
   dueWords, wordStatus, progress, retention, pace, history, nextItem, learnWord, resetAll, exportState,
   importState, WEIGHTS, level, rank, A1_LEVEL, POST_A1_XP, memory, weekPlan, weekOf, thisWeek, goalFor, autoGoal, remainingXP, bitsOf, bitCount, bitsDone, nextBit, phraseTopics, mondayOf, overdueDays, checkRewards, openGift, nextMilestone, tierFor, TIERS, QUEST_GEMS, grammarOf, gPart, questMode, completeItem, health, AUTH, checkAuth, login, signup, changePassword, logout, isGuest, hasGuestData, startGuest, leaveGuest, claimGuest , personalize, partsGoal, partsToday, nextPick, planParts, startTimeTracking, dayCounts , unitOf } from "./store.js";
 import { setAskHost, loadQuota, askOn, askCap, askLimited, openAsk } from "./ask.js";
+import { setRemindHost, remindOn, remindersSheet, pushStatus } from "./remind.js";
 import * as ct from "./cardtime.js";
 import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, startPhrases, abortLesson, inLesson, speakAvailable, confirmQuit, setNextHook } from "./lesson.js";
 import { play, stopAudio } from "./audio.js";
@@ -46,6 +47,9 @@ const closeSheet = () => {
   if (window.history.state && window.history.state.sheet) window.history.replaceState({ dead: 1 }, "", location.hash); // its history entry is skipped on back
 };
 setAskHost({ sheet, closeSheet, toast });   // the study helper (js/ask.js) opens its bottom sheet through these
+// ⏰ reminders (js/remind.js, native app only): the courses a reminder can be for (every ready course, Hunter's Path included)
+setRemindHost({ sheet, closeSheet, toast, courses: () => COURSES.filter(c => c.status === "ready")
+  .sort((a, b) => (b.id === COURSE) - (a.id === COURSE)).map(c => ({ id: c.id, title: c.short || c.title, icon: c.icon, review: c.type === "language" || !!c.review })) });
 // ---------- Android back gesture ----------
 // Back closes an open sheet, skips entries of sheets already closed, asks before quitting a lesson (in route()),
 // and on the first page asks for a second back before the app closes instead of dropping to the home screen.
@@ -88,9 +92,9 @@ function route() {
     navFix(); return Promise.resolve(partyView()).then(navFix);
   }
   if (h.startsWith("#/go/")) {        // widget tap: show the course home, then run the action
-    const [, , act, arg] = h.split("/");
+    const [, , act, arg, sub] = h.split("/");
     location.replace(["tree", "life"].includes(courseInfo(COURSE).type) ? "#/home" : "#/today");
-    setTimeout(() => goAction(act, decodeURIComponent(arg || "")), 120); return;
+    setTimeout(() => goAction(act, decodeURIComponent(arg || ""), sub), 120); return;
   }
   pushWidget(); checkNudges(); if (USER) loadQuota();
   if (courseInfo(COURSE).type === "life") return lifeRoute(h);
@@ -819,6 +823,8 @@ function settingsView() {
     ${!isGuest() ? `<div style="font-weight:700;margin-top:12px">⏱️ Time per card</div><p class="muted small" style="margin:4px 0 0">LevelUp records how many seconds you spend on each card and lesson step, and whether you opened the study helper there. Nothing you type is recorded. It shows which cards are hard to follow, so they can be made clearer.</p>` : ""}
     ${speakAvailable() ? `<label class="toggle">🎤 Speaking practice in phrase lessons <input type="checkbox" id="spk" ${S.settings.speak !== false ? "checked" : ""}></label>
     <p class="muted small" style="margin:4px 0 0">Uses the microphone; Chrome sends the audio to Google to recognise it. Optional, never costs XP.</p>` : ""}</div>
+  ${remindOn() ? `<div class="card"><div class="sys-h">Reminders</div><div style="font-weight:800">⏰ Reminders</div>
+    <p class="muted small">Study, streak and review reminders on this phone. They pop up also when LevelUp is closed.</p><button class="btn ghost" id="rmd">Set reminders</button></div>` : ""}
   <div class="card"><div class="sys-h">Offline</div><div style="font-weight:800">📶 Offline</div>
     <p class="muted small">Save all pronunciation clips on this phone so lessons work without internet.</p>
     <button class="btn ghost" id="dl">Download all audio</button><p class="small" id="dlst"></p></div>
@@ -867,6 +873,7 @@ function settingsView() {
   const spk = v.querySelector("#spk"); if (spk) spk.onchange = e => setS("speak", e.target.checked);
   const nl = v.querySelector("#nl"); if (nl) nl.onchange = e => setS("noListen", e.target.checked);
   v.querySelector("#dl").onclick = downloadAudio;
+  const rmd = v.querySelector("#rmd"); if (rmd) rmd.onclick = remindersSheet;
   v.querySelector("#ex").onclick = () => {
     if (window.LevelUpNative) return window.LevelUpNative.saveFile(`deutsch-a1-backup-${today()}.json`, exportState()); // native app: Android save dialog
     const a = document.createElement("a");
@@ -2239,8 +2246,9 @@ function userSheet() {
   });
   if (AUTH === "on") return sheet(`<h2 style="margin-top:0">Account</h2><div class="who" style="margin-top:8px"><button disabled>${avatar(USER)}
       <div class="grow"><div style="font-size:calc(18px*var(--fs));font-weight:800">${esc(userInfo(USER).name)}</div><div class="muted small">Logged in as ${esc(USER)}</div></div></button></div>
-    <button class="btn ghost" id="avs">🎭 My avatar</button><button class="btn ghost" id="inv">🎁 Share / invite</button><button class="btn ghost" data-aa>Aa Text size</button><button class="btn ghost" data-guide>📘 How LevelUp works</button><button class="btn ghost" data-tour>🧭 Welcome tour</button><button class="btn ghost" id="pw">Change password</button><button class="btn" id="lo">Log out</button>${verBox()}`, el => {
+    <button class="btn ghost" id="avs">🎭 My avatar</button>${remindOn() ? `<button class="btn ghost" id="rmd">⏰ Reminders</button>` : ""}<button class="btn ghost" id="inv">🎁 Share / invite</button><button class="btn ghost" data-aa>Aa Text size</button><button class="btn ghost" data-guide>📘 How LevelUp works</button><button class="btn ghost" data-tour>🧭 Welcome tour</button><button class="btn ghost" id="pw">Change password</button><button class="btn" id="lo">Log out</button>${verBox()}`, el => {
     el.querySelector("#avs").onclick = avatarSheet;
+    const rmd = el.querySelector("#rmd"); if (rmd) rmd.onclick = remindersSheet;
     el.querySelector("#inv").onclick = shareApp;
     el.querySelector("#pw").onclick = passwordSheet;
     el.querySelector("#lo").onclick = doLogout;
@@ -2619,10 +2627,29 @@ let wTimer = 0;
 function pushWidget() {
   const N = window.LevelUpNative; if (!N || !N.setWidgetData) return;
   clearTimeout(wTimer);
-  wTimer = setTimeout(() => { try { N.setWidgetData(JSON.stringify(widgetSnapshot())); } catch (e) { console.warn("widget snapshot", e); } }, 700);
+  wTimer = setTimeout(() => { try { N.setWidgetData(JSON.stringify(widgetSnapshot())); } catch (e) { console.warn("widget snapshot", e); } try { pushStatus(remStatus()); } catch (e) { console.warn("reminder status", e); } }, 700);
+}
+// the open course's status for ⏰ reminders: the phone skips a reminder when today's goal is done, the streak is safe or nothing is due.
+// due = number of cards due per date (dates before today count as today).
+function remStatus() {
+  if (!USER || !S) return null;
+  const ci = courseInfo(COURSE), t = today(), y = addDays(t, -1), life = ci.type === "life", due = {};
+  const add = d => { if (d) { const k = d < t ? t : d; due[k] = (due[k] || 0) + 1; } };
+  if (ci.type === "language" && S.setup) Object.values(S.words).forEach(w => add(w.due));
+  if (ci.type === "tree" && reviewOn()) Object.values(S.rev || {}).forEach(r => add(r.due));
+  const ls = life ? lifeSnapshot() : null;
+  return { course: COURSE, title: ci.short || ci.title, icon: ci.icon, day: t, done: life ? ls.items.length > 0 && !ls.open : dayCounts(t),
+    open: ls ? ls.open : null, streak: streak(), lastHit: dayCounts(t) ? t : dayCounts(y) ? y : null, due };
 }
 // widget taps: #/go/next (start the next part), #/go/review, #/go/word/<id>
-async function goAction(act, arg) {
+async function goAction(act, arg, sub) {
+  if (act === "c") {                       // reminder tap: #/go/c/<course>[/review] opens that course (and its review)
+    if (arg && arg !== COURSE && COURSES.some(c => c.id === arg && c.status === "ready")) { await switchCourse(arg); markPicked(); }
+    const home = ["tree", "life"].includes(courseInfo(COURSE).type) ? "#/home" : "#/today";
+    if (location.hash !== home) location.hash = home; else route();
+    if (sub === "review") setTimeout(() => (courseInfo(COURSE).type === "tree" ? reviewOn() && reviewDue().length && openReview() : goAction("review")), 300);
+    return;
+  }
   if (act === "life") {                     // Hunter's Path widget / reminder: open that course from anywhere
     if (!isLife()) { await switchCourse("hunter"); markPicked(); }
     if (location.hash !== "#/home") location.hash = "#/home"; else route();
@@ -3213,12 +3240,13 @@ function lifeHunter() {
   <div class="card"><div class="tstats">${[[h.cleared, "gates cleared"], [Object.values(S.tracks).filter(t => t.status === "failed").length, "gates failed"], [streak(), "day streak"], [LF.totalLifeXP() + otherXP(), "all XP (incl. learning)"]].map(([v, l]) => `<div class="tstat"><b>${v}</b><span>${l}</span></div>`).join("")}</div></div>
   <div class="card"><div class="row"><div class="grow"><b>❤️ Lives</b><div class="small muted">Each gate has 1 to 3 lives; longer gates get more. A miss costs one, and one comes back after ${LF.HEAL_DAYS} good days in a row.</div></div><button class="btn ghost sm" id="shl" style="width:auto;margin:0">Details</button></div></div>
   <div class="card"><label class="toggle"><span><b>⚡ System mode</b><div class="small muted">A missed day gives you a penalty quest for the next day.</div></span><input type="checkbox" id="sys" ${h.system ? "checked" : ""}></label>
-    ${rem ? `<label class="f">Daily reminder (this phone)</label><select id="rem"><option value="">Off</option>${["07:00", "08:00", "12:00", "18:00", "20:00", "21:00", "22:00"].map(x => `<option ${remAt === x ? "selected" : ""}>${x}</option>`).join("")}</select>
+    ${remindOn() ? `<button class="btn ghost" id="rmd" style="margin-top:10px">⏰ Reminders</button><p class="tiny muted" style="margin:4px 0 0">Quest, streak and own reminders on this phone.</p>` : rem ? `<label class="f">Daily reminder (this phone)</label><select id="rem"><option value="">Off</option>${["07:00", "08:00", "12:00", "18:00", "20:00", "21:00", "22:00"].map(x => `<option ${remAt === x ? "selected" : ""}>${x}</option>`).join("")}</select>
       <p class="tiny muted" style="margin:4px 0 0">Only if some of today's quests are still open.</p>` : ""}</div>
   <div class="card"><div class="sys-h">Log</div>${h.log.slice(-10).reverse().map(e => `<div class="small" style="margin:3px 0"><span class="muted">${fmtDate(e.d)}</span> · ${esc(e.why)}${e.n ? ` <b>${e.n > 0 ? "+" : ""}${e.n} XP</b>` : ""}</div>`).join("") || `<p class="muted small" style="margin:0">Nothing yet.</p>`}</div>`;
   wireTop();
   view().querySelector("#shl").onclick = livesSheet;
   view().querySelector("#sys").onchange = e => { h.system = e.target.checked; save(); toast(h.system ? "⚡ System mode on: penalties are real now" : "System mode off"); };
+  const rmd = view().querySelector("#rmd"); if (rmd) rmd.onclick = remindersSheet;
   const r = view().querySelector("#rem");
   if (r) r.onchange = () => { try { localStorage.setItem("a1.lifeRem", r.value); } catch { /* ignore */ } N.setLifeReminder(r.value); toast(r.value ? `Reminder at ${r.value}` : "Reminder off"); };
 }
