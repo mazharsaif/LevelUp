@@ -30,6 +30,10 @@ replaces the first version's hand-built Compose screens, which looked different 
 | `deviceInfo()` | JSON for bug reports: APK version/code/id, manufacturer, brand, model, Android, SDK, WebView version, mic, speech, locale. |
 | `setWidgetData(json)` | Stores a progress summary (see core `WidgetSnapshot`) in SharedPreferences `levelup.widget` for widgets/reminders. Not called by the web yet. |
 | `retry()` | Used by the offline page. |
+| `getReminders()`, `setReminders(json)` | ⏰ The learner's reminder list (js/remind.js ↔ widget/Reminders.kt). Saving it re-arms every alarm. |
+| `setReminderStatus(json)` | The open course's status (`{course, day, done, open, streak, lastHit, due}`), sent after every save, so a reminder that isn't needed stays quiet. |
+| `testReminder(json)` | "Try it now" in the editor: shows the reminder at once. |
+| `reminderPerms()`, `openReminderSettings(which)` | What Android allows (`notify`, `exact`, `fullScreen`) and the system screen to change it. |
 | `micGranted()`, `requestMic()` | The web asks for the mic right after a language course is picked (`askMicForSpeakIt`, at most twice per device). |
 | `speechAvailable()`, `speechStart(id, lang, max)`, `speechStop(id)`, `speechAbort(id)` | 🎤 Speak it: a document-start script defines `webkitSpeechRecognition` on top of these (Android `SpeechRecognizer`, mic permission asked on first tap), so lesson.js runs unchanged. Events come back through `window.__luSpeech(id, "result"/"error"/"end", data)`. |
 
@@ -52,10 +56,13 @@ Regenerate the goldens after changing web logic: `cd tools/golden && npm install
 * 🎤 Speak it uses Android's speech recognition (Google's, usually online); the phone needs the course language (de-DE, fr-FR) available in voice typing. Debug builds over plain http hide it (the web requires a secure context).
 * The `speechSynthesis` fallback (only for clips without an mp3) may be silent; mp3 audio plays normally.
 
-## Reminders, alarms, widgets (next)
+## Reminders (11-29)
 
-* Widgets: Jetpack Glance, designs in `../docs/design/widgets/`. Data: the page calls
-  `LevelUpNative.setWidgetData(JSON)` after each save (to add in app.js), or a WorkManager job loads the
-  progress file through `core` (`Sync`/`Store`) and builds a `WidgetSnapshot` with the app closed.
-* Reminders/alarms: `POST_NOTIFICATIONS` (Android 13+), `SCHEDULE_EXACT_ALARM`; schedule from the snapshot
-  (`goalReached`, `streak`, `dueWords`); a bridge method lets Settings set the reminder time.
+* `widget/Reminders.kt` keeps the list (SharedPreferences `levelup.widget`, key `reminders`) and arms one alarm per reminder
+  for its next time. Kinds: study (per course), streak, review, own text. Styles: exact (`setExactAndAllowWhileIdle`; Android 12 asks
+  for "Alarms & reminders", 13+ grants `USE_EXACT_ALARM`), soft (10-minute window) and alarm (`setAlarmClock` + a full-screen
+  `AlarmActivity`; the sound is the notification's, `FLAG_INSISTENT`, so Stop/Snooze/Open cancel it).
+* When an alarm fires, the receiver re-arms it and checks the last course status: goal done, streak safe or nothing due = no
+  notification. Alarms are set again after a restart, an app update, a clock or time zone change.
+* The old single Hunter's Path reminder (`lifeRem`) becomes the first list item on the first start.
+* Widgets: see Changelog 11-22 in PROJECT_LOG.md and `../docs/design/widgets/`.

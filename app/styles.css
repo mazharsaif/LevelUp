@@ -1451,3 +1451,22 @@ body.in-lesson .lnav{display:flex}
 .pastcards .pc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .pastcards .pc-nav{display:flex;gap:10px;margin-top:12px}
 .pastcards .pc-nav .btn{flex:1;margin:0}
+
+/* ---------- ⏰ reminders sheet (js/remind.js, native app only) ---------- */
+.remlist{margin:4px 0 12px}
+.remrow{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 0}
+.remrow.off .remtap{opacity:.5}
+.remrow input{width:22px;height:22px;flex:none}
+.remtap{display:flex;align-items:center;gap:12px;background:none;border:0;padding:4px 0;text-align:left;cursor:pointer;min-width:0}
+.remtime{font-size:calc(22px*var(--fs));font-weight:800;font-variant-numeric:tabular-nums;flex:none}
+.remtxt{display:flex;flex-direction:column;min-width:0}
+.remtxt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.remkinds{flex-direction:row;flex-wrap:wrap;gap:6px}
+.remkinds .chipx,.remdays .chipx{background:var(--card);color:var(--ink);cursor:pointer}
+.remdays{display:flex;gap:4px}
+.remdays .chipx{flex:1;padding:6px 0;text-align:center}
+.remstyles{display:flex;flex-direction:column;gap:6px}
+.remstyle{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.remstyle.on{border-color:var(--blue)}
+.remstyle input{margin-top:3px;flex:none}
+.remstyle span{display:flex;flex-direction:column}
