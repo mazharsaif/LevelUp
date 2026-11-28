@@ -12,6 +12,7 @@ Two lists. **Mine** = Mazhar's own todos and feedback (accounts `mazhar` / `taha
 - Party join system: list parties, request to join, any member accepts, max 10, party tab
 
 ### Todos
+- Welcome tour should show up on the first login of a new account (feedback 7f8b, 11-29; the report was deleted with the account).
 - **CI follow-ups (11-29):** Gradle 8.11.1 is out of date (CI warning, not urgent). After CI is green: decide on automatic deploy on tag (CD). Options: A) keep manual, B) a CI-only SSH key with a forced `levelup-deploy` command, and the droplet pulls over HTTPS, C) a droplet timer that pulls new tags. Recommended: B.
 - **Reminders APK (11-29):** build the signed release on the Lenovo (`tools/android/build_native.sh`, key in `~/.levelup-android`), then deploy so `native.json` offers it. The web part is live; the ⏰ Reminders button shows only in the new APK.
 - **Finish the server move (11-26)**: old droplets are powered off; delete 168.144.78.71, 167.71.237.48, 206.189.136.229, 206.189.138.165 once sure; decide sfo2 vs Bangalore. Details: PROJECT_LOG Pending
@@ -51,7 +52,7 @@ Rule: reports from `taha` / `mazhar` are implemented directly; others wait for M
 - (move finished items here with the date)
 - 2026-11-29: CI green: setup-uv pinned to v10.4.0; Kotlin core caught up with the web (golden data regenerated; roadmap path order, `checks`, `resetAt`, pace counts today and parts, manual-mode goalDay, German word forms), 16/16 core tests pass.
 - 2026-11-29: ⏰ Reminders on the Android app (study, streak, review, own; exact / about on time / full alarm), tested in the emulator.
-- 2026-11-29: account `taha` deleted with its backups at the user's request (archive `~/deleted-accounts/taha-2026-11-29.tgz` on the droplet).
+- 2026-11-29: account `taha` deleted completely at the user's request (twice: the phone's local copy re-uploaded into the re-created account). Login, progress, backups, activity, study-helper lines and all 24 feedback reports removed; no archive kept. Sign-up now drops old local data under the same name (sw v105).
 - 2026-11-26: dev tools on the Lenovo laptop (uv, Node via nvm, Chrome); steps in `~/Documents/NewSystemSetup.txt`. StayLit dropped.
 - 2026-11-24: Translator (41ab, option A): Translate card on Words, local lookup first, AI for the rest via `/api/translate` (built, tested on the scratch server, not deployed)
 - 2026-11-23: single live environment (dropped the dev/main two-instance idea); `_` developer accounts + `devaccounts.py`; test notifications to mazhar
