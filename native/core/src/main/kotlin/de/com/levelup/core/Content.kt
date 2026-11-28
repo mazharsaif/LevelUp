@@ -68,6 +68,8 @@ data class LangContent(
     val version: Int = 1, val lang: String? = null, val planStart: String? = null,
     val words: List<Word> = emptyList(), val grammar: List<Grammar> = emptyList(), val phrases: List<PhraseSec> = emptyList(),
     val path: List<PathItem> = emptyList(),
+    // situation-first roadmap (German A1 from 11-24): the path is already in teaching order, so it is not spread
+    val units: List<JsonElement>? = null,
 )
 
 // ---------- skill-tree courses (Software Engineering, Maths) ----------

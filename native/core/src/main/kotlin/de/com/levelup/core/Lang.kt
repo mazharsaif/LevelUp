@@ -55,11 +55,21 @@ object German : LangProfile() {
     override val forms = mapOf("ist" to "is", "bin" to "am", "bist" to "are", "sind" to "are", "seid" to "are", "war" to "was", "hat" to "has", "habe" to "have",
         "hast" to "have", "habt" to "have", "den" to "the", "dem" to "the", "des" to "of the", "einen" to "a, an", "einem" to "a, an", "eines" to "of a",
         "du" to "you", "mich" to "me", "mir" to "(to) me", "dich" to "you", "dir" to "(to) you", "uns" to "us", "euch" to "you (plural)", "im" to "in the",
-        "am" to "at the, on the", "zum" to "to the", "zur" to "to the", "vom" to "from the", "beim" to "at the", "ins" to "into the")
+        "am" to "at the, on the", "zum" to "to the", "zur" to "to the", "vom" to "from the", "beim" to "at the", "ins" to "into the",
+        // articles and stem-changing verbs whose stem isn't the infinitive's (lang.js DE_FORMS)
+        "der" to "the", "die" to "the", "das" to "the; that", "ein" to "a, an; one", "eine" to "a, an; one", "einer" to "a, an; one",
+        "kein" to "no, not a", "keine" to "no, not any",
+        "isst" to "eats (essen)", "liest" to "reads (lesen)", "gibt" to "gives (geben)", "nimmt" to "takes (nehmen)", "sieht" to "sees (sehen)",
+        "spricht" to "speaks (sprechen)", "hilft" to "helps (helfen)", "trifft" to "meets (treffen)", "weiß" to "know(s) (wissen)", "wird" to "becomes (werden)")
     private val IHR = Regex("^Ihr(e|en|em|er|es)?$")
-    override fun formal(t: String, first: Boolean) = if (!first && IHR.matches(t)) "your (formal)" else if (!first && t == "Sie") "you (formal)" else null
+    override fun formal(t: String, first: Boolean) = if (!first && IHR.matches(t)) "your (formal)" else if (!first && t == "Sie") "you (formal)"
+        else if (!first && t == "Ihnen") "to you (formal)" else null
     override val suffixes = listOf("en", "em", "er", "es", "e", "n", "s", "st", "t")
-    override fun stemTry(st: String) = listOf(st, st + "en", st + "n")
+    // fährt → fähr → fahren, läuft → laufen: also try the stem without its umlaut
+    override fun stemTry(st: String): List<String> {
+        val u = st.replace("ä", "a").replace("ö", "o").replace("ü", "u")
+        return if (u == st) listOf(st, st + "en", st + "n") else listOf(st, st + "en", st + "n", u, u + "en", u + "n")
+    }
     override fun bare(low: String) = listOf(low + "en", low + "n")
     override fun genderQ(w: Word): GenderQ {
         val ans = mapOf("m" to "der", "f" to "die", "n" to "das", "pl" to "die")[w.g] ?: ""
