@@ -1,0 +1,382 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diamond shop screen</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4;background:#222;color:#eee;display:flex;justify-content:center;padding:12px;gap:14px;flex-wrap:wrap}
+.note{width:390px;max-width:100%;color:#bbb;font:13px/1.45 system-ui;padding:4px}
+.note b{color:#fff}.note button{margin:2px 4px 2px 0;padding:8px 10px;min-height:44px;border-radius:8px;border:1px solid #555;background:#333;color:#eee;font:inherit}
+.note button.on{border-color:#7cc4ff;color:#fff}
+.lbl{width:390px;max-width:100%;color:#ddd;font:600 14px/1.3 system-ui;padding:0 4px}
+.col{display:flex;flex-direction:column;gap:8px;max-width:100%}
+
+/* =================== HUNTER (unchanged from round 1) =================== */
+.phone{--bg:#04060c;--card:rgba(10,20,40,.92);--ink:#dbeaff;--muted:#8aa3c4;--line:rgba(80,160,255,.3);--acc:#2f8cff;--acc-l:rgba(47,140,255,.16);--acc-b:#7cc4ff;--ok:#57e3a0;--ok-l:rgba(87,227,160,.14);--amber:#ffcc4d;--amber-l:rgba(255,204,77,.12);--on-acc:#04101f;--gem:#7fdcff;
+ --r-common:#5aa9ff;--r-rare:#b48cff;--r-epic:#ff6bd5;--r-leg:#ffcc4d;
+ position:relative;width:390px;max-width:100%;height:800px;overflow:hidden;border-radius:26px;border:6px solid #000;color:var(--ink);font-size:16px;
+ background:radial-gradient(500px 300px at 50% -10%,rgba(47,110,255,.22),transparent 60%),linear-gradient(rgba(80,160,255,.05) 1px,transparent 1px) 0 0/100% 28px,linear-gradient(90deg,rgba(80,160,255,.05) 1px,transparent 1px) 0 0/28px 100%,#04060c;font-family:"Rajdhani","Barlow Semi Condensed",system-ui,sans-serif}
+.phone.short{height:560px}
+.top{display:flex;align-items:center;gap:8px;padding:12px 14px 8px}
+.top .t{flex:1;font-weight:800;font-size:18px}
+.gemchip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;position:relative}
+.gemchip .sep{width:1px;height:16px;background:var(--line)}
+.dotnew{position:absolute;top:-6px;right:-6px;font-size:10px;font-weight:800;padding:1px 5px;border-radius:8px;background:var(--acc);color:var(--on-acc);letter-spacing:.5px}
+.pad{padding:0 16px}
+.card{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;position:relative}
+.phone:not(.calm) .card{box-shadow:0 0 14px rgba(47,140,255,.18),inset 0 0 16px rgba(47,140,255,.06)}
+.h{font-weight:800;margin:14px 0 6px}
+.small{font-size:13.5px}.muted{color:var(--muted)}.tiny{font-size:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--acc);color:var(--on-acc);font:inherit;font-weight:700;font-size:17px}
+.btn.ghost{background:transparent;color:var(--acc-b);border:1px solid var(--line)}
+.btn[disabled]{opacity:.45}
+.row{display:flex;gap:8px;align-items:center}.grow{flex:1}
+.x{width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:22px}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--acc);border-radius:20px 20px 0 0;display:flex;flex-direction:column}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 2px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:var(--card)}
+.tile span{display:block;font-size:12px;color:var(--muted)}.tile b{font-size:26px}
+.shopcta{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;border-radius:14px;border:1px solid var(--acc);background:var(--acc-l);color:var(--ink);font:inherit;text-align:left}
+.shopcta b{display:block}.shopcta small{color:var(--muted)}
+.hchips{display:flex;gap:6px;flex-wrap:wrap}
+.hchip{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px}
+.hchip.btnish{border-color:var(--acc)}
+.sheet h2{font-size:22px}
+
+.shop{position:absolute;inset:0;display:flex;flex-direction:column;background:inherit}
+.shop .head{display:flex;align-items:center;gap:6px;padding:10px 8px 4px 12px}
+.shop .head .ttl0{font-size:19px;font-weight:800}
+.wallet{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--gem);font-weight:800;font-size:17px;color:var(--ink)}
+.wallet.neg{border-color:var(--amber)}
+.stage{margin:4px 12px 0;height:150px;border-radius:16px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;gap:16px;position:relative;overflow:hidden}
+.stage .tagp{position:absolute;left:10px;top:8px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.stage .tagp.try{color:var(--amber)}
+.ava{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:var(--acc-l);border:3px solid var(--line);position:relative}
+.ava::before{content:"";position:absolute;inset:-12px;border-radius:50%;box-shadow:0 0 0 0 transparent;transition:box-shadow .3s}
+.ava.aura::before{box-shadow:0 0 22px 6px var(--fx)}
+.ava.frame{border:4px double var(--fx)}
+.nm{font-weight:800;font-size:22px}
+.nm.style{color:var(--fx);text-shadow:0 0 1px currentColor;letter-spacing:1px;text-decoration:underline wavy;text-decoration-thickness:1px;text-underline-offset:5px}
+.lvl{font-size:12px;color:var(--muted)}
+.burst{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;font-size:42px;opacity:0}
+.burst .seal{display:none}
+.burst.go{animation:pop .9s ease-out}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.6)}}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 6px;scrollbar-width:none;flex:none}
+.cat{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;white-space:nowrap}
+.cat.on{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:700}
+.grid{flex:1;overflow-y:auto;padding:4px 12px 170px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.item{position:relative;display:flex;flex-direction:column;gap:3px;min-height:132px;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left}
+.item.sel{outline:3px solid var(--acc-b);outline-offset:1px}
+.item.eq{border:2px solid var(--ok)}
+.sw{align-self:stretch;height:44px;border-radius:10px;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,var(--fx),transparent 85%);border:1px dashed var(--line)}
+.sw .g{display:none}
+.wallet .wl{display:none}.cat .ti{margin-right:5px}.st .sub2::before{content:" · "}
+.phone.calm .wallet .wl{display:inline}.phone.calm .st .sub2::before{content:none}
+.item .n{font-weight:700;font-size:14.5px;line-height:1.2}
+.rar{font-size:11.5px;font-weight:700;letter-spacing:.5px;color:var(--rc)}
+.rar .de{opacity:1}
+.st{margin-top:auto;font-size:13px;font-weight:700}
+.st.price{color:var(--ink)}.st.short{color:var(--muted);font-weight:600}.st.lock{color:var(--muted);font-weight:600}.st.own{color:var(--acc-b)}.st.eqd{color:var(--ok)}
+.item.locked .sw{filter:grayscale(1);opacity:.5}
+.badge{position:absolute;top:8px;right:8px;font-size:11px;font-weight:800;padding:2px 6px;border-radius:8px;background:var(--ok);color:var(--on-acc)}
+.bar{position:absolute;left:0;right:0;bottom:0;padding:10px 14px 16px;border-top:1px solid var(--line);background:var(--bg);box-shadow:0 -8px 24px rgba(0,0,0,.25)}
+.bar .ttl{font-weight:800}.bar .sub{font-size:13.5px;color:var(--muted);margin:2px 0 8px}
+.sum{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:14.5px;margin:6px 0 10px;padding:8px 10px;border-radius:10px;background:var(--acc-l)}
+.sum b{text-align:right}
+.sum .ln{display:contents}.sum .ln i{display:none}
+.two{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.earn{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.earn:last-of-type{border:0}.earn .i{width:26px;text-align:center}.earn .v{margin-left:auto;font-weight:800;white-space:nowrap}
+.earn .done{color:var(--ok);font-size:12.5px;font-weight:700}
+.toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);padding:8px 14px;border-radius:12px;background:var(--ok);color:var(--on-acc);font-weight:700;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+.neg{color:var(--amber)}
+.warnbox{border:1px solid var(--amber);background:var(--amber-l);border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 12px 0}
+@media (prefers-reduced-motion:reduce){.burst.go{animation:none;opacity:1}.ava::before,.toast{transition:none}}
+.rm .burst.go{animation:none;opacity:1}
+.move li{margin:4px 0}.move{padding-left:18px;margin:6px 0}
+
+/* =================== CALM (round 2, rebuilt): paper, ink and a catalogue page =================== */
+.phone.calm{
+ --bg:#f6f3ee;--card:#fffdf9;--ink:#22303c;--muted:#6b7682;--line:#e4ddd2;--rule:#cfc5b5;
+ --green:#2f6f73;--green-d:#24575a;--green-l:#dcecea;--on-green:#fff;
+ --amber:#c98f2e;--amber-l:#f8eed8;--amber-t:#87590f;--dis:#4f5965;--shadow:0 1px 2px rgba(60,40,20,.06);
+ --serif:"Iowan Old Style","Palatino Linotype",Georgia,"Noto Serif",serif;
+ /* one ink per rarity: used for the word, the ◆ marks and the placeholder look */
+ --r-common:#56606b;--r-rare:#2f4a7a;--r-epic:#6a4a78;--r-leg:#8a6418;--foil:#b5832a;
+ --fx-common:#56606b;--fx-rare:#2f4a7a;--fx-epic:#6a4a78;--fx-leg:#9a7020;
+ /* map the shared names used by the Hunter rules */
+ --acc:var(--green);--acc-l:var(--green-l);--acc-b:var(--green);--ok:var(--green);--on-acc:var(--on-green);--gem:var(--line);
+ background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.phone.calm.dark{
+ --bg:#1b2026;--card:#232a31;--ink:#e8e3da;--muted:#9aa3ad;--line:#353e48;--rule:#4a5563;
+ --green:#5fb3ac;--green-d:#7fd0c8;--green-l:#22393a;--on-green:#0f2322;
+ --amber:#e2b35e;--amber-l:#3a3020;--amber-t:#e2b35e;--dis:#c2c9d1;--shadow:0 1px 2px rgba(0,0,0,.3);
+ --r-common:#aab3bd;--r-rare:#9fb5e0;--r-epic:#c4a8d6;--r-leg:#e2b35e;--foil:#d4a64e;
+ --fx-common:#aab3bd;--fx-rare:#9fb5e0;--fx-epic:#c4a8d6;--fx-leg:#e2b35e}
+.phone.calm .card{box-shadow:var(--shadow)}
+.phone.calm .top .t,.phone.calm .h,.phone.calm .sheet h2{font-family:var(--serif);font-weight:700;letter-spacing:.2px}
+.phone.calm .h{font-size:17px}
+.phone.calm .btn{background:var(--green);color:var(--on-green);border-radius:12px;font-size:16px}
+.phone.calm .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.phone.calm .btn[disabled]{opacity:1;background:var(--line);color:var(--dis)}
+.phone.calm .scrim{background:rgba(34,48,60,.32)}
+.phone.calm.dark .scrim{background:rgba(0,0,0,.5)}
+.phone.calm .sheet{background:var(--bg);border-top:0;box-shadow:0 -1px 0 var(--line)}
+.phone.calm .grab{background:var(--rule)}
+.phone.calm .dotnew{background:var(--green);color:var(--on-green);border-radius:4px;font-weight:700}
+.phone.calm .tile{box-shadow:var(--shadow)}
+.phone.calm .tile b{font-family:var(--serif);font-weight:700;font-size:24px}
+.phone.calm .shopcta{background:var(--card);border:1px solid var(--line);box-shadow:inset 3px 0 0 var(--green)}
+.phone.calm .shopcta b{font-family:var(--serif);font-size:17px}
+.phone.calm .hchip.btnish{border-color:var(--green);color:var(--green-d)}
+.phone.calm.dark .hchip.btnish{color:var(--green)}
+.phone.calm .sum{background:transparent}
+
+/* header */
+.phone.calm .shop .head{padding:12px 10px 6px 8px}
+.phone.calm .shop .head .ttl0{font-family:var(--serif);font-weight:700;font-size:24px;letter-spacing:.2px}
+.phone.calm .wallet{border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);font-weight:700;font-size:16px;border-radius:12px;padding:0 12px;gap:8px}
+.phone.calm .wallet .wl{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:600}
+.phone.calm .wallet #balv{font-variant-numeric:tabular-nums}
+.phone.calm .wallet.neg{border:1.5px solid var(--amber);background:var(--amber-l)}
+.phone.calm .wallet.neg #balv{color:var(--amber-t)}
+
+/* preview stage: a printed plate with a double rule */
+.phone.calm .stage{height:164px;padding-top:22px;margin:4px 14px 0;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow),inset 0 0 0 6px var(--card),inset 0 0 0 7px var(--line);gap:18px}
+.phone.calm .stage .tagp{left:18px;top:14px;font-size:11px;letter-spacing:1.6px;font-weight:600}
+.phone.calm .stage .tagp.try{color:var(--amber-t)}
+.phone.calm .ava{background:var(--green-l);border:2px solid var(--line)}
+.phone.calm .ava::before{inset:-2px;transition:none}
+.phone.calm .ava.aura::before{box-shadow:0 0 0 6px color-mix(in srgb,var(--fx) 20%,var(--card)),0 0 0 7.5px var(--fx)}
+.phone.calm .ava.frame{border:5px double var(--fx)}
+.phone.calm .nm{font-family:var(--serif);font-weight:700;font-size:24px}
+.phone.calm .nm.style{text-shadow:none;letter-spacing:.5px;text-decoration:none;font-style:italic;border-bottom:1.5px solid var(--fx);padding-bottom:1px}
+.phone.calm .lvl{font-size:13px}
+/* success / preview: a stamped seal, no sparkle */
+.phone.calm .burst .e{display:none}
+.phone.calm .burst .seal{display:grid;place-items:center;position:absolute;right:16px;top:12px;width:62px;height:62px;border-radius:50%;border:2px solid var(--green);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--green);color:var(--green-d);font:italic 700 14px/1 var(--serif);transform:rotate(-10deg);background:var(--card)}
+.phone.calm.dark .burst .seal{color:var(--green)}
+.phone.calm .burst.go{animation:stamp 2.2s ease-out}
+@keyframes stamp{0%{opacity:0;transform:scale(1.08)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.phone.calm .burst.go{animation:none;opacity:1}}
+.rm .phone.calm .burst.go{animation:none;opacity:1}
+
+/* tabs: text tabs with an underline, like a book's section index */
+.phone.calm .cats{gap:4px;padding:12px 14px 0;margin:0 0 8px;border-bottom:1px solid var(--line)}
+.phone.calm .cat{border:0;border-radius:0;background:transparent;color:var(--muted);padding:0 10px;font-size:15px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.phone.calm .cat .ti{display:none}
+.phone.calm .cat.on{background:transparent;color:var(--ink);font-weight:700;border-bottom-color:var(--green)}
+
+/* item rows: one column, catalogue entries */
+.phone.calm .grid{grid-template-columns:1fr;gap:10px;padding:2px 14px 190px}
+.phone.calm .item{display:grid;grid-template-columns:52px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:14px;row-gap:3px;align-items:center;min-height:80px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
+.phone.calm .item .sw{grid-row:1/3;grid-column:1;width:52px;height:52px}
+.phone.calm .item .n{grid-column:2;grid-row:1;align-self:end;font-family:var(--serif);font-weight:700;font-size:17px;line-height:1.2}
+.phone.calm .item .rar{grid-column:2;grid-row:2;align-self:start}
+.phone.calm .item .st{grid-column:3;grid-row:1/3;margin:0;text-align:right;max-width:118px}
+.phone.calm .badge{display:none}
+.phone.calm .item.sel{outline:1.5px solid var(--ink);outline-offset:2px}
+.phone.calm .item.eq{border:1.5px solid var(--green);box-shadow:inset 4px 0 0 var(--green),var(--shadow)}
+
+/* rarity: quiet word, then ◆ marks in the same ink; empty marks in the rule colour */
+.phone.calm .rar{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;letter-spacing:.3px;color:var(--rc)}
+.phone.calm .rar .rw{order:1}
+.phone.calm .rar .dm{order:2;letter-spacing:1px;font-size:11px}
+.phone.calm .rar .de{order:3;letter-spacing:1px;font-size:11px;color:var(--rule);margin-left:-6px}
+.phone.calm .rar.def{color:var(--muted);font-weight:500}
+
+/* state words */
+.phone.calm .st{font-size:14px;font-weight:700;line-height:1.3}
+.phone.calm .st.price{color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}
+.phone.calm .st.short{color:var(--ink);font-size:16px}
+.phone.calm .st.short .m{display:block;font-size:12.5px;font-weight:500;color:var(--muted)}
+.phone.calm .st.short .dot{display:none}
+.phone.calm .st.lock{color:var(--muted);font-weight:600;font-size:13px}
+.phone.calm .st.own{color:var(--ink);font-weight:600}
+.phone.calm .st.eqd{color:var(--green-d)}
+.phone.calm.dark .st.eqd{color:var(--green)}
+.phone.calm .st .sub2{display:block;font-size:12.5px;font-weight:500;color:var(--muted)}
+
+/* swatches: small printed plates, flat ink, no gradient */
+.phone.calm .sw{display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:0;position:relative}
+.phone.calm .sw .e{display:none}
+.phone.calm .sw .g{display:block}
+.phone.calm .sw.r-epic{border:1.5px solid var(--fx)}
+.phone.calm .sw.r-leg{border:3px double var(--foil)}
+.phone.calm .sw.c-aura .g{width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--fx) 18%,var(--card));box-shadow:inset 0 0 0 1.5px var(--fx)}
+.phone.calm .sw.c-aura .g::after{content:"";display:block;width:12px;height:12px;border-radius:50%;margin:9px;background:var(--fx)}
+.phone.calm .sw.c-frame .g{width:30px;height:30px;border-radius:50%;border:4px double var(--fx)}
+.phone.calm .sw.c-name .g::after{content:"Aa";font:italic 700 20px/1 var(--serif);color:var(--fx);border-bottom:1.5px solid var(--fx);padding:0 1px 1px}
+.phone.calm .sw.c-fx .g{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--fx);box-shadow:inset 0 0 0 2.5px var(--card),inset 0 0 0 3.5px var(--fx)}
+.phone.calm .sw.c-def .g{width:30px;height:30px;border-radius:50%;border:1px dashed var(--rule)}
+.phone.calm .item.locked .sw{filter:none;opacity:1}
+.phone.calm .item.locked .sw::after{content:"";position:absolute;inset:0;border-radius:9px;background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--card) 70%,transparent) 5px 8px)}
+.phone.calm .item.locked .sw .g{opacity:.45}
+.phone.calm .item.locked .n{color:var(--muted)}
+
+/* action bar: a paper strip with a hairline */
+.phone.calm .bar{background:var(--card);border-top:1px solid var(--line);box-shadow:0 -1px 2px rgba(60,40,20,.05);padding:14px 16px 18px}
+.phone.calm .bar .ttl{font-family:var(--serif);font-weight:700;font-size:19px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.phone.calm .bar .ttl .rar{display:inline-flex;font-family:system-ui,sans-serif}
+.phone.calm .bar .sub{font-size:14px;margin:4px 0 12px}
+/* confirm: a receipt with dotted leaders and a double rule above the total */
+.phone.calm .sum{display:block;margin:8px 0 14px;padding:0;border-radius:0;font-size:15px}
+.phone.calm .sum .ln i{display:block}
+.phone.calm .sum .ln{display:flex;align-items:baseline;gap:8px;padding:6px 0}
+.phone.calm .sum .ln i{flex:1;border-bottom:1.5px dotted var(--rule);transform:translateY(-4px)}
+.phone.calm .sum .ln b{font-variant-numeric:tabular-nums}
+.phone.calm .sum .ln.tot{border-top:3px double var(--rule);margin-top:2px;padding-top:8px;font-weight:700}
+.phone.calm .two{grid-template-columns:1fr 1.4fr;gap:10px}
+.phone.calm .earn{padding:9px 0;font-size:14.5px}
+.phone.calm .earn .i{filter:grayscale(1);opacity:.7}
+.phone.calm .earn .v{font-variant-numeric:tabular-nums}
+.phone.calm .earn .done{color:var(--green-d)}
+.phone.calm.dark .earn .done{color:var(--green)}
+.phone.calm .toast{background:var(--ink);color:var(--bg);border-radius:10px;font-weight:600;top:70px;box-shadow:var(--shadow)}
+.phone.calm .warnbox{background:var(--amber-l);border:1px solid var(--amber);color:var(--ink);border-radius:12px;padding:12px 14px}
+.phone.calm .warnbox b{color:var(--amber-t)}
+.phone.calm .move{padding-left:0;list-style:none}
+.phone.calm .move li{display:flex;padding:6px 0;border-bottom:1px dotted var(--rule)}
+.phone.calm .refhead{font-family:var(--serif)!important;font-weight:700!important}
+</style></head><body>
+<div class="note" style="width:100%;max-width:1240px"><b>💎 Shop: screen, buy and equip flow (design 11-28, Calm round 2)</b><br>
+Item names, looks and prices here are <b>placeholders</b>. Other designers design the real items. Tap inside the phones.<br>
+<button id="themeBtn" onclick="cycleTheme()">Theme: ⚔️ Hunter (tap for 🌿 Calm light)</button>
+<button id="rmBtn" onclick="document.body.classList.toggle('rm');this.classList.toggle('on')">Simulate reduced motion</button>
+&nbsp;Balance: <button onclick="setBal(40)">40 💎</button><button onclick="setBal(340)">340 💎</button><button onclick="setBal(2600)">2600 💎</button><button onclick="setBal(-60)">−60 💎 (sync overlap)</button>
+&nbsp;Rank: <button onclick="setRank('D')">D</button><button onclick="setRank('B')">B</button></div>
+
+<!-- 1. entry points -->
+<div class="col"><div class="lbl">1 · Entry: top-bar chip → 💎 sheet → Shop</div>
+<div class="phone short"><div class="top"><span class="t">🇩🇪 German A1</span><button class="gemchip">⚡ <b>1240</b><span class="sep"></span>💎 <b>385</b><span class="dotnew">NEW</span></button></div>
+<div class="pad"><div class="card small muted">Course home (unchanged)…</div></div>
+<div class="scrim"></div>
+<div class="sheet" style="height:78%"><div class="grab"></div><div class="pad" style="overflow:auto;padding-bottom:16px">
+<div style="font-weight:800;letter-spacing:1px;text-transform:uppercase;font-size:13px;margin:4px 0 8px" class="muted">XP &amp; Diamonds</div>
+<div class="tiles"><div class="tile"><span>Total XP · this course</span><b>⚡ 1240</b></div><div class="tile"><span>Diamonds · all courses</span><b>💎 385</b></div></div>
+<button class="shopcta" style="margin-top:10px"><span style="font-size:28px">🛍️</span><span class="grow"><b>Diamond shop</b><small>Looks for your profile. Cosmetic only. 2 items you can buy now.</small></span><span>›</span></button>
+<div class="h">⚡ XP</div><div class="small muted">Today: <b style="color:var(--ink)">18 / 25 XP</b> · 🔥 12-day streak</div>
+<div class="h">💎 Diamonds</div><div class="small muted">Next gift box: 14-day streak (Rare) · 12 / 14 days</div>
+<div class="h">Recent</div>
+<div class="small muted">Today · <b style="color:var(--ink)">+5 💎</b> · 🇩🇪 Daily quest cleared</div>
+<div class="small muted">Yesterday · <b style="color:var(--ink)">+2 💎</b> · ⚔️ All daily quests done</div>
+<div class="small muted">26 Nov · <b style="color:var(--ink)">−120 💎</b> · 🛍️ Bought Aura A</div>
+</div></div></div>
+<div class="note">The top-bar chip stays. It shows the <b>one wallet</b> balance, the same number in every course. A small "NEW" tag shows on the chip until the learner opens the shop once. The 💎 sheet gets a Shop card at the top. "Recent" now shows all courses, with the course icon, and also shows buys.</div></div>
+
+<div class="col"><div class="lbl">2 · Entry: Hunter's Path chip + one-time "one wallet" notice</div>
+<div class="phone short"><div class="top"><span class="t">⚔️ Hunter's Path</span></div>
+<div class="pad"><div class="hchips"><span class="hchip">❤️ Lives</span><span class="hchip">🔥 12 days</span><button class="hchip btnish">💎 385 ›</button></div>
+<div class="card small muted" style="margin-top:10px">Today: gates and daily quests (unchanged)…</div></div>
+<div class="scrim"></div>
+<div class="sheet" style="height:70%"><div class="grab"></div><div class="pad" style="padding-bottom:16px">
+<h2 style="margin:6px 0 4px">💎 One wallet now</h2>
+<p style="margin:0 0 6px">Your diamonds from all courses are now together. Nothing is lost.</p>
+<ul class="move small"><li><span class="grow">🇩🇪 German A1</span>210 💎</li><li><span class="grow">🇫🇷 French A1</span>45 💎</li><li><span class="grow">⚔️ Hunter's Path</span>130 💎</li></ul>
+<div class="sum"><div class="ln tot"><span>Your wallet</span><i></i><b>💎 385</b></div></div>
+<p class="small muted" style="margin:0 0 10px">You can now spend diamonds in the new shop. Items are looks only. An item you buy shows in every course.</p>
+<div class="two"><button class="btn ghost">OK</button><button class="btn">🛍️ Open the shop</button></div>
+</div></div></div>
+<div class="note">The 💎 chip in Hunter's Path becomes a button. It opens the shop directly. The notice shows once per learner after the wallet move. It lists each course and the total. Other entries (no new screens): the <b>License</b> page "Looks" row and a quiet "See shop" link after a gift box when an item is now affordable.</div></div>
+
+<!-- 3. interactive shop -->
+<div class="col"><div class="lbl">3 · The shop (interactive)</div>
+<div class="phone" id="P"><div class="shop">
+<div class="head"><button class="x" aria-label="Close shop">✕</button><b class="grow ttl0">Shop</b><span class="wallet" id="wal" aria-label="Your diamonds"><span class="wl">Wallet</span>💎 <span id="balv">340</span></span></div>
+<div class="stage" id="stage"><span class="tagp" id="ptag">Wearing now</span>
+<div class="ava" id="ava">🦊</div><div><div class="nm" id="nm">Taha</div><div class="lvl">Lv 14 · Rank D</div></div>
+<div class="burst" id="burst"><span class="e">✨</span><span class="seal" id="seal">Yours</span></div></div>
+<div class="cats" role="tablist" id="cats"></div>
+<div class="grid" id="grid"></div>
+<div class="toast" id="toast"></div>
+<div class="bar" id="bar"></div>
+</div></div>
+<div class="note">Tap an item. The preview shows it on <b>you</b> ("Trying on"). Nothing is bought until the second, separate step. Try: a too expensive item, a 🔒 locked item, the −60 balance, and "Default".</div></div>
+
+<!-- 4. states reference -->
+<div class="col"><div class="lbl">4 · Card states (reference)</div>
+<div class="phone short" id="R" style="height:640px"><div class="shop"><div class="head"><b class="grow refhead" style="font-size:18px;padding-left:6px">Six states of an item</b></div>
+<div class="grid" style="padding-bottom:16px" id="ref"></div></div></div>
+<div class="note">Every state has a word and an icon, not only a colour. Rarity shows as a word and a number of ◆ (1 to 4). "Too expensive" shows how many more 💎, never a red "can't". Locked shows the rule in words. In Calm, a locked swatch also gets fine diagonal hatching.</div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const CATS=[["aura","✨","Auras"],["frame","🖼️","Frames"],["name","🔤","Name styles"],["fx","🎉","Celebrations"]];
+const RAR={common:["Common",1,"--r-common",120],rare:["Rare",2,"--r-rare",300],epic:["Epic",3,"--r-epic",700],leg:["Legendary",4,"--r-leg",1500]};
+const ITEMS=[];
+CATS.forEach(([c,,label])=>{const base={aura:"Aura",frame:"Frame",name:"Name style",fx:"Celebration"}[c];
+ ITEMS.push({id:c+".default",cat:c,name:"Default",def:1});
+ [["A","common"],["B","rare"],["C","epic"],["D","leg"]].forEach(([k,r])=>ITEMS.push({id:`${c}.${k.toLowerCase()}`,cat:c,name:`${base} ${k}`,rar:r,price:RAR[r][3],lock:r==="epic"?"C":r==="leg"?"A":null}));});
+const RANKS="EDCBAS";
+let W={bal:340,owned:new Set(["aura.a"]),equip:{aura:"aura.a"},rank:"D"},cat="aura",sel=null,mode="idle",armed=0;
+const eqOf=c=>W.equip[c]||c+".default";
+const stateOf=it=>it.def?(eqOf(it.cat)===it.id?"eq":"own"):eqOf(it.cat)===it.id?"eq":W.owned.has(it.id)?"own":it.lock&&RANKS.indexOf(W.rank)<RANKS.indexOf(it.lock)?"lock":W.bal>=it.price?"buy":"short";
+const icon={aura:"✨",frame:"🖼️",name:"🔤",fx:"🎉"};
+const fxVar=it=>it.def?"transparent":`var(--fx-${it.rar})`;
+const rarHTML=r=>`<span class="dm">${"◆".repeat(r[1])}</span><span class="de">${"◇".repeat(4-r[1])}</span> <span class="rw">${r[0]}</span>`;
+function cardHTML(it,st,selId){const r=it.def?null:RAR[it.rar];
+ const stl={eq:`<span class="st eqd">✓ Wearing</span>`,own:`<span class="st own">${it.def?"Free":"Owned"}<span class="sub2">tap to wear</span></span>`,lock:`<span class="st lock">🔒 Needs rank ${it.lock}</span>`,
+  buy:`<span class="st price">💎 ${it.price}</span>`,short:`<span class="st short"><span class="p">💎 ${it.price}</span><span class="dot"> · </span><span class="m">${it.price-Math.max(0,W.bal)} more</span></span>`}[st];
+ return `<button class="item ${st==="eq"?"eq":""} ${st==="lock"?"locked":""} ${selId===it.id?"sel":""}" data-id="${it.id}" style="--fx:${fxVar(it)};--rc:var(${r?r[2]:"--muted"})">
+ ${st==="eq"?`<span class="badge">✓ ON</span>`:""}<div class="sw ${it.def?"c-def":"c-"+it.cat+" r-"+it.rar}"><span class="e">${it.def?"○":icon[it.cat]}</span><span class="g"></span></div><span class="n">${it.name}</span>
+ <span class="rar ${r?"":"def"}">${r?rarHTML(r):"The look you have today"}</span>${stl}</button>`}
+function render(){
+ $("#balv").textContent=W.bal<0?`−${-W.bal}`:W.bal;$("#wal").classList.toggle("neg",W.bal<0);
+ $("#cats").innerHTML=CATS.map(([c,i,l])=>`<button class="cat ${c===cat?"on":""}" role="tab" aria-selected="${c===cat}" data-c="${c}"><span class="ti">${i}</span>${l}</button>`).join("");
+ $("#cats").querySelectorAll(".cat").forEach(b=>b.onclick=()=>{cat=b.dataset.c;sel=null;mode="idle";render()});
+ const list=ITEMS.filter(i=>i.cat===cat);
+ $("#grid").innerHTML=(W.bal<0?`<div class="warnbox" style="grid-column:1/-1;margin:0">⚠️ Two devices spent the same diamonds offline. Your balance is <b>−${-W.bal} 💎</b>. You keep both items. New diamonds fill the gap first.</div>`:"")+list.map(it=>cardHTML(it,stateOf(it),sel)).join("");
+ $("#grid").querySelectorAll(".item").forEach(b=>b.onclick=()=>{sel=b.dataset.id;mode="idle";render()});
+ preview();bar();}
+function preview(){const show=sel?ITEMS.find(i=>i.id===sel):null;const ava=$("#ava"),nm=$("#nm");
+ ava.className="ava";nm.className="nm";
+ const apply=it=>{if(!it||it.def)return;const fx=fxVar(it);
+  if(it.cat==="aura"){ava.classList.add("aura");ava.style.setProperty("--fx",fx)}
+  if(it.cat==="frame"){ava.classList.add("frame");ava.style.setProperty("--fx",fx)}
+  if(it.cat==="name"){nm.classList.add("style");nm.style.setProperty("--fx",fx)}};
+ CATS.forEach(([c])=>{if(!(show&&show.cat===c))apply(ITEMS.find(i=>i.id===eqOf(c)))});apply(show);
+ const trying=show&&stateOf(show)!=="eq";
+ $("#ptag").textContent=trying?"Trying on · not bought":"Wearing now";$("#ptag").classList.toggle("try",trying);}
+function playFx(word){$("#seal").textContent=word||"Yours";const b=$("#burst");b.classList.remove("go");void b.offsetWidth;b.classList.add("go");setTimeout(()=>b.classList.remove("go"),2300)}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1600)}
+function bar(){const B=$("#bar");const it=sel?ITEMS.find(i=>i.id===sel):null;
+ if(!it){B.innerHTML=`<div class="ttl">Pick an item to try it on</div><div class="sub" style="margin-bottom:0">Looks only. Nothing here changes XP, lives, streaks or gates. An item you buy works in every course.</div>`;return}
+ const st=stateOf(it),fxBtn=it.cat==="fx"&&!it.def?`<button class="btn ghost" id="play" style="margin-bottom:8px">▶ Play preview</button>`:"";
+ if(mode==="confirm"){const after=W.bal-it.price;
+  B.innerHTML=`<div class="ttl">Buy ${it.name}?</div>
+  <div class="sum"><div class="ln"><span>Price</span><i></i><b>💎 ${it.price}</b></div><div class="ln"><span>You have</span><i></i><b>💎 ${W.bal}</b></div><div class="ln tot"><span>After</span><i></i><b>💎 ${after}</b></div></div>
+  <div class="two"><button class="btn ghost" id="no">Cancel</button><button class="btn" id="yes" disabled>Buy for 💎 ${it.price}</button></div>`;
+  B.querySelector("#no").onclick=()=>{mode="idle";render()};
+  const y=B.querySelector("#yes");clearTimeout(armed);armed=setTimeout(()=>y.disabled=false,400);
+  y.onclick=()=>{W.bal-=it.price;W.owned.add(it.id);mode="success";render();playFx("Yours")};return}
+ if(mode==="success"){B.innerHTML=`<div class="ttl">✓ ${it.name} is yours</div><div class="sub">💎 ${W.bal} left. It stays yours, in every course.</div>
+  <div class="two"><button class="btn ghost" id="later">Not now</button><button class="btn" id="wear">Wear it now</button></div>`;
+  B.querySelector("#later").onclick=()=>{mode="idle";render()};B.querySelector("#wear").onclick=()=>{W.equip[it.cat]=it.id;mode="idle";render();toast(`Wearing ${it.name}`)};return}
+ if(mode==="earn"){const need=it.price-Math.max(0,W.bal),wk=Math.max(1,Math.ceil(need/9/7));
+  B.innerHTML=`<div class="ttl">${need} more 💎 for ${it.name}</div><div class="sub">No rush. Diamonds never expire, and prices stay the same. At your pace (about 9 💎 a day) that is about ${wk} week${wk>1?"s":""}.</div>
+  <div class="earn"><span class="i">🗓️</span><span>Language daily quest</span><span class="v">+5 <span class="done">✓ today</span></span></div>
+  <div class="earn"><span class="i">⚔️</span><span>All Hunter daily quests</span><span class="v">+2 a day</span></div>
+  <div class="earn"><span class="i">🎁</span><span>Next gift box in 2 days<br><span class="tiny muted">14-day streak · Rare 40–80</span></span><span class="v">+40–80</span></div>
+  <div class="earn"><span class="i">🌀</span><span>Clear a gate<br><span class="tiny muted">E 5 · D 10 · C 25 · B 50 · A 80 · S 150</span></span><span class="v">+5–150</span></div>
+  <button class="btn ghost" id="ok" style="margin-top:8px">OK</button>`;
+  B.querySelector("#ok").onclick=()=>{mode="idle";render()};return}
+ const sub={eq:it.def?"This is the look you have today.":"You are wearing this in every course.",own:it.def?"Free. Takes off the item you wear now.":"You own this. Wearing it is free.",lock:`Rank ${it.lock} unlocks it. You are rank ${W.rank}. Clear gates in Hunter's Path to rank up.`,buy:`${it.price} 💎 · you have ${W.bal}.`,short:`${it.price} 💎 · you have ${Math.max(0,W.bal)}.`}[st];
+ const main={eq:it.def?`<button class="btn" disabled>✓ Wearing default</button>`:`<div class="two"><button class="btn" disabled>✓ Wearing</button><button class="btn ghost" id="off">Wear default</button></div>`,
+  own:`<button class="btn" id="wear">${it.def?"Wear default":"Wear it"}</button>`,lock:`<button class="btn" disabled>🔒 Needs rank ${it.lock}</button>`,
+  buy:W.bal<0?`<button class="btn" disabled>Fill the −${-W.bal} 💎 gap first</button>`:`<button class="btn" id="buy">Buy · 💎 ${it.price}</button>`,short:`<button class="btn ghost" id="how">How to earn ${it.price-Math.max(0,W.bal)} more 💎</button>`}[st];
+ B.innerHTML=`<div class="ttl">${it.name} ${it.def?"":`<span class="rar" style="--rc:var(${RAR[it.rar][2]})">${rarHTML(RAR[it.rar])}</span>`}</div><div class="sub">${sub}</div>${fxBtn}${main}`;
+ const on=(id,f)=>{const e=B.querySelector(id);if(e)e.onclick=f};
+ on("#play",()=>playFx("Well done"));on("#buy",()=>{mode="confirm";render()});on("#how",()=>{mode="earn";render()});
+ on("#wear",()=>{if(it.def)delete W.equip[it.cat];else W.equip[it.cat]=it.id;render();toast(it.def?"Back to default":`Wearing ${it.name}`)});
+ on("#off",()=>{delete W.equip[it.cat];sel=it.cat+".default";render();toast("Back to default")});}
+function setBal(n){W.bal=n;mode="idle";render();refR()}
+function setRank(r){W.rank=r;$(".lvl").textContent=`Lv ${r==="D"?14:31} · Rank ${r}`;mode="idle";render();refR()}
+function refR(){const save=W.bal;W.bal=340;
+ const ex=[["eq",ITEMS[1]],["own",ITEMS[2]],["buy",ITEMS[2]],["short",ITEMS[4]],["lock",ITEMS[3]]];
+ const html=ex.map(([st,it])=>cardHTML(it,st,null)).join("")+cardHTML({id:"x.default",cat:"aura",name:"Default",def:1},"own",null);W.bal=save;$("#ref").innerHTML=html}
+const THEMES=[["","⚔️ Hunter","🌿 Calm light"],["calm","🌿 Calm light","🌿 Calm dark"],["calm dark","🌿 Calm dark","⚔️ Hunter"]];let th=0;
+function setTheme(i){th=i;document.querySelectorAll(".phone").forEach(p=>{p.classList.remove("calm","dark");if(THEMES[i][0])p.classList.add(...THEMES[i][0].split(" "))});
+ $("#themeBtn").textContent=`Theme: ${THEMES[i][1]} (tap for ${THEMES[i][2]})`}
+function cycleTheme(){setTheme((th+1)%3)}
+render();refR();
+</script></body></html>

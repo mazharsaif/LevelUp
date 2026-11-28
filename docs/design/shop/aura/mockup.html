@@ -1,0 +1,335 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aura colours shop</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4;background:#222;display:flex;justify-content:center;padding:12px;gap:12px;flex-wrap:wrap}
+.note{width:390px;max-width:100%;color:#bbb;font:13px/1.45 system-ui;padding:4px}
+.note h1{font-size:17px;color:#fff;margin:4px 0 6px}.note b{color:#fff}
+.note .grp{margin:8px 0}
+.note button{margin:2px 4px 2px 0;padding:8px 10px;min-height:44px;border-radius:8px;border:1px solid #555;background:#333;color:#eee;font:inherit}
+.note button[aria-pressed=true]{border-color:#fff;background:#555;color:#fff}
+.note input[type=range]{width:100%}
+.note ul{padding-left:18px;margin:6px 0}
+
+/* ---------- phone + themes ---------- */
+.phone{--bg:#04060c;--card:rgba(10,20,40,.92);--ink:#dbeaff;--muted:#8aa3c4;--line:rgba(80,160,255,.3);--acc0:#2f8cff;--on-acc:#04101f;
+ --a:0;--aura-1:#a066ff;--aura-2:#7a3cf0;--aura-3:#f1e8ff;--aura-ink:#7a5a9c;
+ --acc:color-mix(in srgb,var(--acc0),var(--aura-1) calc(var(--a)*100%));
+ position:relative;width:390px;max-width:100%;height:780px;overflow:hidden;border-radius:26px;border:6px solid #000;color:var(--ink);font-size:16px;isolation:isolate;
+ background:linear-gradient(rgba(80,160,255,.05) 1px,transparent 1px) 0 0/100% 28px,linear-gradient(90deg,rgba(80,160,255,.05) 1px,transparent 1px) 0 0/28px 100%,#04060c;
+ font-family:"Rajdhani","Barlow Semi Condensed",system-ui,sans-serif}
+.phone.calm{--bg:#f6f3ee;--card:#fffdf9;--ink:#22303c;--muted:#6b7682;--line:#e4ddd2;--acc:#2f6f73;--on-acc:#fff;background:#f6f3ee;font-family:system-ui,sans-serif}
+.phone.classic{--bg:#f7f7f5;--card:#fff;--ink:#1f2328;--muted:#6b7280;--line:#e5e7eb;--acc:#58a700;--on-acc:#fff;background:#f7f7f5;font-family:system-ui,sans-serif}
+.phone.calm.dark{--bg:#1b2026;--card:#232a31;--ink:#e8e3da;--muted:#9aa3ad;--line:#353e48;--acc:#5fb3ac;--on-acc:#0e1a1a;background:#1b2026}
+.phone.classic.dark{--bg:#121417;--card:#1c1f24;--ink:#e8eaed;--muted:#9aa0a6;--line:#2c3138;--acc:#89e219;--on-acc:#0d1400;background:#121417}
+
+/* aura tokens per colour (light-theme ink has a dark-mode value) */
+.au-violet {--aura-1:#a066ff;--aura-2:#7a3cf0;--aura-3:#f1e8ff;--aura-ink:#7a5a9c;--aura-ink-d:#b79ad8}
+.au-emerald{--aura-1:#2fd98a;--aura-2:#0f9a5e;--aura-3:#e2fff0;--aura-ink:#2e7d55;--aura-ink-d:#5fc48f}
+.au-frost  {--aura-1:#8fe3ff;--aura-2:#3aa8de;--aura-3:#ffffff;--aura-ink:#2f7fa6;--aura-ink-d:#86cdee}
+.au-crimson{--aura-1:#ff4d5e;--aura-2:#b3172f;--aura-3:#ffe3e6;--aura-ink:#b23a48;--aura-ink-d:#f07c86}
+.au-solar  {--aura-1:#ffc94d;--aura-2:#e08a10;--aura-3:#fff6d8;--aura-ink:#a8740e;--aura-ink-d:#e8b850}
+.au-shadow {--aura-1:#b9a8e6;--aura-2:#120c20;--aura-3:#3b3450;--aura-ink:#4a4658;--aura-ink-d:#a9a3bd}
+.au-prism  {--aura-1:#ff6bd5;--aura-2:#6b8bff;--aura-3:#e9fbff;--aura-ink:#8a4f9c;--aura-ink-d:#d79ae6}
+.classic.dark .emblem{--aura-ink:var(--aura-ink-d)}
+
+/* Hunter: page tint + edge glow, from the aura tokens */
+.phone.hunter::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:var(--a);
+ background:radial-gradient(600px 420px at 50% 115%,color-mix(in srgb,var(--aura-2) 45%,transparent),transparent 62%),
+   radial-gradient(340px 340px at -10% 35%,color-mix(in srgb,var(--aura-1) 22%,transparent),transparent 60%),
+   radial-gradient(340px 340px at 110% 15%,color-mix(in srgb,var(--aura-1) 18%,transparent),transparent 60%);
+ animation:pulse 5s ease-in-out infinite}
+@keyframes pulse{50%{filter:brightness(1.35)}}
+.fx{position:absolute;inset:0;pointer-events:none;z-index:30;overflow:hidden;display:none}
+.phone.hunter .fx{display:block}.phone.hunter.simple .fx{display:none}
+.fx::before{content:"";position:absolute;inset:0;
+ box-shadow:inset 0 0 calc(var(--a)*90px) calc(var(--a)*12px) color-mix(in srgb,var(--aura-1) calc(var(--a)*40%),transparent);animation:pulse 6s ease-in-out infinite}
+.au-shadow .fx::before{box-shadow:inset 0 0 calc(var(--a)*90px) calc(var(--a)*18px) color-mix(in srgb,#000 calc(var(--a)*70%),transparent),inset 0 0 0 calc(var(--a)*2px) color-mix(in srgb,var(--aura-1) 50%,transparent)}
+.pt{position:absolute;bottom:-14px;opacity:0;filter:drop-shadow(0 0 4px var(--aura-1));animation:ptrise linear infinite}
+.pt::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,var(--aura-3) 0%,var(--aura-1) 55%,var(--aura-2) 100%);border-radius:50%}
+@keyframes ptrise{0%{transform:translate(0,0);opacity:0}12%{opacity:var(--o)}85%{opacity:var(--o)}100%{transform:translate(var(--dx),-800px);opacity:0}}
+/* shape cue per colour */
+.sh-diamond::before{border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.sh-plus::before{border-radius:0;clip-path:polygon(38% 0,62% 0,62% 38%,100% 38%,100% 62%,62% 62%,62% 100%,38% 100%,38% 62%,0 62%,0 38%,38% 38%)}
+.sh-ember::before{border-radius:50% 50% 50% 50%/60% 60% 40% 40%;clip-path:polygon(50% 0,100% 70%,80% 100%,20% 100%,0 70%)}
+.sh-star::before{border-radius:0;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.sh-ring::before{background:transparent;border:2px solid var(--aura-1)}
+.sh-shard::before{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.au-prism .fx,.au-prism .emblem .halo,.au-prism .mini .halo{animation:prism 24s linear infinite}
+@keyframes prism{from{filter:hue-rotate(0deg) blur(8px)}to{filter:hue-rotate(360deg) blur(8px)}}
+.au-prism .fx{animation-name:prismfx}@keyframes prismfx{to{filter:hue-rotate(360deg)}}
+
+/* ---------- emblem ---------- */
+.emblem{position:relative;display:grid;place-items:center;width:120px;height:120px;margin:10px auto 4px}
+.emblem .halo{position:absolute;inset:-35%;border-radius:50%;filter:blur(8px);pointer-events:none;
+ background:radial-gradient(circle,var(--aura-1) 0%,color-mix(in srgb,var(--aura-2) 50%,transparent) 38%,transparent 68%);
+ opacity:calc(var(--a)*.95);transform:scale(calc(.55 + var(--a)*.6));animation:pulse 3s ease-in-out infinite}
+.au-shadow .emblem .halo,.au-shadow .mini .halo{background:radial-gradient(circle,#05030a 0%,#120c20 34%,color-mix(in srgb,var(--aura-1) 70%,transparent) 50%,transparent 68%)}
+.rank{position:relative;z-index:1;display:grid;place-items:center;width:96px;height:96px;font-size:58px;font-weight:900;border:3px solid;border-radius:6px;
+ background:var(--card);box-shadow:0 0 12px currentColor,inset 0 0 10px currentColor,0 0 calc(var(--a)*26px) calc(var(--a)*5px) color-mix(in srgb,var(--aura-1) calc(var(--a)*90%),transparent)}
+.rank.E{color:#8a9bb5}.rank.D{color:#57e3a0}.rank.C{color:#5aa9ff}.rank.B{color:#b48cff}.rank.A{color:#ff6b8a}.rank.S{color:#ffcc4d}
+/* quiet halo: Classic (Calm uses the ink look below) */
+.classic .rank{box-shadow:none;border-radius:14px;font-family:system-ui,sans-serif;font-size:50px}
+.classic .emblem .halo{background:radial-gradient(circle,var(--aura-ink) 0%,color-mix(in srgb,var(--aura-ink) 40%,transparent) 40%,transparent 66%);
+ filter:blur(6px);opacity:calc(var(--a)*.55);animation:none}
+.classic .bought .rank{outline:2px solid var(--aura-ink);outline-offset:4px}
+.classic.au-prism .emblem .halo{background:conic-gradient(from 0deg,#c0559f,#6b6bd6,#3aa3b8,#c0559f);-webkit-mask:radial-gradient(circle,transparent 30%,#000 42%,transparent 66%);mask:radial-gradient(circle,transparent 30%,#000 42%,transparent 66%);animation:none;filter:blur(3px)}
+
+/* ---------- app chrome ---------- */
+.top{display:flex;align-items:center;gap:8px;padding:14px 14px 6px}
+.top h2{flex:1;margin:0;font-size:20px;letter-spacing:1px}
+.hunter .top h2{text-transform:uppercase;text-shadow:0 0 calc(8px + var(--a)*10px) var(--acc)}
+.back{width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:22px}
+.gem{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:15px}
+.tabs2{display:flex;gap:6px;padding:4px 14px 8px;overflow-x:auto;scrollbar-width:none}
+.tabs2 span{flex:none;padding:8px 14px;min-height:40px;border-radius:20px;border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.tabs2 span.on{border-color:var(--acc);color:var(--ink);font-weight:700;background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.pad{padding:0 14px}
+.small{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;align-content:start;gap:10px;padding:0 14px 150px;overflow-y:auto;height:calc(100% - 170px)}
+.it{position:relative;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 10px 10px;text-align:center;cursor:pointer;color:var(--ink);font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}
+.hunter .it{box-shadow:0 0 12px rgba(47,140,255,.15),inset 0 0 12px rgba(47,140,255,.06)}
+.it.sel{border-color:var(--acc);border-width:2px;padding:9px}
+.it.eq::after{content:"✓ Equipped";position:absolute;top:6px;right:6px;font-size:11px;font-weight:800;padding:1px 6px;border-radius:8px;background:var(--acc);color:var(--on-acc)}
+.it .nm{font-weight:800;font-size:16px}
+.it .ink,.cap .fin{display:none}.txt,.meta{display:flex;flex-direction:column;align-items:center}
+.it .rr{font-size:11.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.it .st{margin-top:4px;font-size:13.5px;font-weight:700;min-height:22px}
+.it.locked .mini{filter:grayscale(.6);opacity:.55}
+.mini{position:relative;width:64px;height:64px;display:grid;place-items:center;margin:8px 0 6px;--a:.85}
+.mini .halo{position:absolute;inset:-18%;border-radius:50%;filter:blur(6px);
+ background:radial-gradient(circle,var(--aura-1) 0%,color-mix(in srgb,var(--aura-2) 50%,transparent) 40%,transparent 68%);opacity:.9;animation:pulse 3s ease-in-out infinite}
+.classic .mini .halo{background:radial-gradient(circle,var(--aura-ink) 0%,color-mix(in srgb,var(--aura-ink) 35%,transparent) 42%,transparent 68%);opacity:.6;animation:none}
+.classic.dark .mini{--aura-ink:var(--aura-ink-d)}
+.mini b{position:relative;z-index:1;width:40px;height:40px;display:grid;place-items:center;border-radius:10px;background:var(--card);border:2px solid var(--line);font-size:20px;color:var(--ink)}
+.classic .mini b{color:var(--aura-ink)}
+.hunter .mini b{color:var(--aura-1);text-shadow:0 0 6px var(--aura-1)}
+.hunter.au-x .mini b{color:var(--aura-1)}
+.sheet{position:absolute;left:0;right:0;bottom:0;padding:12px 14px 16px;border-top:1px solid var(--line);background:var(--card);z-index:40}
+.btn{display:block;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--acc);color:var(--on-acc);font:inherit;font-weight:800;font-size:17px;cursor:pointer}
+.hunter .btn{border:1px solid color-mix(in srgb,#6fb8ff,var(--aura-1) calc(var(--a)*100%));background:color-mix(in srgb,var(--acc) 30%,transparent);color:#fff;box-shadow:0 0 calc(12px + var(--a)*10px) color-mix(in srgb,var(--acc) 50%,transparent);border-radius:4px;letter-spacing:1px;text-transform:uppercase}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);box-shadow:none}
+
+/* preview phone */
+.card{margin:8px 14px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px;position:relative}
+.hunter .card{border-radius:4px;box-shadow:0 0 0 1px color-mix(in srgb,rgba(90,170,255,.55),var(--aura-1) calc(var(--a)*80%)),0 0 calc(14px + var(--a)*18px) color-mix(in srgb,var(--acc) 40%,transparent)}
+.cap{text-align:center;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.classic .cap{text-transform:none;letter-spacing:0;font-size:14px}
+.cap b{color:var(--ink)}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:62%;background:var(--acc)}
+.hunter .bar i{background:linear-gradient(90deg,color-mix(in srgb,#1d5fd1,var(--aura-2) calc(var(--a)*100%)),var(--acc));box-shadow:0 0 10px var(--acc)}
+.row{display:flex;gap:10px;align-items:center}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;border-top:1px solid var(--line);background:var(--card);z-index:35}
+.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--muted);font-weight:600}
+.tabs a.on{color:var(--acc)}.hunter .tabs a.on{text-shadow:0 0 8px var(--acc)}.tabs span{font-size:21px}
+.toast{position:absolute;left:14px;right:14px;top:70px;z-index:50;padding:10px 12px;border-radius:12px;background:var(--card);border:1.5px solid var(--acc);font-size:14.5px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.lockmsg{font-size:13.5px;color:var(--muted);text-align:center;margin:0 0 8px}
+
+/* ================= CALM: paper, ink and craft (round 2) =================
+   In Calm the aura is an ink, not a light. It prints the rank tile:
+   border, letter, a soft paper tint, and a printed band on the Status card.
+   Each ink has one finish (edge style) as the non-colour cue. */
+.phone.calm{--serif:"Iowan Old Style","Palatino Linotype",Georgia,serif;--green-l:#dcecea;--amber-l:#f8eed8;--foil:#b5832a}
+.phone.calm.dark{--green-l:#22393a;--amber-l:#3a3222;--foil:#d9ad5c}
+/* pigment per aura: --pig (border/band), --pig-t (letter text), --pig2 (second ink) */
+.calm .au-violet ,.calm.au-violet {--pig-l:#6a4a78;--pigt-l:#6a4a78;--pig-dk:#b79ad8;--pigt-dk:#c9b0e4}
+.calm .au-emerald,.calm.au-emerald{--pig-l:#3f6b4a;--pigt-l:#355c3f;--pig-dk:#7fb98d;--pigt-dk:#93c7a0}
+.calm .au-frost  ,.calm.au-frost  {--pig-l:#2f4a7a;--pigt-l:#2f4a7a;--pig-dk:#8fa8d8;--pigt-dk:#a5bae2}
+.calm .au-crimson,.calm.au-crimson{--pig-l:#8a3b36;--pigt-l:#fffdf9;--pig-dk:#d98a80;--pigt-dk:#1b2026}
+.calm .au-solar  ,.calm.au-solar  {--pig-l:#b5832a;--pigt-l:#8a6118;--pig-dk:#e2b35e;--pigt-dk:#e9c47e}
+.calm .au-shadow ,.calm.au-shadow {--pig-l:#3c434b;--pigt-l:#3c434b;--pig-dk:#b4bcc6;--pigt-dk:#c9d0d8}
+.calm .au-prism  ,.calm.au-prism  {--pig-l:#6a4a78;--pigt-l:#6a4a78;--pig2-l:#c8704f;--pig-dk:#c3a4de;--pigt-dk:#d2bae6;--pig2-dk:#e0906f}
+.calm [class*=au-],.calm[class*=au-]{--pig:var(--pig-l);--pigt:var(--pigt-l);--pig2:var(--pig2-l,var(--pig-l))}
+.calm.dark [class*=au-],.calm.dark[class*=au-]{--pig:var(--pig-dk);--pigt:var(--pigt-dk);--pig2:var(--pig2-dk,var(--pig-dk))}
+
+/* the printed tile (used big on the Status card, small in shop rows) */
+.calm .rank,.calm .mini b{position:relative;box-shadow:none;font-family:var(--serif);font-weight:700;
+ color:var(--pigt);border:2px solid var(--pig);border-radius:14px;
+ background:color-mix(in srgb,var(--pig) calc(7% + var(--a)*9%),var(--card))}
+.calm .rank{width:88px;height:88px;font-size:50px;border-radius:20px}
+.calm .mini{width:56px;height:56px;margin:0;flex:none;--a:.6}
+.calm .mini b{width:52px;height:52px;font-size:27px}
+.calm .emblem .halo,.calm .mini .halo{display:none}
+.calm .emblem{width:auto;height:auto;margin:14px auto 6px}
+/* default (Violet): plum ink, plain solid edge, no band */
+/* finishes = the non-colour cue */
+.calm.au-emerald .rank,.calm .au-emerald .mini b{border-style:dashed;outline:1px solid var(--pig);outline-offset:-6px}          /* stitched */
+.calm.au-frost .rank,.calm .au-frost .mini b{border-radius:3px;outline:1px solid var(--pig);outline-offset:3px}                 /* bookplate */
+.calm.au-crimson .rank,.calm .au-crimson .mini b{border-radius:50%;background:var(--pig);border:2px solid var(--pig);
+ outline:1.5px dashed var(--card);outline-offset:-7px}                                                                             /* wax seal */
+.calm.au-solar .rank,.calm .au-solar .mini b{border:5px double var(--foil);background:color-mix(in srgb,var(--pig) calc(10% + var(--a)*8%),var(--card))} /* gold foil */
+.calm .au-solar .mini b{border-width:4px}
+.calm.au-shadow .rank,.calm .au-shadow .mini b{border-width:3px;border-radius:8px;
+ background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--pig) 16%,transparent) 0 1px,transparent 1px 5px),var(--card)} /* engraved */
+.calm.au-prism .rank,.calm .au-prism .mini b{text-shadow:2px 2px 0 var(--pig2);background:var(--card)}                       /* two-ink print */
+.calm.au-prism .rank::after,.calm .au-prism .mini b::after{content:"";position:absolute;inset:-2px;border:1.5px solid var(--pig2);border-radius:inherit;
+ transform:translate(4px,4px);pointer-events:none;animation:inkshift 4s ease-in-out infinite}
+.calm .au-prism .mini b::after{transform:translate(3px,3px)}
+@keyframes inkshift{50%{opacity:.35}}
+
+/* printed band on the Status card */
+.calm .card{overflow:hidden}
+.calm .band{display:none}
+.calm .bought .band{display:block;position:absolute;left:0;right:0;top:0;height:8px;background:var(--pig)}
+.calm.au-solar .bought .band{background:var(--pig);box-shadow:0 2px 0 var(--card),0 3px 0 var(--foil)}
+.calm.au-emerald .bought .band{background:var(--pig);border-bottom:2px dashed var(--card);height:8px}
+.calm.au-frost .bought .band{background:linear-gradient(var(--pig) 0 5px,transparent 5px 6.5px,var(--pig) 6.5px)}
+.calm.au-shadow .bought .band{background:repeating-linear-gradient(135deg,var(--pig) 0 3px,color-mix(in srgb,var(--pig) 55%,var(--card)) 3px 5px)}
+.calm.au-crimson .bought .band{height:8px}
+.calm.au-prism .bought .band{background:linear-gradient(var(--pig) 0 4px,var(--pig2) 4px 8px)}
+.calm.au-prism .bought .band::after{content:"";position:absolute;left:0;right:0;top:4px;height:1px;
+ background:linear-gradient(90deg,transparent 0 40%,var(--foil) 50%,transparent 60% 100%) 0 0/300% 100%;animation:foil 5s linear infinite}
+@keyframes foil{from{background-position:100% 0}to{background-position:-100% 0}}
+
+/* Calm chrome */
+.calm .top h2,.calm .nm,.calm .cap b{font-family:var(--serif)}
+.calm .top h2{letter-spacing:0;font-size:22px}
+.calm .gem{border-radius:12px}
+.calm .tabs2 span.on{background:var(--green-l);border-color:var(--acc);color:var(--acc)}
+.calm .g{display:none}
+.calm .cap{text-transform:none;letter-spacing:0;font-size:14px;margin-top:10px}
+.calm .cap b{font-size:16px}
+.calm .bar i{background:var(--acc)}
+.calm .tabs a.on{color:var(--acc)}
+/* shop rows: one column, roomy */
+.calm .grid{display:flex;flex-direction:column;gap:8px;height:calc(100% - 190px);padding-bottom:150px}
+.calm .it{flex:none;flex-direction:row;align-items:center;text-align:left;gap:14px;padding:14px 16px;border-radius:14px}
+.calm .it.sel{padding:13px 15px;border-color:var(--acc)}
+.calm .it.eq::after{display:none}
+.calm .it.locked .mini{filter:none;opacity:.55}
+.calm .txt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:1px}
+.calm .it .nm{font-size:18px;font-weight:700}
+.calm .it .ink{display:block;font-size:13.5px;color:var(--muted)}
+.calm .it .meta{flex-direction:row;justify-content:space-between;gap:8px;margin-top:4px;align-items:baseline}
+.calm .it .rr{font-size:12px;letter-spacing:.06em}
+.calm .it .st{margin:0;min-height:0;font-size:14px;text-align:right}
+.calm .it.eq .st{color:var(--acc)}
+.calm .sheet{padding:12px 16px 16px}
+.calm .btn{border-radius:12px}
+.calm .btn.ghost[disabled]{opacity:1;color:var(--acc);border-color:var(--acc);background:var(--green-l)}
+.calm .cap .fin{display:block;font-size:13px}
+.calm .lockmsg{font-size:14px}
+
+@media (prefers-reduced-motion:reduce){
+ .pt{display:none}
+ .phone::before,.fx::before,.emblem .halo,.mini .halo,.au-prism .fx{animation:none!important}
+ .au-prism .emblem .halo,.au-prism .mini .halo{animation:none!important;background:conic-gradient(#ff6bd5,#6b8bff,#6bf0ff,#ff6bd5)!important;-webkit-mask:radial-gradient(circle,transparent 28%,#000 40%,transparent 68%);mask:radial-gradient(circle,transparent 28%,#000 40%,transparent 68%)}
+ .toast{transition:none}
+ .calm .rank::after,.calm .mini b::after,.calm .band::after{animation:none!important}
+}
+</style></head><body>
+
+<div class="note">
+ <h1>💎 Shop · Aura colours</h1>
+ <div class="grp"><b>Theme</b><br>
+  <button data-th="hunter" aria-pressed="true">⚔️ Hunter</button><button data-th="hunter simple">🗡️ Hunter Simple</button><button data-th="calm">🌿 Calm</button><button data-th="classic">🟢 Classic</button><br>
+  <button id="dk" aria-pressed="false">Dark mode (Calm / Classic)</button></div>
+ <div class="grp"><b>Learner level: <span id="lvv">25</span></b> · rank <b id="rkv">C</b> · aura strength <b id="av">24%</b>
+  <input id="lv" type="range" min="1" max="100" value="25" list="lvs" aria-label="Learner level"><datalist id="lvs"><option value="1"><option value="10"><option value="25"><option value="50"><option value="100"></datalist>
+  <span class="small" style="color:#999">Try 1 (faint, floor 0.20 for bought colours), 25, 50 and 100 (full).</span></div>
+ <ul>
+  <li>Left phone: the shop's <b>Auras</b> tab. Tap a card to preview it. States: equipped ✓, owned, buyable, too few 💎, 🔒 locked by rank.</li>
+  <li>Right phone: the Status card with the selected colour. Hunter shows the tint and the particles. Classic shows a quiet halo and a thin ring.</li>
+  <li><b>Calm (new):</b> the aura is an <b>ink</b>. It prints the rank tile (border, letter, soft paper tint) and a band on top of the Status card. No glow. Each ink has one finish: stitched, bookplate, wax seal, gold foil, engraved, two-ink print.</li>
+  <li>Hunter: each colour has its own particle shape and glyph. Calm: the finish and the name are the cue. Colour is never the only cue.</li>
+  <li>Reduced motion: particles hide, pulses stop, Prism shows a still ring.</li>
+ </ul>
+</div>
+
+<div class="phone hunter" id="p1">
+ <div class="fx" aria-hidden="true"></div>
+ <div class="top"><button class="back" aria-label="Back">‹</button><h2>Shop</h2><span class="gem" id="wal">💎 420</span></div>
+ <div class="tabs2" aria-label="Shop sections"><span class="on">✨ Auras</span><span>Frames</span><span>Titles</span><span>…</span></div>
+ <div class="pad small" style="margin-bottom:8px">Your aura grows with your level. A colour changes how it looks, not how it grows.</div>
+ <div class="grid" id="grid"></div>
+ <div class="sheet" id="act"></div>
+ <div class="toast" id="toast" role="status"></div>
+</div>
+
+<div class="phone hunter" id="p2">
+ <div class="fx" aria-hidden="true"></div>
+ <div class="top"><button class="back" aria-label="Back">‹</button><h2>Status</h2><span class="gem">⚡ 1 240 · 💎 <span id="wal2">420</span></span></div>
+ <div class="card" id="stc" style="text-align:center"><div class="band" aria-hidden="true"></div>
+  <div class="small" id="pvtag">Preview</div>
+  <div class="emblem" id="emb"><div class="halo"></div><div class="rank C" id="rk">C</div></div>
+  <div class="cap">German A1 · <span id="rkt">Rank C</span><br>Aura: <b id="an">Rising · Violet ●</b> · <span id="ap">24%</span><span class="fin" id="fin"></span></div>
+ </div>
+ <div class="card"><div class="row"><b style="flex:1">Level <span id="lv2">25</span></b><span class="small">to next level</span></div><div class="bar"><i></i></div>
+  <div class="small">Full aura at level 100.</div></div>
+ <div class="card"><b>Today</b><div class="small" style="margin-top:4px">Daily quest · 2 of 3 done</div><div class="bar"><i style="width:66%"></i></div>
+  <button class="btn" style="margin-top:8px">Continue</button></div>
+ <div class="tabs"><a class="on"><span>🏠</span>Home</a><a><span>📚</span>Learn</a><a><span>💎</span>Shop</a><a><span>👤</span>Me</a></div>
+</div>
+
+<script>
+const AURAS=[
+ {id:"violet",ink:"Plum ink · plain edge",name:"Violet",price:0,rar:"Default",pips:"",shape:"●",sh:""},
+ {id:"emerald",ink:"Forest ink · stitched edge",name:"Emerald",price:150,rar:"Common",pips:"●",shape:"◆",sh:"sh-diamond"},
+ {id:"frost",ink:"Ink blue · bookplate frame",name:"Frost",price:150,rar:"Common",pips:"●",shape:"✚",sh:"sh-plus"},
+ {id:"crimson",ink:"Oxblood · wax seal",name:"Crimson",price:300,rar:"Rare",pips:"●●",shape:"▲",sh:"sh-ember"},
+ {id:"solar",ink:"Ochre · gold-foil double rule",name:"Solar",price:600,rar:"Epic",pips:"●●●",shape:"★",sh:"sh-star",need:"C"},
+ {id:"shadow",ink:"Graphite · engraved lines",name:"Shadow",price:600,rar:"Epic",pips:"●●●",shape:"○",sh:"sh-ring",need:"C"},
+ {id:"prism",ink:"Plum and terracotta · two-ink print",name:"Prism",price:1500,rar:"Legendary",pips:"●●●●",shape:"⬟",sh:"sh-shard",need:"B"}];
+const RANKS=[["E",1],["D",10],["C",25],["B",45],["A",70],["S",95]],ORDER="EDCBAS";
+const NAMES=["Faint","Awakening","Rising","Strong","Overflowing","Sovereign"];
+let st={wallet:420,owned:new Set(["violet","emerald"]),equip:"emerald",sel:"emerald",lv:25,th:"hunter",dark:false};
+const $=s=>document.querySelector(s), P=[$("#p1"),$("#p2")];
+const rankOf=lv=>RANKS.filter(r=>lv>=r[1]).pop()[0];
+const aura=lv=>Math.max(0,Math.min(1,(lv-1)/99));
+const strength=(lv,id)=>id==="violet"?aura(lv):Math.max(aura(lv),.2);
+const auName=a=>NAMES[Math.min(5,Math.floor(a*5+1e-4))];
+function particles(fx,a,sh){
+ const n=a<.15?0:2+Math.round((a-.15)/.85*30);let h="";
+ for(let i=0;i<n;i++){const r=k=>{const x=Math.sin((i+1)*12.9898*(k+1))*43758.5453;return x-Math.floor(x)};
+  const s=5+r(1)*7*(.6+a*.6),d=9+r(2)*10;
+  h+=`<span class="pt ${sh}" style="left:${(r(0)*100).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;--o:${((.4+r(3)*.5)*(.5+a*.5)).toFixed(2)};--dx:${((r(4)-.5)*80)|0}px;animation-duration:${d.toFixed(1)}s;animation-delay:-${(r(5)*d).toFixed(1)}s"></span>`}
+ fx.innerHTML=h;}
+function stateOf(x){const rk=rankOf(st.lv);
+ if(st.owned.has(x.id))return st.equip===x.id?"eq":"own";
+ if(x.need&&ORDER.indexOf(rk)<ORDER.indexOf(x.need))return "lock";
+ return st.wallet>=x.price?"buy":"poor";}
+function render(){
+ const cls=`phone ${st.th}${st.dark?" dark":""}`;
+ const rk=rankOf(st.lv);
+ const calm=st.th==="calm";
+ $("#grid").innerHTML=AURAS.map(x=>{const s=stateOf(x);
+  const lab={eq:calm?"✓ Equipped":"Equipped",own:"Owned · tap to equip",buy:`💎 ${x.price}`,poor:`💎 ${x.price} · need ${x.price-st.wallet} more`,lock:`🔒 Needs rank ${x.need}`}[s];
+  return `<button class="it au-${x.id} ${s==="eq"?"eq":""} ${s==="lock"?"locked":""} ${st.sel===x.id?"sel":""}" data-id="${x.id}" aria-pressed="${st.sel===x.id}">
+   <div class="mini"><div class="halo"></div><b aria-hidden="true">${calm?rk:x.shape}</b></div>
+   <span class="txt"><span class="nm">${x.name}<span class="g" aria-hidden="true"> ${x.shape}</span></span>
+   <span class="ink">${x.ink}</span>
+   <span class="meta"><span class="rr">${x.rar}<span class="g">${x.pips?" · "+x.pips:""}</span></span><span class="st">${x.price===0&&s!=="eq"?"Free · tap to equip":lab}</span></span></span></button>`}).join("");
+ const x=AURAS.find(a=>a.id===st.sel),s=stateOf(x);
+ $("#act").innerHTML=s==="eq"?`<button class="btn ghost" disabled>✓ ${x.name} is on</button>`
+  :s==="own"?`<button class="btn" data-do="equip">Equip ${x.name}${calm?"":" "+x.shape}</button>`
+  :s==="buy"?`<button class="btn" data-do="buy">Buy ${x.name} for 💎 ${x.price}</button>`
+  :s==="poor"?`<p class="lockmsg">You have 💎 ${st.wallet}. Earn ${x.price-st.wallet} more: daily quests, gates, streak gifts.</p><button class="btn" disabled>Buy for 💎 ${x.price}</button>`
+  :`<p class="lockmsg">🔒 ${x.name} needs rank ${x.need}. You are rank ${rk}. You can preview it.</p><button class="btn" disabled>Locked</button>`;
+ // shop phone: wears the equipped colour; preview phone: the selected one
+ const eqA=strength(st.lv,st.equip),pvA=strength(st.lv,st.sel);
+ P[0].className=`${cls} au-${st.equip}`;P[0].style.setProperty("--a",eqA.toFixed(3));
+ P[1].className=`${cls} au-${st.sel}`;P[1].style.setProperty("--a",pvA.toFixed(3));
+ particles(P[0].querySelector(".fx"),eqA,AURAS.find(a=>a.id===st.equip).sh);
+ particles(P[1].querySelector(".fx"),pvA,x.sh);
+ $("#emb").classList.toggle("bought",st.sel!=="violet");$("#stc").classList.toggle("bought",st.sel!=="violet");
+ $("#rk").className="rank "+rk;$("#rk").textContent=rk;$("#rkt").textContent="Rank "+rk;
+ $("#an").textContent=calm?`${auName(pvA)} · ${x.name}`:`${auName(pvA)} · ${x.name} ${x.shape}`;$("#fin").textContent=calm&&x.id!=="violet"?x.ink:"";$("#ap").textContent=Math.round(pvA*100)+"%";
+ $("#pvtag").textContent=st.sel===st.equip?"Your aura":`Preview · ${x.name} (not equipped)`;
+ $("#lv2").textContent=st.lv;$("#lvv").textContent=st.lv;$("#rkv").textContent=rk;$("#av").textContent=Math.round(aura(st.lv)*100)+"%";
+ $("#wal").textContent="💎 "+st.wallet;$("#wal2").textContent=st.wallet;}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2200);}
+$("#grid").onclick=e=>{const b=e.target.closest(".it");if(!b)return;st.sel=b.dataset.id;render();};
+$("#act").onclick=e=>{const d=e.target.closest("[data-do]");if(!d)return;const x=AURAS.find(a=>a.id===st.sel);
+ if(d.dataset.do==="buy"){if(!confirm(`Buy ${x.name} aura for 💎 ${x.price}? This is cosmetic only.`))return;st.wallet-=x.price;st.owned.add(x.id);toast(`✨ ${x.name}${st.th==="calm"?"":" "+x.shape} is yours. Tap Equip to wear it.`);}
+ else{st.equip=x.id;toast(`Aura is now ${x.name}${st.th==="calm"?"":" "+x.shape}.`);}
+ render();};
+document.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{st.th=b.dataset.th;document.querySelectorAll("[data-th]").forEach(c=>c.setAttribute("aria-pressed",c===b));render();});
+$("#dk").onclick=()=>{st.dark=!st.dark;$("#dk").setAttribute("aria-pressed",st.dark);render();};
+$("#lv").oninput=e=>{st.lv=+e.target.value;render();};
+render();
+</script>
+</body></html>
