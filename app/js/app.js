@@ -2925,7 +2925,7 @@ function livesSheet() {
   const act = LF.active().filter(tr => tr.days || tr.kind === "daily" || tr.kind === "abstain" || tr.period === "week");
   sheet(`<h2 style="margin-top:0">❤️ Lives</h2>
     <p class="small">Every gate has lives. A missed or slipped day costs one. Miss with none left and the gate fails (an open-ended track starts a new run).</p>
-    <ul class="small rules"><li><b>Lives by rank:</b> ${Object.entries(LF.LIVES).map(([g, n]) => `${g} ${n}`).join(" · ")} · no end ${LF.LIVES_OPEN}. <b>Hard mode:</b> none, one miss ends it.</li>
+    <ul class="small rules"><li><b>How many:</b> longer gates get more lives. ${[["E", "D"], ["C", "B"], ["A", "S"]].map(([a, b]) => `${a} or ${b} gate: ${LF.LIVES[a]} ${LF.LIVES[a] === 1 ? "life" : "lives"}`).join(" · ")} · a gate with no end date: ${LF.LIVES_OPEN}. <b>Hard mode:</b> no lives, so one miss ends it.</li>
       <li><b>They come back:</b> after ${LF.HEAL_DAYS} good days in a row (${LF.HEAL_WEEKS} good weeks for weekly targets), one lost life returns.</li></ul>
     ${act.length ? `<div class="card">${act.map(tr => `<div class="small" style="margin:4px 0">${tr.icon} <b>${esc(LF.shown(tr))}</b> · ${livesText(tr)}</div>`).join("")}</div>` : ""}
     <button class="btn ghost" id="cx">Close</button>`, el => { el.querySelector("#cx").onclick = closeSheet; });
@@ -3211,7 +3211,7 @@ function lifeHunter() {
     ${h.titles.length ? `<div class="chips" style="justify-content:center;margin-top:10px">${h.titles.map(t => `<span class="chipx on">🏅 ${esc(t)}</span>`).join("")}</div>` : ""}</div>
   <div class="card"><div class="sys-h">Stats</div>${radarSVG(vals, max)}<p class="tiny muted" style="text-align:center;margin:0">Each gate trains one stat. A balanced shape beats one huge spike.</p></div>
   <div class="card"><div class="tstats">${[[h.cleared, "gates cleared"], [Object.values(S.tracks).filter(t => t.status === "failed").length, "gates failed"], [streak(), "day streak"], [LF.totalLifeXP() + otherXP(), "all XP (incl. learning)"]].map(([v, l]) => `<div class="tstat"><b>${v}</b><span>${l}</span></div>`).join("")}</div></div>
-  <div class="card"><div class="row"><div class="grow"><b>❤️ Lives</b><div class="small muted">Each gate has lives by rank; a miss costs one, and one comes back after ${LF.HEAL_DAYS} good days in a row.</div></div><button class="btn ghost sm" id="shl" style="width:auto;margin:0">Details</button></div></div>
+  <div class="card"><div class="row"><div class="grow"><b>❤️ Lives</b><div class="small muted">Each gate has 1 to 3 lives; longer gates get more. A miss costs one, and one comes back after ${LF.HEAL_DAYS} good days in a row.</div></div><button class="btn ghost sm" id="shl" style="width:auto;margin:0">Details</button></div></div>
   <div class="card"><label class="toggle"><span><b>⚡ System mode</b><div class="small muted">A missed day gives you a penalty quest for the next day.</div></span><input type="checkbox" id="sys" ${h.system ? "checked" : ""}></label>
     ${rem ? `<label class="f">Daily reminder (this phone)</label><select id="rem"><option value="">Off</option>${["07:00", "08:00", "12:00", "18:00", "20:00", "21:00", "22:00"].map(x => `<option ${remAt === x ? "selected" : ""}>${x}</option>`).join("")}</select>
       <p class="tiny muted" style="margin:4px 0 0">Only if some of today's quests are still open.</p>` : ""}</div>
@@ -3288,7 +3288,7 @@ function lifeGuide() {
     ${idea(4, "🏔", "Big goal", "Steps by a date: run a 10K.")}`)}
   ${sec("🌀", "Gates and ranks", `<p>Longer gates rank higher: <b>E</b> 7 days, <b>D</b> 14, <b>C</b> 30, <b>B</b> 45, <b>A</b> 60, <b>S</b> 120. Clearing one pays XP and 💎. Fail a gate and you keep the XP you earned; re-enter it right away.</p>`)}
   ${sec("❤️", "Lives", `<ul class="gtips">
-    ${tip(true, "Every gate has <b>lives</b> by rank: <b>E/D 1</b>, <b>C/B 2</b>, <b>A/S 3</b> (no-end tracks 2).")}
+    ${tip(true, "Every gate has <b>lives</b>, and longer gates get more: <b>1</b> for an E or D gate, <b>2</b> for C or B, <b>3</b> for A or S, and <b>2</b> for a gate with no end date.")}
     ${tip(true, "A missed or slipped day costs <b>one life</b>. The run goes on.")}
     ${tip(true, "Lives <b>come back</b>: after <b>7 good days</b> in a row (2 good weeks for weekly targets), one lost life returns.")}
     ${tip(false, "Miss with <b>no lives left</b> and the gate fails. <b>Hard mode</b> has no lives: the first miss ends it.")}</ul>`)}
