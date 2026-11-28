@@ -501,7 +501,8 @@ function askContext(s, phase, ok, correctHTML) {
   const plain = h => String(h || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   let correct = plain(correctHTML);
   if (!correct && phase === "before" && w) correct = s.t === "mc" ? (s.dir === "en_de" ? w.de : w.en) : s.t === "type" ? w.de : "";
-  return { course: (C.course && C.course.id) || "", target_lang: L.name, ui_lang: "en", lesson: R ? R.title : "", step_type: s.t, phase, item,
+  const cid = (C.course && C.course.id) || "", card = w && w.id ? `${cid}:w:${w.id}` : p && p.id ? `${cid}:p:${p.id}` : "";
+  return { course: cid, card, target_lang: L.name, ui_lang: "en", lesson: R ? R.title : "", step_type: s.t, phase, item,
     screen_text: (lb ? lb.innerText : "").replace(/\s+/g, " ").slice(0, 480), correct: correct.slice(0, 140), was_right: phase === "after" ? !!ok : null,
     _options: lb ? [...lb.querySelectorAll(".opt")].map(b => b.textContent.trim()) : [] };
 }

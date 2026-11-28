@@ -77,7 +77,7 @@ Today every 💬 sheet starts empty; only the last question and answer inside on
 | **B. Chat switcher in the sheet header** | "Chat 3 of 3 ▾" in the header. A menu lists the chats on this card (first question, date) and "＋ New chat". | Like a normal chat app. Each chat continues where it stopped. | One more control in a small sheet. Most cards have 0–1 old chats. |
 | **C. Count under the card + list sheet** | Under the 💬 chip: "🕘 2 earlier chats on this card ›". It opens a list of chats; each opens to its answers, with "Ask a follow-up". | Visible before opening anything. Can grow into the planned Ask & Notes screen. | Two sheets. Most work. |
 
-Recommendation: **A** first. It fits "ask about this card" (short doubts, not long chats). C can come later with the Ask & Notes screen.
+**Chosen (11-28): A, history from the server. Built.** Recommendation was: **A** first. It fits "ask about this card" (short doubts, not long chats). C can come later with the Ask & Notes screen.
 
 Where the history comes from (decide before building):
 - **Server** (recommended): `ask/YYYY-MM.jsonl` already logs every question and answer with the user, course and item. Add `GET /api/ask/history?card=…` that returns this learner's chats on one card. Works on every device. Needs a stable card key in the log (today it logs the item text, not the card id), and the log must be kept as long as history should show.

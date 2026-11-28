@@ -292,7 +292,7 @@ def answer(data: str, uid: str, p: dict) -> dict:
         cached = _read(_cache_path(data), {}).get(key)
         if cached and now - cached.get("at", 0) < CACHE_TTL:
             _log(data, {"id": cached["id"], "user": uid, "course": p.get("course"), "item": item.get("text"), "chip": chip, "q": question,
-                        "a": cached["a"], "cached": True})
+                        "a": cached["a"], "cached": True, **_card_of(p, phase)})
             return {"ok": True, "answer": cached["a"], "cached": True, "left_today": left_today(data, uid), "id": cached["id"]}
         if left_today(data, uid) <= 0:
             raise AskError(429, "cap", f"You've used your {CAP} questions for today. They come back tomorrow.", left_today=0)
@@ -355,7 +355,8 @@ def answer(data: str, uid: str, p: dict) -> dict:
                     del cache[k]
             _write(_cache_path(data), cache)
         _log(data, {"id": qid, "user": uid, "course": p.get("course"), "item": item.get("text"), "chip": chip, "q": question, "a": text,
-                    "tokens": (meta.get("usage") or {}).get("total_tokens"), "ms": int((time.time() - t0) * 1000), "cached": False})
+                    "tokens": (meta.get("usage") or {}).get("total_tokens"), "ms": int((time.time() - t0) * 1000), "cached": False,
+                    **_card_of(p, phase)})
     return {"ok": True, "answer": text, "cached": False, "left_today": left, "id": qid}
 
 
@@ -556,3 +557,46 @@ def grade(data: str, uid: str, p: dict) -> dict:
                     "answer": answer, "a": res, "met": met, "of": of, "tokens": (meta.get("usage") or {}).get("total_tokens"),
                     "ms": int((time.time() - t0) * 1000)})
     return {"ok": True, **res, "met": met, "of": of, "pass": passed, "id": qid}
+
+
+# ---------- older chats on the same card (feedback 3946, option A) ----------
+# Each answer is logged with the card it was asked on ("card") and the sheet it was asked in ("sess"). history() reads the
+# last HIST_MONTHS monthly logs and returns this learner's earlier chats on one card, one chat per sheet. Hints (phase
+# "before") are left out, and so are answers someone reported as wrong (🚩).
+HIST_MONTHS, HIST_CHATS, HIST_PER_CHAT = 3, 10, 8
+
+
+def _card_of(p: dict, phase: str) -> dict:
+    card = _clean(p.get("card"), 120)
+    return {"card": card, "sess": _clean(p.get("sess"), 24), "phase": phase} if card else {}
+
+
+def history(data: str, uid: str, card: str) -> dict:
+    card = _clean(card, 120)
+    if not card:
+        return {"ok": True, "chats": []}
+    d = _dir(data)
+    files = sorted(f for f in os.listdir(d) if re.fullmatch(r"\d{4}-\d{2}\.jsonl", f))[-HIST_MONTHS:]
+    rows, wrong = [], set()
+    for f in files:
+        with open(os.path.join(d, f), encoding="utf-8") as fh:
+            for line in fh:
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                if r.get("user") != uid:
+                    continue
+                if r.get("feedback") == "wrong":
+                    wrong.add(r.get("id"))
+                elif r.get("card") == card and r.get("phase") == "after" and r.get("q") and isinstance(r.get("a"), str) and not r.get("mode"):
+                    rows.append(r)
+    chats: dict[str, dict] = {}
+    for r in rows:
+        if r.get("id") in wrong:
+            continue
+        c = chats.setdefault(r.get("sess") or r.get("id") or "", {"t": r.get("t", ""), "items": []})
+        if len(c["items"]) < HIST_PER_CHAT:
+            c["items"].append({"q": r["q"], "a": r["a"]})
+    out = sorted(chats.values(), key=lambda c: c["t"])[-HIST_CHATS:]
+    return {"ok": True, "chats": out}

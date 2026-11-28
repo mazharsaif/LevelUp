@@ -1316,6 +1316,13 @@ body.theme-sl button.chipx.on{background:rgba(47,140,255,.25);color:#eaf4ff;bord
 .ask-log{display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow:auto;padding:2px}
 .ask-q{align-self:flex-end;max-width:85%;background:var(--blue);color:#fff;border-radius:14px 14px 4px 14px;padding:8px 12px;font-size:calc(15px*var(--fs))}
 .ask-a{align-self:flex-start;max-width:92%;background:var(--bg);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:calc(15px*var(--fs));line-height:1.45}
+/* earlier chats on the same card (feedback 3946, option A): folded at the top of the log, dimmed when open */
+.ask-hist{border:1px dashed var(--line);border-radius:12px;background:var(--card);display:flex;flex-direction:column}
+.ask-hist-b{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 12px;border:0;background:none;color:var(--ink);font:inherit;font-size:calc(14px*var(--fs));text-align:left;cursor:pointer;flex-wrap:wrap}
+.ask-hist-b span{margin-left:auto}
+.ask-old{display:flex;flex-direction:column;gap:6px;padding:0 10px 10px}.ask-old[hidden]{display:none}
+.ask-old .ask-q,.ask-old .ask-a{opacity:.75;font-size:calc(14px*var(--fs))}
+.ask-day{align-self:center;font-size:calc(11.5px*var(--fs));letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:6px 0 2px}
 .ask-err{border-color:var(--red);background:var(--red-l)}
 .ask-act{display:flex;gap:6px;margin-top:6px;font-size:calc(13px*var(--fs))}
 .ask-act .link{min-height:36px;padding:4px 10px}

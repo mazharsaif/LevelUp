@@ -1533,7 +1533,7 @@ async function openReader(br, node, partIdx) {
     ct.start({ card: `${key}/${i}`, title: c.s, kind: "reader", course: COURSE },
       { words: ct.wordsIn(view().querySelector(".rcard").textContent), onLong: () => { const b = view().querySelector("#explain"); if (b) b.classList.add("lit"); } });
     if (ex) ex.onclick = () => { const t = document.createElement("div"); t.innerHTML = c.html;
-      openAsk({ course: COURSE, target_lang: br.title, ui_lang: "en", lesson: node ? node.title : br.title, step_type: "reader_card", phase: "after",
+      openAsk({ course: COURSE, card: `${COURSE}:${key}/${i}`, target_lang: br.title, ui_lang: "en", lesson: node ? node.title : br.title, step_type: "reader_card", phase: "after",
         item: { text: c.s, meaning: "", kind: "card" }, card_text: (t.textContent || "").replace(/\s+/g, " ").trim().slice(0, 1200) }, "explain", "Explain this simply."); };
     view().querySelector("#rb").onclick = () => { if (i > A) { i--; S.read[key] = i; save(); draw(); } };
     view().querySelector("#rn").onclick = () => {

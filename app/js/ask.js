@@ -63,6 +63,18 @@ export function mountAfter(f, ctxFn) {
   f.insertBefore(r, f.querySelector("#go"));
 }
 
+// ---- earlier chats on the same card (feedback 3946) ----
+async function earlierChats(card) {
+  try { const r = await fetch("api/ask/history?card=" + encodeURIComponent(card), { cache: "no-store" }); const j = r.ok ? await r.json() : null; return (j && j.chats) || []; }
+  catch { return []; }                                                  // offline: no history, the sheet still works
+}
+function dayLabel(t) {
+  const d = new Date(t); if (isNaN(d)) return "";
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5);
+  const hm = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  return days === 0 ? `Today, ${hm}` : days === 1 ? `Yesterday, ${hm}` : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+}
+
 // ---- the sheet ----
 export function openAsk(ctx, firstChip, firstQuestion) {
   if (!host.sheet) return;
@@ -82,6 +94,19 @@ export function openAsk(ctx, firstChip, firstQuestion) {
     <div class="ask-foot tiny muted"></div></div>`, el => {
     const log = el.querySelector(".ask-log"), inp = el.querySelector("input"), foot = el.querySelector(".ask-foot"), off = el.querySelector(".ask-offline");
     let busy = false, prev = null;
+    const sess = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);   // one id per opened sheet: keeps a chat together in the log
+    // feedback 3946 (option A): earlier chats on this card, folded at the top. Never before answering: old answers can give it away.
+    if (!before && ctx.card) earlierChats(ctx.card).then(chats => {
+      if (!chats.length || !el.isConnected) return;
+      const h = document.createElement("div");
+      h.className = "ask-hist";
+      h.innerHTML = `<button class="ask-hist-b" type="button" aria-expanded="false">🕘 Earlier on this card <span class="tiny muted">${chats.length} chat${chats.length === 1 ? "" : "s"} · tap to show ▾</span></button>
+        <div class="ask-old" hidden>${chats.map(c => `<div class="ask-day">${esc(dayLabel(c.t))}</div>${c.items.map(x => `<div class="ask-q">${esc(x.q)}</div><div class="ask-a"><div>${esc(x.a)}</div></div>`).join("")}`).join("")}</div>`;
+      const b = h.querySelector(".ask-hist-b"), old = h.querySelector(".ask-old");
+      b.onclick = () => { old.hidden = !old.hidden; b.setAttribute("aria-expanded", String(!old.hidden));
+        b.querySelector("span").textContent = `${chats.length} chat${chats.length === 1 ? "" : "s"} · ${old.hidden ? "tap to show ▾" : "tap to hide ▴"}`; };
+      log.prepend(h);
+    });
     const left = () => (quota ? quota.left_today : "?");
     const limited = () => !!(quota && quota.limit !== false);   // server says limit:false = no daily cap
     const drawFoot = () => { foot.textContent = !limited() ? "Free · answers can be wrong" : quota && quota.left_today <= 0 ? "No questions left today. They come back tomorrow." : `${left()} of ${quota ? quota.cap : 10} questions left today · free · answers can be wrong`; };
@@ -97,7 +122,7 @@ export function openAsk(ctx, firstChip, firstQuestion) {
       bubble("ask-q", esc(question));
       const dots = bubble("ask-a ask-dots", `<span></span><span></span><span></span>`);
       lock(true);
-      const body = { ...ctx, question, chip_id: chipId, ...(prev ? { prev_q: prev.q.slice(0, 140), prev_a: prev.a.slice(0, 300) } : {}) };
+      const body = { ...ctx, question, chip_id: chipId, sess, ...(prev ? { prev_q: prev.q.slice(0, 140), prev_a: prev.a.slice(0, 300) } : {}) };
       delete body._options;
       let j = null;
       try {
