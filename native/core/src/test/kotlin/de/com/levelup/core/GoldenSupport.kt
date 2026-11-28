@@ -16,7 +16,8 @@ object Golden {
         return CourseData(info, ContentParser.lang(File(appDir, info.content!!).readText()))
     }
     /** the JS fake clock: 21 Nov 2026 10:00 local */
-    val NOW: Long = LocalDateTime.of(2026, 11, 21, 10, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    // UTC, like gen.mjs (TZ=UTC): the same value on every machine and in CI
+    val NOW: Long = LocalDateTime.of(2026, 11, 21, 10, 0).atZone(ZoneId.of("UTC")).toInstant().toEpochMilli()
     fun store(cd: CourseData, today: String) = Store(cd, DayClock.fixed(today)) { NOW }
 }
 

@@ -17,7 +17,8 @@ const APP = path.join(REPO, "app");
 const OUT = path.join(REPO, "native/core/src/test/resources/golden");
 export const TODAY = "2026-11-21";
 
-// ---------- fixed clock: 21 Nov 2026, 10:00 local ----------
+// ---------- fixed clock: 21 Nov 2026, 10:00 UTC (TZ pinned, so the golden data is the same on every machine and in CI) ----------
+process.env.TZ = "UTC";
 const RealDate = Date;
 const NOW = new RealDate(2026, 10, 21, 10, 0, 0).getTime();
 class FakeDate extends RealDate {
