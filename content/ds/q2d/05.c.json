@@ -1,0 +1,44 @@
+[
+ {
+  "t": "asn",
+  "q": "Two analysts with the same written spec get the same number.",
+  "a": "sometimes",
+  "why": "Only if the spec passes the two-person test. If they can reasonably decide anything differently (window, exclusions), the spec has a hole."
+ },
+ {
+  "t": "step",
+  "q": "Writing a spec for \"Plus trial conversion\".",
+  "lines": [
+   "Numerator: trials that became a paid plan",
+   "Denominator: trials started",
+   "Window: last month",
+   "Exclusions: internal test accounts"
+  ],
+  "a": 2,
+  "why": "\"Last month\" fails the two-person test: calendar month or rolling 30 days? Trials that start late in the month and convert next month? Say e.g. \"trials started in a calendar month, converted within 14 days\"."
+ },
+ {
+  "t": "mc",
+  "q": "Which spec change makes the 6% vs 10% Android/iOS comparison meaningless?",
+  "o": [
+   "Using a rolling 28-day window for both",
+   "Android from payment-screen visits, iOS from app opens",
+   "Excluding bots on both",
+   "Counting refunds as purchases on both"
+  ],
+  "a": 1,
+  "why": "Different denominators: you compare two different metrics that share a name."
+ },
+ {
+  "t": "wr",
+  "q": "Write a full metric spec for \"lesson completion rate\" on Parla (name, numerator, denominator, window, inclusions, exclusions, rationale).",
+  "rubric": [
+   "Numerator and denominator are distinct and countable (e.g. lessons completed / lessons started)",
+   "The window says calendar or rolling",
+   "Names at least one exclusion (test accounts, bots, replays…)",
+   "Gives a rationale for the main choice"
+  ],
+  "a": "Name: weekly lesson completion rate. Numerator: lessons started in the week that were finished within 24 hours. Denominator: lessons started in the week (first attempts only). Window: calendar week, Monday to Sunday, UTC. Inclusions: all courses, free and Plus. Exclusions: internal test accounts, replays of finished lessons. Rationale: first attempts within 24 h show whether the lesson itself holds learners; replays would inflate it.",
+  "why": "Two people given only this spec should compute the same number."
+ }
+]

@@ -1,0 +1,43 @@
+[
+ {
+  "t": "asn",
+  "q": "A sharper question makes the analysis step shorter.",
+  "a": "sometimes",
+  "why": "Usually: a sharp question tells you exactly what to pull. But a sharp question can still need a hard analysis (a randomised test, a deep dive)."
+ },
+ {
+  "t": "step",
+  "q": "Sam's plan for \"Can you look at Plus cancellations?\"",
+  "lines": [
+   "Ask Nadia what decision the answer feeds",
+   "Pull every cancellation field from the last 2 years",
+   "Agree the metric: monthly cancellation rate by plan",
+   "Analyse, then write the recommendation"
+  ],
+  "a": 1,
+  "why": "Line 2 pulls data before the metric is agreed: jumping to analysis. Agree the metric (line 3) first, then pull only what it needs."
+ },
+ {
+  "t": "mc",
+  "q": "Why does the playbook say AI makes the front of the loop MORE important?",
+  "o": [
+   "AI is bad at SQL",
+   "Getting a number is now cheap, so the bottleneck moved to asking the right question and defining the number",
+   "AI can't draw charts",
+   "Stakeholders trust AI less"
+  ],
+  "a": 1,
+  "why": "When answers cost ninety seconds, a bad question wastes the most."
+ },
+ {
+  "t": "wr",
+  "q": "Nadia writes: \"Can you pull some numbers on the Word Bank feature for the review?\" Write the ONE reply you would send her before pulling any data.",
+  "rubric": [
+   "Asks what decision or goal the numbers are for",
+   "Does not start pulling or listing numbers",
+   "Is short and friendly enough to send as a message"
+  ],
+  "a": "Happy to. Before I pull anything: what will the review decide about Word Bank? For example, keep investing, make it easier to find, or drop it? Then I'll pick the numbers that answer that.",
+  "why": "Start at the front of the loop: goal and decision before data."
+ }
+]

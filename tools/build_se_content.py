@@ -244,7 +244,7 @@ def split_parts(cards, chapter_title=""):
 
 
 ANSWERS = re.compile(r"<p><b>Answers\.</b>(.*?)</p>((?:<pre class=\"code\".*?</pre>)*)", re.S)   # + solution code right after it
-QTYPES = {"mc", "tf", "mf", "num", "asn", "step"}
+QTYPES = {"mc", "tf", "mf", "num", "asn", "step", "wr"}
 
 
 def check_quiz(qs, where):
@@ -255,6 +255,8 @@ def check_quiz(qs, where):
        Concept checks (NN.c.json) may also use
          {"t": "asn", "q": "statement", "a": "always"|"sometimes"|"never", "why": "..."}
          {"t": "step", "q": "...", "lines": ["worked line", ...], "a": <index of the first wrong line>, "why": "..."}
+         {"t": "wr", "q": "task", "rubric": ["what a good answer does", ...], "a": "model answer", "why": "..."}
+           (write it: the learner types an answer; the study helper checks it against the rubric, or they self-check)
        and any question may carry "gap": "<node id>" = the earlier skill a wrong answer points back to.
        Refuses broken entries so the app never shows a question without a right answer."""
     for i, q in enumerate(qs, 1):
@@ -269,6 +271,9 @@ def check_quiz(qs, where):
             bad = bad or q["a"] not in ("always", "sometimes", "never")
         if q.get("t") == "step":
             bad = bad or not isinstance(q.get("lines"), list) or not (isinstance(q["a"], int) and 0 <= q["a"] < len(q["lines"]))
+        if q.get("t") == "wr":
+            r = q.get("rubric")
+            bad = bad or not isinstance(q["a"], str) or not isinstance(r, list) or not 2 <= len(r) <= 5 or not all(isinstance(x, str) and x for x in r)
         if q.get("gap") and q["gap"] not in NODE_IDS:
             raise SystemExit(f"{where}: question {i} points to unknown skill {q['gap']}")
         if bad:

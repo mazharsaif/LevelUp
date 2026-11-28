@@ -1,56 +1,68 @@
 [
  {
   "t": "mc",
-  "q": "Which step comes right after Metric in the analytics loop?",
-  "o": [
-   "Insight",
-   "Analysis",
-   "Decision",
-   "Story"
-  ],
-  "a": 1,
-  "why": "Goal → Question → Metric → Analysis → Insight → Decision → Story."
- },
- {
-  "t": "mc",
-  "q": "Where do the best analysts spend most of their time?",
-  "o": [
-   "Analysis",
-   "Goal, question and metric",
-   "Story",
-   "Building dashboards"
-  ],
-  "a": 1,
-  "why": "Get the first three steps right and the analysis almost writes itself."
- },
- {
-  "t": "mc",
-  "q": "Three teams report three different numbers for the same thing. Which step was skipped?",
+  "q": "Nadia asks for \"a dashboard of Plus numbers\". Sam builds it in a day. A month later nobody opens it. Which step of the loop was skipped first?",
   "o": [
    "Goal",
    "Metric",
    "Story",
-   "Decision"
-  ],
-  "a": 1,
-  "why": "Without a defined metric, each team computes its own version."
- },
- {
-  "t": "mc",
-  "q": "A finding dies in a Slack thread. Which step was skipped?",
-  "o": [
-   "Decision",
-   "Question",
-   "Metric",
    "Analysis"
   ],
   "a": 0,
-  "why": "Skip the decision and nobody acts on the finding."
+  "why": "Skip the goal and you build a dashboard nobody uses. The metric and the story came later and could not rescue it."
+ },
+ {
+  "t": "mc",
+  "q": "Three teams report three different Plus conversion rates for the same month. Which step failed?",
+  "o": [
+   "Question",
+   "Metric",
+   "Insight",
+   "Analysis"
+  ],
+  "a": 1,
+  "why": "Without one written definition of the metric, each team computes its own version."
+ },
+ {
+  "t": "mc",
+  "q": "Sam's analysis is correct and clearly charted. Nadia says \"interesting\", and nothing changes. Which step is most likely missing?",
+  "o": [
+   "Insight",
+   "Decision",
+   "Metric",
+   "Goal"
+  ],
+  "a": 1,
+  "why": "The finding is understood (insight) but no one named what to do differently. Skip the decision and the finding dies in a Slack thread."
+ },
+ {
+  "t": "mc",
+  "q": "You have 30 minutes for a request. Which split follows the loop?",
+  "o": [
+   "5 minutes framing, 25 pulling data",
+   "About 20 minutes on goal, question and metric, 10 on the rest",
+   "Pull the data first, then decide what it means",
+   "Split evenly across all seven steps"
+  ],
+  "a": 1,
+  "why": "The best analysts spend most of the time on the first three steps; then the analysis almost writes itself."
+ },
+ {
+  "t": "mc",
+  "q": "The redesign shipped. Six weeks later nobody knows if it helped. Which part of the loop was skipped?",
+  "o": [
+   "The story",
+   "The decision",
+   "Closing the loop: did it work?",
+   "The metric"
+  ],
+  "a": 2,
+  "why": "The return arrow: go back and measure. Skip it and nobody learns what worked."
  },
  {
   "t": "mf",
-  "q": "Jumping straight to pulling data is the fastest way to a useful answer.",
+  "q": "With an AI assistant, starting at the analysis step is fine, because the AI fills in the goal and the metric.",
   "a": false,
-  "why": "Myth. It's the junior move: without goal, question and metric you often answer the wrong thing."
+  "why": "Myth. An AI will happily answer a bad question and compute a metric without asking what counts. The front of the loop is still yours."
  }
 ]

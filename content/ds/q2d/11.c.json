@@ -1,0 +1,37 @@
+[
+ {
+  "t": "asn",
+  "q": "If every segment's rate held steady, the overall rate held steady.",
+  "a": "sometimes",
+  "why": "Only if the mix of segments held steady too. Change the mix and the total moves with no segment moving: a mix shift."
+ },
+ {
+  "t": "asn",
+  "q": "Two things that move together in the data have a causal link.",
+  "a": "sometimes",
+  "why": "Sometimes one causes the other; often a third thing (intent, season) drives both. Test before you claim cause."
+ },
+ {
+  "t": "step",
+  "q": "Explaining a fall in activation from 30% to 24%.",
+  "lines": [
+   "Overall activation fell 6 points in June",
+   "The product must have got worse in June",
+   "TikTok sign-ups grew from 15% to 45% of the total",
+   "Each source held its rate"
+  ],
+  "a": 1,
+  "why": "Line 2 explains a moved average before segmenting it. Lines 3 and 4 show it was a mix shift: the product didn't change."
+ },
+ {
+  "t": "wr",
+  "q": "Retention fell from 40% to 36%. Write the first two things you check, and what result would point to a mix shift.",
+  "rubric": [
+   "Breaks the rate out by segment (channel, platform, country…)",
+   "Checks whether segment SIZES changed",
+   "States: segments held + mix changed → mix shift"
+  ],
+  "a": "1. Retention by sign-up channel and platform, before vs after. 2. Each channel's share of new learners, before vs after. If each channel kept its rate but low-retention channels grew their share, it is a mix shift, not a product problem.",
+  "why": "Before you explain a moved average, break it out by segment."
+ }
+]

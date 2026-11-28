@@ -1,15 +1,15 @@
 [
  {
   "t": "mc",
-  "q": "What makes a set of numbers a metric tree?",
+  "q": "Which set of drivers is a real metric tree for weekly completed lessons?",
   "o": [
-   "They're all on one dashboard",
-   "The children rebuild the parent when multiplied or added",
-   "They share a name",
-   "They move together"
+   "Active learners, app rating, sessions",
+   "Active learners × sessions per learner × lessons completed per session",
+   "Lessons started, lessons completed, streaks",
+   "New learners, weekly active learners, completed lessons"
   ],
   "a": 1,
-  "why": "Otherwise it's a vibe map, not a tree."
+  "why": "Children must rebuild the parent when multiplied or added. The others are related numbers, not a decomposition."
  },
  {
   "t": "num",
@@ -22,25 +22,32 @@
   "t": "num",
   "q": "Members rise from 20,000 to 32,000 and average monthly revenue per member falls from $8.00 to $7.50. By what percent does monthly revenue change?",
   "a": 50,
-  "why": "$160,000 → $240,000 is +50%.",
+  "why": "$160,000 → $240,000 is +50%: members +60%, each paying about 6% less.",
   "unit": "%"
  },
  {
+  "t": "num",
+  "q": "Members grew 6.6×, payments per member stayed flat, average payment fell 9%. Revenue grew how many times (one decimal)?",
+  "a": 6.0,
+  "why": "6.6 × 1.0 × 0.91 ≈ 6.0. The tree rebuilds the 6× headline.",
+  "tol": 0.05
+ },
+ {
   "t": "mc",
-  "q": "Payments grew 6×, almost all from more members, while payments per member stayed flat. What's the warning?",
+  "q": "Revenue grew 6×, all from more members; payments per member flat, average payment down. What does the tree say?",
   "o": [
    "A top-of-funnel problem",
-   "A retention problem hiding in a good headline",
-   "Prices are too low",
-   "Nothing; celebrate"
+   "A retention and price problem hiding inside a good headline",
+   "Prices are too high",
+   "Celebrate: growth is growth"
   ],
   "a": 1,
-  "why": "The drivers that signal loyalty are flat or falling."
+  "why": "The drivers that signal loyalty are flat and falling; growth is all acquisition."
  },
  {
   "t": "mf",
-  "q": "A driver called 'active learners' under a top metric 'active learners' is a fine decomposition.",
+  "q": "A tree with top metric \"active learners\" and one driver \"weekly active learners\" is a valid decomposition.",
   "a": false,
-  "why": "Myth. That's the parent in disguise: you renamed it, not split it."
+  "why": "Myth. That is the parent in disguise. Each driver must be a genuinely different, smaller quantity."
  }
 ]

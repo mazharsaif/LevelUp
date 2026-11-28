@@ -1,0 +1,37 @@
+[
+ {
+  "t": "asn",
+  "q": "A North Star that fails one of the four dealbreakers can still work if it scores well on the other questions.",
+  "a": "never",
+  "why": "Miss any dealbreaker (customer value, leading, movable, not vanity) and it is out."
+ },
+ {
+  "t": "asn",
+  "q": "A vanity metric goes up when customers get more value.",
+  "a": "sometimes",
+  "why": "It may, but it can also rise with no value at all (bots, forced logins). That is the problem: it doesn't tell you which."
+ },
+ {
+  "t": "step",
+  "q": "Choosing Parla's North Star.",
+  "lines": [
+   "Candidates: registered users, monthly revenue, daily logins, weekly completed lessons",
+   "Registered users: easy to inflate → vanity",
+   "Monthly revenue: real value, leads growth → North Star",
+   "Weekly completed lessons: passes all four"
+  ],
+  "a": 2,
+  "why": "Revenue is lagging: it confirms what already happened. It is a result, not a North Star."
+ },
+ {
+  "t": "wr",
+  "q": "A podcast app is choosing a North Star. Propose one and check it against the four dealbreakers in one line each.",
+  "rubric": [
+   "Proposes a count of something valuable happening (not logins, sign-ups or revenue)",
+   "Checks customer value, leading, movable and vanity",
+   "Each check is specific to the proposed metric"
+  ],
+  "a": "Weekly minutes of episodes listened past the first 5 minutes. Value: the listener chose to keep listening. Leading: listening comes before ad and subscription revenue. Movable: recommendations and episode quality change it. Vanity: you can't inflate it without people actually listening.",
+  "why": "Count real value happening; check all four dealbreakers."
+ }
+]

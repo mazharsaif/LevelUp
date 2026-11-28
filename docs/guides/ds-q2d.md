@@ -379,13 +379,15 @@ Each driver can split one level further. Under paying members sit new members pl
 
 ### Why the tree earns its keep
 
-Over a year, Parla's Plus payments grew about 6×. On the face of it, a spectacular year; leadership wants to celebrate. The tree tells a colder story:
+Over a year, Parla's Plus revenue grew about 6×. On the face of it, a spectacular year; leadership wants to celebrate. The tree tells a colder story:
 
-- **Paying members:** up enormously. Nearly all the 6× growth, roughly 99% of it, traces to this one driver. More people signed up.
+- **Paying members:** up about 6.6×. All of the growth traces to this one driver. More people signed up.
 - **Payments per member:** basically flat. Existing members did not stay longer.
 - **Average payment:** down about 9%. More members came in on discounted plans.
 
-Without the tree, "payments grew 6×" is a victory lap. With it, it is a warning: growth comes almost entirely from acquiring new people, while the two drivers that signal loyalty are flat and falling. Parla does not have a top-of-funnel problem. It has a retention and price problem hiding inside a good-looking headline. And the streak reminders, which exist precisely to bring people back, reach only about 3% of members: the obvious lever to pull.
+Check that the tree rebuilds the headline: 6.6 × 1.0 × 0.91 ≈ 6.0. It does, so the story is complete: no driver is missing.
+
+Without the tree, "revenue grew 6×" is a victory lap. With it, it is a warning: growth comes almost entirely from acquiring new people, while the two drivers that signal loyalty are flat and falling. Parla does not have a top-of-funnel problem. It has a retention and price problem hiding inside a good-looking headline. And the streak reminders, which exist precisely to bring people back, reach only about 3% of members: the obvious lever to pull.
 
 ### Three jobs, one mistake
 
@@ -411,7 +413,7 @@ Every improvement is a trade. Make sign-up faster and you might let in more spam
 - **Success metric:** the one number this change is supposed to push in a good direction.
 - **Guardrail metric:** a number that protects something you are not trying to change, and that you would roll the change back to defend.
 
-A real guardrail passes an **independence test**: *if the feature works exactly as intended, the guardrail should not move.* If a metric moves in lockstep with your success metric whenever the feature works, it is not a guardrail. It is a **diagnostic**, a second read on the same thing. A true guardrail watches a different system, one your change could quietly damage as a side effect.
+A real guardrail passes an **independence test**: *if the feature works exactly as intended, the guardrail should not move.* If a metric moves in lockstep with your success metric whenever the feature works, it is not a guardrail. It is a **diagnostic**, a second read on the same thing. The same is true of a metric that moves *against* you automatically whenever the feature works: it describes the win, it does not watch for damage. A true guardrail watches a different system, one your change could quietly damage as a side effect.
 
 ### A worked example at Parla
 
@@ -419,10 +421,11 @@ Parla wants more people to buy Plus, so it adds a cheaper **Plus Lite** plan at 
 
 | Candidate | Verdict | Why |
 |---|---|---|
-| Average revenue per paying member | Guardrail | If the feature works, some people who would have paid $8 now pay $4. A side effect, not the goal. Roll back if it falls more than, say, 8% |
-| Margin per member (revenue left after app-store fees and costs) | Guardrail | You can sell more plans and still make less money. Independent of conversion |
+| $8-plan purchases per week | Guardrail | If Plus Lite works as intended, it brings in people who would never pay $8, and this number stays flat. If it falls, Lite is eating the full plan. Roll back if it falls more than, say, 8% |
+| Plus revenue per payment-screen visit | Guardrail | You can sell more plans and still make less money. Not a second read of conversion: it can fall while conversion rises |
 | 14-day refund rate | Guardrail | Protects the support and finance teams, who are not running this change. A cheap plan can mean more impulse buys and more refunds |
 | Checkout conversion, yearly plan only | Fails | Re-measures the success metric on a slice: a diagnostic, not a guardrail |
+| Average revenue per paying member | Fails | Looks like a cost to watch, but every new $4 member lowers it, so it falls *because* the feature works. As a guardrail it would roll back a success. It describes the plan mix: a diagnostic |
 
 A good guardrail set has two or three metrics, each protecting a different system (revenue quality, unit economics, operations), and at least one owned by a team that is not shipping the change. Left to themselves, teams pick guardrails that protect their own turf and miss the collateral damage next door.
 
@@ -589,10 +592,10 @@ A small worked version, with two sources:
 
 | Source | Rate before | Share before | Rate after | Share after |
 |---|---|---|---|---|
-| Existing sources | 33% | 85% | 33% | 50% |
-| TikTok | 13% | 15% | 15% | 50% |
+| Existing sources | 33% | 85% | 33% | 55% |
+| TikTok | 13% | 15% | 13% | 45% |
 
-Before: 0.85 × 33% + 0.15 × 13% = 28.05% + 1.95% = 30%. After: 0.5 × 33% + 0.5 × 15% = 16.5% + 7.5% = 24%. TikTok even improved a little, existing sources held, and the total still fell 6 points.
+Before: 0.85 × 33% + 0.15 × 13% = 28.05% + 1.95% = 30%. After: 0.55 × 33% + 0.45 × 13% = 18.15% + 5.85% = 24%. Neither group changed at all, and the total still fell 6 points.
 
 ### Simpson's paradox
 

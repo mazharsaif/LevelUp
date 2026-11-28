@@ -1,56 +1,68 @@
 [
  {
   "t": "mc",
-  "q": "Which is NOT one of the four North Star dealbreakers?",
+  "q": "Which candidate fails the \"leading\" dealbreaker but passes \"customer value\"?",
+  "o": [
+   "Daily logins",
+   "Monthly revenue",
+   "Weekly completed lessons",
+   "Total registered users"
+  ],
+  "a": 1,
+  "why": "Revenue reflects real value paid for, but it only confirms what already happened. Logins and registrations fail value."
+ },
+ {
+  "t": "mc",
+  "q": "Which is NOT one of the four dealbreakers?",
   "o": [
    "Customer value",
    "Leading",
-   "Easy to explain",
+   "Easy to explain in one sentence",
    "Free of vanity"
   ],
   "a": 2,
-  "why": "The dealbreakers are customer value, leading, movable and free of vanity."
+  "why": "The four are customer value, leading, movable and free of vanity. Clarity is one of the seven questions, not a dealbreaker."
  },
  {
   "t": "mc",
-  "q": "Why is monthly revenue not a North Star?",
+  "q": "Why does DAU fail as a North Star?",
   "o": [
-   "It's vanity",
-   "It's lagging",
-   "It can't be measured",
+   "It lags revenue",
+   "It counts logins, not value, and is easy to inflate",
+   "It can't be measured reliably",
    "Teams can't move it"
   ],
   "a": 1,
-  "why": "It confirms what already happened."
+  "why": "A confusing app that forces five logins a day raises DAU."
  },
  {
   "t": "mc",
-  "q": "Which is Parla's North Star?",
-  "o": [
-   "Total registered users",
-   "Daily logins",
-   "Weekly completed lessons",
-   "Monthly revenue"
-  ],
-  "a": 2,
-  "why": "A completed lesson is real value, leads revenue, is movable and hard to fake."
- },
- {
-  "t": "mc",
-  "q": "'Sessions per learner per week' is which BDEF input?",
+  "q": "\"Lessons started per session\" is which BDEF input?",
   "o": [
    "Breadth",
    "Depth",
-   "Efficiency",
-   "Frequency"
+   "Frequency",
+   "Efficiency"
   ],
-  "a": 3,
-  "why": "Frequency: how often they come back."
+  "a": 1,
+  "why": "Depth: how much each learner does."
+ },
+ {
+  "t": "mc",
+  "q": "North Star: weekly completed lessons. Which input set multiplies back to it?",
+  "o": [
+   "New learners, ratings, streaks, revenue",
+   "Active learners × sessions per learner × lessons started per session × completion rate",
+   "Sign-ups, DAU, MAU, retention",
+   "Lessons completed, lessons completed per learner"
+  ],
+  "a": 1,
+  "why": "Breadth × frequency × depth × efficiency rebuilds the star, so the inputs are real levers."
  },
  {
   "t": "mf",
-  "q": "Daily active users is a good North Star because it's easy to measure.",
+  "q": "A North Star should be the number leadership already reports, so everyone is aligned.",
   "a": false,
-  "why": "Myth. It counts logins, not value, and is easy to inflate."
+  "why": "Myth. Leadership often reports vanity or lagging numbers. Pick the one that captures real customer value."
  }
 ]

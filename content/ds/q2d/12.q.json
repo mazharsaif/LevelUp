@@ -1,21 +1,39 @@
 [
  {
   "t": "mc",
-  "q": "Which line of the 3-line recommendation is most often skipped?",
+  "q": "Which first line is a finding, not an opinion?",
+  "o": [
+   "Android checkout has issues",
+   "Android checkout converts at 6% versus 10% on iOS, every month this year",
+   "Android users seem unhappy",
+   "Checkout could be better"
+  ],
+  "a": 1,
+  "why": "A finding without a number is an opinion."
+ },
+ {
+  "t": "mc",
+  "q": "Which third line is a real ask?",
+  "o": [
+   "We recommend further investigation",
+   "Rebuild the Android payment step: two engineers, three weeks",
+   "Keep monitoring the gap",
+   "Let me know if you want me to dig further"
+  ],
+  "a": 1,
+  "why": "An ask can be approved in the meeting: action, cost, value."
+ },
+ {
+  "t": "mc",
+  "q": "The line most people skip is…",
   "o": [
    "What we found",
    "What it means",
    "What to do",
-   "None"
+   "The chart"
   ],
   "a": 1,
   "why": "Skipping the 'so what' gets you 'interesting' instead of 'let's do it'."
- },
- {
-  "t": "mf",
-  "q": "\"We recommend further investigation\" is a good third line.",
-  "a": false,
-  "why": "Myth. It isn't an ask anyone can approve."
  },
  {
   "t": "mc",
@@ -31,19 +49,19 @@
  },
  {
   "t": "mc",
-  "q": "What may change between audiences?",
+  "q": "The VP and the data team need different versions. What may change?",
   "o": [
-   "The finding",
-   "The numbers",
-   "Depth, format and opening line",
-   "The conclusion"
+   "The finding, to fit their priorities",
+   "Depth, format and the opening line",
+   "The numbers, rounded for executives",
+   "The recommendation"
   ],
-  "a": 2,
-  "why": "Changing what's true between rooms is spin."
+  "a": 1,
+  "why": "Changing what is true between rooms is spin."
  },
  {
   "t": "tf",
-  "q": "Naming uncertainty ('if we close even half the gap') makes a recommendation weaker.",
+  "q": "\"If we close even half the gap\" makes a recommendation weaker than promising the whole gap.",
   "a": false,
   "why": "It makes it stronger: it shows you know where the risk is."
  }

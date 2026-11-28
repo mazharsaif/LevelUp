@@ -1,0 +1,41 @@
+[
+ {
+  "t": "asn",
+  "q": "A recommendation is stronger when it hides uncertainty.",
+  "a": "never",
+  "why": "Naming the range shows you know where the risk is; \"if we close even half the gap\" is more credible."
+ },
+ {
+  "t": "step",
+  "q": "Sam's 3-line recommendation.",
+  "lines": [
+   "Found: Android converts at 6% vs 10% on iOS, every month this year",
+   "Means: Android has some issues worth looking at",
+   "Do: rebuild the Android payment step, two engineers, three weeks"
+  ],
+  "a": 1,
+  "why": "Line 2 must translate the finding into money, users or risk (e.g. 'about six figures a year in lost sales'). 'Some issues' is not a so-what."
+ },
+ {
+  "t": "wr",
+  "q": "Write a 3-line recommendation (found / means / do) for: lesson 6 of Spanish loses 40% of the 20,000 learners a quarter who reach it, against 10% for other lessons.",
+  "rubric": [
+   "Found: quantified, with the comparison",
+   "Means: translated into learners, money or risk",
+   "Do: a specific action with its cost or size, not 'investigate further'"
+  ],
+  "a": "Found: lesson 6 of Spanish (the past tense) loses 40% of the 20,000 learners a quarter who reach it, four times the usual 10%. Means: it is the biggest leak in our biggest course; cutting it to 25% keeps about 3,000 more learners a quarter. Do: split lesson 6 into two shorter lessons with practice in between: about one week of content work.",
+  "why": "Found, means, do."
+ },
+ {
+  "t": "wr",
+  "q": "Rewrite this for the VP in at most two sentences: \"We analysed 90 days of funnel data by device and month. Android converts at 6% vs 10% on iOS. It's structural. We think the payment step is the cause. A rebuild might help.\"",
+  "rubric": [
+   "Leads with the recommendation or the money, not the method",
+   "Includes the ask and its rough size or cost",
+   "Two sentences or fewer, same facts (no changed numbers)"
+  ],
+  "a": "Android checkout is leaving roughly six figures a year on the table versus iOS. A three-week rebuild of the Android payment step recovers most of it; I recommend we start it this quarter.",
+  "why": "Bottom line first for executives; the finding doesn't change between rooms."
+ }
+]

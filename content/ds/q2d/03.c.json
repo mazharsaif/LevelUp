@@ -1,0 +1,44 @@
+[
+ {
+  "t": "asn",
+  "q": "A question that passes all three checks is worth answering this week.",
+  "a": "sometimes",
+  "why": "Passing the 3-check means it is answerable and tied to a decision. Whether it is worth doing NOW is the impact vs curiosity matrix, plus effort.",
+  "gap": "q2d.pick"
+ },
+ {
+  "t": "asn",
+  "q": "A question shaped \"[metric] + [window or comparison] + so we can decide: [action]\" passes the 3-check.",
+  "a": "always",
+  "why": "It names a number (data-grounded), a window (specific) and an action (decision-tied) by construction. Check that the data exists in time."
+ },
+ {
+  "t": "step",
+  "q": "Scoring \"Which courses have a first-week quit rate over 15%, by sign-up channel?\"",
+  "lines": [
+   "Decision-tied: yes, quit rate is important",
+   "Data-grounded: yes, quit events are logged",
+   "Specific enough: yes, threshold and breakdown are named",
+   "Score: 3 of 3"
+  ],
+  "a": 0,
+  "why": "\"Important\" is not a decision. Nothing says what changes with the answer, so decision-tied fails and the score is 2 of 3."
+ },
+ {
+  "t": "wr",
+  "q": "Upgrade this question with the quick upgrade formula: \"How's the new Japanese course doing?\"",
+  "rubric": [
+   "Replaces the vague word with a named metric",
+   "Adds a time window or a comparison",
+   "Ends with the decision it feeds (\"so we decide…\")"
+  ],
+  "a": "What is the week-2 retention of learners who started the new Japanese course in its first 6 weeks, compared with the old course's first 6 weeks, so we decide whether to promote it in the app store or fix its early lessons first?",
+  "why": "Decision + specific metric + window and comparison."
+ },
+ {
+  "t": "mf",
+  "q": "A question can fail data-grounded only because the data does not exist.",
+  "a": false,
+  "why": "Myth. Timing counts too: data that won't exist until next month is not available data within your decision window."
+ }
+]

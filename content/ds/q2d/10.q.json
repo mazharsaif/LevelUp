@@ -1,49 +1,55 @@
 [
  {
   "t": "mc",
-  "q": "A course shows a 44% conversion rate from 4 purchases out of 9 visits. Which check fails?",
-  "o": [
-   "Volume",
-   "Range",
-   "Sum",
-   "Source"
-  ],
-  "a": 0,
-  "why": "Nine visits is noise, not a rate."
- },
- {
-  "t": "mc",
-  "q": "An average payment of $1.9 million. Which check?",
+  "q": "A course shows a 44% conversion rate: 4 purchases from 9 visits. Which check fails first?",
   "o": [
    "Volume",
    "Range",
    "Trend",
    "Source"
   ],
+  "a": 0,
+  "why": "Nine visits is noise, not a rate. Look at raw counts first."
+ },
+ {
+  "t": "mc",
+  "q": "Average payment comes back as $1.9 million. Which check?",
+  "o": [
+   "Volume",
+   "Range",
+   "Sum",
+   "Trend"
+  ],
   "a": 1,
   "why": "Outside believable bounds: a bug until proven otherwise."
  },
  {
   "t": "mc",
-  "q": "Android + iOS + web learners add up to more than total learners. Likely cause?",
+  "q": "Android + iOS + web learners add up to 104% of total learners. What does it suggest?",
   "o": [
-   "A real surge",
-   "Double counting",
-   "Bots",
-   "Refunds"
+   "A real surge on one platform",
+   "Someone is counted in two segments",
+   "Bots on Android",
+   "A mix shift"
   ],
   "a": 1,
-  "why": "People in two segments are counted twice."
- },
- {
-  "t": "mf",
-  "q": "Surprising results deserve less scrutiny because they're exciting.",
-  "a": false,
-  "why": "Myth. Surprising results deserve more scrutiny, not less."
+  "why": "Parts must add to the whole. Every per-segment number is suspect until it reconciles."
  },
  {
   "t": "mc",
-  "q": "A 'would you recommend us' survey can't explain why people leave the payment screen. Which check?",
+  "q": "Plus sign-ups spike on a random Tuesday with no campaign. Which check, and the likely cause?",
+  "o": [
+   "Volume: small sample",
+   "Trend: probably a tracking glitch",
+   "Source: wrong table",
+   "Range: outlier payment"
+  ],
+  "a": 1,
+  "why": "Patterns should have a story you can tell."
+ },
+ {
+  "t": "mc",
+  "q": "A \"would you recommend Parla?\" survey is used to explain why learners leave the payment screen. Which check fails?",
   "o": [
    "Trend",
    "Sum",
@@ -51,6 +57,12 @@
    "Volume"
   ],
   "a": 2,
-  "why": "It's the wrong instrument for the question."
+  "why": "It is the wrong instrument for the question, however clean the data."
+ },
+ {
+  "t": "mf",
+  "q": "A two-day copy change that tripled revenue should be shipped fast before the effect fades.",
+  "a": false,
+  "why": "Myth. Surprising results deserve more scrutiny, not less: it fails the smell test until proven."
  }
 ]

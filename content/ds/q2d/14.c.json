@@ -1,0 +1,39 @@
+[
+ {
+  "t": "step",
+  "q": "Sam's capstone notes.",
+  "lines": [
+   "Goal: keep more Spanish learners past month one",
+   "Metric: week-4 retention by channel and by stopping lesson",
+   "Retention fell 30% → 26%; paid ads grew from 25% to 45% of learners; each channel held its rate",
+   "So the content got worse and lesson 6 must be rewritten to fix the drop"
+  ],
+  "a": 3,
+  "why": "The drop is all mix shift: no channel changed. Lesson 6 is a separate, older leak; fixing it is worth doing, but not as the cause of this drop.",
+  "gap": "q2d.mix"
+ },
+ {
+  "t": "wr",
+  "q": "Sharpen Nadia's ask into one question that scores 3 of 3: \"People seem to be quitting the Spanish course. Can you look into it before Thursday?\"",
+  "rubric": [
+   "Names a specific metric (e.g. week-4 retention) and a breakdown",
+   "Names a window or comparison",
+   "Ends with the decision for Thursday's meeting"
+  ],
+  "a": "Which channels and which lessons explain the drop in Spanish week-4 retention this quarter versus last, so we decide on Thursday between fixing content and changing the ad targeting?",
+  "why": "The capstone's step 1.",
+  "gap": "q2d.check"
+ },
+ {
+  "t": "wr",
+  "q": "Write the 3-line recommendation for Thursday's meeting: retention fell 30% → 26%, all from more paid-ad learners (15% retention vs 35% organic); lesson 6 separately loses 40% of learners (others 10%).",
+  "rubric": [
+   "Found: says the drop is mix shift, with the numbers",
+   "Means: content didn't get worse; lesson 6 is the biggest leak",
+   "Do: two concrete actions (marketing metric, lesson 6 fix) with size"
+  ],
+  "a": "Found: the drop from 30% to 26% is entirely the new paid-ad learners, who retain at 15% against 35% for organic; neither group got worse. Separately, lesson 6 loses 40% of the learners who reach it, four times the usual rate. Means: a content rewrite won't fix the headline, but lesson 6 is the biggest leak in our biggest course. Do: ask marketing to judge the campaign on week-4 learners, not sign-ups; split lesson 6 into two shorter lessons, about a week of work.",
+  "why": "The capstone's step 4.",
+  "gap": "q2d.rec"
+ }
+]

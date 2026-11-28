@@ -1,50 +1,68 @@
 [
  {
   "t": "mc",
-  "q": "Which rung of the ladder names the fork in the road: should we do A or B?",
+  "q": "Which of these is a hypothesis on the question ladder?",
+  "o": [
+   "Plus cancellations went up 2 points last month",
+   "Cancellations are concentrated among members who joined in the New Year promotion and never used a Plus feature",
+   "We should look into why members cancel",
+   "Cancellation rate, monthly, by plan"
+  ],
+  "a": 1,
+  "why": "A hypothesis names a segment, a mechanism and a direction, and could be wrong. The first is a fact, the third a task, the fourth a metric."
+ },
+ {
+  "t": "mc",
+  "q": "Nadia: \"Can you look at Plus engagement? Leadership wants an update.\" What is the best FIRST clarifying question?",
+  "o": [
+   "Which tables should I use?",
+   "What is leadership deciding, and what would change their mind?",
+   "Do you want a chart or a table?",
+   "How far back should I look?"
+  ],
+  "a": 1,
+  "why": "Climb from the top: goal and decision first. Tables, format and window come at the metric rung."
+ },
+ {
+  "t": "mc",
+  "q": "\"Word Bank users: adoption, 30-day retention versus non-users, and lessons per week\" is which rung?",
   "o": [
    "Goal",
    "Decision",
    "Metric",
    "Hypothesis"
   ],
-  "a": 1,
-  "why": "The decision rung names the choice the answer will inform."
- },
- {
-  "t": "mc",
-  "q": "Which is a hypothesis rather than a fact?",
-  "o": [
-   "Members are cancelling a lot",
-   "Cancellations are concentrated among members who joined in a promotion and never used a Plus feature",
-   "Churn was 6% last month",
-   "Plus has 20,000 members"
-  ],
-  "a": 1,
-  "why": "A hypothesis names a segment, a mechanism and a direction, and could turn out wrong."
- },
- {
-  "t": "mf",
-  "q": "\"Engagement\" is a good metric as long as everyone agrees it matters.",
-  "a": false,
-  "why": "Myth. It's a concept. A metric names the table, the segment and the time window."
- },
- {
-  "t": "mc",
-  "q": "What does skipping the hypothesis rung cost you?",
-  "o": [
-   "You optimise the wrong thing",
-   "You measure vibes",
-   "You miss the surprises",
-   "Your work doesn't matter"
-  ],
   "a": 2,
-  "why": "Without a prediction, every result looks like noise and nothing looks surprising."
+  "why": "Concrete numbers, read together. It does not predict a result, so it is not a hypothesis."
+ },
+ {
+  "t": "mc",
+  "q": "A question climbed goal, metric and hypothesis but skipped the decision rung. What usually happens?",
+  "o": [
+   "The metric is ambiguous",
+   "Work that answers the question but changes nothing",
+   "No surprises are noticed",
+   "The wrong goal is optimised"
+  ],
+  "a": 1,
+  "why": "Skip the decision and your work does not matter: you get dashboards no one opens. The other options are the costs of skipping other rungs."
+ },
+ {
+  "t": "mc",
+  "q": "Why does the track put the hypothesis rung AFTER the metric?",
+  "o": [
+   "A hypothesis before data is bias",
+   "When reacting to someone else's vague ask, first pin down what is even measurable",
+   "The metric always decides the hypothesis",
+   "It doesn't; the order is fixed by convention"
+  ],
+  "a": 1,
+  "why": "Both orders work. Metric-first suits the usual case of reacting to a vague request."
  },
  {
   "t": "tf",
-  "q": "If no answer would change any decision, the analysis is usually not worth doing right now.",
-  "a": true,
-  "why": "That's the strong default of the decision rung (with low-stakes questions parked, not killed)."
+  "q": "If no answer would change any decision, the analysis is never worth doing.",
+  "a": false,
+  "why": "False. It is a strong default, not a ban: low-stakes questions can be parked (be careful quadrant) rather than killed."
  }
 ]

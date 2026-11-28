@@ -1,0 +1,32 @@
+[
+ {
+  "t": "asn",
+  "q": "A clean dataset passes the sanity checks.",
+  "a": "sometimes",
+  "why": "Volume, range and sum can pass while trend still lies: mix shifts and confounds hide in clean data.",
+  "gap": "q2d.mix"
+ },
+ {
+  "t": "step",
+  "q": "Sam reports: \"The Japanese course converts to Plus at 44%, our best ever.\"",
+  "lines": [
+   "Conversion = Plus purchases ÷ payment-screen visits",
+   "Japanese: 4 purchases ÷ 9 visits = 44%",
+   "This beats every other course",
+   "Recommend promoting Japanese in ads"
+  ],
+  "a": 2,
+  "why": "Volume: 9 visits is noise, not a rate. Line 3 compares it as if it were real. Check raw counts before comparing."
+ },
+ {
+  "t": "wr",
+  "q": "A chart shows Plus sign-ups doubled last Tuesday with no campaign. Write the three checks you'd run before telling anyone, one line each.",
+  "rubric": [
+   "Includes a trend or source check (campaign calendar, tracking change, release)",
+   "Includes a volume or sum check (raw counts, do segments add up)",
+   "Each line is a concrete action, not a general worry"
+  ],
+  "a": "1. Trend: check the release and tracking logs for Tuesday (new event, double-firing). 2. Sum: do Android + iOS + web sign-ups add to the total, or is one platform double-counting? 3. Volume/source: do payments match the sign-ups in the billing table?",
+  "why": "If you cannot explain why the number is what it is, do not trust it."
+ }
+]
