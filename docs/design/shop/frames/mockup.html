@@ -1,0 +1,334 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Emblem frames mockup</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4;background:#222;color:#eee;display:flex;justify-content:center;padding:12px;gap:14px;flex-wrap:wrap}
+.note{width:100%;max-width:1220px;color:#bbb;font:13px/1.45 system-ui;padding:4px}
+.note b{color:#fff}
+.note button{margin:2px 4px 2px 0;padding:8px 12px;min-height:44px;border-radius:8px;border:1px solid #555;background:#333;color:#eee;font:inherit}
+.note button.on{border-color:#8fd0ff;background:#1d3550}
+.col{display:flex;flex-direction:column;gap:8px}
+.lbl{width:390px;color:#ddd;font:600 14px/1.3 system-ui;padding:0 4px}
+
+/* ---------- phone + theme tokens ---------- */
+.phone{
+ --bg:#04060c;--card:rgba(10,20,40,.9);--ink:#dbeaff;--muted:#8aa3c4;--line:rgba(80,160,255,.3);--acc:#2f8cff;--acc-b:#7cc4ff;--on-acc:#04101f;--amber:#ffcc4d;
+ --fill:#0a1428;
+ --rE:#8a9bb5;--rD:#57e3a0;--rC:#5aa9ff;--rB:#b48cff;--rA:#ff6b8a;--rS:#ffcc4d;
+ --bronze:#d98d4f;--silver:#d3e0ef;--gold:#ffcc4d;--ember:#ff6a3d;--ember2:#ffd25a;--ice:#8fe6ff;--ice2:#e9fdff;--ice3:#5f9dff;
+ position:relative;width:390px;height:800px;overflow:hidden auto;border-radius:26px;border:6px solid #000;color:var(--ink);font-size:16px;
+ background:radial-gradient(500px 300px at 50% -10%,rgba(47,110,255,.22),transparent 60%),linear-gradient(rgba(80,160,255,.05) 1px,transparent 1px) 0 0/100% 28px,linear-gradient(90deg,rgba(80,160,255,.05) 1px,transparent 1px) 0 0/28px 100%,#04060c;
+ font-family:"Rajdhani","Barlow Semi Condensed",system-ui,sans-serif;scrollbar-width:none}
+/* Calm (round 2): real body.theme-calm tokens + frame pigments (--c-*) */
+.phone.calm{--bg:#f6f3ee;--card:#fffdf9;--ink:#22303c;--muted:#6b7682;--line:#e4ddd2;--acc:#2f6f73;--acc-b:#2f6f73;--acc-l:#dcecea;--on-acc:#fff;--amber:#c98f2e;--fill:#fffdf9;
+ --rE:#7d8792;--rD:#3f7d4e;--rC:#3d5a98;--rB:#7a5a9c;--rA:#c8704f;--rS:#c98f2e;
+ --c-bronze:#7a5230;--c-slate:#56606b;--c-ochre:#a8781f;--c-oxblood:#8a3b36;--c-terra:#c0613f;--c-ink:#2f4a7a;--c-foil:#f1dca4;
+ --bronze:var(--c-bronze);--silver:var(--c-slate);--gold:var(--c-ochre);--ember:var(--c-oxblood);--ice:var(--c-ink);
+ --serif:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+ background:var(--bg);font-family:system-ui,sans-serif}
+.phone.calm.dark{--bg:#1b2026;--card:#232a31;--ink:#e8e3da;--muted:#9aa3ad;--line:#353e48;--acc:#5fb3ac;--acc-b:#5fb3ac;--acc-l:#22393a;--on-acc:#10221f;--amber:#e2b35e;--fill:#232a31;
+ --rE:#9aa3ad;--rD:#7fc28e;--rC:#8aa6e0;--rB:#b79ad8;--rA:#e0906f;--rS:#e2b35e;
+ --c-bronze:#c8935f;--c-slate:#aab4bf;--c-ochre:#dcae58;--c-oxblood:#d98a80;--c-terra:#e8a27f;--c-ink:#93acdf;--c-foil:#fff1c9}
+.pad{padding:12px 16px 90px}
+.topbar{display:flex;align-items:center;gap:10px;padding:14px 16px 4px}
+.topbar h1{font-size:22px;margin:0;flex:1}
+.gem{font-weight:800;border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--card)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;position:relative}
+.phone:not(.calm) .card{box-shadow:0 0 14px rgba(47,140,255,.2),inset 0 0 16px rgba(47,140,255,.08)}
+.sysh{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--acc-b);font-weight:800;margin:0 0 8px}
+.muted{color:var(--muted)}.small{font-size:13.5px}.tiny{font-size:12px}
+.row{display:flex;align-items:center;gap:12px}.grow{flex:1;min-width:0}
+.tabs2{display:flex;gap:6px;overflow-x:auto;padding:4px 16px 8px;scrollbar-width:none}
+.tabs2 span{flex:none;padding:8px 14px;border-radius:20px;border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.tabs2 span.on{border-color:var(--acc);color:var(--ink);font-weight:700;background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.bnav{position:sticky;bottom:0;z-index:5;height:64px;display:flex;border-top:1px solid var(--line);background:var(--bg);margin-top:-64px}
+.bnav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--muted);font-weight:600}
+.bnav a.on{color:var(--acc-b)}.bnav span{font-size:20px}
+.hbar{height:8px;border-radius:5px;background:var(--line);overflow:hidden}.hbar i{display:block;height:100%;background:var(--acc)}
+
+/* ---------- rank emblem (copied from app/styles.css) ---------- */
+.emblem{position:relative;flex:none;display:grid;place-items:center;--u:1}
+.emblem .rank{position:relative;z-index:1;display:grid;place-items:center;width:46px;height:46px;font-weight:900;font-size:24px;border:2px solid;border-radius:4px;
+ font-family:"Rajdhani",system-ui,sans-serif;text-shadow:0 0 10px currentColor;
+ box-shadow:0 0 12px currentColor,inset 0 0 10px currentColor,0 0 calc(var(--a,0)*26px) calc(var(--a,0)*5px) rgba(160,102,255,calc(var(--a,0)*.9))}
+.emblem .halo{position:absolute;inset:-60%;border-radius:50%;z-index:0;filter:blur(8px);pointer-events:none;
+ background:radial-gradient(circle,rgba(160,102,255,.95) 0%,rgba(120,70,230,.45) 38%,transparent 68%);
+ opacity:calc(var(--a,0)*.95);transform:scale(calc(.55 + var(--a,0)*.6));animation:auraPulse 3s ease-in-out infinite}
+@keyframes auraPulse{50%{filter:blur(8px) brightness(1.35)}}
+.emblem.big{width:120px;height:120px;--u:2;margin:6px auto 2px}
+.emblem.big .rank{width:96px;height:96px;font-size:58px;border-width:3px}
+.emblem.big .halo{inset:-35%}
+.emblem.md{width:54px;height:54px}
+.emblem.md .rank{width:46px;height:46px;font-size:26px}
+.rank.E{color:var(--rE)}.rank.D{color:var(--rD)}.rank.C{color:var(--rC)}.rank.B{color:var(--rB)}.rank.A{color:var(--rA)}.rank.S{color:var(--rS)}
+.calm .emblem .rank{box-shadow:none;text-shadow:none;border-radius:12px;width:44px;height:44px;font-size:22px;font-family:inherit}
+.calm .emblem.big .rank{width:96px;height:96px;font-size:54px}
+.calm .emblem.md .rank{width:46px;height:46px;font-size:24px}
+
+/* ---------- NEW: frames. One class on .emblem: f-bronze, f-silver, f-gold, f-ember, f-crystal ---------- */
+.f-bronze{--fc:var(--bronze)}.f-silver{--fc:var(--silver)}.f-gold{--fc:var(--gold)}.f-ember{--fc:var(--ember)}.f-crystal{--fc:var(--ice)}
+.emblem[class*=" f-"] .rank::before,.emblem[class*=" f-"] .rank::after{content:"";position:absolute;pointer-events:none}
+
+/* ===== HUNTER frames (unchanged from round 1; scoped to Hunter) ===== */
+.phone:not(.calm) .emblem[class*=" f-"] .rank{border-color:var(--fc);
+ box-shadow:0 0 10px var(--fc),inset 0 0 8px color-mix(in srgb,var(--fc) 60%,transparent),0 0 calc(var(--a,0)*26px) calc(var(--a,0)*5px) rgba(160,102,255,calc(var(--a,0)*.9))}
+/* Bronze Rivets */
+.phone:not(.calm) .f-bronze .rank{border-width:calc(var(--u)*1px + 1.5px)}
+.phone:not(.calm) .f-bronze .rank::before{--d:calc(var(--u)*3px + 4px);inset:calc(var(--d)/-2 - 1px);
+ background:radial-gradient(circle,var(--fc) 58%,transparent 62%) 0 0/var(--d) var(--d) no-repeat,radial-gradient(circle,var(--fc) 58%,transparent 62%) 100% 0/var(--d) var(--d) no-repeat,
+ radial-gradient(circle,var(--fc) 58%,transparent 62%) 0 100%/var(--d) var(--d) no-repeat,radial-gradient(circle,var(--fc) 58%,transparent 62%) 100% 100%/var(--d) var(--d) no-repeat}
+/* Silver Double */
+.phone:not(.calm) .f-silver .rank{outline:calc(var(--u)*.5px + 1px) solid var(--fc);outline-offset:calc(var(--u)*2px + 1px)}
+/* Gold Crest */
+.phone:not(.calm) .f-gold .rank{border-width:calc(var(--u)*1px + 2px)}
+.phone:not(.calm) .f-gold .rank::before,.phone:not(.calm) .f-gold .rank::after{--d:calc(var(--u)*4px + 6px);width:var(--d);height:var(--d);left:50%;background:var(--fc);
+ border:calc(var(--u)*1px + 1px) solid var(--fill);transform:translate(-50%,-50%) rotate(45deg)}
+.phone:not(.calm) .f-gold .rank::before{top:calc(var(--u)*-1.5px - 1px)}
+.phone:not(.calm) .f-gold .rank::after{top:calc(100% + var(--u)*1.5px + 1px)}
+/* Ember */
+.phone:not(.calm) .f-ember .rank{border-top-color:var(--ember2)}
+.phone:not(.calm) .f-ember .rank::before{--d:calc(var(--u)*4px + 6px);width:var(--d);height:var(--d);left:50%;top:calc(var(--d)*-1.05);margin-left:calc(var(--d)/-2);
+ border-radius:0 50% 50% 50%;background:linear-gradient(135deg,var(--ember2),var(--fc));transform:rotate(45deg);transform-origin:50% 70%;
+ box-shadow:calc(var(--d)*-.5) calc(var(--d)*.95) 0 calc(var(--d)*-.18) var(--fc),calc(var(--d)*.95) calc(var(--d)*-.5) 0 calc(var(--d)*-.18) var(--fc);
+ animation:flick 1.8s ease-in-out infinite alternate}
+@keyframes flick{to{transform:rotate(45deg) scale(1.12)}}
+/* Crystal Facet */
+.phone:not(.calm) .emblem.f-crystal .rank{border-color:transparent;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 4px var(--fc)) drop-shadow(0 0 calc(var(--a,0)*12px) rgba(160,102,255,calc(var(--a,0)*.9)))}
+.phone:not(.calm) .f-crystal .rank::before,.phone:not(.calm) .f-crystal .rank::after{z-index:-1;clip-path:polygon(24% 0,76% 0,100% 24%,100% 76%,76% 100%,24% 100%,0 76%,0 24%)}
+.phone:not(.calm) .f-crystal .rank::before{inset:calc(-2px - var(--u)*1px);background:linear-gradient(135deg,var(--ice2) 0%,var(--fc) 30%,var(--ice3) 50%,var(--fc) 70%,var(--ice2) 100%) 0 0/300% 300%;animation:sheen 7s linear infinite}
+.phone:not(.calm) .f-crystal .rank::after{inset:calc(var(--u)*1.5px + 1px);background:linear-gradient(135deg,color-mix(in srgb,var(--fc) 22%,var(--fill)),var(--fill) 45%)}
+@keyframes sheen{to{background-position:100% 100%}}
+
+/* ===== CALM frames (round 2): paper, ink and craft. No halo, no glow, flat pigments, hairline rules. =====
+   --u is 1 at sm/md and 2 at big. --fc is the main pigment, --fc2 the second ink. */
+.calm .emblem .halo{display:none}                       /* no purple haze on paper */
+.calm .emblem[class*=" f-"] .rank{border-color:var(--fc);background:var(--card)}
+.calm .f-bronze{--fc:var(--c-bronze)}.calm .f-silver{--fc:var(--c-slate)}.calm .f-gold{--fc:var(--c-ochre)}
+.calm .f-ember{--fc:var(--c-oxblood);--fc2:var(--c-terra)}.calm .f-crystal{--fc:var(--c-ink);--fc2:var(--c-ochre)}
+
+/* Bronze Rivets → cloth-bound book: square corners, four leather corner pieces, a rivet on each */
+.calm .f-bronze .rank{border-radius:4px;border-width:calc(var(--u)*.5px + 1.5px)}
+.calm .f-bronze .rank::before{--d:calc(var(--u)*6px + 6px);inset:0;
+ background:linear-gradient(135deg,var(--fc) 50%,transparent 50%) 0 0/var(--d) var(--d) no-repeat,
+ linear-gradient(225deg,var(--fc) 50%,transparent 50%) 100% 0/var(--d) var(--d) no-repeat,
+ linear-gradient(45deg,var(--fc) 50%,transparent 50%) 0 100%/var(--d) var(--d) no-repeat,
+ linear-gradient(315deg,var(--fc) 50%,transparent 50%) 100% 100%/var(--d) var(--d) no-repeat}
+.calm .f-bronze .rank::after{--r:calc(var(--u)*1px + 1.5px);--o:calc(var(--u)*2px + 2px);inset:0;
+ background:radial-gradient(circle var(--r) at var(--o) var(--o),var(--card) 92%,transparent),
+ radial-gradient(circle var(--r) at calc(100% - var(--o)) var(--o),var(--card) 92%,transparent),
+ radial-gradient(circle var(--r) at var(--o) calc(100% - var(--o)),var(--card) 92%,transparent),
+ radial-gradient(circle var(--r) at calc(100% - var(--o)) calc(100% - var(--o)),var(--card) 92%,transparent)}
+
+/* Silver Double → letterpress double rule in slate ink */
+.calm .f-silver .rank{border-width:calc(var(--u)*.5px + 1.5px);outline:calc(var(--u)*.25px + 1px) solid var(--fc);outline-offset:calc(var(--u)*1.5px + 1.5px)}
+
+/* Gold Crest → foil stamp: thick ochre rule + inner hairline, foil lozenge at top and bottom */
+.calm .f-gold .rank{border-width:calc(var(--u)*1px + 2px);border-radius:8px;
+ box-shadow:inset 0 0 0 calc(var(--u)*1px + 1px) var(--card),inset 0 0 0 calc(var(--u)*1.5px + 2px) var(--fc)}
+.calm .f-gold .rank::before,.calm .f-gold .rank::after{--d:calc(var(--u)*4px + 6px);width:var(--d);height:var(--d);left:50%;background:var(--fc);
+ border:calc(var(--u)*1px + 1px) solid var(--card);transform:translate(-50%,-50%) rotate(45deg)}
+.calm .f-gold .rank::before{top:calc(var(--u)*-1.5px - 1px)}
+.calm .f-gold .rank::after{top:calc(100% + var(--u)*1.5px + 1px)}
+
+/* Ember → oxblood binding with a terracotta running stitch, three printed flame tips on top */
+.calm .f-ember .rank{border-width:calc(var(--u)*.5px + 1.5px)}
+.calm .f-ember .rank::after{inset:calc(var(--u)*1.5px + 1.5px);border:calc(var(--u)*.25px + 1px) dashed var(--fc2);border-radius:calc(12px - var(--u)*3px)}
+.calm .emblem.big.f-ember .rank::after{border-radius:20px}
+.calm .f-ember .rank::before{--d:calc(var(--u)*3px + 6px);width:var(--d);height:var(--d);left:50%;top:calc(var(--d)*-1.0);margin-left:calc(var(--d)/-2);
+ border-radius:0 50% 50% 50%;background:var(--fc2);transform:rotate(45deg);transform-origin:50% 70%;
+ box-shadow:calc(var(--d)*-.5) calc(var(--d)*.95) 0 calc(var(--d)*-.2) var(--fc),calc(var(--d)*.95) calc(var(--d)*-.5) 0 calc(var(--d)*-.2) var(--fc)}
+
+/* Crystal Facet → engraved octagon: ink-blue band, paper gap, ochre foil hairline (two-ink print).
+   Legendary: a slow (6 s) light passes along the foil hairline only. */
+.calm .emblem.f-crystal .rank{border-color:transparent;border-radius:0;background:transparent}
+.calm .f-crystal .rank::before,.calm .f-crystal .rank::after{z-index:-1}
+.calm .f-crystal .rank::before{inset:calc(-2px - var(--u)*1px);background:var(--fc);--t:calc(var(--u)*1.5px + 2px);
+ clip-path:polygon(evenodd,24% 0,76% 0,100% 24%,100% 76%,76% 100%,24% 100%,0 76%,0 24%,24% 0,
+ calc(24% + var(--t)*.414) var(--t),calc(76% - var(--t)*.414) var(--t),calc(100% - var(--t)) calc(24% + var(--t)*.414),calc(100% - var(--t)) calc(76% - var(--t)*.414),
+ calc(76% - var(--t)*.414) calc(100% - var(--t)),calc(24% + var(--t)*.414) calc(100% - var(--t)),var(--t) calc(76% - var(--t)*.414),var(--t) calc(24% + var(--t)*.414),calc(24% + var(--t)*.414) var(--t))}
+.calm .f-crystal .rank::after{inset:calc(var(--u)*1.5px + 2px);--t:calc(var(--u)*.5px + 1px);
+ background:linear-gradient(110deg,var(--fc2) 40%,var(--c-foil) 50%,var(--fc2) 60%) 0 0/300% 100%;
+ clip-path:polygon(evenodd,24% 0,76% 0,100% 24%,100% 76%,76% 100%,24% 100%,0 76%,0 24%,24% 0,
+ calc(24% + var(--t)*.414) var(--t),calc(76% - var(--t)*.414) var(--t),calc(100% - var(--t)) calc(24% + var(--t)*.414),calc(100% - var(--t)) calc(76% - var(--t)*.414),
+ calc(76% - var(--t)*.414) calc(100% - var(--t)),calc(24% + var(--t)*.414) calc(100% - var(--t)),var(--t) calc(76% - var(--t)*.414),var(--t) calc(24% + var(--t)*.414),calc(24% + var(--t)*.414) var(--t));
+ animation:foil 6s ease-in-out infinite}
+@keyframes foil{0%{background-position:100% 0}60%,100%{background-position:0 0}}
+
+/* reduced motion: everything still, shapes unchanged (mockup also has a toggle: body.rm).
+   The app's auraPulse halo ignores reduced motion today; this line also fixes that. */
+@media (prefers-reduced-motion:reduce){.emblem .halo,.emblem .rank::before,.emblem .rank::after{animation:none !important}}
+body.rm .emblem .halo,body.rm .emblem .rank::before,body.rm .emblem .rank::after{animation:none !important}
+
+/* ---------- shop list ---------- */
+.try{text-align:center;padding:18px 14px 12px}
+.try .nm{font-weight:800;font-size:19px;margin-top:10px}
+.try .ds{font-size:13.5px;color:var(--muted);min-height:38px}
+.items{display:flex;flex-direction:column;gap:8px}
+.it{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.it.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.it .nm{font-weight:800}
+.rar{display:inline-block;font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:800;padding:1px 6px;border-radius:6px;border:1px solid currentColor;margin-left:6px;vertical-align:1px}
+.rar.c{color:var(--muted)}.rar.r{color:var(--rC)}.rar.e{color:var(--rB)}.rar.l{color:var(--amber)}
+.st{flex:none;font-size:13px;font-weight:700;text-align:right;min-width:78px}
+.st.eq{color:var(--acc-b)}.st.lk{color:var(--muted)}
+.it.locked .emblem{filter:grayscale(1);opacity:.45}
+.act{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;min-height:48px;border:0;border-radius:12px;background:var(--acc);color:var(--on-acc);font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:default}
+
+/* ---------- party avatar + frame badge (option A) ---------- */
+.av{position:relative;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:17px;flex:none;outline:2px solid #7d8590;outline-offset:2px}
+.phone:not(.calm) .av{border-radius:4px}
+.av.fr-B{outline-color:#8b5cf6;outline-width:3px}.av.fr-C{outline-color:#3b82f6}.av.fr-S{outline:3px solid #f5b700}
+.fb{position:absolute;right:-7px;bottom:-7px;width:15px;height:15px;background:var(--fill);border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 1.5px var(--fill)}
+.fb::before{content:"";display:block}
+.fb.bronze::before{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle,var(--bronze) 32%,transparent 36%),transparent;border:2px solid var(--bronze)}
+.fb.silver::before{width:11px;height:11px;border-radius:50%;border:3px double var(--silver)}
+.fb.gold::before{width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+.fb.ember::before{width:7px;height:7px;background:var(--ember);border-radius:0 50% 50% 50%;transform:translateY(1px) rotate(45deg)}
+.fb.crystal::before{width:11px;height:11px;background:var(--ice);clip-path:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%)}
+.pgm{display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}.pgm:last-child{border:0}
+
+/* ---------- Calm UI (round 2): serif names, flat rows, rarity as quiet small caps text ---------- */
+.calm .topbar h1,.calm .try .nm,.calm .it .nm,.calm .grid .fn,.calm .lbl2{font-family:var(--serif);font-weight:700;letter-spacing:0}
+.calm .sysh{font-family:var(--serif);text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink);font-weight:700}
+.calm .try{padding:22px 16px 16px}
+.calm .try .nm{font-size:21px;margin-top:14px}
+.calm .it{min-height:84px;padding:14px;gap:14px;align-items:center}
+.calm .it.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--card)}
+.calm .it .nm{font-size:16.5px}
+.calm .rar{border:0;padding:0;margin-left:8px;font-size:11.5px;letter-spacing:.8px;font-weight:700;color:var(--muted)}
+.calm .rar.l{color:var(--muted)}
+.calm .it .rar{display:block;margin:2px 0 4px}
+.calm .it br.hb{display:none}
+.calm .it .tiny{display:block;line-height:1.4}
+.calm .act .btn[disabled].eqd{opacity:1;background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+.calm .st{font-size:13.5px;min-width:72px;color:var(--ink)}
+.calm .st.eq{color:var(--acc)}
+.calm .it.locked .emblem{filter:grayscale(1);opacity:.6}
+.calm .tabs2 span.on{background:var(--acc-l);border-color:var(--acc);color:var(--ink)}
+.calm .gem{font-weight:700}
+.calm .av{outline-width:2px}
+.calm .av.fr-B{outline-color:var(--rB)}.calm .av.fr-C{outline-color:var(--rC)}.calm .av.fr-S{outline:2px solid var(--rS)}
+.calm .fb{box-shadow:0 0 0 1.5px var(--card);background:var(--card)}
+.calm .fb.bronze::before{width:9px;height:9px;border-radius:1px;border:0;background:linear-gradient(135deg,var(--c-bronze) 50%,transparent 50%);box-shadow:inset 0 0 0 1.5px var(--c-bronze)}
+.calm .fb.silver::before{border-color:var(--c-slate)}
+.calm .fb.gold::before{background:var(--c-ochre)}
+.calm .fb.ember::before{background:var(--c-oxblood)}
+.calm .fb.crystal::before{background:var(--c-ink)}
+
+/* ---------- size sheet ---------- */
+.grid{display:grid;grid-template-columns:72px 1fr 62px 62px;align-items:center;gap:10px 6px}
+.grid .h{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:center}
+.grid .fn{font-size:13px;font-weight:700}
+.grid>div{display:flex;justify-content:center}.grid>.fn{justify-content:flex-start}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+</style></head><body>
+<div class="note"><b>Emblem frames: 💎 shop mockup (11-28)</b><br>
+A frame is drawn around the rank letter. The letter keeps its rank colour. In Hunter the purple aura halo stays behind the frame. In Calm there is no halo: the frame is ink, foil, cloth and thread on paper. Each frame has its own <b>shape</b> (rivets, double ring, crests, flame tips, octagon), so you can tell them apart without colour.<br>
+Demo state: 820 💎, best rank <b>B</b>, you own Bronze, Bronze is equipped. Tap a frame row in phone 1 to try it on. Buy or equip it. Phones 2 and 3 follow what you equip.<br>
+<button data-t="hunter" class="on">⚔️ Hunter</button><button data-t="calm">🌿 Calm</button><button data-t="calmdark">🌿 Calm dark</button>
+<button id="rmb">Reduce motion: off</button></div>
+
+<div class="col"><div class="lbl">1 · Shop › Frames (try on, buy, equip)</div>
+<div class="phone" id="p1">
+ <div class="topbar"><h1>💎 Shop</h1><span class="gem" id="gems">💎 820</span></div>
+ <div class="tabs2"><span>✨ Auras</span><span class="on">🔰 Frames</span><span>🎭 Avatar</span><span>🎉 Effects</span></div>
+ <div class="pad">
+  <div class="card try"><div id="tryE"></div><div class="nm" id="tryN"></div><div class="ds" id="tryD"></div>
+   <div class="act" id="tryA"></div></div>
+  <div class="items" id="items"></div>
+  <p class="tiny muted" style="margin-top:12px">Frames are cosmetic. They do not change XP, lives or gates. A frame you buy shows in every course. Rank rules use your best rank in any course.</p>
+ </div>
+ <div class="bnav"><a><span>🏠</span>Today</a><a><span>🗺️</span>Gates</a><a class="on"><span>💎</span>Shop</a><a><span>👥</span>Party</a></div>
+</div></div>
+
+<div class="col"><div class="lbl">2 · Where the frame shows (equipped frame)</div>
+<div class="phone" id="p2"><div class="pad" style="padding-top:16px">
+ <div class="tiny muted" style="margin:0 0 6px">Hunter's Path › Today (sm, 46 px)</div>
+ <div class="card"><div class="row"><div id="w-sm"></div><div class="grow"><div style="font-weight:700">Level <b>48</b> · B-Rank Hunter</div>
+  <div class="hbar" style="margin-top:5px"><i style="width:62%"></i></div><div class="tiny muted" style="margin-top:3px">310 / 500 XP to level 49</div></div></div></div>
+ <div class="tiny muted" style="margin:0 0 6px">Hunter › License page (big, 120 px)</div>
+ <div class="card" style="text-align:center"><div id="w-big"></div><div style="font-weight:900;font-size:21px;margin-top:6px">B-Rank Hunter · Level 48</div>
+  <div class="tiny muted" id="w-cap"></div></div>
+ <div class="tiny muted" style="margin:0 0 6px">Ranks ladder (md, 54 px): only your current rank wears the frame</div>
+ <div class="card" id="w-lad"></div>
+ <div class="tiny muted" style="margin:0 0 6px">Party › gate members (avatar 34 px + frame badge)</div>
+ <div class="card"><div class="pgm"><span class="av fr-B" style="background:#7048e8" id="w-me">🔮</span><span class="grow"><b>You</b><div class="tiny muted" id="w-mt"></div></span><span class="tiny">✓ done</span></div>
+  <div class="pgm"><span class="av fr-S" style="background:#e8590c">🐉<i class="fb crystal" title="Crystal Facet frame"></i></span><span class="grow"><b>Taha</b><div class="tiny muted">S-Rank · Crystal Facet</div></span><span class="tiny">✓ done</span></div>
+  <div class="pgm"><span class="av fr-C" style="background:#2f9e6b">🌿</span><span class="grow"><b>Batul</b><div class="tiny muted">C-Rank · no frame</div></span><span class="tiny muted">pending</span></div></div>
+</div></div></div>
+
+<div class="col"><div class="lbl">3 · Size sheet: every frame at every size</div>
+<div class="phone" id="p3"><div class="pad" style="padding-top:16px">
+ <div class="card"><div class="sysh">Frames × sizes</div><div class="grid" id="grid"></div></div>
+ <div class="card small"><div class="sysh">Shape cues (not colour)</div>
+  <div>Default: plain square</div><div>Bronze: 4 corner rivets</div><div>Silver: double ring</div><div>Gold: diamond crest top and bottom</div><div>Ember: 3 flame tips on top</div><div>Crystal: octagon cut</div>
+  <p class="tiny muted" style="margin:8px 0 0">Motion: Hunter: Ember flickers and Crystal has a sheen. Calm: only the thin foil line of Crystal moves (a slow 6 s pass). Nothing moves with reduced motion. With motion off every frame looks the same, only still.</p></div>
+</div></div></div>
+
+<script>
+const ORDER="EDCBAS";
+const F=[
+ {id:"default",name:"Standard",price:0,rar:"",need:"",ds:"The plain frame. Free for everyone."},
+ {id:"bronze",name:"Bronze Rivets",price:120,rar:"c",need:"",ds:"A warm bronze frame with four rivets on the corners."},
+ {id:"silver",name:"Silver Double",price:300,rar:"r",need:"",ds:"A cool silver frame with a second thin ring outside."},
+ {id:"gold",name:"Gold Crest",price:700,rar:"e",need:"C",ds:"A thick gold frame with a diamond crest on top and bottom."},
+ {id:"ember",name:"Ember",price:1000,rar:"e",need:"B",ds:"Orange frame with three flame tips that flicker softly."},
+ {id:"crystal",name:"Crystal Facet",price:1500,rar:"l",need:"A",ds:"An octagon of ice-blue crystal with a slow sheen."}];
+const CALM={default:"A plain ink rule in your rank colour.",bronze:"Cloth-bound corners in umber leather, with a rivet in each.",
+ silver:"A letterpress double rule in slate ink.",gold:"An ochre foil rule with a fine inner line and a stamped lozenge top and bottom.",
+ ember:"An oxblood binding with a terracotta running stitch and three printed flame tips.",
+ crystal:"An engraved octagon in ink blue with an ochre foil line. The foil catches the light, slowly."};
+const isCalm=()=>document.getElementById("p1").classList.contains("calm");
+const dsOf=x=>isCalm()?CALM[x.id]:x.ds;
+const RN={c:"Common",r:"Rare",e:"Epic",l:"Legendary"};
+const S={gems:820,best:"B",owned:["default","bronze"],equip:"bronze",sel:"bronze",ask:false};
+const emb=(r,size,f,a=.48)=>`<div class="emblem ${size}${f&&f!=="default"?" f-"+f:""}" style="--a:${a}"><div class="halo"></div><div class="rank ${r}">${r}</div></div>`;
+const locked=f=>f.need&&ORDER.indexOf(S.best)<ORDER.indexOf(f.need);
+const fOf=id=>F.find(x=>x.id===id);
+function render(){
+ document.getElementById("gems").textContent="💎 "+S.gems;
+ const f=fOf(S.sel);
+ document.getElementById("tryE").innerHTML=emb("B","big",f.id);
+ document.getElementById("tryN").innerHTML=f.name+(f.rar?` <span class="rar ${f.rar}">${RN[f.rar]}</span>`:"");
+ document.getElementById("tryD").textContent=dsOf(f)+(f.need?` Needs ${f.need}-Rank.`:"");
+ let a="";
+ if(S.equip===f.id)a=`<button class="btn eqd" disabled>✓ Equipped</button>`;
+ else if(S.owned.includes(f.id))a=`<button class="btn" data-do="eq">Equip</button>`;
+ else if(locked(f))a=`<button class="btn" disabled>🔒 Reach ${f.need}-Rank first</button>`;
+ else if(S.gems<f.price)a=`<button class="btn" disabled>💎 ${f.price} · need ${f.price-S.gems} more</button>`;
+ else if(S.ask)a=`<button class="btn ghost" data-do="no">Cancel</button><button class="btn" data-do="buy">Pay 💎 ${f.price}</button>`;
+ else a=`<button class="btn" data-do="ask">Buy · 💎 ${f.price}</button>`;
+ document.getElementById("tryA").innerHTML=a;
+ document.getElementById("items").innerHTML=F.map(x=>{
+  const lk=!S.owned.includes(x.id)&&locked(x);
+  const st=S.equip===x.id?`<span class="st eq">✓ Equipped</span>`:S.owned.includes(x.id)?`<span class="st">Owned</span>`:lk?`<span class="st lk">🔒 ${x.need}-Rank</span>`:`<span class="st">💎 ${x.price}</span>`;
+  return `<button class="it${x.id===S.sel?" sel":""}${lk?" locked":""}" data-f="${x.id}" aria-pressed="${x.id===S.sel}">${emb("B","md",x.id,.3)}<span class="grow"><span class="nm">${x.name}</span>${x.rar?`<span class="rar ${x.rar}">${RN[x.rar]}</span>`:`<span class="rar c">Free</span>`}<br class="hb"><span class="tiny muted">${x.need?"Needs "+x.need+"-Rank · ":""}${dsOf(x)}</span></span>${st}</button>`;}).join("");
+ // phone 2
+ const e=S.equip, en=fOf(e).name;
+ document.getElementById("w-sm").innerHTML=emb("B","",e);
+ document.getElementById("w-big").innerHTML=emb("B","big",e);
+ document.getElementById("w-cap").textContent=`Aura: Overflowing · 48% · Frame: ${en}`;
+ document.getElementById("w-lad").innerHTML=["S","A","B","C"].map((r,i)=>`<div class="row" style="padding:6px 0;${r!=="B"&&ORDER.indexOf(r)>3?"opacity:.55":""}">${emb(r,"md",r==="B"?e:"default",[1,.7,.48,.25][i])}<div class="grow"><b>${r}-Rank</b><div class="tiny muted">${r==="B"?"You are here · "+en:ORDER.indexOf(r)>3?"Locked":"✓ Reached"}</div></div></div>`).join("");
+ document.getElementById("w-me").innerHTML="🔮"+(e!=="default"?`<i class="fb ${e}" title="${en} frame"></i>`:"");
+ document.getElementById("w-mt").textContent="B-Rank · "+(e==="default"?"no frame":en);
+ // phone 3
+ const R=["E","D","C","B","A","S"];
+ document.getElementById("grid").innerHTML=`<span class="h">Frame</span><span class="h">big</span><span class="h">md</span><span class="h">sm</span>`+
+  F.map((x,i)=>`<span class="fn">${x.name}</span><div>${emb(R[i],"big",x.id,i/5)}</div><div>${emb(R[i],"md",x.id,i/5)}</div><div>${emb(R[i],"",x.id,i/5)}</div>`).join("");
+}
+document.getElementById("p1").addEventListener("click",ev=>{
+ const it=ev.target.closest("[data-f]"); if(it){S.sel=it.dataset.f;S.ask=false;return render();}
+ const d=ev.target.closest("[data-do]"); if(!d)return; const f=fOf(S.sel);
+ if(d.dataset.do==="ask")S.ask=true;
+ if(d.dataset.do==="no")S.ask=false;
+ if(d.dataset.do==="buy"){S.gems-=f.price;S.owned.push(f.id);S.equip=f.id;S.ask=false;}
+ if(d.dataset.do==="eq")S.equip=f.id;
+ render();});
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("[data-t]").forEach(x=>x.classList.toggle("on",x===b));
+ document.querySelectorAll(".phone").forEach(p=>{p.classList.toggle("calm",b.dataset.t!=="hunter");p.classList.toggle("dark",b.dataset.t==="calmdark");});render();});
+document.getElementById("rmb").onclick=e=>{const on=document.body.classList.toggle("rm");e.target.textContent="Reduce motion: "+(on?"on":"off");e.target.classList.toggle("on",on);};
+render();
+</script></body></html>

@@ -1,0 +1,662 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Celebration effects mockup</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4;background:#222;color:#eee;display:flex;justify-content:center;align-items:flex-start;padding:12px;gap:12px;flex-wrap:wrap}
+.note{width:390px;max-width:100%;color:#bbb;font:13px/1.45 system-ui;padding:4px}
+.note h1{font-size:17px;color:#fff;margin:0 0 6px}.note h2{font-size:13px;color:#fff;margin:12px 0 4px;letter-spacing:.5px;text-transform:uppercase}
+.note b{color:#fff}
+.note button{margin:2px 4px 2px 0;padding:8px 10px;min-height:44px;border-radius:8px;border:1px solid #555;background:#333;color:#eee;font:inherit}
+.note button.on{border-color:#7cc4ff;background:#163150;color:#fff}
+.note label{display:flex;align-items:center;gap:8px;min-height:40px}
+.note label input{width:20px;height:20px}
+.note p{margin:4px 0}
+
+/* =====================================================================
+   HUNTER (and Classic) — unchanged from round 1
+   ===================================================================== */
+.phone{--bg:#04060c;--card:rgba(10,20,40,.92);--ink:#dbeaff;--muted:#8aa3c4;--line:rgba(80,160,255,.3);--acc:#2f8cff;--acc-b:#7cc4ff;--on-acc:#fff;--gold:#f5b700;
+ --fx1:#7cc4ff;--fx2:#b78cff;--fx3:#ffd36b;--fxflash:rgba(160,210,255,.28);--boltcore:#eaf6ff;--glow:1;
+ position:relative;width:390px;max-width:100%;height:780px;overflow:hidden;border-radius:26px;border:6px solid #000;color:var(--ink);font-size:16px;
+ background:radial-gradient(500px 300px at 50% -10%,rgba(47,110,255,.22),transparent 60%),linear-gradient(rgba(80,160,255,.05) 1px,transparent 1px) 0 0/100% 28px,linear-gradient(90deg,rgba(80,160,255,.05) 1px,transparent 1px) 0 0/28px 100%,#04060c}
+.phone.classic{--bg:#f7f7f5;--card:#fff;--ink:#1f2328;--muted:#6b7280;--line:#e5e7eb;--acc:#58a700;--acc-b:#3f7a00;--on-acc:#fff;--gold:#f59e0b;
+ --fx1:#58a700;--fx2:#1c7cd6;--fx3:#f59e0b;--fxflash:rgba(255,255,255,.28);--boltcore:#1c7cd6;--glow:0;background:var(--bg)}
+.scroll{position:absolute;inset:0;overflow-y:auto;padding-bottom:20px}
+.top{display:flex;align-items:center;gap:10px;padding:14px 14px 8px}
+.top .t{flex:1;font-weight:800;font-size:18px}
+.wal{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:800}
+.pad{padding:0 14px}
+.card{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;position:relative}
+.phone:not(.calm):not(.classic) .card{box-shadow:0 0 14px rgba(47,140,255,.2),inset 0 0 16px rgba(47,140,255,.08)}
+.muted{color:var(--muted)}.tiny{font-size:12.5px}.small{font-size:13.5px}
+.tabsx{display:flex;gap:6px;overflow-x:auto;padding:4px 14px 10px;scrollbar-width:none}
+.tabsx span{flex:none;padding:8px 14px;border-radius:20px;border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.tabsx span.on{border-color:var(--acc);color:var(--ink);font-weight:700;background:color-mix(in srgb,var(--acc) 14%,transparent)}
+
+/* shop items (Hunter / Classic) */
+.item{display:grid;grid-template-columns:52px 1fr;gap:10px;margin-bottom:10px}
+.item.eq{border:2px solid var(--acc)}
+.thumb{width:52px;height:52px;border-radius:12px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--fx1) 8%,transparent)}
+.thumb svg{width:34px;height:34px}
+.item b{font-size:16px}
+.rar{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:1px 7px;border-radius:8px;border:1px solid currentColor;margin-left:4px;vertical-align:2px}
+.r-free{color:var(--muted)}.r-common{color:var(--fx1)}.r-rare{color:#4f9bff}.r-epic{color:#b07cff}.r-legend{color:var(--gold)}
+.desc{font-size:13.5px;margin:3px 0 2px}
+.meta{font-size:12px;color:var(--muted)}
+.acts{grid-column:1/-1;display:flex;gap:8px}
+.acts button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:14.5px}
+.acts .buy{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.acts .buy.confirm{background:var(--gold);border-color:var(--gold);color:#1b1300}
+.acts .eqd{border-color:var(--acc);color:var(--acc-b)}
+.acts button:disabled{opacity:.55;border-style:dashed}
+.lockline{font-size:12.5px;color:var(--muted);margin-top:2px}
+
+/* stage screens */
+.sysbanner{display:none}
+.phone:not(.calm):not(.classic) .sysbanner{display:inline-block;padding:6px 18px;border:1px solid #6fb8ff;letter-spacing:4px;font-weight:700;font-size:13px;color:#9fd6ff;box-shadow:0 0 12px rgba(47,140,255,.45),inset 0 0 8px rgba(47,140,255,.25)}
+.done{text-align:center;padding:70px 16px 0}
+.done h1{font-size:26px;margin:8px 0 6px}
+.phone:not(.calm):not(.classic) .done h1{letter-spacing:3px}
+.cheer{font-size:64px;display:inline-block;margin-top:8px}
+.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.tiles{display:flex;gap:8px;margin-top:14px}.tile{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 4px;background:var(--card)}
+.tile b{display:block;font-size:20px}.tile span{font-size:12px;color:var(--muted)}
+.t-xp{color:#ffc800}.t-acc{color:var(--fx1)}.t-cmb{color:#ff9f43}
+.levelup{font-weight:900;font-size:34px;letter-spacing:6px;color:#9fd6ff;text-shadow:0 0 14px #2f8cff;margin-top:6px;text-transform:uppercase}
+.classic .levelup{display:none}
+.emb{width:88px;height:96px;margin:10px auto 0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,var(--fx1),var(--fx2));display:flex;align-items:center;justify-content:center}
+.emb span{width:76px;height:84px;clip-path:inherit;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;color:var(--fx1)}
+.rtile{display:none}
+.evolve{letter-spacing:3px;text-transform:uppercase;font-weight:700;margin-top:6px;color:var(--fx2)}
+.foot{position:absolute;left:0;right:0;bottom:0;padding:14px 16px 18px;border-top:1px solid var(--line);background:var(--card);display:flex;gap:10px}
+.btn{flex:1;min-height:50px;border:0;border-radius:12px;background:var(--acc);color:var(--on-acc);font:inherit;font-weight:700;font-size:17px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.hcard{display:flex;align-items:center;gap:10px}
+.hcard .emb{width:46px;height:50px;margin:0}.hcard .emb span{width:40px;height:44px;font-size:20px}
+.hbar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:4px}.hbar i{display:block;height:100%;width:62%;background:var(--acc)}
+.endcard{display:flex;align-items:center;gap:10px;border:2px solid var(--gold)!important;margin-top:10px}
+.endcard .tro{font-size:30px;display:inline-block}
+.qrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.qrow:first-of-type{border-top:0}
+.tree{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:20px 24px}
+.node{aspect-ratio:1;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:26px;background:var(--card)}
+.node.d{border-color:var(--acc)}
+.toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;white-space:nowrap;font-size:14.5px}
+.phone:not(.calm):not(.classic) .toast{background:#060c18;color:#9fd6ff;border:1px solid #5aa9ff;box-shadow:0 0 14px rgba(47,140,255,.6);border-radius:3px}
+#screen{padding-top:14px}
+.hint{position:absolute;left:0;right:0;top:4px;text-align:center;font-size:12px;color:var(--muted);z-index:2}
+
+/* Hunter effect layer: transform + opacity only */
+.fx-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.fx-layer.still{animation:fxFade .9s both}
+.fx-layer.skip{transition:opacity .15s;opacity:0!important}
+.fx-p{position:absolute;left:var(--ax);top:var(--ay);animation-duration:var(--t,1.2s);animation-delay:var(--dl,0ms);animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+@keyframes fxFade{0%{opacity:0}25%{opacity:1}70%{opacity:1}100%{opacity:0}}
+.conf{width:9px;height:9px;margin:-4px 0 0 -4px;animation-name:fxConf}
+.conf.ci{border-radius:50%}.conf.tr{clip-path:polygon(50% 0,100% 100%,0 100%);width:11px;height:10px}.conf.st{width:4px;height:14px;margin-top:-7px}
+@keyframes fxConf{0%{transform:translate(0,0) rotate(0) scale(.3);opacity:1}35%{transform:translate(var(--dx),var(--dy)) rotate(calc(var(--r)*.4)) scale(1);opacity:1}
+ 100%{transform:translate(calc(var(--dx)*1.25),calc(var(--dy) + 240px)) rotate(var(--r));opacity:0}}
+.petal{width:14px;height:30px;margin:-30px 0 0 -7px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;transform-origin:50% 100%;opacity:.85;animation-name:fxPetal}
+@keyframes fxPetal{0%{transform:rotate(var(--a)) translateY(0) scale(0);opacity:0}35%{opacity:.85}100%{transform:rotate(calc(var(--a) + 25deg)) translateY(-52px) scale(1.15);opacity:0}}
+.ring{width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:2px solid var(--fx1);animation-name:fxRing;animation-timing-function:ease-out}
+@keyframes fxRing{0%{transform:scale(.3);opacity:.9}100%{transform:scale(var(--s,2.6));opacity:0}}
+.mv{animation-name:fxMove;color:var(--fx1)}
+.mv svg{width:22px;height:22px;display:block;margin:-11px 0 0 -11px}
+@keyframes fxMove{0%{transform:translate(var(--sx),var(--sy)) rotate(var(--rot,0deg)) scale(.8);opacity:0}20%{opacity:1}75%{opacity:1}100%{transform:translate(var(--ex),var(--ey)) rotate(var(--rot,0deg)) scale(1);opacity:0}}
+.svgring{width:112px;height:112px;margin:-56px 0 0 -56px;animation-name:fxFadeOut;animation-timing-function:linear}
+.svgring circle{fill:none;stroke:var(--fx1);stroke-dasharray:100;animation:fxDraw var(--t) cubic-bezier(.3,.6,.3,1) both}
+.svgring .g{stroke-width:7;opacity:calc(.28*var(--glow))}
+@keyframes fxDraw{0%{stroke-dashoffset:100}55%,100%{stroke-dashoffset:0}}
+@keyframes fxFadeOut{0%,65%{opacity:1}100%{opacity:0}}
+.boltsvg{position:absolute;left:0;top:0;overflow:visible}
+.boltsvg path{fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:100;animation:fxBolt var(--t) linear both}
+.boltsvg .g{stroke:var(--fx1);stroke-width:9;opacity:calc(.3*var(--glow))}
+.boltsvg .c{stroke:var(--boltcore);stroke-width:2.6}
+@keyframes fxBolt{0%{stroke-dashoffset:100;opacity:1}14%{stroke-dashoffset:0;opacity:1}55%{opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+.flash{position:absolute;inset:0;background:var(--fxflash);opacity:0;animation:fxFlash .22s ease-out both}
+@keyframes fxFlash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.spark{width:2px;height:14px;margin:-7px 0 0 -1px;background:var(--fx1);border-radius:1px;animation-name:fxSpark}
+@keyframes fxSpark{0%{transform:rotate(var(--a)) translateY(0) scaleY(.2);opacity:1}100%{transform:rotate(var(--a)) translateY(var(--d)) scaleY(1);opacity:0}}
+.pillar{position:absolute;top:0;transform-origin:50% 0;animation:fxPillar var(--t) cubic-bezier(.2,.7,.3,1) both;
+ background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--fx3) 50%,transparent) 70%,color-mix(in srgb,var(--fx3) 70%,transparent));border-radius:0 0 40px 40px}
+@keyframes fxPillar{0%{transform:scaleY(0);opacity:0}22%{transform:scaleY(1);opacity:1}60%{opacity:.8}100%{transform:scaleY(1);opacity:0}}
+.dia{width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--fx3);outline:1px solid color-mix(in srgb,var(--fx3) 60%,var(--ink));--rot:45deg}
+
+/* =====================================================================
+   CALM (round 2) — paper, ink and craft. Flat colour, hairlines, no glow.
+   ===================================================================== */
+.phone.calm{--bg:#f6f3ee;--card:#fffdf9;--ink:#22303c;--muted:#6b7682;--line:#e4ddd2;--green:#2f6f73;--green-d:#24575a;--green-l:#dcecea;
+ --amber:#c98f2e;--pl:#7a5a9c;--blue:#3d5a98;--shadow:0 1px 2px rgba(60,40,20,.06);--on-green:#fff;
+ /* pigments */
+ --c-teal:#2f6f73;--c-blue:#2f4a7a;--c-forest:#3f6b4a;--c-ox:#8a3b36;--c-ochre:#b5832a;--c-plum:#6a4a78;--c-terra:#c8704f;--c-slate:#56606b;
+ --foil:#b5832a;--foil-t:#8a6420;--shine:#f3dfa6;--wax:#8a3b36;--on-wax:#f0d9a0;--ribbon:#8a3b36;
+ --acc:var(--green);--acc-b:var(--green);--on-acc:#fff;--gold:var(--foil);
+ background:var(--bg)}
+.phone.calm.dark{--bg:#1b2026;--card:#232a31;--ink:#e8e3da;--muted:#9aa3ad;--line:#353e48;--green:#5fb3ac;--green-d:#4c9a94;--green-l:#22393a;
+ --amber:#e2b35e;--pl:#b79ad8;--blue:#8aa6e0;--shadow:none;--on-green:#10201f;
+ --c-teal:#5fb3ac;--c-blue:#9db3e6;--c-forest:#86b592;--c-ox:#d68a82;--c-ochre:#dcb062;--c-plum:#b79ad8;--c-terra:#e0906f;--c-slate:#a3adb8;
+ --foil:#e2b35e;--foil-t:#e2b35e;--shine:#fff3cf;--wax:#a9514a;--on-wax:#f6dc9c;--ribbon:#a9514a;--on-acc:#10201f}
+.calm .top .t,.calm h1,.calm .serif{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif}
+.calm .card{border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.calm .tabsx span.on{border-color:var(--green);background:var(--green-l);color:var(--ink)}
+.calm .intro{font-size:14px;color:var(--muted);margin:0 0 14px;line-height:1.5}
+
+/* Calm shop rows: one column, roomy. Rarity = word + line style of the card. */
+.calm .item{display:block;margin-bottom:12px}
+.calm .ihead{display:flex;gap:14px;align-items:flex-start}
+.calm .thumb{width:60px;height:60px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.calm .thumb svg{width:46px;height:46px}
+.calm .ibody{flex:1;min-width:0}
+.calm .iname{display:block;font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-size:18px;font-weight:700;line-height:1.25}
+.calm .rar{display:block;margin:3px 0 0;padding:0;border:0;border-radius:0;font-size:11.5px;font-weight:700;letter-spacing:1.4px;color:var(--muted);vertical-align:0}
+.calm .r-legend{color:var(--foil-t)}
+.calm .desc{font-size:14.5px;line-height:1.45;margin:10px 0 4px;color:var(--ink)}
+.calm .meta{font-size:12.5px;line-height:1.45}
+.calm .lockline{font-size:13px;margin-top:4px}
+.calm .acts{display:flex;gap:10px;margin-top:12px}
+.calm .acts button{border-radius:12px;border:1.5px solid var(--line);font-size:15px;min-height:46px}
+.calm .acts .buy{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.calm .acts .buy.confirm{background:var(--green-d);border-color:var(--green-d);color:var(--on-green)}
+.calm .acts .eqd{border-color:var(--green);color:var(--green)}
+.calm .acts button:disabled{opacity:1;color:var(--muted);border-style:dashed}
+.calm .acts .eqd:disabled{color:var(--green);border-style:solid}
+/* line-style rarity cue */
+.calm .item.k-rare{outline:1px solid var(--line);outline-offset:-5px}                 /* double rule */
+.calm .item.k-epic{outline:1px dashed var(--muted);outline-offset:-5px}               /* stitched edge */
+.calm .item.k-legend{border-color:var(--foil);outline:1px solid var(--foil);outline-offset:-4px} /* foil double rule */
+.calm .item.eq{border:2px solid var(--green)}
+.calm .eqtag{float:right;font-size:12px;font-weight:700;color:var(--green);border:1.5px solid var(--green);border-radius:999px;padding:1px 9px;margin-left:6px}
+
+/* Calm stage screens */
+.calm .done h1{font-size:27px;font-weight:700}
+.calm .t-xp,.calm .t-cmb{color:var(--ink)}.calm .t-acc{color:var(--green)}
+.calm .tiles{margin-top:22px}
+.calm .tile{box-shadow:var(--shadow)}
+.calm .levelup{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-size:26px;letter-spacing:.3px;color:var(--green);text-shadow:none;font-weight:700;text-transform:none}
+.calm .emb{display:none}
+.calm .rtile{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:2px solid var(--rk);color:var(--rk);
+ font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:700;font-size:22px;background:var(--card);flex:none}
+.calm .rtile.big{width:68px;height:68px;border-radius:16px;font-size:34px;margin:22px auto 20px}
+.calm .rk-C{--rk:var(--blue)}.calm .rk-B{--rk:var(--pl)}
+.calm .evolve{color:var(--c-plum);letter-spacing:1.6px;font-size:13px}
+.calm .endcard{border:1.5px solid var(--c-ochre)!important;gap:14px}
+.calm .endcard .tro{width:56px;height:56px;flex:none;display:flex;align-items:center;justify-content:center}
+.calm .btn{background:var(--green);color:var(--on-green)}
+.calm .btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.calm .node.d{border-color:var(--green)}
+.calm .hbar i{background:var(--green)}
+
+/* Calm effect layer. Marks (pen line, stamp, ribbon) stay on the page. Particles leave. */
+.cfx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.cfx .mk{position:absolute;left:0;top:0;overflow:visible}
+.cp{position:absolute;left:var(--ax);top:var(--ay);animation-duration:var(--t);animation-delay:var(--dl,0ms);animation-fill-mode:both}
+.cfx .draw{stroke-dasharray:100;stroke-dashoffset:100;animation:cDraw var(--d) var(--dl,0ms) cubic-bezier(.45,.05,.3,1) forwards}
+@keyframes cDraw{to{stroke-dashoffset:0}}
+.cfx .appear{opacity:0;animation:cIn var(--d,.4s) var(--dl,0ms) ease-out forwards}
+@keyframes cIn{to{opacity:var(--o,1)}}
+.cfx .blot{transform-box:fill-box;transform-origin:50% 50%;transform:scale(0);animation:cBlot .5s var(--dl,0ms) cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes cBlot{0%{transform:scale(0)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+/* falling leaves / petals */
+.leaf{animation-name:cLeaf;animation-timing-function:linear}
+.leaf svg{display:block;margin:-12px 0 0 -7px}
+@keyframes cLeaf{0%{transform:translate(var(--x0),var(--y0)) rotate(var(--r0));opacity:0}
+ 12%{opacity:1}
+ 35%{transform:translate(calc(var(--x0) + var(--dx)),calc(var(--y0) + var(--f)*.33)) rotate(calc(var(--r0) + 40deg))}
+ 65%{transform:translate(calc(var(--x0) - var(--dx)*.7),calc(var(--y0) + var(--f)*.66)) rotate(calc(var(--r0) - 25deg));opacity:1}
+ 100%{transform:translate(calc(var(--x0) + var(--dx)*.3),calc(var(--y0) + var(--f))) rotate(calc(var(--r0) + 15deg));opacity:0}}
+/* paper confetti: rises a little, then turns over and floats down */
+.paper{width:7px;height:11px;margin:-5px 0 0 -3px;animation-name:cPaper;animation-timing-function:cubic-bezier(.25,.6,.4,1)}
+.paper.sq{width:8px;height:8px}.paper.st{width:4px;height:15px}
+@keyframes cPaper{0%{transform:translate(0,0) rotate(0) scale(.4,.4);opacity:0}
+ 10%{opacity:1}
+ 30%{transform:translate(var(--dx),var(--dy)) rotate(calc(var(--r)*.3)) scale(1,1)}
+ 50%{transform:translate(calc(var(--dx)*1.1),calc(var(--dy) + 40px)) rotate(calc(var(--r)*.5)) scale(.2,1)}
+ 70%{transform:translate(calc(var(--dx)*1.2),calc(var(--dy) + 85px)) rotate(calc(var(--r)*.7)) scale(1,1)}
+ 88%{opacity:1}
+ 100%{transform:translate(calc(var(--dx)*1.3),calc(var(--dy) + 140px)) rotate(var(--r)) scale(.3,1);opacity:0}}
+/* ink stamp */
+.stamp{animation-name:cStamp;animation-timing-function:cubic-bezier(.3,0,.3,1)}
+.stamp svg{display:block}
+@keyframes cStamp{0%{transform:rotate(-9deg) scale(1.45);opacity:0}38%{transform:rotate(-9deg) scale(.97);opacity:1}52%{transform:rotate(-9deg) scale(1)}100%{transform:rotate(-9deg) scale(1);opacity:.92}}
+.bleed{opacity:0;animation:cIn .6s var(--dl) ease-out forwards;--o:.35}
+/* ribbon + seal */
+.ribbon{transform-origin:50% 0;transform:scaleY(0);animation:cUnroll var(--d) var(--dl,0ms) cubic-bezier(.3,.1,.25,1) forwards}
+@keyframes cUnroll{to{transform:scaleY(1)}}
+.seal{animation-name:cSeal;animation-timing-function:cubic-bezier(.3,0,.3,1)}
+.seal svg{display:block}
+@keyframes cSeal{0%{transform:scale(1.5);opacity:0}45%{transform:scale(.95);opacity:1}65%{transform:scale(1)}100%{transform:scale(1);opacity:1}}
+.shine{stroke-dasharray:7 93;stroke-dashoffset:100;opacity:0;animation:cShine 3.4s var(--dl) linear infinite}
+@keyframes cShine{0%{stroke-dashoffset:100;opacity:0}8%{opacity:1}70%{opacity:1}85%,100%{stroke-dashoffset:0;opacity:0}}
+/* reduced motion in Calm: marks fade in, particles show as a still scatter that fades */
+.cfx.still .cp{animation:cStill 1.1s both!important}
+@keyframes cStill{0%{opacity:0}25%,70%{opacity:1}100%{opacity:0}}
+.cfx.still .cp.keep{animation:cIn .5s both!important;--o:.92}
+.cfx.still .draw{animation:none;stroke-dashoffset:0}
+.cfx.still .ribbon,.cfx.still .blot{animation:none;transform:none}
+.cfx.still .shine{display:none}
+.cfx.still .appear,.cfx.still .bleed{animation:cIn .5s both}
+
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+</style></head><body>
+
+<div class="note">
+  <h1>💎 Shop: celebration effects</h1>
+  <p>Left phone: the shop list with every state. Right phone: the moment. Tap <b>Preview</b> or an effect button to replay. A tap on the right phone skips the effect.</p>
+  <p><b>Calm (round 2)</b> uses print and paper ideas. Pen lines, stamps and the ribbon stay on the page as a quiet mark. Leaves and paper leave.</p>
+  <h2>Theme</h2>
+  <div id="themes"><button data-th="">⚔️ Hunter</button><button data-th="calm" class="on">🌿 Calm</button><button data-th="calm dark">🌿 Calm dark</button><button data-th="classic">🟢 Classic</button></div>
+  <h2>Moment (sets the size)</h2>
+  <div id="moments"></div>
+  <h2>Replay an effect</h2>
+  <div id="fxbtns"></div>
+  <h2>Test</h2>
+  <label><input type="checkbox" id="rm"> Reduced motion (still picture, fade only)</label>
+  <label><input type="checkbox" id="snd"> Sounds on (as Settings → Sounds)</label>
+  <label><input type="checkbox" id="low"> Low-end phone (half the particles)</label>
+  <label><input type="checkbox" id="rkb"> Learner has reached rank B (unlocks the Legendary item)</label>
+  <p id="info" class="tiny"></p>
+</div>
+
+<div class="phone calm" id="shop"><div class="scroll">
+  <div class="top"><span style="font-size:22px">‹</span><span class="t">Shop</span><span class="wal">💎 <span id="gems">640</span></span></div>
+  <div class="tabsx"><span>Auras</span><span>Frames</span><span class="on">Celebrations</span><span>Titles</span></div>
+  <div class="pad"><p class="small muted intro">Plays when you finish a lesson, level up, clear a gate or learn a skill. Cosmetic only. Buy once, it works in every course.</p>
+  <div id="items"></div>
+  <p class="tiny muted">The other tabs are separate designs.</p></div>
+</div></div>
+
+<div class="phone calm" id="stage"><div id="screen"></div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const isCalm = () => $("#stage").classList.contains("calm");
+
+// ---------- shop icons ----------
+const ICON = { // Hunter / Classic
+  std: `<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="12" fill="none" stroke="var(--fx1)" stroke-width="2"/><text x="17" y="22" font-size="13" text-anchor="middle">🏆</text></svg>`,
+  off: `<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="11" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="3 4"/></svg>`,
+  bloom: `<svg viewBox="0 0 34 34">${[0,60,120,180,240,300].map((a,i)=>`<ellipse cx="17" cy="9" rx="4" ry="7" fill="var(--fx${i%2?3:1})" opacity=".85" transform="rotate(${a} 17 17)"/>`).join("")}<circle cx="17" cy="17" r="3" fill="var(--fx2)"/></svg>`,
+  confetti: `<svg viewBox="0 0 34 34"><rect x="5" y="6" width="7" height="7" fill="var(--fx1)" transform="rotate(20 8 9)"/><circle cx="24" cy="9" r="4" fill="var(--fx2)"/><path d="M8 28l5-9 5 9z" fill="var(--fx3)"/><rect x="23" y="18" width="3" height="11" fill="var(--fx1)" transform="rotate(-25 24 23)"/></svg>`,
+  runes: `<svg viewBox="0 0 34 34" fill="none" stroke="var(--fx1)" stroke-width="2" stroke-linecap="round"><circle cx="17" cy="17" r="14" stroke-width="1.4" opacity=".7"/><path d="M12 9v16M12 13l6-4M12 19l-5 4"/><path d="M21 10l4 7-4 7"/></svg>`,
+  bolt: `<svg viewBox="0 0 34 34"><path d="M19 2L8 19h8l-3 13 13-19h-8z" fill="var(--fx1)" stroke="var(--boltcore)" stroke-width="1"/></svg>`,
+  ascend: `<svg viewBox="0 0 34 34"><path d="M11 0h12l-2 26H13z" fill="var(--fx3)" opacity=".5"/><rect x="14" y="8" width="6" height="6" fill="var(--fx3)" transform="rotate(45 17 11)"/><rect x="7" y="18" width="4" height="4" fill="var(--fx3)" transform="rotate(45 9 20)"/><rect x="24" y="16" width="4" height="4" fill="var(--fx3)" transform="rotate(45 26 18)"/><ellipse cx="17" cy="29" rx="12" ry="3" fill="none" stroke="var(--fx3)" stroke-width="1.5"/></svg>`,
+};
+const LEAF = (c, s = 1) => `<path d="M0 -11C7 -6 7 5 0 11C-7 5 -7 -6 0 -11Z" fill="${c}" transform="scale(${s})"/><path d="M0 -9V10" stroke="var(--card)" stroke-width="${.9 / s}" transform="scale(${s})" opacity=".85"/>`;
+const ICONC = { // Calm: small prints of each effect's final mark
+  std: `<svg viewBox="0 0 46 46" fill="none" stroke="var(--c-teal)" stroke-width="1.6" stroke-linecap="round"><path d="M12 15C17 7 33 8 36 18S31 38 20 37 6 28 9 19"/><text x="23" y="27.5" font-size="12" text-anchor="middle" stroke="none">🏆</text></svg>`,
+  off: `<svg viewBox="0 0 46 46" fill="none" stroke="var(--muted)" stroke-width="1.4"><circle cx="23" cy="23" r="13" stroke-dasharray="2 4"/></svg>`,
+  bloom: `<svg viewBox="0 0 46 46"><g transform="translate(15 17) rotate(-30)">${LEAF("var(--c-forest)")}</g><g transform="translate(31 20) rotate(40)">${LEAF("var(--c-ochre)", .85)}</g><g transform="translate(22 33) rotate(100)"><ellipse rx="4" ry="6.5" fill="var(--c-terra)"/></g></svg>`,
+  confetti: `<svg viewBox="0 0 46 46"><rect x="9" y="10" width="7" height="11" fill="var(--c-blue)" transform="rotate(-20 12 15)"/><rect x="27" y="8" width="8" height="8" fill="var(--c-ochre)" transform="rotate(15 31 12)"/><rect x="13" y="28" width="4" height="13" fill="var(--c-ox)" transform="rotate(30 15 34)"/><rect x="29" y="26" width="7" height="11" fill="var(--c-teal)" transform="rotate(-35 32 31)"/></svg>`,
+  runes: `<svg viewBox="0 0 46 46" fill="none" stroke="var(--c-plum)"><g transform="rotate(-9 23 23)"><circle cx="23" cy="23" r="18" stroke-width="2.2"/><circle cx="23" cy="23" r="14.5" stroke-width="1"/><circle cx="23" cy="23" r="10" stroke-width="1" stroke-dasharray="1 2.6"/><path d="M18 23.5l3.5 3.5 7-8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`,
+  bolt: `<svg viewBox="0 0 46 46" fill="none" stroke-linecap="round"><g stroke="var(--c-blue)" stroke-width="1.6">${wreathPaths(23, 24, 14).main}</g><g stroke="var(--c-ochre)" stroke-width="1">${wreathPaths(23, 24, 14).inner}</g></svg>`,
+  ascend: `<svg viewBox="0 0 46 46"><path d="M20 0h12v26l-6-5-6 5z" fill="var(--ribbon)"/><path d="M22.5 0v22M29.5 0v22" stroke="var(--foil)" stroke-width=".8"/><g transform="translate(26 30)">${sealSvg(12)}</g></svg>`,
+};
+
+// ---------- items: ids, prices, rules unchanged; Calm has its own name and look ----------
+const ITEMS = [
+  { id: "std", name: "Standard", price: 0, rar: "free", desc: "Today's screens plus one thin ring from the trophy.", snd: false,
+    cname: "Standard", cdesc: "A pen line circles the trophy. The line stays." },
+  { id: "off", name: "Quiet", price: 0, rar: "free", desc: "No effect. The screens stay as they are.", snd: false,
+    cname: "Quiet", cdesc: "No effect. The screen stays as it is." },
+  { id: "bloom", name: "Calm Bloom", price: 120, rar: "common", desc: "Soft petals open like a flower. Two quiet rings spread.", snd: true,
+    cname: "Falling Leaves", cdesc: "Pressed leaves and petals drift down the page, slowly." },
+  { id: "confetti", name: "Confetti", price: 150, rar: "common", desc: "Paper squares, circles and triangles burst and fall.", snd: true,
+    cname: "Paper Confetti", cdesc: "Small cut papers rise, turn over and float down." },
+  { id: "runes", name: "Rising Runes", price: 400, rar: "rare", desc: "Glyphs rise from below. A circle draws round the trophy.", snd: true,
+    cname: "Ink Stamp", cdesc: "A round rubber stamp presses down. The ink spreads a little and stays." },
+  { id: "bolt", name: "Lightning", price: 750, rar: "epic", desc: "One bolt strikes the trophy. One soft flash, then sparks.", snd: true,
+    cname: "Pen Laurel", cdesc: "A fountain pen draws a laurel round the trophy, in two inks." },
+  { id: "ascend", name: "Ascension", price: 1500, rar: "legend", desc: "A column of gold light. Small diamonds rise. A shock ring.", snd: true, lock: "B",
+    cname: "Ribbon & Seal", cdesc: "A bookmark ribbon unrolls. A wax seal presses on. A thin foil line shines." },
+];
+const RAR = { free: "Free", common: "● Common", rare: "◆ Rare", epic: "▲ Epic", legend: "★ Legendary" };
+const RARC = { free: "Free", common: "Common", rare: "Rare · double rule", epic: "Epic · stitched edge", legend: "Legendary · foil edge" };
+const st = { gems: 640, owned: new Set(["std", "off", "bloom", "confetti"]), equip: "bloom", confirm: null, rankB: false };
+
+// ---------- moments ----------
+const MOMENTS = [
+  ["part", "Lesson part done", "s"], ["lesson", "Lesson complete", "b"], ["level", "Level up", "b"], ["rank", "Rank up", "h"],
+  ["gateE", "E-rank gate cleared", "s"], ["gateS", "S-rank gate cleared", "h"], ["skill", "Skill learned", "s"], ["branch", "Branch complete", "h"], ["fail", "Lesson failed", null],
+];
+let moment = "lesson";
+const SIZE_NAME = { s: "small", b: "big", h: "huge" };
+const TH = { s: 700, b: 1200, h: 1600 };   // Hunter length (ms)
+const TC = { s: 1100, b: 1600, h: 2100 };  // Calm length (ms): slower, still short
+function doneScreen(title, extra) {
+  return `<div class="done"><div class="sysbanner">QUEST CLEARED</div>${extra || ""}<div><span class="cheer" id="anc">🎉</span></div>
+    <h1>${title}</h1><p class="muted" style="margin:0">Lektion 4 · Im Café</p>
+    <div class="tiles"><div class="tile"><b class="t-xp">+12</b><span>XP</span></div><div class="tile"><b class="t-acc">92%</b><span>Accuracy</span></div><div class="tile"><b class="t-cmb">9</b><span>Best combo</span></div></div></div>
+    <div class="foot"><button class="btn ghost">Later</button><button class="btn">Next part ›</button></div>`;
+}
+function hunterToday(rank, xp, dm) {
+  return `<div class="top"><span class="t">Today</span><span class="wal">💎 ${st.gems}</span></div><div class="pad">
+    <div class="card hcard"><div class="emb"><span>C</span></div><div class="rtile rk-C">C</div><div style="flex:1"><b>Level 23</b> · C-Rank Hunter<div class="hbar"><i></i></div></div></div>
+    <div class="card endcard"><span class="tro" id="anc">🏆</span><div style="flex:1"><b>Gate cleared: Morning run</b><div class="small muted">${rank}-rank · +${xp} XP · 💎 ${dm}</div></div><span class="muted">✕</span></div>
+    <div class="card" style="margin-top:10px"><b>Daily quests</b><div class="qrow">🧘 <span style="flex:1">Meditate 10 min</span>✓</div><div class="qrow">📖 <span style="flex:1">Read 20 pages</span>✓</div><div class="qrow">💧 <span style="flex:1">No sugar</span>✓</div></div></div>`;
+}
+function treeScreen(msg, k) { // k = index of the node just learned (Calm anchors the mark on it)
+  return `<div class="top"><span class="t">Data Science · Pandas</span></div>
+    <div class="tree">${["📦","🧮","🔎","🧹","🔗","📊","🧠","⏱️","🏁"].map((e,i)=>`<div class="node ${i<=k?"d":""}" ${i===k?'data-ca="1"':""}>${e}</div>`).join("")}</div>
+    <div class="toast" id="anc">${msg}</div>`;
+}
+const SCREENS = {
+  part: () => doneScreen("Part 2 of 4 done!"),
+  lesson: () => doneScreen("Lesson complete!"),
+  level: () => doneScreen("Lesson complete!", `<div class="levelup">Level up!</div><p class="muted" style="letter-spacing:1px;margin:0">Level 11 → <b style="color:var(--ink)">12</b></p>`),
+  rank: () => `<div class="done"><div class="sysbanner">QUEST CLEARED</div><div class="levelup">Level up!</div><div class="emb" id="anc"><span>B</span></div><div class="rtile big rk-B" data-ca="1">B</div>
+    <div class="evolve">✦ Rank up ✦<br><b style="font-size:24px;color:var(--ink);letter-spacing:1px">B-Rank</b></div><h1>Lesson complete!</h1></div><div class="foot"><button class="btn">Continue</button></div>`,
+  gateE: () => hunterToday("E", 30, 5),
+  gateS: () => hunterToday("S", 600, 150),
+  skill: () => treeScreen("🧠 Group by learned! +20 XP", 6),
+  branch: () => treeScreen("👑 Branch complete! You mastered Pandas", 8),
+  fail: () => `<div class="done"><div class="sysbanner">GOOD EFFORT</div><div><span class="cheer" id="anc">💪</span></div><h1>Nice try — one more go!</h1>
+    <p class="muted">No celebration effect plays here, with any item equipped.</p></div><div class="foot"><button class="btn ghost">Later</button><button class="btn">Try again</button></div>`,
+};
+function drawScreen() {
+  const m = MOMENTS.find(x => x[0] === moment);
+  $("#screen").innerHTML = `<div class="hint">${m[1]}${m[2] ? ` · ${SIZE_NAME[m[2]]}` : " · no effect"}</div>` + SCREENS[moment]();
+}
+
+// ---------- Hunter / Classic effects (unchanged) ----------
+let cur = null;
+function stop(skip) {
+  if (!cur) return;
+  const c = cur; cur = null; clearTimeout(c.timer);
+  if (skip) { c.lay.classList.add("skip"); setTimeout(() => c.lay.remove(), 160); } else c.lay.remove();
+}
+function el(cls, vars, stillT, html) {
+  const e = document.createElement("span"); e.className = "fx-p " + cls;
+  e.style.cssText = vars || "";
+  if (html) e.innerHTML = html;
+  if (cur.still) { e.style.animation = "none"; if (stillT) e.style.transform = stillT; e.querySelectorAll("*").forEach(x => (x.style.animation = "none")); }
+  cur.lay.appendChild(e); return e;
+}
+const col = i => `var(--fx${i % 3 + 1})`;
+const RUNES = ["M12 3v18M12 8l6-4M12 14l-6 4", "M7 3v18M7 5l9 6-9 6", "M5 21L12 3l7 18M8 14h8", "M12 3v18M5 8l14 8", "M7 3v18M17 3v18M7 13l10-6", "M12 3l8 9-8 9-8-9zM12 8v8"];
+const FX = {
+  std(o) { { const r = el("ring", `--t:${o.t}ms;--s:2.2`, "scale(1.3)"); if (cur.still) r.style.opacity = .5; } },
+  off() {},
+  confetti(o) {
+    const sh = ["sq", "ci", "tr", "st"];
+    for (let i = 0; i < o.n; i++) {
+      const a = rnd(-160, -20) * Math.PI / 180, d = rnd(60, 150) * (o.size === "h" ? 1.3 : 1), dx = Math.cos(a) * d, dy = Math.sin(a) * d, r = rnd(-540, 540);
+      el("conf " + sh[i % 4], `--dx:${dx}px;--dy:${dy}px;--r:${r}deg;--t:${o.t}ms;--dl:${rnd(0, 80)}ms;background:${col(i)}`, `translate(${dx}px,${dy * .8}px) rotate(${r * .2}deg)`);
+    }
+  },
+  bloom(o) {
+    const k = { s: 6, b: 8, h: 10 }[o.size];
+    for (let i = 0; i < k; i++) { const a = i * 360 / k; el("petal", `--a:${a}deg;--t:${o.t}ms;--dl:${i * 20}ms;background:var(--fx${i % 2 ? 3 : 1})`, `rotate(${a}deg) translateY(-34px)`); }
+    const rings = o.size === "h" ? 3 : 2;
+    for (let i = 0; i < rings; i++) el("ring", `--t:${o.t}ms;--dl:${i * 180}ms;--s:${2.2 + i * .6};border-color:var(--fx${i ? 3 : 1})`, `scale(${1.3 + i * .5})`).style.opacity = cur.still ? .5 : "";
+  },
+  runes(o) {
+    for (let i = 0; i < o.n; i++) {
+      const sx = rnd(-160, 160), sy = rnd(150, 320), ex = sx * .45, ey = rnd(-90, -20);
+      el("mv", `--sx:${sx}px;--sy:${sy}px;--ex:${ex}px;--ey:${ey}px;--t:${o.t}ms;--dl:${rnd(0, o.t * .25)}ms;color:${col(i)}`,
+        `translate(${Math.cos(i / o.n * 6.28) * 74}px,${Math.sin(i / o.n * 6.28) * 74}px)`,
+        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${RUNES[i % RUNES.length]}"/></svg>`);
+    }
+    el("svgring", `--t:${o.t}ms`, "", `<svg viewBox="0 0 112 112" width="112" height="112"><circle class="g" cx="56" cy="56" r="46" pathLength="100" transform="rotate(-90 56 56)"/><circle cx="56" cy="56" r="46" stroke-width="1.6" pathLength="100" transform="rotate(-90 56 56)"/></svg>`);
+  },
+  bolt(o) {
+    const { ax, ay, W, H } = o, ty = Math.max(30, ay - 30);
+    let x = ax + rnd(-70, 70), y = 0, pts = [[x, y]];
+    const steps = 7;
+    for (let i = 1; i < steps; i++) { y = ty * i / steps; x = x + (ax - x) / (steps - i + 1) + rnd(-22, 22); pts.push([x, y]); }
+    pts.push([ax, ty]);
+    const d = "M" + pts.map(p => p.map(Math.round).join(" ")).join(" L");
+    let br = "";
+    if (o.size === "h") { const m = pts[3]; br = `M${Math.round(m[0])} ${Math.round(m[1])} L${Math.round(m[0] + rnd(30, 60))} ${Math.round(m[1] + 40)} L${Math.round(m[0] + rnd(50, 90))} ${Math.round(m[1] + 70)}`; }
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "boltsvg"); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("aria-hidden", "true");
+    svg.style.setProperty("--t", Math.round(o.t * .9) + "ms");
+    svg.innerHTML = `<path class="g" d="${d}" pathLength="100"/><path class="c" d="${d}" pathLength="100"/>${br ? `<path class="g" d="${br}" pathLength="100"/><path class="c" d="${br}" pathLength="100" style="stroke-width:1.6"/>` : ""}`;
+    if (cur.still) svg.querySelectorAll("path").forEach(p => { p.style.animation = "none"; p.style.strokeDashoffset = 0; });
+    cur.lay.appendChild(svg);
+    if (!cur.still) { const f = document.createElement("div"); f.className = "flash"; f.style.animationDelay = Math.round(o.t * .12) + "ms"; cur.lay.appendChild(f); }
+    for (let i = 0; i < o.n; i++) { const a = i * 360 / o.n + rnd(-10, 10); el("spark", `--a:${a}deg;--d:${-rnd(40, 85)}px;--t:${Math.round(o.t * .6)}ms;--dl:${Math.round(o.t * .14)}ms;background:${i % 3 ? "var(--fx1)" : "var(--fx3)"}`, `rotate(${a}deg) translateY(-30px)`); }
+  },
+  ascend(o) {
+    const p = document.createElement("div"); p.className = "pillar";
+    p.style.cssText = `left:${o.ax - 45}px;width:90px;height:${o.ay + 34}px;--t:${o.t}ms`;
+    if (cur.still) { p.style.animation = "none"; p.style.opacity = .6; }
+    cur.lay.appendChild(p);
+    for (let i = 0; i < o.n; i++) {
+      const sx = rnd(-30, 30), ex = rnd(-100, 100), ey = -rnd(110, 260);
+      el("mv dia", `--sx:${sx}px;--sy:10px;--ex:${ex}px;--ey:${ey}px;--t:${o.t}ms;--dl:${rnd(80, o.t * .35)}ms`, `translate(${ex * .5}px,${ey * .4}px) rotate(45deg)`);
+    }
+    el("ring", `--t:${o.t}ms;--dl:${Math.round(o.t * .18)}ms;--s:3.4;border-width:3px;border-color:var(--fx3)`, "scale(1.6)");
+  },
+};
+
+// ---------- Calm effects (round 2): paper, ink and craft ----------
+function f1(n) { return n.toFixed(1); }
+function loopPath(cx, cy, R) { // a loose hand-drawn circle that overlaps itself a little
+  let d = "";
+  for (let i = 0; i <= 48; i++) {
+    const t = i / 48, a = (-150 + 395 * t) * Math.PI / 180, r = R * (1 + .045 * Math.sin(t * 9.4)) * (1 + .07 * t);
+    d += (i ? "L" : "M") + f1(cx + Math.cos(a) * r * 1.1) + " " + f1(cy + Math.sin(a) * r);
+  }
+  return d;
+}
+function wreathPaths(cx, cy, R) { // two pen swashes and small pen leaves, mirrored
+  const P = (x, y) => `${f1(cx + x * R)} ${f1(cy + y * R)}`, Q = (x, y) => `${f1(cx - x * R)} ${f1(cy + y * R)}`;
+  const side = F => `M${F(.12, 1.08)}C${F(.95, 1.02)} ${F(1.28, .25)} ${F(1.02, -.55)}C${F(.92, -.82)} ${F(.66, -.92)} ${F(.62, -.68)}`;
+  const leaves = F => [[1.12, .45, 30], [1.16, -.05, 0], [.98, -.5, -35]].map(([x, y]) =>
+    `M${F(x, y)}C${F(x + .3, y - .05)} ${F(x + .32, y - .3)} ${F(x + .12, y - .36)}C${F(x + .02, y - .22)} ${F(x - .02, y - .08)} ${F(x, y)}`).join("");
+  const inner = F => `M${F(.2, .9)}C${F(.78, .86)} ${F(1.02, .3)} ${F(.86, -.35)}`;
+  return { main: `<path d="${side(P)}"/><path d="${side(Q)}"/>`, leaves: `<path d="${leaves(P)}"/><path d="${leaves(Q)}"/>`, inner: `<path d="${inner(P)}"/><path d="${inner(Q)}"/>`,
+    dots: [[.62, -.68], [-.62, -.68]].map(([x, y]) => [cx + x * R, cy + y * R]) };
+}
+function sealSvg(r) { // wax seal: uneven edge, foil ring, check mark
+  let d = "";
+  for (let i = 0; i <= 24; i++) { const a = i / 24 * 6.283, rr = r * (1 + (i % 2 ? .05 : -.02) + .03 * Math.sin(i * 1.7)); d += (i ? "L" : "M") + f1(Math.cos(a) * rr) + " " + f1(Math.sin(a) * rr); }
+  return `<path d="${d}Z" fill="var(--wax)"/><circle r="${f1(r * .72)}" fill="none" stroke="var(--on-wax)" stroke-width="${r > 14 ? 1 : .8}"/>
+    <path d="M${f1(-r * .3)} ${f1(r * .02)}l${f1(r * .2)} ${f1(r * .22)} ${f1(r * .38)}-${f1(r * .44)}" fill="none" stroke="var(--on-wax)" stroke-width="${f1(Math.max(1.2, r * .1))}" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+const NS = "http://www.w3.org/2000/svg";
+function markSvg(o, inner) { const s = document.createElementNS(NS, "svg"); s.setAttribute("class", "mk"); s.setAttribute("width", o.W); s.setAttribute("height", o.H); s.innerHTML = inner; cur.lay.appendChild(s); return s; }
+function cp(cls, vars, html) { const e = document.createElement("span"); e.className = "cp " + cls; e.style.cssText = vars; if (html) e.innerHTML = html; cur.lay.appendChild(e); return e; }
+
+const FXC = {
+  off() {},
+  std(o) { // pen circle, teal hairline
+    markSvg(o, `<path class="draw" pathLength="100" d="${loopPath(o.ax, o.ay, o.R)}" fill="none" stroke="var(--c-teal)" stroke-width="1.6" stroke-linecap="round" style="--d:${Math.round(o.t * .55)}ms;--dl:120ms"/>`);
+  },
+  bloom(o) { // pressed leaves and petals drift down
+    const C = ["var(--c-forest)", "var(--c-ochre)", "var(--c-terra)", "var(--c-forest)"];
+    for (let i = 0; i < o.n; i++) {
+      const x0 = (i / o.n - .5) * Math.min(o.W - 60, 300) + rnd(-14, 14), y0 = rnd(-130, -50), petal = i % 4 === 2, s = rnd(.8, 1.15);
+      const svg = `<svg width="14" height="24" viewBox="-7 -12 14 24" overflow="visible">${petal ? `<ellipse rx="4.2" ry="7" fill="${C[i % 4]}" transform="scale(${f1(s)})"/>` : LEAF(C[i % 4], s)}</svg>`;
+      cp("leaf", `--x0:${f1(x0)}px;--y0:${f1(y0)}px;--dx:${f1(rnd(14, 26) * (i % 2 ? 1 : -1))}px;--f:${f1(rnd(170, 240))}px;--r0:${f1(rnd(-60, 60))}deg;--t:${Math.round(o.t * rnd(.85, 1))}ms;--dl:${Math.round(rnd(0, o.t * .15))}ms`, svg)
+        .dataset.still = `translate(${f1(x0 * .9)}px,${f1(y0 + 30)}px) rotate(${f1(rnd(-50, 50))}deg)`;
+    }
+  },
+  confetti(o) { // cut paper: rises a little, turns over, floats down
+    const C = ["var(--c-blue)", "var(--c-ox)", "var(--c-ochre)", "var(--c-teal)"], SH = ["", "sq", "st", ""];
+    for (let i = 0; i < o.n; i++) {
+      const a = rnd(-150, -30) * Math.PI / 180, d = rnd(50, 105) * (o.size === "h" ? 1.2 : 1), dx = Math.cos(a) * d, dy = Math.sin(a) * d;
+      cp("paper " + SH[i % 4], `--dx:${f1(dx)}px;--dy:${f1(dy)}px;--r:${f1(rnd(-260, 260))}deg;--t:${o.t}ms;--dl:${Math.round(rnd(0, 90))}ms;background:${C[i % 4]}`)
+        .dataset.still = `translate(${f1(dx * 1.1)}px,${f1(dy + 30)}px) rotate(${f1(rnd(-40, 40))}deg)`;
+    }
+  },
+  runes(o) { // round rubber stamp in plum ink
+    const R = o.R + 4, S = 2 * R + 10, c = S / 2, txt = R >= 40;
+    let holes = ""; for (let i = 0; i < 46; i++) { const a = rnd(0, 6.283), rr = rnd(R - 18, R + 2); holes += `<circle cx="${f1(c + Math.cos(a) * rr)}" cy="${f1(c + Math.sin(a) * rr)}" r="${f1(rnd(.4, 1.1))}" fill="#000"/>`; }
+    const id = "m" + Math.random().toString(36).slice(2, 7);
+    const ring = `<circle cx="${c}" cy="${c}" r="${R}" stroke-width="2.4"/><circle cx="${c}" cy="${c}" r="${R - 4}" stroke-width="1"/>` +
+      (txt ? `<path id="${id}p" d="M${c} ${c}m-${R - 11} 0a${R - 11} ${R - 11} 0 1 1 ${2 * (R - 11)} 0a${R - 11} ${R - 11} 0 1 1 -${2 * (R - 11)} 0" fill="none" stroke="none"/>
+        <text font-size="8.6" font-weight="700" letter-spacing="2.2" fill="var(--c-plum)" stroke="none" font-family="Georgia,serif"><textPath href="#${id}p" textLength="${f1(2 * Math.PI * (R - 11) - 6)}">WELL DONE · WELL DONE · WELL DONE ·</textPath></text>
+        <circle cx="${c}" cy="${c}" r="${R - 16}" stroke-width="1"/>`
+        : `<circle cx="${c}" cy="${c}" r="${R - 8}" stroke-width="1" stroke-dasharray="1 2.8"/>`);
+    const svg = `<svg width="${S}" height="${S}" style="margin:-${c}px 0 0 -${c}px" overflow="visible"><defs><mask id="${id}"><rect width="${S}" height="${S}" fill="#fff"/>${holes}</mask></defs>
+      <g fill="none" stroke="var(--c-plum)" mask="url(#${id})">${ring}</g>
+      <g fill="none" stroke="var(--c-plum)" class="bleed" style="--dl:${Math.round(o.t * .4)}ms" transform="translate(${c} ${c}) scale(1.012) translate(-${c} -${c})">${ring.replace(/id="[^"]+"/, "")}</g></svg>`;
+    const e = cp("stamp keep", `--t:${Math.round(o.t * .7)}ms;--dl:60ms`, svg);
+    e.dataset.still = "rotate(-9deg)";
+  },
+  bolt(o) { // pen laurel: ink blue main line, ochre second ink, ink dots at the ends
+    const w = wreathPaths(o.ax, o.ay, o.R * 1.05), t = o.t;
+    markSvg(o, `<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke="var(--c-blue)" stroke-width="1.7">${w.main.replace(/<path /g, `<path class="draw" pathLength="100" style="--d:${Math.round(t * .5)}ms;--dl:80ms" `)}</g>
+      <g stroke="var(--c-blue)" stroke-width="1.3">${w.leaves.replace(/<path /g, `<path class="draw" pathLength="100" style="--d:${Math.round(t * .35)}ms;--dl:${Math.round(t * .4)}ms" `)}</g>
+      <g stroke="var(--c-ochre)" stroke-width="1">${w.inner.replace(/<path /g, `<path class="draw" pathLength="100" style="--d:${Math.round(t * .4)}ms;--dl:${Math.round(t * .3)}ms" `)}</g>
+      ${w.dots.map(([x, y]) => `<circle class="blot" cx="${f1(x)}" cy="${f1(y)}" r="2.4" fill="var(--c-blue)" style="--dl:${Math.round(t * .55)}ms"/>`).join("")}</g>`);
+  },
+  ascend(o) { // bookmark ribbon unrolls, wax seal presses, a foil line shines slowly
+    const rs = Math.max(14, Math.min(22, o.R * .5)), sx = o.ax - o.R * 1.02 - 4, sy = o.ay - o.R * .55; // upper-left: never over the title text
+    const top = o.ribTop, rw = rs > 18 ? 20 : 16, h = sy - top, x = sx - rw / 2;
+    if (!o.grid) markSvg(o, `<g class="ribbon" style="--d:${Math.round(o.t * .4)}ms;--dl:60ms;transform-origin:${f1(sx)}px ${f1(top)}px">
+        <path d="M${f1(x)} ${f1(top)}h${rw}v${f1(h + rs * .9)}l-${rw / 2} -${f1(rw * .35)} -${rw / 2} ${f1(rw * .35)}z" fill="var(--ribbon)"/>
+        <path d="M${f1(x + 3)} ${f1(top)}v${f1(h + rs * .5)}M${f1(x + rw - 3)} ${f1(top)}v${f1(h + rs * .5)}" stroke="var(--foil)" stroke-width=".9"/></g>`);
+    const S = rs * 2 + 8;
+    const e = cp("seal keep", `left:${f1(sx)}px;top:${f1(sy)}px;--t:${Math.round(o.t * .4)}ms;--dl:${Math.round(o.t * .38)}ms`,
+      `<svg width="${S}" height="${S}" viewBox="${-S / 2} ${-S / 2} ${S} ${S}" style="margin:-${S / 2}px 0 0 -${S / 2}px">${sealSvg(rs)}
+       <circle r="${f1(rs * .72)}" fill="none" stroke="var(--shine)" stroke-width="1.6" stroke-linecap="round" pathLength="100" class="shine" style="--dl:${Math.round(o.t * .85)}ms" transform="rotate(-120)"/></svg>`);
+    e.dataset.still = "none";
+  },
+};
+
+// ---------- sound (WebAudio, no files; gain <= 0.1, length <= 0.6 s) ----------
+let AC = null;
+const ac = () => (AC = AC || new (window.AudioContext || window.webkitAudioContext)());
+function tone(f, at, dur, type, g, f2) {
+  const c = ac(), t0 = c.currentTime + at, o = c.createOscillator(), gn = c.createGain();
+  o.type = type || "sine"; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  gn.gain.setValueAtTime(.0001, t0); gn.gain.exponentialRampToValueAtTime(g, t0 + .02); gn.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.connect(gn).connect(c.destination); o.start(t0); o.stop(t0 + dur + .02);
+}
+function noise(at, dur, ft, freq, g) {
+  const c = ac(), t0 = c.currentTime + at, b = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = c.createBufferSource(), fl = c.createBiquadFilter(), gn = c.createGain();
+  s.buffer = b; fl.type = ft; fl.frequency.value = freq;
+  gn.gain.setValueAtTime(g, t0); gn.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  s.connect(fl).connect(gn).connect(c.destination); s.start(t0);
+}
+const SND = {
+  bloom: k => { tone(784, 0, .45, "sine", .06 * k); tone(1175, .14, .45, "sine", .05 * k); },
+  confetti: k => { noise(0, .06, "highpass", 2000, .08 * k); tone(660, .02, .25, "triangle", .06 * k, 1320); },
+  runes: k => { tone(110, 0, .55, "sine", .08 * k); tone(660, .22, .3, "sine", .05 * k); tone(990, .34, .26, "sine", .05 * k); },
+  bolt: k => { noise(0, .18, "bandpass", 1800, .1 * k); noise(.08, .5, "lowpass", 180, .1 * k); },
+  ascend: k => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, .45, "triangle", .05 * k)),
+};
+const SNDC = { // Calm: quieter, paper and desk sounds
+  bloom: k => { tone(660, .05, .5, "sine", .035 * k); tone(990, .3, .5, "sine", .03 * k); },             // two far wind-chime notes
+  confetti: k => { noise(0, .22, "highpass", 3500, .025 * k); noise(.18, .2, "highpass", 3000, .02 * k); }, // paper rustle
+  runes: k => { noise(.2, .1, "lowpass", 320, .08 * k); tone(150, .2, .12, "sine", .05 * k); },           // soft stamp thud
+  bolt: k => { noise(.08, .35, "bandpass", 4200, .02 * k); tone(880, .55, .35, "sine", .025 * k); },       // nib scratch, one note
+  ascend: k => { noise(.62, .1, "lowpass", 300, .07 * k); tone(392, .7, .5, "triangle", .035 * k); tone(587, .82, .5, "triangle", .03 * k); },
+};
+
+function play(id) {
+  stop();
+  const m = MOMENTS.find(x => x[0] === moment), size = m[2];
+  drawScreen();
+  const calm = isCalm();
+  const anc = (calm && $("#screen [data-ca]")) || $("#anc");
+  if (!size) { info(`No effect: "${m[1]}" never celebrates.`); return; }
+  const still = $("#rm").checked;
+  const ph = $("#stage"), pr = ph.getBoundingClientRect(), ar = anc.getBoundingClientRect(); // measure before the pop scale
+  if (!still && anc.classList.contains("cheer")) anc.classList.add("pop");
+  const ax = ar.left + ar.width / 2 - pr.left - 6, ay = ar.top + ar.height / 2 - pr.top - 6;
+  const lay = document.createElement("div"); lay.setAttribute("aria-hidden", "true");
+  lay.style.setProperty("--ax", ax + "px"); lay.style.setProperty("--ay", ay + "px");
+  ph.appendChild(lay);
+  let n = calm ? { s: 6, b: 10, h: 14 }[size] : { s: 8, b: 16, h: 24 }[size]; if ($("#low").checked) n = Math.round(n / 2);
+  cur = { lay, still, timer: 0, calm };
+  if (calm) {
+    lay.className = "cfx" + (still ? " still" : "");
+    const t = TC[size], host = anc.closest(".card, .tree");
+    const R = Math.max(24, Math.min(50, Math.min(ar.width, ar.height) / 2 + 6));
+    const ribTop = host ? host.getBoundingClientRect().top - pr.top - 6 - 8 : 0;
+    FXC[id]({ ax, ay, W: ph.clientWidth, H: ph.clientHeight, t, n, size, R, ribTop, grid: !!(host && host.matches(".tree")) }); // in a grid (skill tree) the ribbon would cover nodes: seal only
+    if (still) lay.querySelectorAll(".cp:not(.keep)").forEach(e => (e.style.transform = e.dataset.still || ""));
+    if (still) lay.querySelectorAll(".cp.keep").forEach(e => (e.style.transform = e.dataset.still || ""));
+    // Particles leave; marks stay until the screen changes.
+    cur.timer = setTimeout(() => lay.querySelectorAll(".cp:not(.keep)").forEach(e => e.remove()), (still ? 1100 : t) + 300);
+    cur.keep = true;
+    if ($("#snd").checked && SNDC[id]) { try { SNDC[id](size === "s" ? .6 : 1); } catch (e) { /* no audio */ } }
+    info(`${ITEMS.find(x => x.id === id).cname} · ${m[1]} · ${SIZE_NAME[size]}, ${t / 1000} s${still ? " · reduced motion" : ""} · ${lay.querySelectorAll("*").length} nodes`);
+    return;
+  }
+  lay.className = "fx-layer" + (still ? " still" : "");
+  const t = TH[size];
+  FX[id]({ ax, ay, W: ph.clientWidth, H: ph.clientHeight, t, n, size });
+  if ($("#snd").checked && SND[id]) { try { SND[id](size === "s" ? .6 : 1); } catch (e) { /* no audio */ } }
+  cur.timer = setTimeout(() => stop(), still ? 900 : t + 300);
+  info(`${ITEMS.find(x => x.id === id).name} · ${m[1]} · ${SIZE_NAME[size]}, ${t / 1000} s${still ? " · reduced motion" : ""} · ${lay.querySelectorAll("*").length} nodes`);
+}
+function info(t) { $("#info").textContent = t; }
+$("#stage").addEventListener("pointerdown", () => {
+  if (cur && cur.calm) { // skip: jump to the final mark, drop the particles
+    cur.lay.querySelectorAll(".cp:not(.keep)").forEach(e => e.remove());
+    cur.lay.getAnimations({ subtree: true }).forEach(a => { if (a.effect.getTiming().iterations !== Infinity) a.finish(); });
+    return;
+  }
+  stop(true);
+});
+
+// ---------- shop list ----------
+function actHtml(it) {
+  const owned = st.owned.has(it.id), eq = st.equip === it.id, locked = it.lock && !st.rankB, short = it.price - st.gems;
+  if (eq) return `<button class="eqd" disabled style="opacity:1;border-style:solid">✓ Equipped</button>`;
+  if (owned) return `<button data-eq="${it.id}">Equip</button>`;
+  if (locked) return `<button disabled>🔒 Needs rank ${it.lock}</button>`;
+  if (short > 0) return `<button disabled>💎 ${it.price} · need ${short} more</button>`;
+  if (st.confirm === it.id) return `<button class="buy confirm" data-buy="${it.id}">Buy for 💎 ${it.price}?</button>`;
+  return `<button class="buy" data-ask="${it.id}">💎 ${it.price}</button>`;
+}
+function itemHtml(it) { // Hunter / Classic
+  const owned = st.owned.has(it.id), eq = st.equip === it.id, locked = it.lock && !st.rankB;
+  return `<div class="card item ${eq ? "eq" : ""}"><div class="thumb">${ICON[it.id]}</div>
+    <div><b>${it.name}</b><span class="rar r-${it.rar}">${RAR[it.rar]}</span><div class="desc">${it.desc}</div>
+    <div class="meta">${it.snd ? "🔊 Has a sound" : "🔇 No sound"} · all big moments${owned && !eq ? " · Owned" : ""}</div>
+    ${locked ? `<div class="lockline">Reach rank B in any course or in Hunter's Path. Preview is free.</div>` : ""}</div>
+    <div class="acts"><button data-pv="${it.id}">▶ Preview</button>${actHtml(it)}</div></div>`;
+}
+function itemHtmlCalm(it) {
+  const owned = st.owned.has(it.id), eq = st.equip === it.id, locked = it.lock && !st.rankB;
+  const hun = it.cname !== it.name ? `Hunter themes: ${it.name}. ` : "";
+  return `<div class="card item k-${it.rar} ${eq ? "eq" : ""}"><div class="ihead"><div class="thumb">${ICONC[it.id]}</div>
+    <div class="ibody">${eq ? `<span class="eqtag">In use</span>` : ""}<span class="iname">${it.cname}</span><span class="rar r-${it.rar}">${RARC[it.rar].toUpperCase()}</span></div></div>
+    <div class="desc">${it.cdesc}</div>
+    <div class="meta muted">${hun}${it.snd ? "Soft sound." : "No sound."}${owned && !eq ? " Owned." : ""}</div>
+    ${locked ? `<div class="lockline muted">Reach rank B in any course or in Hunter's Path. Preview is free.</div>` : ""}
+    <div class="acts"><button data-pv="${it.id}">Preview</button>${actHtml(it)}</div></div>`;
+}
+function drawShop() {
+  $("#gems").textContent = st.gems;
+  const calm = $("#shop").classList.contains("calm");
+  $("#items").innerHTML = ITEMS.map(calm ? itemHtmlCalm : itemHtml).join("");
+}
+$("#items").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.pv) return play(b.dataset.pv);
+  if (b.dataset.eq) { st.equip = b.dataset.eq; st.confirm = null; drawShop(); return play(st.equip); }
+  if (b.dataset.ask) { st.confirm = b.dataset.ask; return drawShop(); }
+  if (b.dataset.buy) { const it = ITEMS.find(x => x.id === b.dataset.buy); st.gems -= it.price; st.owned.add(it.id); st.equip = it.id; st.confirm = null; drawShop(); play(it.id); }
+});
+
+// ---------- controls ----------
+$("#moments").innerHTML = MOMENTS.map(m => `<button data-m="${m[0]}" class="${m[0] === moment ? "on" : ""}">${m[1]}</button>`).join("");
+$("#moments").onclick = e => { const b = e.target.closest("button"); if (!b) return; moment = b.dataset.m; document.querySelectorAll("#moments button").forEach(x => x.classList.toggle("on", x === b)); play(st.equip); };
+function fxButtons() { const c = isCalm(); $("#fxbtns").innerHTML = ITEMS.map(it => `<button data-fx="${it.id}">▶ ${c ? it.cname : it.name}</button>`).join(""); }
+$("#fxbtns").onclick = e => { const b = e.target.closest("button"); if (b) play(b.dataset.fx); };
+function setTheme(th) {
+  document.querySelectorAll("#themes button").forEach(x => x.classList.toggle("on", x.dataset.th === th));
+  for (const p of [$("#shop"), $("#stage")]) p.className = "phone " + th;
+  fxButtons(); drawShop();
+}
+$("#themes").onclick = e => { const b = e.target.closest("button"); if (!b) return; setTheme(b.dataset.th); play(st.equip); };
+$("#rkb").onchange = e => { st.rankB = e.target.checked; drawShop(); };
+$("#rm").checked = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// test hook for screenshots: setMoment('lesson'); play('runes')
+window.setMoment = k => { moment = k; document.querySelectorAll("#moments button").forEach(x => x.classList.toggle("on", x.dataset.m === k)); };
+window.setTheme = setTheme; window.play = play;
+fxButtons(); drawShop(); drawScreen();
+</script>
+</body></html>
