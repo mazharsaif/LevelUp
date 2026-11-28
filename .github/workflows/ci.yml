@@ -1,0 +1,122 @@
+# CI for LevelUp: checks every push to main, every pull request and every release tag.
+# It does not deploy. Deployment stays manual (see .claude/skills/deploy/SKILL.md).
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v20*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: Server (FastAPI) smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+
+      - name: Install dependencies from the lock file
+        run: uv sync --frozen
+
+      - name: Compile all server code
+        run: uv run python -m compileall -q server_fastapi
+
+      - name: Start the server with an empty data folder and check it answers
+        working-directory: server_fastapi
+        env:
+          A1_DATA: ${{ runner.temp }}/levelup-data
+          LEVELUP_HOST: 127.0.0.1
+        run: |
+          mkdir -p "$A1_DATA"
+          uv run --frozen main.py 8899 > "$RUNNER_TEMP/server.log" 2>&1 &
+          PID=$!
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8899/api/health && break
+            sleep 1
+          done
+          echo
+          check() {  # check <path> <expected HTTP code>
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8899$1")
+            echo "$1 -> $code (expected $2)"
+            [ "$code" = "$2" ]
+          }
+          ok=0
+          check /api/health 200 || ok=1
+          check / 200 || ok=1
+          check /api/auth/me 401 || ok=1
+          kill "$PID"
+          if [ "$ok" != 0 ]; then cat "$RUNNER_TEMP/server.log"; exit 1; fi
+
+  web:
+    name: Web app (JavaScript) syntax check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Check the syntax of every app script
+        run: for f in app/js/*.js; do node --check "$f"; done
+
+  native-core:
+    name: Kotlin core tests (golden tests against the JS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Run the core unit tests
+        working-directory: native
+        # SyncIntegrationTest skips itself because LU_TEST_SERVER is not set.
+        run: ./gradlew :core:test --no-daemon
+
+  release-check:
+    name: Release check (service worker version bumped)
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # all history and tags, to find the previous release
+
+      - name: If app/ changed since the last release, app/sw.js SHELL must change too
+        run: |
+          PREV=$(git describe --tags --abbrev=0 --match 'v20*' "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+          if [ -z "$PREV" ]; then echo "No earlier release tag. Nothing to compare."; exit 0; fi
+          echo "Comparing $PREV..$GITHUB_REF_NAME"
+          if git diff --quiet "$PREV" "$GITHUB_REF_NAME" -- app/; then
+            echo "app/ did not change."; exit 0
+          fi
+          old=$(git show "$PREV:app/sw.js" | grep -m1 'const SHELL')
+          new=$(git show "$GITHUB_REF_NAME:app/sw.js" | grep -m1 'const SHELL')
+          echo "before: $old"
+          echo "now:    $new"
+          if [ "$old" = "$new" ]; then
+            echo "::error file=app/sw.js::app/ changed but SHELL was not bumped. Phones would keep the old cached code."
+            exit 1
+          fi
