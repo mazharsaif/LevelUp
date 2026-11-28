@@ -238,6 +238,11 @@ async function authPost(path, body) {
 }
 export const login = (username, password) => authPost("login", { username, password });
 export const signup = (username, name, password) => authPost("signup", { username, name, password });
+// A new account starts empty: drop anything this device still keeps under that username (e.g. a deleted account of the same
+// name), or the old progress would upload itself into the new account (11-29). Guest progress is claimed after this.
+export function forgetLocal(uid) {
+  try { Object.keys(localStorage).filter(k => /^a1\.(state|hero|course)\./.test(k) && (k.endsWith(`.${uid}`) || k.includes(`.${uid}@`))).forEach(k => localStorage.removeItem(k)); } catch { /* storage blocked */ }
+}
 export const changePassword = (old, nw) => authPost("password", { old, new: nw });
 export async function logout() {
   const u = USER;
