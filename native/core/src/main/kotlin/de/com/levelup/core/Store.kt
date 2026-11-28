@@ -47,11 +47,32 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
         "words" to jobj(), "done" to jobj(), "log" to jarr(), "xp" to jobj(), "reviews" to jobj(), "pen" to jobj(), "penLog" to jarr(),
         "penChecked" to null, "lastLv" to 1.0, "gems" to 0.0, "gifts" to jarr(), "questDays" to jobj(), "gemLog" to jarr(), "bits" to jobj(),
         "tree" to jobj(), "parts" to jobj(), "say" to jobj(), "hit" to jobj(), "time" to jobj(),
+        "checks" to jobj(),   // German A1 checkpoints: checkpoint number -> date finished
     )
+
+    private fun startedState(st: JObj?): Boolean = st != null && (truthy(st["setup"]) || st.ro("done").isNotEmpty() || st.ro("tree").isNotEmpty() ||
+        st.ro("tracks").isNotEmpty() || (st["log"].asArr()?.isNotEmpty() == true))
+
+    /** situation-first A1 roadmap (11-24): every learner starts German A1 again, once (store.js roadmapReset) */
+    private fun roadmapReset(st: JObj) {
+        if (c?.content?.units == null) return
+        val set = st["settings"].asObj() ?: jobj().also { st["settings"] = it }
+        if ((set["roadmapV"].asNum() ?: 0.0) >= ROADMAP_V) return
+        if (startedState(st)) {
+            for ((k, v) in listOf("words" to jobj(), "done" to jobj(), "bits" to jobj(), "say" to jobj(), "checks" to jobj(), "log" to jarr(), "xp" to jobj(),
+                "reviews" to jobj(), "pen" to jobj(), "penLog" to jarr(), "penChecked" to today(), "lastLv" to 1.0, "goalDay" to null)) st[k] = v
+            set["startDate"] = today()
+            val target = set.str("targetDate")
+            if (target.isNullOrEmpty() || Dates.daysBetween(today(), target) < 84) set["targetDate"] = Dates.addDays(today(), 92)
+            st["updated"] = nowMs().toDouble()
+        }
+        set["roadmapV"] = ROADMAP_V
+    }
 
     fun normalize(input: JObj?): JObj {
         val b = blank()
         val st = input ?: b
+        roadmapReset(st)
         val oldXP = !truthy(st.ro("settings")["xp2"])
         val merged = LinkedHashMap<String, Any?>(b["settings"].asObj()!!)
         st["settings"].asObj()?.forEach { (k, v) -> merged[k] = v }
@@ -75,12 +96,15 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
         onSave(st)
     }
 
-    fun resetAll() { val set = LinkedHashMap(settings()); S = blank().also { it["settings"] = set }; save() }
+    /** resetAt: a reset or restored backup wins over older copies when two devices sync (merge.js); syncBase is kept */
+    private fun keepBase(st: JObj, base: Any?) { st["resetAt"] = nowMs().toDouble(); if (base != null) st["syncBase"] = base }
+    fun resetAll() { val set = LinkedHashMap(settings()); val base = S?.get("syncBase"); S = blank().also { it["settings"] = set; keepBase(it, base) }; save() }
     fun exportState(): String = Js.stringify(s)
     fun importState(txt: String) {
         val o = Js.parse(txt).asObj()
         require(o != null && o["settings"] != null && o["words"] != null) { "Not a backup file" }
-        S = normalize(o); save()
+        val base: Any? = if (S == null) 0.0 else S!!["syncBase"]
+        S = normalize(o).also { keepBase(it, base) }; save()
     }
 
     // ---------- XP / streak ----------
@@ -310,7 +334,8 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
         val t = today(); val set = settings(st)
         val start = set.str("startDate")!!; val target = set.str("targetDate")!!
         val span = max(1, Dates.daysBetween(start, target))
-        val el = min(max(Dates.daysBetween(start, t), 0), span)
+        // feedback 11-23: today counts as due, so clearing today's quest puts you on the plan
+        val el = min(max(Dates.daysBetween(start, t) + 1, 0), span)
         val expected = min(100.0, 100.0 * el / span)
         val pr = progress(st); val p = pr.coverage
         val left = max(0, Dates.daysBetween(t, target))
@@ -318,7 +343,13 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
         val win = max(1, min(14, Dates.daysBetween(start, t) + 1))
         val from = Dates.addDays(t, -win + 1); val w = itemWeights()
         var recent = 0.0
-        for ((id, d) in st.obj("done")) { val day = d.asObj()?.str("date") ?: continue; if (day >= from && day <= t) recent += w[id] ?: 0.0 }
+        // by finished parts (the quest counts parts); grammar and old data without part dates use the lesson date
+        val done = st.ro("done"); val bitsAll = st.ro("bits")
+        for (it in path) {
+            val bits = bitsAll[it.id].asArr() ?: emptyList<Any?>(); val n = bitCount(it); val day = done[it.id].asObj()?.str("date")
+            if (it.kind == "grammar" || bits.none { truthy(it) }) { if (day != null && day >= from && day <= t) recent += w[it.id] ?: 0.0; continue }
+            recent += (w[it.id] ?: 0.0) * bits.count { b -> val x = b.asStr(); x != null && x >= from && x <= t } / max(1, n)
+        }
         val actualPerDay = recent / win
         val projected = if (actualPerDay > 0) Dates.addDays(t, ceil((100 - p) / actualPerDay).toInt()) else null
         val avgItem = 100.0 / max(1, path.size)
@@ -469,7 +500,8 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
     fun partsGoal(st: JObj = s): Int {
         goalFor(st)
         var gd = st["goalDay"].asObj()
-        if (gd == null || gd["d"] != today()) { gd = jobj("d" to today(), "v" to autoGoal(st), "target" to settings(st)["targetDate"], "s" to 2.0); st["goalDay"] = gd }
+        // manual goal mode never freezes goalDay, so make today's record here; s = 0 so auto mode recomputes it
+        if (gd == null || gd["d"] != today()) { gd = jobj("d" to today(), "v" to goalFor(st), "target" to settings(st)["targetDate"], "s" to 0.0); st["goalDay"] = gd }
         if (gd["p"] == null) {
             val days = max(1, Dates.daysBetween(today(), settings(st).str("targetDate")!!) + 1)
             gd["p"] = max(1, min(8, ceil(remainingParts(st).toDouble() / days).toInt())).toDouble()
@@ -546,6 +578,7 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
     }
 
     companion object {
+        const val ROADMAP_V = 2.0
         const val A1_LEVEL = 100
         const val POST_A1_XP = 200
         const val MISSED_DAY_XP = 3

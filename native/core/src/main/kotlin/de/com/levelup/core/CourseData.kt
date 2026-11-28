@@ -22,7 +22,7 @@ class CourseData(val course: Course, val content: LangContent) {
     val gparts: Map<String, List<String>>
 
     init {
-        path = spreadPath(expandGrammar(content.path))
+        path = expandGrammar(content.path).let { if (content.units == null) spreadPath(it) else it }   // like store.js loadContent
         val gp = LinkedHashMap<String, MutableList<String>>()
         path.forEach { p -> p.gid?.let { gp.getOrPut(it) { mutableListOf() }.add(p.id) } }
         gparts = gp
