@@ -830,6 +830,27 @@ def ask_question(request: Request, body: AskIn):
         return ask_err(e)
 
 
+class GradeIn(BaseModel):
+    course: str = ""
+    skill: str = ""
+    task: str = ""
+    rubric: list[str] = Field(default_factory=list, max_length=8)
+    model: str = ""
+    answer: str = ""              # long text is clipped by ask.grade, never a 422
+
+
+@app.post("/api/ask/grade", tags=["study helper"])
+def ask_grade(request: Request, body: GradeIn):
+    """'Write it' exercises: check a learner's short written answer against the exercise's rubric (one verdict per check + a tip)."""
+    denied = need(request)
+    if denied:
+        return denied
+    try:
+        return ask.grade(DATA, me(request) or "", body.model_dump())
+    except ask.AskError as e:
+        return ask_err(e)
+
+
 @app.post("/api/translate", tags=["study helper"])
 def translate_text(request: Request, body: TranslateIn):
     """Words-tab translator: one word or sentence, German/French <-> English, JSON result (same key, rate limit, cache and log as the helper)."""

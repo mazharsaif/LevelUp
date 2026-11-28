@@ -1017,7 +1017,7 @@ function seHome() {
       <button class="btn" id="cont" style="margin:10px 0 0">${ct.fresh || /^Start/.test(lbl) ? "Start" : "Continue"}</button></div>`;
   } else if (brs.length) cont = `<div class="contcard" style="--c:#57e3a0"><div class="ct-t">👑 Every open branch is complete</div><div class="tiny muted">New branches are on the way.</div></div>`;
   view().innerHTML = topRow() + guideCard() + `<div style="margin:2px 2px 10px"><div style="font-size:calc(21px*var(--fs));font-weight:800">${esc(T.title)}</div>
-      <div class="muted small">${brs.length} branches open · ${done} of ${all.length} skills learned</div></div>${cont}
+      <div class="muted small">${brs.length} branches open · ${done} of ${all.length} skills learned${all.some(nodeMastered) ? ` · ⭐ ${all.filter(nodeMastered).length} mastered` : ""}</div></div>${cont}${reviewCard()}
     <div class="sec-h">Your branches</div>
     <div class="bgrid">${brs.map(b => { const ns = treeNodes(b.id), d = ns.filter(n => nodeDone(n.id)).length, nx = nextNode(b);
       return `<button class="bcard" data-b="${b.id}" style="--c:${b.color}" aria-label="${esc(b.title)}: ${d} of ${ns.length} skills"><div class="row" style="justify-content:space-between">${ringSVG(branchFrac(b), b.color, b.icon)}<span class="tiny muted">${d}/${ns.length}</span></div>
@@ -1027,6 +1027,7 @@ function seHome() {
   wireTop(); maybeTour(); wireGuideCard();
   view().querySelectorAll(".bcard").forEach(b => (b.onclick = () => (location.hash = "#/branch/" + b.dataset.b)));
   view().querySelector("#gop").onclick = () => (location.hash = "#/party");
+  const rv = view().querySelector("#rev"); if (rv) rv.onclick = () => openReview();
   if (PARTY && PARTY.mine && PARTY.mine.requests.length) { const pb = view().querySelector("#gop .pbadge"); pb.textContent = PARTY.mine.requests.length; pb.hidden = false; }
   view().querySelectorAll(".soontag").forEach(b => (b.onclick = () => { const s = T.branches.find(x => x.id === b.dataset.s);
     sheet(`<div style="font-size:calc(20px*var(--fs));font-weight:800">${s.icon} ${esc(s.title)}</div><p class="muted small" style="margin:4px 0 0">Coming soon. Planned skills:</p>
@@ -1098,6 +1099,7 @@ function nodeG(n, x, y, color, lab) {
     <circle cx="${x}" cy="${y}" r="${r}" class="tc"/>${ring}
     <text x="${x}" y="${y + 7}" text-anchor="middle" font-size="22">${st === "locked" ? "🔒" : n.icon}</text>
     ${st === "done" ? `<circle cx="${x + 19}" cy="${y - 19}" r="8" class="tcheck"/><text x="${x + 19}" y="${y - 15.5}" text-anchor="middle" font-size="10" fill="#0b1222" font-weight="900">✓</text>` : ""}
+    ${nodeMastered(n) ? `<circle cx="${x - 19}" cy="${y - 19}" r="8" class="tstar"/><text x="${x - 19}" y="${y - 15.5}" text-anchor="middle" font-size="10" fill="#3a2a00" font-weight="900">★</text>` : ""}
     ${wrapT(n.title, lab.w).map((l, k) => `<text x="${lab.x}" y="${lab.y + k * 13}" text-anchor="${lab.anchor}" class="tlabel">${esc(l)}</text>`).join("")}</g>`;
 }
 function treeSVG(nodes, color) {
@@ -1164,7 +1166,7 @@ function nodeSheet(id) {
         <span class="pn">${partDone(n, k) ? "✓" : k + 1}</span><span class="grow"><b>${esc(p.t[0])}</b>${p.t.length > 1 ? `<span class="tiny muted"> · ${esc(p.t.slice(1).join(" · "))}</span>` : ""}</span>
         <span class="tiny muted">${p.b - p.a + 1} cards</span></button>`).join("")}</div>` : ""}
     ${st !== "locked" ? `<button class="btn" id="read" style="margin-top:14px">${readLabel(n, st)}</button><div class="tiny muted" id="dlst" style="text-align:center;margin-top:4px"></div>` : ""}
-    ${practiceBlock(n, st)}
+    ${practiceBlock(n, st)}${st !== "locked" ? masteryLine(n) : ""}
     ${st === "done" ? `<div class="note" style="margin-top:8px">✅ Learned on ${fmtDate(S.tree[id])}</div>${dependents.length ? "" : `<button class="link" id="undo">Undo</button>`}` : ""}
     <button class="btn ghost" id="close">Close</button>`, el => {
     el.querySelector("#close").onclick = closeSheet;
@@ -1193,7 +1195,63 @@ function nodeSheet(id) {
 // solution). A question's "gap" names the earlier skill behind the mistake; misses list those as weak spots.
 const QUIZ_XP = 5, QUIZ_PASS = 0.8;
 const QMODE = { quiz: { key: "quiz", label: "Practice", none: "No practice questions for this skill yet." },
-  cc: { key: "concept", label: "Concept check", none: "No concept check for this skill yet." } };
+  cc: { key: "concept", label: "Concept check", none: "No concept check for this skill yet." },
+  review: { key: "review", label: "Review", none: "Nothing to review today." } };
+
+// ---- spaced review of skill-tree questions (review 11-28; only courses with "review": true in courses.json, Data Science first)
+// S.rev["<skill>|<q|cc>|<hash of the question>"] = { s: step, due, at }: a miss comes back tomorrow (step 0); each right
+// answer moves one step up REV_IVL (3, 7, 21, 60 days). Written answers ("wr") are not reviewed (each check is an AI call).
+const REV_IVL = [1, 3, 7, 21, 60], REV_MAX = 15;
+const reviewOn = () => !!(C.course && C.course.review);
+const qHash = t => { let h = 5381; for (const ch of String(t)) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0; return h.toString(36); };
+const revKey = (nodeId, mode, q) => `${nodeId}|${mode === "cc" ? "cc" : "q"}|${qHash(q.q)}`;
+function reviewMark(nodeId, mode, q, ok) {
+  if (!reviewOn() || q.t === "wr") return;
+  S.rev = S.rev || {};
+  const k = revKey(nodeId, mode, q), r = S.rev[k], s = ok ? (r ? Math.min(r.s + 1, REV_IVL.length - 1) : 1) : 0;
+  S.rev[k] = { s, due: addDays(today(), REV_IVL[s]), at: today() };
+}
+const reviewDue = () => Object.entries(S.rev || {}).filter(([, r]) => r.due <= today()).sort((a, b) => a[1].due.localeCompare(b[1].due));
+// ⭐ mastered: practice and concept check passed; in review courses also every reviewed question recalled after a gap (step 2+)
+function nodeMastered(n) {
+  if (!n.quiz || !((S.quiz || {})[n.id] || {}).xp || (n.cc && !((S.cc || {})[n.id] || {}).xp)) return false;
+  if (!reviewOn()) return true;
+  const rs = Object.entries(S.rev || {}).filter(([k]) => k.startsWith(n.id + "|"));
+  return rs.length > 0 && rs.every(([, r]) => r.s >= 2);
+}
+function masteryLine(n) {
+  if (!n.quiz) return "";
+  const q = !!((S.quiz || {})[n.id] || {}).xp, c = !n.cc || !!((S.cc || {})[n.id] || {}).xp;
+  if (nodeMastered(n)) return `<div class="note mastered" style="margin-top:8px">⭐ Mastered: you passed both checks${reviewOn() ? " and recalled every question again after a gap" : ""}.</div>`;
+  const rs = Object.entries(S.rev || {}).filter(([k]) => k.startsWith(n.id + "|")), held = rs.filter(([, r]) => r.s >= 2).length;
+  return `<div class="tiny muted" style="margin-top:8px">⭐ To master: ${q ? "✓" : "○"} practice ${c ? "✓" : "○"}${n.cc ? " concept check" : ""}${reviewOn() ? ` · ${rs.length ? `${held} of ${rs.length}` : "no"} questions recalled after a gap` : ""}</div>`;
+}
+// load every due question (newest chapter files), oldest first; questions that no longer exist are dropped
+async function openReview() {
+  const due = reviewDue(), items = [], gone = [];
+  for (const [k, r] of due) {
+    if (items.length >= REV_MAX) break;
+    const [nid, m, h] = k.split("|"), n = C.content.nodes.find(x => x.id === nid), br = n && C.content.branches.find(b => b.id === n.branch);
+    if (!n || !br) { gone.push(k); continue; }
+    let ch = null; try { ch = await loadChapter(br, n.chapter); } catch { ch = null; }
+    if (!ch) continue;                                                     // offline: leave it for later
+    const q = (ch[m === "cc" ? "concept" : "quiz"] || []).find(x => qHash(x.q) === h);
+    if (!q) { gone.push(k); continue; }
+    items.push({ q, node: n, mode: m === "cc" ? "cc" : "quiz", br, r });
+  }
+  if (gone.length) { gone.forEach(k => delete S.rev[k]); save(); }
+  if (!items.length) { toast(navigator.onLine ? "Nothing to review today." : "No connection, so the questions can't download right now."); return; }
+  openQuiz(null, null, null, "review", items);
+}
+function reviewCard() {
+  if (!reviewOn()) return "";
+  const n = reviewDue().length, all = Object.keys(S.rev || {}).length;
+  if (!all) return "";
+  const next = Object.values(S.rev).map(r => r.due).sort()[0];
+  return `<div class="card revcard"><div class="row" style="gap:10px"><span style="font-size:calc(26px*var(--fs))">🔁</span><div class="grow"><b>Review</b>
+    <div class="tiny muted">${n ? `${n} question${n === 1 ? "" : "s"} due · about ${Math.max(1, Math.round(Math.min(n, REV_MAX) * 0.5))} min` : `Nothing due · next on ${fmtDate(next)}`}</div></div>
+    ${n ? `<button class="btn sm" id="rev" style="width:auto;margin:0">Review</button>` : ""}</div></div>`;
+}
 function practiceBlock(n, st) {
   const kinds = `<div class="chips">${n.exercises.map(c => `<span class="chipx dim">${esc(c)}</span>`).join("")}</div>`;
   if (!n.quiz) return `<div style="font-weight:800;margin:12px 0 6px">Exercises <span class="tiny muted">(coming soon)</span></div>${kinds}`;
@@ -1232,25 +1290,33 @@ function numMixup(q, v, raw) {
   if (d) ts.sort((x, y) => y.includes(".") - x.includes("."));   // typed a decimal: name the decimal in the working
   return ts.find(t => { const n = parseNum(t); return !isNaN(n) && Math.abs(n - q.a) > 1e-9 && (Math.abs(v - n) <= Math.max(1e-9, Math.abs(n) * 0.005) || roundsTo(v, n, d)); });
 }
-async function openQuiz(br, node, only, mode = "quiz") {
+// revItems (review mode): [{q, node, mode, br}] from several skills, built by openReview()
+async function openQuiz(br, node, only, mode = "quiz", revItems = null) {
   const M = QMODE[mode];
-  let ch = null;
-  try { ch = await loadChapter(br, node.chapter); } catch { ch = null; }
-  const want = mode === "cc" ? node.cc : node.quiz;   // the skill map is newer than the saved chapter: fetch it again
-  if (ch && want && (ch[M.key] || []).length !== want) { try { ch = await loadChapter(br, node.chapter, true); } catch {} }
-  const QS = ch && ch[M.key];
+  let QS = null;
+  if (revItems) QS = revItems.map(x => x.q);
+  else {
+    let ch = null;
+    try { ch = await loadChapter(br, node.chapter); } catch { ch = null; }
+    const want = mode === "cc" ? node.cc : node.quiz;   // the skill map is newer than the saved chapter: fetch it again
+    if (ch && want && (ch[M.key] || []).length !== want) { try { ch = await loadChapter(br, node.chapter, true); } catch {} }
+    QS = ch && ch[M.key];
+  }
   if (!QS || !QS.length) { toast(navigator.onLine ? M.none : "No connection, so the questions can't download right now."); return; }
   document.body.classList.add("in-lesson");
   const Q = (only || QS.map((_, i) => i)), res = [];
-  const gapNode = q => q.gap && q.gap !== node.id ? C.content.nodes.find(x => x.id === q.gap) : null;
+  const nodeOf = k => revItems ? revItems[k].node : node, modeOf = k => revItems ? revItems[k].mode : mode;
+  const gapNode = (q, nd = node) => q.gap && q.gap !== nd.id ? C.content.nodes.find(x => x.id === q.gap) : null;
   let i = 0;
   const shuffle = a => { for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
   const draw = () => {
-    const q = QS[Q[i]], pct = Math.round(100 * i / Q.length);
-    const kind = q.t === "mc" ? (mode === "cc" ? "Concept check" : "Pick one") : q.t === "mf" ? "Myth or fact" : q.t === "tf" ? "True or false"
-      : q.t === "asn" ? "Always, sometimes or never?" : q.t === "step" ? "Find the mistake" : "Work it out";
+    const q = QS[Q[i]], nd = nodeOf(Q[i]), pct = Math.round(100 * i / Q.length);
+    const kind = q.t === "mc" ? (modeOf(Q[i]) === "cc" ? "Concept check" : "Pick one") : q.t === "mf" ? "Myth or fact" : q.t === "tf" ? "True or false"
+      : q.t === "asn" ? "Always, sometimes or never?" : q.t === "step" ? "Find the mistake" : q.t === "wr" ? "Write it" : "Work it out";
     let body = "";
-    if (q.t === "asn") body = `<div class="opts tf asn">${["always", "sometimes", "never"].map(k => `<button class="opt" data-k="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>`;
+    if (q.t === "wr") body = `<textarea id="wa" class="wrin" rows="6" maxlength="900" placeholder="Write your answer…"></textarea>
+      <div class="tiny muted" style="margin-top:4px">${askOn() ? "The study helper checks it against what a good answer does, then shows a model answer." : "Then compare it with a model answer and tick what yours does."}</div><div id="wrout"></div>`;
+    else if (q.t === "asn") body = `<div class="opts tf asn">${["always", "sometimes", "never"].map(k => `<button class="opt" data-k="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>`;
     else if (q.t === "step") body = `<div class="tiny muted" style="margin:-8px 0 8px">Tap the first line that is wrong.</div>
       <div class="opts steps">${q.lines.map((l, k) => `<button class="opt stepl" data-k="${k}"><span class="sn">${k + 1}</span><span>${esc(l)}</span></button>`).join("")}</div>`;
     else if (q.t === "mc") body = `<div class="opts">${shuffle(q.o.map((o, k) => k)).map(k => `<button class="opt" data-k="${k}">${esc(q.o[k])}</button>`).join("")}</div>`;
@@ -1260,17 +1326,18 @@ async function openQuiz(br, node, only, mode = "quiz") {
       <div class="numkeys" aria-label="Symbols">${[["/", "/"], ["-", "−"], [".", "."]].map(([k, l]) => `<button data-nk="${k}" aria-label="Type ${l}">${l}</button>`).join("")}</div>
       <div class="tiny muted" style="margin-top:6px">A number. Fractions like 3/4 and negatives like −2 are fine.</div>`;
     view().innerHTML = `<div class="lesson-top"><button class="x" id="qx" aria-label="Close">✕</button><div class="bar"><div style="width:${pct}%"></div></div><span class="tiny muted" style="min-width:52px;text-align:right">${i + 1} / ${Q.length}</span>${aaBtn()}</div>
-      <div class="reader quiz"><div class="r-eyebrow">${node.icon} ${esc(node.title)} · ${kind}</div>
+      <div class="reader quiz"><div class="r-eyebrow">${nd.icon} ${esc(nd.title)} · ${kind}</div>
         <div class="q-title qq">${esc(q.q)}</div>${body}<div id="fb"></div></div>
-      <div class="lesson-foot"><div class="row" style="gap:10px"><button class="btn ghost" id="qs" style="margin:0;width:auto;padding-left:18px;padding-right:18px">Skip</button><button class="btn grow" id="qn" ${q.t === "num" ? "" : "disabled"} style="margin:0">${q.t === "num" ? "Check" : "Choose an answer"}</button></div></div>`;
+      <div class="lesson-foot"><div class="row" style="gap:10px"><button class="btn ghost" id="qs" style="margin:0;width:auto;padding-left:18px;padding-right:18px">Skip</button><button class="btn grow" id="qn" ${q.t === "num" ? "" : "disabled"} style="margin:0">${q.t === "num" ? "Check" : q.t === "wr" ? "Check my answer" : "Choose an answer"}</button></div></div>`;
     window.scrollTo(0, 0);
-    view().querySelector("#qx").onclick = () => treeView();
+    view().querySelector("#qx").onclick = () => revItems ? seHome() : treeView();
     const nb = view().querySelector("#qn"), fb = view().querySelector("#fb");
     const sk = view().querySelector("#qs");
     // how: "close" = right but rounded, "skip" = skipped (counts as missed); note = extra line under the verdict
     const answer = (ok, how, note) => {
       res[i] = ok; sk.remove();
-      const g = !ok && gapNode(q), showA = q.t === "num" && (!ok || how === "close");
+      reviewMark(nd.id, modeOf(Q[i]), q, ok && how !== "skip");
+      const g = !ok && gapNode(q, nd), showA = q.t === "num" && (!ok || how === "close");
       const head = how === "skip" ? "↷ Skipped" : how === "close" ? "✓ Right, rounded" : ok ? "✓ Right" : "✗ Not quite";
       fb.innerHTML = `<div class="qfb ${how === "close" ? "close" : ok ? "ok" : "no"}"><b>${head}</b>${showA ? ` · ${how === "close" ? "exact" : "answer"}: <b>${esc(String(q.a))}${q.unit ? " " + esc(q.unit) : ""}</b>` : ""}${!ok && q.t === "step" ? ` · line ${q.a + 1} is the first wrong one` : ""}${note ? `<div class="tiny" style="margin:4px 0">${note}</div>` : ""}<div>${esc(q.why)}</div>${g ? `<div class="tiny" style="margin-top:6px">🧱 Foundation behind this: <b>${g.icon} ${esc(g.title)}</b></div>` : ""}</div>`;
       nb.disabled = false; nb.textContent = i + 1 < Q.length ? "Next ›" : "See result"; nb.onclick = () => { i++; i < Q.length ? draw() : done(); };
@@ -1301,8 +1368,52 @@ async function openQuiz(br, node, only, mode = "quiz") {
       view().querySelectorAll(".opt").forEach(o => { o.disabled = true; o.classList.add(val(o) === right ? "right" : "dim"); });
       answer(false, "skip");
     };
+    if (q.t === "wr") {                                     // write it: the helper checks the answer against the rubric
+      const ta = view().querySelector("#wa"), out = view().querySelector("#wrout");
+      const words = () => (ta.value.trim().match(/\S+/g) || []).length;
+      const passRule = (met, of) => met === of || (of >= 3 && met >= of - 1);   // same rule as the server (ask.grade)
+      const modelHTML = `<div class="wrmodel"><b>A model answer</b> <span class="tiny muted">(others can be just as good)</span><div>${esc(q.a)}</div></div>`;
+      ta.oninput = () => { nb.disabled = words() < 3; };
+      setTimeout(() => ta.focus(), 50);
+      const selfCheck = why => {                            // no helper (off, offline or failed): tick the rubric yourself
+        out.innerHTML = `${why ? `<div class="tiny muted" style="margin:8px 0 0">${esc(why)}</div>` : ""}${modelHTML}
+          <div style="font-weight:700;margin:10px 0 4px">Tick what yours does</div>${q.rubric.map((r, k) => `<label class="wrchk"><input type="checkbox" data-k="${k}"> <span>${esc(r)}</span></label>`).join("")}`;
+        nb.disabled = false; nb.textContent = "Done";
+        nb.onclick = () => { const met = out.querySelectorAll("input:checked").length; out.querySelectorAll("input").forEach(x => (x.disabled = true));
+          answer(passRule(met, q.rubric.length), "", `${met} of ${q.rubric.length} checks met (your own check).`); };
+      };
+      sk.onclick = () => { ta.disabled = true; out.innerHTML = modelHTML; answer(false, "skip"); };
+      nb.onclick = async () => {
+        if (words() < 3) return;
+        ta.disabled = true; nb.disabled = true; sk.disabled = true;
+        if (!askOn() || !navigator.onLine) return selfCheck("");
+        nb.textContent = "Checking…";
+        let j = null;
+        try {
+          const r = await fetch("api/ask/grade", { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ course: COURSE, skill: nd.title, task: q.q, rubric: q.rubric, model: q.a, answer: ta.value }) });
+          j = await r.json().catch(() => null);
+        } catch { j = null; }
+        if (!document.body.contains(ta)) return;             // the learner left the quiz meanwhile
+        if (!j || !j.ok || !Array.isArray(j.checks)) return selfCheck(`${((j && j.message) || "The helper couldn't check it.").replace(/\s*Try again( a bit later| later)?\.?/i, "")} Check it yourself instead:`);
+        out.innerHTML = `<div class="wrres">${j.checks.map((c, k) => `<div class="wrc ${c.ok ? "ok" : "no"}"><span class="wri">${c.ok ? "✓" : "✗"}</span><div><b>${esc(q.rubric[k] || "")}</b>${c.note ? `<div class="tiny muted">${esc(c.note)}</div>` : ""}</div></div>`).join("")}
+          ${j.tip ? `<div class="wrtip">💡 ${esc(j.tip)}</div>` : ""}</div>${modelHTML}`;
+        answer(!!j.pass, "", `${+j.met || 0} of ${+j.of || q.rubric.length} checks met.`);
+      };
+    }
   };
   const done = () => {
+    if (revItems) {                                       // review session: the schedule was updated per answer
+      const got = res.filter(Boolean).length, missed = Q.length - got, left = reviewDue().length;
+      save();
+      view().innerHTML = `<div class="reader quiz" style="text-align:center;padding-top:40px"><div style="font-size:calc(54px*var(--fs))">${missed ? "🔁" : "🏆"}</div>
+        <div class="q-title" style="margin-top:6px">${got} of ${Q.length} right</div>
+        <div class="muted small">${missed ? `${missed} missed: ${missed === 1 ? "it comes" : "they come"} back tomorrow. ` : ""}Right answers come back later, at a longer gap.</div></div>
+        <div class="lesson-foot"><div class="row" style="gap:10px">${left ? `<button class="btn ghost grow" id="rmore" style="margin:0">Review ${Math.min(left, REV_MAX)} more</button>` : ""}<button class="btn grow" id="rdone" style="margin:0">Done</button></div></div>`;
+      const rm = view().querySelector("#rmore"); if (rm) rm.onclick = () => openReview();
+      view().querySelector("#rdone").onclick = () => seHome();
+      return;
+    }
     const got = res.filter(Boolean).length, full = !only, wrong = Q.filter((_, k) => !res[k]);
     const SK = mode === "cc" ? "cc" : "quiz";
     S[SK] = S[SK] || {};

@@ -3,6 +3,7 @@
 // sync (see store.js: syncBase). Rules per kind of data:
 //   things done (lessons, parts, check-ins, gate steps, goal days)  → keep both (union)
 //   word memory (spaced repetition)                                 → per word, the copy reviewed last
+//   skill-tree question reviews (S.rev)                             → per question, the copy reviewed last
 //   numbers per day (XP, reviews, time)                             → the higher value per day
 //   balances with a log (💎)                                        → newer side + the other side's logged changes it lacks
 //   Hunter's Path tracks                                            → union of check-ins, then re-checked by the rules (life.js)
@@ -108,6 +109,10 @@ export function mergeStates(local, server) {
   const gm = balance(n, o, "gems", "gemLog"); out.gems = gm.value; out.gemLog = gm.log;
   if (local.quiz || server.quiz) out.quiz = bestOf(local.quiz, server.quiz);
   if (local.cc || server.cc) out.cc = bestOf(local.cc, server.cc);
+  if (local.rev || server.rev) {                                       // per question, the copy answered last
+    out.rev = { ...(o.rev || {}) };
+    for (const [k, r] of Object.entries(n.rev || {})) { const x = out.rev[k]; if (!x || (r.at || "") >= (x.at || "")) out.rev[k] = r; }
+  }
   if (local.stories || server.stories) out.stories = bestOf(local.stories, server.stories);
   if (local.read || server.read) out.read = { ...o.read, ...n.read };
   if (local.tracks || server.tracks) out.tracks = mergeTracks(local.tracks, server.tracks, bNewer);

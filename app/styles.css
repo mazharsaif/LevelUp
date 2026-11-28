@@ -1044,6 +1044,22 @@ ul.agenda li:first-child{border-top:0}
 .qfb{margin:16px 0 120px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);font-size:calc(15px*var(--fs));line-height:1.45}
 .qfb.ok{border-color:var(--green);background:var(--green-l)}.qfb.no{border-color:var(--red);background:var(--red-l)}
 .qfb div{margin-top:6px}
+/* write it (review 11-28): answer box, the helper's verdict per rubric check, model answer, self-check list */
+.wrin{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:calc(16px*var(--fs));line-height:1.45;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);resize:vertical;min-height:130px}
+.wrin:focus{outline:none;border-color:var(--blue)}.wrin:disabled{opacity:.85}
+.wrres{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.wrc{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:2px solid var(--line);font-size:calc(14.5px*var(--fs));line-height:1.4}
+.wrc.ok{border-color:var(--green);background:var(--green-l)}.wrc.no{border-color:var(--red);background:var(--red-l)}
+.wri{font-weight:900;min-width:16px}
+.wrtip{padding:10px 12px;border-radius:12px;background:var(--amber-l);border:1px solid var(--amber);font-size:calc(14.5px*var(--fs));line-height:1.4}
+.wrmodel{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line);background:var(--card);font-size:calc(14.5px*var(--fs));line-height:1.45}
+.wrmodel>div{margin-top:4px}
+.wrchk{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 2px;font-size:calc(14.5px*var(--fs));line-height:1.4;cursor:pointer}
+.wrchk input{width:20px;height:20px;margin-top:1px;flex:none}
+/* spaced review card and the mastered star */
+.revcard{margin-top:12px}
+.tstar{fill:#ffcc4d}
+.note.mastered{border-color:#ffcc4d}
 body.theme-sl .qfb.ok{background:rgba(40,160,90,.15)}body.theme-sl .qfb.no{background:rgba(220,60,60,.15)}
 /* self-check answers in the reader: hidden until tapped */
 details.ans{margin-top:12px;border:1.5px dashed var(--line);border-radius:10px;padding:8px 12px}

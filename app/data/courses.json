@@ -66,6 +66,7 @@
    "color": "#57E3A0",
    "status": "ready",
    "type": "tree",
+   "review": true,
    "content": "data/ds-path.json"
   },
   {
