@@ -1,50 +1,68 @@
 [
  {
   "t": "mc",
-  "q": "Which part of a metric is 'out of what population'?",
+  "q": "Two analysts get 6% and 9% for \"Android checkout conversion\" from the same data. What is the most likely cause?",
   "o": [
-   "Numerator",
-   "Denominator",
-   "Inclusions",
-   "Rationale"
+   "One of them made an arithmetic error",
+   "Different denominators: payment-screen visits vs app opens, or similar",
+   "Different time zones",
+   "Random noise"
   ],
   "a": 1,
-  "why": "The denominator is the bottom of the fraction."
+  "why": "Almost every \"our numbers disagree\" fire drill is a metric that fails the two-person test."
  },
  {
   "t": "mc",
-  "q": "Why start Android checkout conversion at the payment screen?",
+  "q": "Why start Android checkout conversion's denominator at the payment screen?",
   "o": [
-   "It gives a bigger number",
+   "It gives a higher, nicer number",
    "It isolates the checkout step itself",
-   "It's the only data we have",
-   "It excludes refunds"
+   "App opens are not logged",
+   "It removes bots"
   ],
   "a": 1,
-  "why": "Starting at app open would mix the checkout step with everything before it."
- },
- {
-  "t": "tf",
-  "q": "A purchase refunded a week later still counts as a completed checkout in most teams' conversion metric.",
-  "a": true,
-  "why": "Most teams keep it and track refunds separately."
+  "why": "Starting at app open mixes in everyone who never tried to pay; then you measure the whole funnel, not the checkout."
  },
  {
   "t": "mc",
-  "q": "What does the two-person test ask?",
+  "q": "A metric spec names numerator, denominator, inclusions and exclusions, but says \"last month\". What is missing?",
   "o": [
-   "Do two teams agree the metric matters?",
-   "Could two people, given only the spec, compute the same number?",
-   "Did two analysts review the query?",
-   "Is the metric in two dashboards?"
+   "Nothing",
+   "Whether the window is calendar or rolling",
+   "The rationale only",
+   "The owner"
   ],
   "a": 1,
-  "why": "If two careful analysts could get different results, the spec has a hole."
+  "why": "\"Last month\" is ambiguous: calendar November or the last 30 days? And the rationale is missing too."
+ },
+ {
+  "t": "mc",
+  "q": "Do refunded Plus purchases count in checkout conversion?",
+  "o": [
+   "Never: a refund means it wasn't a sale",
+   "Most teams keep them in and track refunds separately",
+   "Only for yearly plans",
+   "Only if refunded after 14 days"
+  ],
+  "a": 1,
+  "why": "A refunded purchase was still a completed checkout. Refunds are a separate quality question."
+ },
+ {
+  "t": "mc",
+  "q": "Which component answers \"why these choices and not others?\"",
+  "o": [
+   "Inclusions",
+   "Exclusions",
+   "Rationale",
+   "Name"
+  ],
+  "a": 2,
+  "why": "The rationale lets the next analyst keep the metric honest instead of re-deciding it."
  },
  {
   "t": "mf",
-  "q": "Leaving internal test accounts in a metric doesn't matter much.",
+  "q": "Leaving internal test accounts in a conversion metric is harmless if they are under 1% of traffic.",
   "a": false,
-  "why": "Myth. Leave them in and you're measuring your own QA team."
+  "why": "Myth. Exclusions are part of the definition. Leave them in and you are partly measuring your own QA team, and the share can change."
  }
 ]

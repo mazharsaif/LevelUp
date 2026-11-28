@@ -27,6 +27,13 @@ def STEP(q, lines, a, why, gap=None):
     return _g({"t": "step", "q": q, "lines": lines, "a": a, "why": why}, gap)
 
 
+def WR(q, rubric, a, why, gap=None):
+    """Write it: the learner writes an answer. rubric = 2-5 short checks a good answer passes (the study helper grades
+    against them; offline the learner ticks them); a = a model answer."""
+    assert 2 <= len(rubric) <= 5, q
+    return _g({"t": "wr", "q": q, "rubric": rubric, "a": a, "why": why}, gap)
+
+
 def save(tree, branch, quizzes, kind="q"):
     """quizzes: {chapter number: [questions]}; kind "q" = practice (NN.q.json), "c" = concept check (NN.c.json)"""
     for ch, qs in quizzes.items():

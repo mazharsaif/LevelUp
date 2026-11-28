@@ -1,0 +1,32 @@
+[
+ {
+  "t": "asn",
+  "q": "A higher number after launch shows the change worked.",
+  "a": "sometimes",
+  "why": "Only in a clean window. A promotion, a holiday or a mix shift can move the number on its own.",
+  "gap": "q2d.mix"
+ },
+ {
+  "t": "step",
+  "q": "Sam closes the loop on the Android payment redesign.",
+  "lines": [
+   "Decision time: target 6.0% → 8.0% within 30 days; owner Sam",
+   "Launch Nov 20",
+   "Measure Nov 25 – Dec 1: 9.5%, so the redesign beat its target",
+   "Share the result with Nadia"
+  ],
+  "a": 2,
+  "why": "Nov 25 – Dec 1 is Black Friday week: the sale is a confound. Measure in a clean window (after the sale: 6.5%)."
+ },
+ {
+  "t": "wr",
+  "q": "Write the decision-time half of close-the-loop for: \"Split Spanish lesson 6 into two lessons.\"",
+  "rubric": [
+   "States the decision",
+   "Names the success metric with a numeric target",
+   "Sets a follow-up date and an owner"
+  ],
+  "a": "Decision: split Spanish lesson 6 into two lessons, release Jan 10. Target: lesson 6 quit rate from 40% to 25% within 30 days. Follow-up: Feb 10, measured outside any promotion, channel mix held constant. Owner: Sam.",
+  "why": "Book the follow-up the day the decision is made."
+ }
+]

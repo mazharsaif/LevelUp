@@ -1,15 +1,15 @@
 [
  {
   "t": "mc",
-  "q": "Every segment held steady, but the total fell. What happened?",
+  "q": "Activation fell from 30% to 24%. Every sign-up source held its rate; a new low-rate source grew. What happened?",
   "o": [
    "The product got worse",
    "A mix shift",
-   "A tracking bug",
-   "Seasonality"
+   "Simpson's paradox",
+   "A tracking bug"
   ],
   "a": 1,
-  "why": "The group sizes shifted toward a lower-rate segment."
+  "why": "The group sizes changed, not the groups. (Simpson's paradox is when groups improve and the total still falls.)"
  },
  {
   "t": "num",
@@ -20,10 +20,22 @@
  },
  {
   "t": "num",
-  "q": "After: 50% of sign-ups at 33% and 50% at 15%. Overall activation rate in %?",
+  "q": "After: 55% of sign-ups at 33% and 45% at 13%. Overall activation rate in %?",
   "a": 24,
-  "why": "0.5 × 33 + 0.5 × 15 = 16.5 + 7.5 = 24.",
+  "why": "0.55 × 33 + 0.45 × 13 = 18.15 + 5.85 = 24.",
   "unit": "%"
+ },
+ {
+  "t": "mc",
+  "q": "Free users and Plus members both got happier, yet the overall satisfaction score fell. What is it called?",
+  "o": [
+   "A confound",
+   "Simpson's paradox",
+   "Regression to the mean",
+   "A volume problem"
+  ],
+  "a": 1,
+  "why": "Every group improved, the total moved the other way, because the mix tilted toward lower-scoring free users."
  },
  {
   "t": "num",
@@ -37,12 +49,12 @@
   "t": "mc",
   "q": "Word Bank users buy Plus at 3× the rate of non-users. The honest recommendation?",
   "o": [
-   "Ship it everywhere",
-   "Run a randomised test",
-   "Remove Word Bank",
-   "Raise the price"
+   "Ship Word Bank prominently to everyone",
+   "Run a randomised test first",
+   "Report a 3× lift",
+   "Remove Word Bank: it's a confound"
   ],
   "a": 1,
-  "why": "Intent may drive both; only a test shows what the feature causes."
+  "why": "High intent may drive both saving words and buying. Only a test shows what the feature causes."
  }
 ]

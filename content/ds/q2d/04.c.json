@@ -1,0 +1,37 @@
+[
+ {
+  "t": "asn",
+  "q": "A question in the Be careful quadrant should be dropped.",
+  "a": "never",
+  "why": "Park it, don't kill it: when someone owns a decision that turns on it, it moves up."
+ },
+ {
+  "t": "asn",
+  "q": "Everything sorted into Do first means the backlog is excellent.",
+  "a": "never",
+  "why": "It means you haven't sorted. Force some into Be careful or Do later."
+ },
+ {
+  "t": "step",
+  "q": "Sam sorts his sprint.",
+  "lines": [
+   "\"Retire which 3 courses, by quit rate?\" High impact, high curiosity: Do first",
+   "\"Plus trial 7 → 14 days: revenue effect?\" High, high: Do first",
+   "\"Do learners of two languages have higher lifetime value?\" High curiosity, so Do first",
+   "\"Profile photos added?\" Low, low: Skip"
+  ],
+  "a": 2,
+  "why": "High curiosity is not high impact. No decision turns on it: Be careful."
+ },
+ {
+  "t": "wr",
+  "q": "Write the rejection condition and the success line of a question brief for: \"Do Word Bank users retain better, so we decide whether to make Word Bank easier to find?\"",
+  "rubric": [
+   "Rejection condition names a concrete result that would change the decision",
+   "Success names the number or finding that ends the analysis",
+   "Both are specific enough to check against real data"
+  ],
+  "a": "Rejection: if Word Bank users' 30-day retention is within 2 points of similar non-users (same sign-up week and plan), we don't redesign the button. Success: the retention gap with a range, for members matched on sign-up week and plan.",
+  "why": "If nothing would change your mind, you are collecting backup, not testing."
+ }
+]

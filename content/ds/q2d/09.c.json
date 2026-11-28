@@ -1,0 +1,31 @@
+[
+ {
+  "t": "asn",
+  "q": "A repeated question with stable logic deserves a deep dive.",
+  "a": "never",
+  "why": "Automate it; save judgment for the questions where the logic keeps changing."
+ },
+ {
+  "t": "step",
+  "q": "Sam handles: \"Payment tickets tripled since Monday.\"",
+  "lines": [
+   "Label it an initial exploration: logic unknown",
+   "Find tickets come only from Android v2.3.0",
+   "Start a 3-week deep dive into all payment flows",
+   "Recommend rolling back v2.3.0"
+  ],
+  "a": 2,
+  "why": "Once the cause is found, the work collapses down the continuum. A deep dive past the decision wastes weeks."
+ },
+ {
+  "t": "wr",
+  "q": "Nadia asks: \"Should we rebuild the whole Plus checkout?\" Say which depth this needs and what you'd tell her about timing, in two sentences.",
+  "rubric": [
+   "Names a deeper level (deep dive or a serious exploration), matching the high stakes",
+   "Says out loud how long it will take or sets expectations",
+   "Ties the depth to the size of the decision"
+  ],
+  "a": "This is a deep dive: a full rebuild is a big engineering bet, so we need cause, segments and a sized estimate first. Give me about a week; I'll send a quick first read by Wednesday so you know where it is heading.",
+  "why": "Match the depth to the stakes, and say so."
+ }
+]

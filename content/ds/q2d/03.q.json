@@ -1,7 +1,19 @@
 [
  {
   "t": "mc",
-  "q": "\"What are users thinking when they leave the payment screen?\" fails which check?",
+  "q": "\"Which courses have a first-week quit rate over 15%?\" Score it on the 3-check.",
+  "o": [
+   "3 of 3",
+   "2 of 3: no decision",
+   "2 of 3: not data-grounded",
+   "1 of 3"
+  ],
+  "a": 1,
+  "why": "Data-grounded and specific, but nothing says what you will do with the answer. Add \"so we decide whether to rewrite their first lessons\"."
+ },
+ {
+  "t": "mc",
+  "q": "\"Should we shorten onboarding, based on what new users feel during sign-up?\" Which check fails?",
   "o": [
    "Decision-tied",
    "Data-grounded",
@@ -9,48 +21,48 @@
    "None"
   ],
   "a": 1,
-  "why": "Thoughts aren't in a behavioural database; it needs a survey or interview."
+  "why": "Feelings are not in behavioural data; that needs a survey or interviews, a different method."
  },
  {
   "t": "mc",
-  "q": "A question names the metric and window but no decision. What's its score?",
+  "q": "\"Is the new onboarding better?\" How is it scored?",
   "o": [
    "0 of 3",
-   "1 of 3",
-   "2 of 3",
-   "3 of 3"
+   "0.5 of 3",
+   "2.5 of 3",
+   "1 of 3"
   ],
-  "a": 2,
-  "why": "Data-grounded and specific pass; decision-tied fails."
+  "a": 1,
+  "why": "\"Better\" gestures at a decision without naming the options (half a point). \"Better\" by what is undefined, so it fails data and specific."
  },
  {
   "t": "mc",
-  "q": "A strong question needs data from a test that ends next month. What do you do?",
+  "q": "A strong question needs 30 days of data from a test that ends next week. What do you do?",
   "o": [
-   "Answer it now with partial data",
-   "Drop it",
+   "Answer it now with 3 weeks of data",
+   "Drop it: it fails data-grounded",
    "Grade it strong and park it until the data exists",
-   "Rewrite it as a survey"
+   "Rewrite it to need less data"
   ],
   "a": 2,
-  "why": "Timing is part of data-grounded: data that won't exist yet isn't available data."
+  "why": "Data-grounded includes timing. The question is good; it just can't run yet."
  },
  {
   "t": "mc",
-  "q": "Which is the template that passes all three checks by construction?",
+  "q": "Which question passes all three checks by construction?",
   "o": [
-   "[metric] + [timeframe or comparison] + so we can decide: [action]",
-   "[goal] + [hypothesis]",
-   "[chart] + [table]",
-   "[question] + [owner]"
+   "How are Plus trials doing this quarter compared to last?",
+   "Trial-to-paid rate, last 8 weeks vs the 8 before, so we decide whether to extend the trial to 14 days",
+   "Why do people cancel Plus, so we can fix it?",
+   "Trial-to-paid rate by channel"
   ],
-  "a": 0,
-  "why": "The metric makes it grounded, the window makes it specific, the action makes it decision-tied."
+  "a": 1,
+  "why": "Metric + comparison/window + \"so we decide: action\". The first has no decision, the third no metric, the fourth no decision or window."
  },
  {
   "t": "mf",
-  "q": "\"What are our key metrics this quarter?\" is ready for analysis.",
+  "q": "\"What are our key metrics this quarter?\" is ready for analysis because it is data-grounded.",
   "a": false,
-  "why": "Myth. It scores 1 of 3: there's still no decision."
+  "why": "Myth. Data-grounded is only one check. There is still no decision, so it scores 1 of 3."
  }
 ]

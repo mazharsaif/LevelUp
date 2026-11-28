@@ -1,0 +1,44 @@
+[
+ {
+  "t": "asn",
+  "q": "Every driver in a metric tree can be moved by some team.",
+  "a": "sometimes",
+  "why": "You split until you reach numbers a person can own. Higher levels (e.g. 'paying members') are moved only through their children."
+ },
+ {
+  "t": "step",
+  "q": "Sam builds a tree for weekly Plus revenue.",
+  "lines": [
+   "Revenue = paying members × payments per member × average payment",
+   "Paying members = new members + retained members",
+   "Average payment = revenue ÷ payments",
+   "So the tree is complete"
+  ],
+  "a": 2,
+  "why": "Average payment = revenue ÷ payments puts the parent inside its own driver: a circle, not a split. Split average payment into smaller drivers you can move, like plan mix and discounts."
+ },
+ {
+  "t": "mc",
+  "q": "Members ×6.6, payments per member flat, average payment −9%. The reported total is ×4. What does that tell you?",
+  "o": [
+   "The tree is fine; rounding",
+   "A driver is missing or a number is wrong: the children don't rebuild the parent",
+   "Revenue was computed correctly",
+   "Discounts explain it"
+  ],
+  "a": 1,
+  "why": "6.6 × 1.0 × 0.91 ≈ 6.0, not 4. If children don't rebuild the parent, you have a vibe map or a data error.",
+  "gap": "q2d.sanity"
+ },
+ {
+  "t": "wr",
+  "q": "Write a metric tree (one level) for Parla's weekly completed lessons, and say which driver you would check first if it dropped.",
+  "rubric": [
+   "Drivers multiply or add back to weekly completed lessons",
+   "No driver is the parent renamed",
+   "Names which driver to check first and why"
+  ],
+  "a": "Weekly completed lessons = weekly active learners × sessions per learner × lessons started per session × completion rate. If it dropped, check active learners first: a fall there points to acquisition or churn, the others to the lessons themselves.",
+  "why": "Children must rebuild the parent."
+ }
+]

@@ -1,7 +1,7 @@
 [
  {
   "t": "mc",
-  "q": "Nadia: 'People seem to be quitting the Spanish course.' First move?",
+  "q": "Nadia: \"People seem to be quitting the Spanish course.\" First move?",
   "o": [
    "Pull week-4 retention",
    "Climb the ladder: goal and decision first",
@@ -30,12 +30,12 @@
   "q": "Neither channel's retention changed. What explains the drop?",
   "o": [
    "Worse content",
-   "Mix shift toward paid ads",
-   "Seasonality",
-   "Tracking bug"
+   "A mix shift toward paid ads",
+   "Simpson's paradox",
+   "A tracking bug"
   ],
   "a": 1,
-  "why": "The share of lower-retention paid learners grew."
+  "why": "The share of lower-retention paid learners grew; no group moved."
  },
  {
   "t": "mc",
@@ -47,21 +47,21 @@
    "A guardrail"
   ],
   "a": 1,
-  "why": "It didn't cause the drop, but it's the biggest leak."
+  "why": "It didn't cause the drop, but it is the biggest leak in the biggest course."
  },
  {
   "t": "num",
-  "q": "20,000 learners reach lesson 6. Quit rate falls from 40% to 25%. How many more learners stay?",
+  "q": "20,000 learners reach lesson 6. Its quit rate falls from 40% to 25%. How many more learners stay?",
   "a": 3000,
   "why": "15% × 20,000 = 3,000."
  },
  {
   "t": "mc",
-  "q": "Which guardrail fits a targeting change for the Spanish ads?",
+  "q": "Which guardrail fits a change to the Spanish ad targeting?",
   "o": [
    "Spanish week-4 retention",
-   "New Spanish learners per week mustn't drop past an agreed amount",
-   "Ad clicks",
+   "New Spanish learners per week must not fall more than an agreed amount",
+   "Ad click-through rate",
    "Total downloads"
   ],
   "a": 1,
@@ -71,9 +71,9 @@
   "t": "mc",
   "q": "When should the follow-up be measured?",
   "o": [
-   "During the next promotion",
-   "30 days after release, outside promotions, channel mix held constant",
-   "The next day",
+   "During the next promotion, when traffic is high",
+   "30 days after release, outside promotions, with the channel mix held constant",
+   "The day after release",
    "Whenever someone asks"
   ],
   "a": 1,
@@ -81,7 +81,7 @@
  },
  {
   "t": "mf",
-  "q": "Since the drop is all mix shift, there's nothing for the content team to do.",
+  "q": "Since the drop is all mix shift, there is nothing for the content team to do.",
   "a": false,
   "why": "Myth. Lesson 6 is still the biggest leak in the biggest course."
  },

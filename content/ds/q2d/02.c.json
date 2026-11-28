@@ -1,0 +1,49 @@
+[
+ {
+  "t": "asn",
+  "q": "A hypothesis can be proved wrong by the data.",
+  "a": "always",
+  "why": "That is what makes it a hypothesis. \"Members cancel a lot\" can't be wrong; it is a fact or a feeling."
+ },
+ {
+  "t": "asn",
+  "q": "Skipping the hypothesis rung makes the analysis wrong.",
+  "a": "never",
+  "why": "The numbers can still be right. What you lose is the surprise: without a prediction, nothing looks unexpected, so you miss what matters.",
+  "gap": "q2d.ladder"
+ },
+ {
+  "t": "step",
+  "q": "Climbing the ladder for \"Is Plus worth it?\"",
+  "lines": [
+   "Goal: decide whether Plus features justify more investment",
+   "Decision: invest in Plus features or move the effort to the free lessons",
+   "Metric: engagement of Plus members",
+   "Hypothesis: Word Bank adoption is under 20% but its users retain better"
+  ],
+  "a": 2,
+  "why": "\"Engagement\" is a concept, not a metric. Name the numbers: Word Bank adoption, 30-day retention of users vs non-users, lessons per week."
+ },
+ {
+  "t": "wr",
+  "q": "Rewrite this as a hypothesis that could be wrong: \"Learners are quitting the French course.\"",
+  "rubric": [
+   "Names a specific segment (who)",
+   "Names a mechanism (why)",
+   "Implies a direction or result that the data could contradict"
+  ],
+  "a": "Quitting is concentrated among learners who started French from the new Instagram campaign and never finished lesson 3, because lesson 3 introduces verb endings with no practice before the quiz.",
+  "why": "A hypothesis names a segment, a mechanism and a direction."
+ },
+ {
+  "t": "wr",
+  "q": "Write the goal and the decision rung for this ask from Nadia: \"How is the new streak reminder doing?\"",
+  "rubric": [
+   "The goal is a business outcome, not \"look at reminders\"",
+   "The decision names two or more concrete options",
+   "Does not jump to a metric or a chart"
+  ],
+  "a": "Goal: bring more learners back each week, so the free tier feeds Plus. Decision: keep the streak reminder as is, change its timing, or switch it off for learners who ignore it.",
+  "why": "Goal first, then the fork in the road."
+ }
+]

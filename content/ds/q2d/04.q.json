@@ -1,19 +1,19 @@
 [
  {
   "t": "mc",
-  "q": "In the six questions exercise, what do the winning questions share?",
+  "q": "Six framings of the onboarding test. Which shape wins?",
   "o": [
-   "They ask for a chart",
-   "They state the decision options and the metrics first",
-   "They are the shortest",
-   "They avoid numbers"
+   "The most detailed metric breakdown by device",
+   "Name the options (ship, iterate, revert) and the metrics, before the data",
+   "The question with the biggest sample",
+   "The question the stakeholder asked literally"
   ],
   "a": 1,
-  "why": "Winners state the decision explicitly; losers skip it, hide it or ask for a chart."
+  "why": "Winners state the decision explicitly. A detailed breakdown with no decision scores 2.5: a chart, not a call."
  },
  {
   "t": "mc",
-  "q": "A question is fascinating but no decision depends on it. Which quadrant?",
+  "q": "\"Do learners who study two languages have higher lifetime value?\" Fascinating, but no team owns a decision on it. Quadrant?",
   "o": [
    "Do first",
    "Do later",
@@ -21,42 +21,54 @@
    "Skip"
   ],
   "a": 2,
-  "why": "Be careful is the danger zone where strong analysts lose a week."
+  "why": "High curiosity, low impact: the danger zone where a week disappears. Park it until a decision turns on it."
  },
  {
   "t": "mc",
-  "q": "\"What was the daily active user count last Tuesday?\" lands in…",
+  "q": "The finance team needs last week's Plus sign-ups every Monday. Quadrant, and what do you do?",
   "o": [
-   "Do first",
-   "Do later",
-   "Be careful",
-   "Skip"
+   "Skip: it's boring",
+   "Do later: automate it or answer in minutes",
+   "Do first: someone is waiting",
+   "Be careful: no decision"
   ],
   "a": 1,
-  "why": "Important but dull: a five-minute lookup, or automate it."
+  "why": "Important but not exciting. Don't ignore it; don't spend a week on it either."
  },
  {
   "t": "mc",
-  "q": "Seven of your eight questions sit in Do first. What does that mean?",
+  "q": "Two questions are both Do first. One is a two-week project, the other two quick wins. What does the matrix say?",
   "o": [
-   "You have a great backlog",
-   "You haven't sorted, you've panicked",
-   "Hire more analysts",
-   "Skip the rest"
+   "Do the two-week one: it's higher impact",
+   "Nothing: effort is not on the grid, so weigh it yourself",
+   "Do both at half speed",
+   "Move one to Be careful"
   ],
   "a": 1,
-  "why": "Force some questions into Be careful."
+  "why": "The matrix triages importance, not cost. Keep a rough effort read alongside it."
  },
  {
   "t": "mc",
-  "q": "Which brief field asks what result would change your mind?",
+  "q": "Which question-brief field stops you collecting backup for what you already believe?",
   "o": [
-   "Success",
+   "Hypothesis",
    "Rejection condition",
-   "Data status",
+   "Success",
    "Sign-off"
   ],
   "a": 1,
-  "why": "If nothing would change your mind, you're collecting backup, not testing."
+  "why": "If no result would change your mind, you are not testing."
+ },
+ {
+  "t": "mc",
+  "q": "The data audit shows two fields the question needs are missing. What is that?",
+  "o": [
+   "A short delay",
+   "A different project",
+   "A reason to use proxies quietly",
+   "Fine if the hypothesis is strong"
+  ],
+  "a": 1,
+  "why": "Two missing fields isn't a delay, it's a different project. Flag it now."
  }
 ]

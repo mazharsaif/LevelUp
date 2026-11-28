@@ -1,56 +1,74 @@
 [
  {
   "t": "mc",
-  "q": "State the independence test for a guardrail.",
-  "o": [
-   "It moves with the success metric",
-   "If the change works as intended, it shouldn't move",
-   "It's owned by your team",
-   "It has the biggest number"
-  ],
-  "a": 1,
-  "why": "A real guardrail watches a different system your change could damage."
- },
- {
-  "t": "mc",
-  "q": "A cheaper Plus Lite plan aims to raise checkout conversion. Which is a diagnostic, not a guardrail?",
+  "q": "A cheaper Plus Lite plan aims to raise checkout conversion. Which is a real guardrail?",
   "o": [
    "Average revenue per paying member",
-   "14-day refund rate",
-   "Checkout conversion on the yearly plan only",
-   "Margin per member"
+   "Checkout conversion on the yearly plan",
+   "$8-plan purchases per week",
+   "Total Plus purchases"
   ],
   "a": 2,
-  "why": "It re-measures the success metric on a slice."
- },
- {
-  "t": "mf",
-  "q": "\"Monitor the app rating\" is a guardrail.",
-  "a": false,
-  "why": "Myth. A guardrail needs a numeric roll-back rule decided before shipping."
+  "why": "If Lite works as intended, $8 purchases stay flat; if they fall, Lite is eating the full plan. Average revenue per member falls whenever Lite works, and the other two re-measure success."
  },
  {
   "t": "mc",
-  "q": "How many guardrails per change?",
+  "q": "Why is \"average revenue per paying member\" NOT a guardrail for Plus Lite?",
   "o": [
-   "One",
-   "Two or three",
-   "Ten",
-   "As many as possible"
+   "It is hard to measure",
+   "It falls automatically whenever Lite works, so it describes the win",
+   "It belongs to another team",
+   "It has no threshold"
   ],
   "a": 1,
-  "why": "Twelve guardrails means nobody watches any."
+  "why": "A metric that moves because the feature works fails the independence test, even when it moves the 'bad' way."
  },
  {
   "t": "mc",
-  "q": "Conversion went 6.0% → 6.5% with the redesign, 9.5% in the Black Friday sale, 6.5% after. What did the redesign do?",
+  "q": "State the independence test.",
   "o": [
-   "+3.5 points",
-   "+0.5 points",
-   "Nothing",
-   "+9.5 points"
+   "A guardrail must be owned by another team",
+   "If the change works exactly as intended, a real guardrail does not move",
+   "A guardrail moves in the opposite direction to the success metric",
+   "A guardrail must be measured daily"
   ],
   "a": 1,
-  "why": "The sale did the rest; never let one number take credit for another."
+  "why": "A true guardrail watches a different system your change could damage as a side effect."
+ },
+ {
+  "t": "mc",
+  "q": "Which guardrail rule is written properly?",
+  "o": [
+   "Monitor refunds closely",
+   "Roll back if the 14-day refund rate rises more than 2 points",
+   "Watch the app rating",
+   "Keep an eye on support tickets"
+  ],
+  "a": 1,
+  "why": "Every guardrail needs a numeric roll-back rule, decided before shipping."
+ },
+ {
+  "t": "mc",
+  "q": "A team lists 11 guardrails for one change. What is the problem?",
+  "o": [
+   "Too few systems covered",
+   "Nobody watches eleven numbers; cap it at three",
+   "Guardrails should be zero for small changes",
+   "None, more is safer"
+  ],
+  "a": 1,
+  "why": "Inflation: twelve guardrails means no guardrails."
+ },
+ {
+  "t": "mc",
+  "q": "All three guardrails protect the team shipping the change. What is missing?",
+  "o": [
+   "A threshold",
+   "One guardrail on a team not in the room",
+   "A diagnostic",
+   "A North Star"
+  ],
+  "a": 1,
+  "why": "Home-team bias. Force at least one onto a team that isn't shipping the change."
  }
 ]
