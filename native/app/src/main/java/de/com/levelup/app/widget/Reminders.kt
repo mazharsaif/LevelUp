@@ -192,6 +192,21 @@ object Reminders {
                 Note("🔁 ${if (n > 0) "$n card${if (n > 1) "s" else ""}" else "Cards"} to review", "$where · a few minutes keep them in memory.",
                     "go/c/${first?.optString("course") ?: course}/review")
             }
+            "gate" -> {
+                // one Hunter's Path gate: quiet when it's done today, or gone from today's list (ended, or not due today)
+                val snap = LifeStore.snap(c); val fresh = snap?.optString("day") == today
+                val items = snap?.optJSONObject("life")?.optJSONArray("items")
+                val g = items?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) }.firstOrNull { it.optString("id") == r.optString("gate") } }
+                if (!test && (g == null || (fresh && g.optBoolean("done")))) return null
+                val status = g?.let { g ->
+                    val day = g.optInt("day"); val days = g.optInt("days"); val lives = g.optInt("lives", -1)
+                    listOfNotNull(if (day > 0) (if (days > 0) "Day $day of $days" else "Day $day") else null,
+                        if (lives >= 0) "$lives li${if (lives == 1) "fe" else "ves"} left" else null).joinToString(" · ")
+                }.orEmpty()
+                val icon = g?.optString("icon")?.ifBlank { null } ?: r.optString("gicon").ifBlank { "⚔️" }
+                val title = g?.optString("title")?.ifBlank { null } ?: r.optString("label").ifBlank { "Your gate" }
+                Note("$icon $title", Nudges.gateLine(c) + if (status.isNotBlank()) "\n$status" else "", "go/gate/${r.optString("gate")}")
+            }
             else -> Note("⏰ ${r.optString("label").ifBlank { "Reminder" }}", "Tap to open LevelUp.", "home")
         }
     }

@@ -117,6 +117,16 @@ object Nudges {
         return Reminders.Note("⚔️ ${t.replace("{q}", qs)}", b.replace("{q}", qs), "go/c/hunter")
     }
 
+    // for a reminder of one gate (Reminders kind "gate"); the gate's status line follows it
+    private val GATE_LINES = listOf(
+        "The gate is still closed. It did not open itself. We checked.",
+        "The wind has put more effort into this gate than you have.",
+        "Miss today and it cracks. No pressure. Well, some pressure.",
+        "This gate believes in you. It is the only one. Prove it right.",
+        "Your lives are not a savings plan. Spend today on the gate, not on excuses.",
+    )
+    fun gateLine(c: Context): String = GATE_LINES[pick(c, "gate", GATE_LINES.size)]
+
     /** one sarcastic sentence for the Hunter's Path study reminder (the quest list follows it) */
     fun questLine(c: Context, q: Int): String {
         val (t, b) = QUEST_LINES[pick(c, QUESTS, QUEST_LINES.size)]
