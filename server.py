@@ -2,7 +2,7 @@
 """Deutsch A1 server: serves app/ and stores each learner's progress on this Mac.
 
 Run:  uv run server.py            (port 8765, reachable on your Wi-Fi; Python from the repo uv env)
-Progress files: progress/<user>.json  ·  one backup per user per day in progress/backups/
+Progress files: progress/<user>@<course>.json  ·  one backup per user per day in progress/backups/
 Uses only the Python standard library.
 """
 import json, os, re, shutil, sys, time
@@ -37,19 +37,18 @@ def user_ok(uid):
     return re.fullmatch(r"[a-z0-9_-]{1,32}", uid or "") and any(u["id"] == uid for u in users())
 
 
-DEFAULT_COURSE = "de-a1"  # German A1 keeps the original file names (progress/<user>.json)
 
 
 def course_of(handler):
     m = re.search(r"[?&]c=([a-z0-9_-]{1,40})", handler.path)
-    return m.group(1) if m else DEFAULT_COURSE
+    return m.group(1) if m else None   # no default course
 
 
-def state_path(uid, course=DEFAULT_COURSE):
-    return os.path.join(DATA, uid + (".json" if course == DEFAULT_COURSE else f"@{course}.json"))
+def state_path(uid, course):
+    return os.path.join(DATA, f"{uid}@{course}.json")
 
 
-def read_state(uid, course=DEFAULT_COURSE):
+def read_state(uid, course):
     try:
         return json.load(open(state_path(uid, course)))
     except (FileNotFoundError, ValueError):
@@ -82,6 +81,8 @@ class Handler(SimpleHTTPRequestHandler):
         p = self.path.split("?")[0]
         if p == "/api/users":
             return self.send_json(users())
+        if p.startswith("/api/state") and not course_of(self):
+            return self.send_json({"error": "name a course: ?c=<id>"}, 400)
         if p == "/api/states":
             c = course_of(self)
             return self.send_json({u["id"]: read_state(u["id"], c) for u in users()})
@@ -97,6 +98,8 @@ class Handler(SimpleHTTPRequestHandler):
         if not m or not user_ok(m.group(1)):
             return self.send_json({"error": "unknown user"}, 404)
         uid, course = m.group(1), course_of(self)
+        if not course:
+            return self.send_json({"error": "name a course: ?c=<id>"}, 400)
         try:
             n = int(self.headers.get("Content-Length", 0))
             if n > 5_000_000:
@@ -109,7 +112,7 @@ class Handler(SimpleHTTPRequestHandler):
         if old and old.get("updated", 0) > new.get("updated", 0):
             return self.send_json({"ok": False, "conflict": True, "state": old}, 409)  # another device saved newer data
         path = state_path(uid, course)
-        tag = uid if course == DEFAULT_COURSE else f"{uid}@{course}"
+        tag = f"{uid}@{course}"
         backup = os.path.join(BACKUPS, f"{tag}-{date.today().isoformat()}.json")
         if old and not os.path.exists(backup):
             shutil.copy(path, backup)

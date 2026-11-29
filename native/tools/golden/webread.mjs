@@ -14,7 +14,7 @@ globalThis.Audio = class { pause() {} play() { return Promise.resolve(); } };
 globalThis.addEventListener = () => {};
 globalThis.fetch = async u => { const p = path.join(APP, String(u).split("?")[0]); return { ok: true, status: 200, json: async () => JSON.parse(fs.readFileSync(p, "utf8")) }; };
 const S = await import(pathToFileURL(path.join(HERE, ".cache/js/store.js")).href);
-const [file, course = "de-a1"] = process.argv.slice(2);
+const [file, course = "de-a1-classic"] = process.argv.slice(2);
 await S.loadCourses(); S.setCourse(course); await S.loadContent(course);
 try {
   const raw = fs.readFileSync(file, "utf8");

@@ -267,7 +267,7 @@ function courseOutputs() {
 
 fs.mkdirSync(OUT, { recursive: true });
 await SJ.loadCourses();
-for (const course of ["de-a1", "fr-a1"]) {
+for (const course of ["de-a1-classic", "fr-a1"]) {
   SJ.setCourse(course);
   await SJ.loadContent(course);
   const course_ = courseOutputs();

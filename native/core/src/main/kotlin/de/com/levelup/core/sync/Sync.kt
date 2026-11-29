@@ -19,7 +19,7 @@ import de.com.levelup.core.num
  */
 class SyncEngine(val api: ApiClient, val kv: KeyValue, val store: Store) {
     var user: String? = kv.get("a1.user"); private set
-    var course: String = ApiClient.DEFAULT_COURSE; private set
+    var course: String = ""; private set   // no default course: call selectCourse first
     var auth: String = kv.get("a1.auth") ?: "on"; private set
     var users: List<User> = emptyList(); private set
     var online = true; private set
@@ -35,7 +35,7 @@ class SyncEngine(val api: ApiClient, val kv: KeyValue, val store: Store) {
     var main: MainRunner = MainRunner.Direct
 
     val isGuest get() = user == GUEST
-    fun cacheKey(u: String, c: String = course) = if (c == ApiClient.DEFAULT_COURSE) "a1.state.$u" else "a1.state.$u@$c"
+    fun cacheKey(u: String, c: String = course) = "a1.state.$u@$c"
     fun userInfo(id: String?): User = users.firstOrNull { it.id == id } ?: if (id == GUEST) User(GUEST, "Guest", "#868e96") else User(id ?: "?", id ?: "?", "#888")
     fun lastCourse(u: String) = kv.get("a1.course.$u")
     fun selectCourse(id: String) { course = id; user?.let { kv.set("a1.course.$it", id) } }
@@ -141,7 +141,7 @@ class SyncEngine(val api: ApiClient, val kv: KeyValue, val store: Store) {
     /** Background upload of a change cached while offline (no learner loaded needed): used by the WorkManager job. */
     fun pushPending(): PutResult? {
         val p = kv.get("sync.pending") ?: return null
-        val (u, c) = p.split("|", limit = 2).let { it[0] to it.getOrElse(1) { ApiClient.DEFAULT_COURSE } }
+        val (u, c) = p.split("|", limit = 2).takeIf { it.size == 2 } ?: return null
         if (store.S != null && u == user && c == course) return push()
         val st = kv.get(cacheKey(u, c))?.let { runCatching { Js.parseObj(it) }.getOrNull() } ?: return null
         val r = api.putState(u, c, st)

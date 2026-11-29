@@ -10,7 +10,7 @@ import kotlin.random.Random
 /** Lesson run rules (retries, pass mark, XP), JSON round trips, tree helpers and the widget snapshot. */
 class EngineTest {
     private val today = "2026-11-21"
-    private fun fresh(id: String = "de-a1"): Pair<CourseData, Store> {
+    private fun fresh(id: String = "de-a1-classic"): Pair<CourseData, Store> {
         val cd = Golden.course(id); val st = Golden.store(cd, today)
         st.S = st.normalize(st.blank().also { it["setup"] = true })
         return cd to st

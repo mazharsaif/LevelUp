@@ -1,9 +1,9 @@
-import { C, S, USERS, USER, SYNC, userInfo, loadUsers, switchUser, signOut, COURSES, COURSE, loadCourses, courseInfo, lastCourse, startedLocal, startedRemote, setCourse, switchCourse, fetchAllStates, summary, refreshFromServer,
+import { C, S, USERS, USER, SYNC, userInfo, loadUsers, switchUser, signOut, COURSES, COURSE, loadCourses, courseInfo, canOpen, RENAMED, renameLocal, lastCourse, startedLocal, startedRemote, setCourse, switchCourse, fetchAllStates, summary, refreshFromServer,
   save, loadContent, addXP, today, addDays, daysBetween, fmtDate, parse, streak, xpToday, totalXP,
   dueWords, wordStatus, progress, retention, pace, history, nextItem, learnWord, resetAll, exportState,
   importState, lockedBy, chapterKind, WEIGHTS, level, rank, A1_LEVEL, POST_A1_XP, memory, weekPlan, weekOf, thisWeek, goalFor, autoGoal, remainingXP, bitsOf, bitCount, bitsDone, nextBit, phraseTopics, mondayOf, overdueDays, checkRewards, openGift, nextMilestone, tierFor, TIERS, QUEST_GEMS, grammarOf, gPart, questMode, completeItem, health, AUTH, checkAuth, login, signup, changePassword, logout, isGuest, hasGuestData, startGuest, leaveGuest, claimGuest, forgetLocal, personalize, partsGoal, partsToday, nextPick, planParts, startTimeTracking, dayCounts , unitOf } from "./store.js";
 import { setAskHost, loadQuota, askOn, askCap, askLimited, openAsk, mountReasons } from "./ask.js";
-import { setRemindHost, remindOn, remindersSheet, pushStatus, getList } from "./remind.js";
+import { setRemindHost, remindOn, remindersSheet, pushStatus, getList, moveReminders } from "./remind.js";
 import * as ct from "./cardtime.js";
 import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, startPhrases, abortLesson, inLesson, speakAvailable, confirmQuit, setNextHook } from "./lesson.js";
 import { play, stopAudio } from "./audio.js";
@@ -86,7 +86,9 @@ function route() {
   document.body.classList.remove("in-lesson");
   applyTheme();
   applyUnlocks();
-  if (!USER || !S) return whoView();
+  if (!USER) return whoView();
+  if (!COURSE) return courseView();
+  if (!S) return whoView();
   // a home-screen widget tap opens a route straight away: use the last course instead of asking first
   if (!picked() && !askCourse && lastCourse(USER) === COURSE && (h.startsWith("#/go/") || (/[?&]src=native\b/.test(location.search) && /^#\/(today|ranks|progress|words|home)$/.test(h)))) markPicked();
   if (!picked()) return courseView();
@@ -981,7 +983,7 @@ let askCourse = false;
 function courseView() {
   document.body.classList.add("in-lesson"); // full-screen, no tabs
   const groups = {};
-  COURSES.forEach(c => (groups[c.group || "Courses"] = groups[c.group || "Courses"] || []).push(c));
+  COURSES.filter(c => c.status !== "hidden").forEach(c => (groups[c.group || "Courses"] = groups[c.group || "Courses"] || []).push(c));
   const sm = S && S.setup ? summary(S) : null;
   view().innerHTML = `${gearBtn()}<div class="row" style="margin-bottom:8px">${userChip()}</div>
     <div style="text-align:center;padding:4vh 0 10px"><div class="sysbanner">Select a path</div><h1>What do you want to study?</h1>
@@ -1690,7 +1692,7 @@ function themeSheet() {
   const mine = !!(S && USER); // logged in (course picker): change the learner's own theme
   sheet(`<h2 style="margin-top:0">⚙️ Settings</h2><label class="f">Theme</label><select id="dth">${themeOptions(mine ? S.settings.theme : deviceTheme())}</select>
     <button class="btn ghost" data-aa style="margin-top:10px">Aa Text size</button>
-    <p class="muted small" style="margin:6px 0 12px">${mine ? "Your theme. You can also change it later in Settings." : "Used on this screen. After you log in, your own theme from Settings applies."}</p>
+    <p class="muted small" style="margin:6px 0 12px">${mine ? "Your theme. You can also change it later in Settings." : "Used on this screen. Inside a course, your own theme from Settings applies."}</p>
     ${verBox()}
     <button class="btn" id="ok">Done</button>`, el => {
     el.querySelector("#dth").onchange = e => {
@@ -2063,6 +2065,7 @@ async function whoView() {
     b.disabled = true; await switchUser(b.dataset.u); unpick(); askCourse = true; document.body.classList.remove("in-lesson");
     if (location.hash !== "#/today") location.hash = "#/today"; else route();
   }));
+  if (!COURSE) return;
   const all = await fetchAllStates();
   for (const u of USERS) {
     const sm = summary(all[u.id]), el = view().querySelector(`[data-s="${u.id}"]`);
@@ -2079,7 +2082,7 @@ function introView() {
   view().innerHTML = `${gearBtn()}<div style="text-align:center;padding-top:4vh"><img src="icons/icon.svg" alt="" width="72" height="72" style="border-radius:18px"><div class="brand">LevelUp</div>
     <h1>Level up in languages and skills</h1><p class="muted">Short daily lessons that turn into real knowledge, one level at a time.</p></div>
     <div class="card">
-      ${f("📚", "Courses", "German A1 (34 everyday situations, 821 words, 26 grammar chapters, phrases), French A1 for the DELF A1, a Software Engineering skill tree and Mathematics. More languages and subjects are coming.")}
+      ${f("📚", "Courses", "German A1 (66 lessons with words and practice), French A1 for the DELF A1, a Software Engineering skill tree and Mathematics. More languages and subjects are coming.")}
       ${f("🧠", "Spaced repetition", "Every word comes back for review just before you would forget it. Words you know well return less often, hard ones more often.")}
       ${f("🎯", "Targets that fit you", "Pick a finish date and the app sets your daily goal. Choose Quest Mode (levels, ranks, streaks, diamonds, daily quests) or a plain mode with just the lessons.")}
       ${f("🔊", "Hear and speak", "Native-style audio for every word and phrase, and optional speaking practice.")}
@@ -2333,7 +2336,7 @@ function userSheet() {
   });
   if (AUTH === "on") return sheet(`<h2 style="margin-top:0">Account</h2><div class="who" style="margin-top:8px"><button disabled>${avatar(USER)}
       <div class="grow"><div style="font-size:calc(18px*var(--fs));font-weight:800">${esc(userInfo(USER).name)}</div><div class="muted small">Logged in as ${esc(USER)}</div></div></button></div>
-    <button class="btn ghost" id="avs">🎭 My avatar</button>${remindOn() ? `<button class="btn ghost" id="rmd">⏰ Reminders</button>` : ""}<button class="btn ghost" id="inv">🎁 Share / invite</button><button class="btn ghost" data-aa>Aa Text size</button><button class="btn ghost" data-guide>📘 How LevelUp works</button><button class="btn ghost" data-tour>🧭 Welcome tour</button><button class="btn ghost" id="pw">Change password</button><button class="btn" id="lo">Log out</button>${verBox()}`, el => {
+    <button class="btn ghost" id="avs">🎭 My avatar</button>${remindOn() ? `<button class="btn ghost" id="rmd">⏰ Reminders</button>` : ""}<button class="btn ghost" id="inv">🎁 Share / invite</button><button class="btn ghost" data-aa>Aa Text size</button>${COURSE ? `<button class="btn ghost" data-guide>📘 How LevelUp works</button><button class="btn ghost" data-tour>🧭 Welcome tour</button>` : ""}<button class="btn ghost" id="pw">Change password</button><button class="btn" id="lo">Log out</button>${verBox()}`, el => {
     el.querySelector("#avs").onclick = avatarSheet;
     const rmd = el.querySelector("#rmd"); if (rmd) rmd.onclick = remindersSheet;
     el.querySelector("#inv").onclick = shareApp;
@@ -2390,7 +2393,7 @@ async function loadStories() {
 }
 const wordsKnown = () => Object.keys(S.words || {}).length;
 async function appendStories() {
-  if (C.course.id !== "de-a1") return;
+  if (C.course.id !== "de-a1-classic") return;
   const box = document.createElement("div"); view().appendChild(box);
   const st = await loadStories(); if (!st.length || !box.isConnected) return;
   const open = st.filter(x => wordsKnown() >= x.minWords), next = st.find(x => wordsKnown() < x.minWords);
@@ -2598,12 +2601,18 @@ function treeCompare(box, people, all) {
     const it = nextPick(); if (!it) return null;
     return { label: `${itemName(it)}${bitCount(it) > 1 ? ` · part ${Math.min(bitsDone(it) + 1, bitCount(it))} of ${bitCount(it)}` : ""}`, go: () => startItem(it) };
   });
+  const failed = () => { view().innerHTML = `<div class="loading">Could not load lessons. Check your internet connection, then reload.</div>`; };
   await loadCourses();
+  if (!COURSES.length) return failed();
+  renameLocal();
+  moveReminders({ "de-a1": "de-a1-core", "de-los": "de-a1-core" });   // the hidden classic course cannot be opened
   await checkAuth();
   await loadUsers();
-  const startCourse = (USER && lastCourse(USER)) || COURSE;
-  setCourse(courseInfo(startCourse).status === "ready" ? startCourse : COURSE);
-  try { await loadContent(); } catch (e) { view().innerHTML = `<div class="loading">Could not load lessons. Check your internet connection, then reload.</div>`; return; }
+  const last = USER && lastCourse(USER);
+  if (canOpen(last)) {               // open the learner's last course; otherwise they pick one from the course list
+    setCourse(last);
+    try { await loadContent(); } catch (e) { return failed(); }
+  }
   if (USER) await switchUser(USER);
   refreshParty(); setInterval(() => USER && refreshParty(), 5 * 60 * 1000);
   window.addEventListener("hashchange", route);
@@ -2712,7 +2721,7 @@ function widgetSnapshot() {
 }
 let wTimer = 0;
 function pushWidget() {
-  const N = window.LevelUpNative; if (!N || !N.setWidgetData) return;
+  const N = window.LevelUpNative; if (!N || !N.setWidgetData || (USER && !S)) return;   // no course open: the widget keeps its last data
   clearTimeout(wTimer);
   wTimer = setTimeout(() => { try { N.setWidgetData(JSON.stringify(widgetSnapshot())); } catch (e) { console.warn("widget snapshot", e); } try { pushStatus(remStatus()); } catch (e) { console.warn("reminder status", e); } }, 700);
 }
@@ -2731,7 +2740,8 @@ function remStatus() {
 // widget taps: #/go/next (start the next part), #/go/review, #/go/word/<id>
 async function goAction(act, arg, sub) {
   if (act === "c") {                       // reminder tap: #/go/c/<course>[/review] opens that course (and its review)
-    if (arg && arg !== COURSE && COURSES.some(c => c.id === arg && c.status === "ready")) { await switchCourse(arg); markPicked(); }
+    arg = RENAMED[arg] || arg;             // a notification made before the courses were renamed
+    if (arg !== COURSE && canOpen(arg)) { await switchCourse(arg); markPicked(); }
     const home = ["tree", "life"].includes(courseInfo(COURSE).type) ? "#/home" : "#/today";
     if (location.hash !== home) location.hash = home; else route();
     if (sub === "review") setTimeout(() => (courseInfo(COURSE).type === "tree" ? reviewOn() && reviewDue().length && openReview() : goAction("review")), 300);
@@ -3321,7 +3331,7 @@ function radarSVG(vals, max) {
 }
 function otherXP() {
   let n = 0;
-  try { for (const k of Object.keys(localStorage)) if (k.startsWith(`a1.state.${USER}`) && !k.endsWith(`@${COURSE}`)) n += Object.values((JSON.parse(localStorage.getItem(k) || "{}").xp) || {}).reduce((a, b) => a + b, 0); } catch { /* ignore */ }
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith(`a1.state.${USER}@`) && !k.endsWith(`@${COURSE}`)) n += Object.values((JSON.parse(localStorage.getItem(k) || "{}").xp) || {}).reduce((a, b) => a + b, 0); } catch { /* ignore */ }
   return n;
 }
 function lifeHunter() {
