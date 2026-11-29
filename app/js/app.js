@@ -1006,6 +1006,28 @@ function courseView() {
     askMicForSpeakIt(b.dataset.c);
   }));
   view().querySelector("#gear").onclick = themeSheet;
+  pickerTour();
+}
+// First sign-up / first log-in (feedback 11-29): a short tour on the course list, once per learner and device, only while
+// no course has been started. Each course still has its own tour the first time it opens.
+async function pickerTour() {
+  const key = `a1.tour.start.${USER}`;
+  try { if (!USER || localStorage.getItem(key)) return; } catch { return; }
+  if (S && S.setup) return;
+  const any = COURSES.filter(c => c.status !== "soon");   // progress in a hidden course counts too
+  if (any.some(c => startedLocal(USER, c.id))) return;
+  const remote = await Promise.all(any.map(c => startedRemote(USER, c.id)));
+  if (remote.some(Boolean)) return;
+  setTimeout(() => {
+    if (tourRunning() || !view().querySelector(".courses") || document.querySelector("#sheet-root .sheet-bg, #upd-root, .bug-bg")) return;
+    try { localStorage.setItem(key, today()); } catch { /* ignore */ }
+    startTour([
+      { title: "Welcome to LevelUp 👋", text: "Short daily lessons, and reviews that bring things back before you forget them. Three quick tips." },
+      { sel: ".courses", title: "Pick a course", text: "Languages, tech, maths or your own habits. Each one keeps its own progress. You can switch at any time.", place: "below" },
+      { sel: "#uc", title: "Your profile", text: "Your account, text size, password and log out." },
+      { sel: "#bugbtn", title: "Tell us anything", text: "Found a problem or have an idea? Tap 🐞 on any screen." },
+    ].filter(Boolean), { finishLabel: "Choose a course" });
+  }, 500);
 }
 
 // ------------------------------------------------------------------ skill-tree courses (Software Engineering)
@@ -1986,7 +2008,7 @@ function loginView(msg = "") {
   const up = authTab === "signup";
   view().innerHTML = `${gearBtn()}<div style="text-align:center;padding-top:5vh"><img src="icons/icon.svg" alt="" width="84" height="84" style="border-radius:20px"><div class="brand">LevelUp</div>
     <h1>${up ? "Create your account" : "Welcome back"}</h1>
-    <button class="link" id="aint" style="display:block;margin:-6px auto 14px">What is LevelUp?</button></div>
+    <button class="btn ghost whatbtn" id="aint">✨ What is LevelUp? <span>›</span></button></div>
     <div class="segt authtabs" role="tablist"><button data-t="login" class="${up ? "" : "on"}">Log in</button><button data-t="signup" class="${up ? "on" : ""}">Sign up</button></div>
     <form class="card authform" id="af" autocomplete="on">
       ${up ? `<label class="f" for="an">Your name</label><input id="an" name="name" autocomplete="name" maxlength="40" required>` : ""}
