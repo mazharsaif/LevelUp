@@ -8,11 +8,12 @@ T="$HOME/.levelup-android"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 export JAVA_HOME="$(dirname "$(dirname "$(find "$T/jdk" -name java -path '*/bin/*' | head -1)")")"
 export ANDROID_HOME="$T/sdk"
+export PATH="$JAVA_HOME/bin:$PATH"   # apksigner runs java (the Mac had a system java; Linux may not)
 BT="$(ls -d "$T"/sdk/build-tools/* | sort -V | tail -1)"
 PW="$(cat "$T/keystore-password.txt")"
 VER="${VERSION:-$("$ROOT/tools/next_version.sh" 2>/dev/null | sed 's/^v//' || date +%Y.%m.%d.01)}"
 CODE="$(echo "$VER" | tr -d . )"
-"$ROOT/tools/android/launcher_icons.sh"   # full-bleed launcher icon, no white edges
+"$ROOT/tools/android/launcher_icons.sh" || echo "launcher icons: renderer is Mac-only, using the committed ones"   # full-bleed launcher icon, no white edges
 cd "$ROOT/native"
 ./gradlew -q clean :app:assembleRelease -Plu.versionCode="$CODE" -Plu.versionName="$VER-native"
 OUT="app/build/outputs/apk/release"
