@@ -13,6 +13,7 @@ sys.path.insert(0, DATA)
 from units import STAGES, UNITS, PH, NEW, GR, REVISIT  # noqa: E402
 from word_units import W as WORD_KW  # noqa: E402
 from new_chapters import CHAPTERS  # noqa: E402
+from word_fixes import fix  # noqa: E402
 
 STUDY_UNITS = sorted(UNITS)   # unit 35 (mock exams) has no vocab item, only phrases + two mock papers
 
@@ -184,4 +185,5 @@ def apply(content, say, notes):
     for c in checks:
         c["from"] = c.pop("from_")
     content.update(version=2, path=path, units=units, phrases=[sections[u] for u in STUDY_UNITS], goals=goals, roadmap=[], checkpoints=checks)
+    fix(content, say)   # word cards corrected after learner feedback (content/de-a1/word_fixes.py)
     return content
