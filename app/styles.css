@@ -83,6 +83,7 @@ h3{font-size:calc(16px*var(--fs));margin:16px 0 6px}
 .node.cur{outline:6px solid rgba(88,167,0,.25);animation:pulse 1.6s infinite}
 .node.soon{cursor:default;opacity:.55}
 .node.locked{opacity:.6}
+.reason{display:block;width:100%;text-align:left;margin-top:6px;white-space:normal}
 /* word list on a lesson's card (path tap) */
 .wlist{display:grid;gap:4px;max-height:30vh;overflow-y:auto;margin:8px 0;overscroll-behavior:contain}
 .wlist.full{max-height:55vh}

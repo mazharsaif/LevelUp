@@ -9,12 +9,12 @@
 //   bad slot  → you lose a life; with none left, the gate fails (an open-ended track starts a new run with full lives)
 // "I missed this" (feedback 11-24): a daily or abstain track can be marked missed/slipped today (log "slip"); it settles at once.
 // System mode: a miss also gives a penalty quest for the next day (XP when done).
-// Gate lengths (feedback bf7a, 11-24): E 7, D 14, C 30, B 45, A 60, S 120. A gate keeps the rank it was created with (`tr.rank`;
+// Gate lengths (feedback bf7a, 11-24): E 7, D 14, C 30, B 45, A 60, S 90 (S was 120 until 11-30). A gate keeps the rank it was created with (`tr.rank`;
 // gates made before 11-24 have none and use LEGACY_GATES: B 60, A 90, S 180).
 import { S, save, today, addDays, daysBetween, parse } from "./store.js";
 
 export const STATS = { body: ["💪", "Body"], mind: ["🧠", "Mind"], discipline: ["🛡", "Discipline"], health: ["❤️", "Health"] };
-export const GATES = [[7, "E"], [14, "D"], [30, "C"], [45, "B"], [60, "A"], [120, "S"]];
+export const GATES = [[7, "E"], [14, "D"], [30, "C"], [45, "B"], [60, "A"], [90, "S"]];
 export const LEGACY_GATES = [[7, "E"], [14, "D"], [30, "C"], [60, "B"], [90, "A"], [180, "S"]]; // gates created before 11-24 keep these
 export const RULES_V = 2; // `tr.v`: rule set a gate was created under (2 = 11-24: hard mode fails on the first miss)
 export const GATE_REWARD = { E: [50, 5], D: [100, 10], C: [250, 25], B: [500, 50], A: [900, 80], S: [2000, 150] }; // [XP, 💎]

@@ -22,6 +22,29 @@ export const askOn = () => !!(quota && quota.enabled);
 export const askCap = () => (quota && quota.cap) || 10;
 export const askLimited = () => !!(quota && quota.limit !== false);
 
+// ---- ✨ reason ideas for a Hunter's Path gate (feedback 11-29): sends only the gate's name and kind ----
+export function mountReasons(box, field, gate, toast) {
+  if (!box || !field || !askOn()) return;
+  box.innerHTML = `<button class="btn ghost sm" type="button" style="margin-top:6px">✨ Suggest reasons</button>
+    <div class="reasons"></div><div class="tiny muted" style="margin-top:4px">The gate's name goes to an AI service (Groq).</div>`;
+  const btn = box.querySelector("button"), list = box.querySelector(".reasons");
+  btn.onclick = async () => {
+    const g = gate();
+    if (!g.title) return toast("Give the gate a name first");
+    btn.disabled = true; btn.textContent = "Thinking…";
+    let j = null;
+    try { j = await (await fetch("api/reasons", { method: "POST", headers: JSONH, body: JSON.stringify(g) })).json(); } catch { /* offline */ }
+    btn.disabled = false; btn.textContent = "✨ Suggest more";
+    if (!j || !j.ok) return toast((j && j.message) || "Couldn't get ideas. Try again.");
+    list.innerHTML = j.reasons.map(r => `<button class="chipx reason" type="button">${esc(r)}</button>`).join("");
+    list.querySelectorAll(".reason").forEach(b => (b.onclick = () => {
+      const now = field.value.trim();
+      if (!now.includes(b.textContent)) field.value = now ? `${now}\n${b.textContent}` : b.textContent;
+      b.classList.add("on");
+    }));
+  };
+}
+
 const CHIP_Q = {
   hint: "Give me a hint, but do not tell me the answer.",
   why: "Why is this the answer?",

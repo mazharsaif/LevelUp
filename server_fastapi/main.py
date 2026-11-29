@@ -801,6 +801,11 @@ class TranslateIn(BaseModel):
     text: clip(200) = ""          # clipped, never a 422 (the server also cleans it)
 
 
+class ReasonsIn(BaseModel):
+    title: clip(60) = ""
+    kind: clip(20) = ""
+
+
 class AskFeedback(BaseModel):
     id: str = Field(..., pattern=r"^q_[0-9a-f]{8}$")
     kind: Literal["up", "down", "wrong"]
@@ -849,6 +854,18 @@ def ask_grade(request: Request, body: GradeIn):
         return denied
     try:
         return ask.grade(DATA, me(request) or "", body.model_dump())
+    except ask.AskError as e:
+        return ask_err(e)
+
+
+@app.post("/api/reasons", tags=["study helper"])
+def gate_reasons(request: Request, body: ReasonsIn):
+    """Three "why am I doing this" ideas for a Hunter's Path gate (only its name and kind are sent to the model)."""
+    denied = need(request)
+    if denied:
+        return denied
+    try:
+        return ask.reasons(DATA, me(request) or "", body.model_dump())
     except ask.AskError as e:
         return ask_err(e)
 
