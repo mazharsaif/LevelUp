@@ -5,7 +5,7 @@ import { C, S, USERS, USER, SYNC, userInfo, loadUsers, switchUser, signOut, COUR
 import { setAskHost, loadQuota, askOn, askCap, askLimited, openAsk } from "./ask.js";
 import { setRemindHost, remindOn, remindersSheet, pushStatus, getList } from "./remind.js";
 import * as ct from "./cardtime.js";
-import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, startPhrases, abortLesson, inLesson, speakAvailable, confirmQuit, setNextHook } from "./lesson.js";
+import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, startPhrases, abortLesson, inLesson, speakAvailable, confirmQuit, setNextHook } from "./lesson.js";
 import { play, stopAudio } from "./audio.js";
 import { mountTranslator } from "./translate.js";
 import { installBugButton } from "./bugreport.js";
@@ -514,10 +514,13 @@ function pathView() {
 function itemSheet(it, refresh = pathView) {
   const d = S.done[it.id];
   let body = "";
-  if (it.kind === "vocab") body = `<div class="chips">${it.words.map(id => `<span class="chip">${esc(C.word[id].de)}</span>`).join("")}</div>`;
+  // feedback 11-30: a tap shows every word with its meaning at a glance; "Open full cards" shows the whole cards
+  const words = it.kind === "vocab" ? it.words.map(id => C.word[id]) : it.kind === "phrases" ? C.phrases[it.id].items : [];
   const wait = lockedBy(it);
+  if (words.length) body = `<div class="wlist" id="wl">${words.map(w => `<div class="wl-row"><button class="spk sm" data-a="${w.a || ""}" data-t="${esc(w.de)}" aria-label="Listen">🔊</button>
+      <div class="wl-t"><div class="wl-de">${deHTML(w)}</div><div class="muted small">${esc(w.en)}</div></div></div>`).join("")}</div>
+    ${it.kind === "vocab" ? `<button class="btn ghost sm" id="full" aria-expanded="false">📖 Open full cards</button>` : ""}`;
   if (it.kind === "grammar") { const g = grammarOf(it), P = gPart(it); body = `${P ? `<p class="small"><b>Part ${it.part + 1} of ${it.of}</b> · ${P.q.length ? `${P.q.length} question${P.q.length > 1 ? "s" : ""}` : "short read"}</p>` : ""}<p class="small muted">${esc(g.intro).slice(0, 220)}…</p>`; }
-  if (it.kind === "phrases") body = `<p class="small muted">${C.phrases[it.id].items.length} phrases</p>`;
   if (wait) body += `<p class="small"><b>🔒 First learn the words</b> of ${esc(itemName(wait))}.</p>`;
   sheet(`<div class="small muted row" style="font-weight:800;gap:6px">${kicon(it.kind, false, true)} ${KIND[it.kind].toUpperCase()}${questMode() ? ` · WEEK ${weekOf(it)}` : ""}</div>
     ${unitOf(it) ? `<div class="small muted" style="margin-top:2px">Unit ${it.unit} · ${esc(unitOf(it).title)}</div>` : ""}
@@ -530,6 +533,16 @@ function itemSheet(it, refresh = pathView) {
     ${d ? `<button class="btn ghost" id="undo">Mark as not done</button>` : `<button class="btn ghost" id="mk">I already know this – mark done</button>`}`,
   s => {
     s.querySelector("#go").onclick = () => startItem(wait || it);
+    wireSpeakers(s);
+    const full = s.querySelector("#full"), list = s.querySelector("#wl"), short = list && list.innerHTML;
+    if (full) full.onclick = () => {
+      const open = full.getAttribute("aria-expanded") !== "true";
+      full.setAttribute("aria-expanded", String(open));
+      full.textContent = open ? "‹ Short list" : "📖 Open full cards";
+      list.classList.toggle("full", open);
+      list.innerHTML = open ? words.map(w => `<div class="card">${wordCard(w)}</div>`).join("") : short;
+      list.scrollTop = 0; wireSpeakers(list);
+    };
     s.querySelectorAll(".part").forEach(b => (b.onclick = () => startItem(it, +b.dataset.b)));
     const mk = s.querySelector("#mk"); if (mk) mk.onclick = () => { markDone(it); closeSheet(); toast("Marked as done"); refresh(); };
     const un = s.querySelector("#undo"); if (un) un.onclick = () => { delete S.done[it.id]; delete S.bits[it.id]; save(); closeSheet(); refresh(); };
@@ -569,6 +582,7 @@ function grammarView(id) {
   ${S.done[id] ? `<p class="small muted" style="text-align:center">Done ${fmtDate(S.done[id].date)}${S.done[id].score != null ? ` · ${S.done[id].score}%` : ""}</p>` : ""}
   ${nextPart && !questMode() ? `<button class="btn ghost" id="np">Next part · ${esc(gPart(nextPart).t)} ›</button>` : ""}`;
   wireSpeakers(view());
+  colorArticles(view().querySelector(".gram"));
   view().querySelector("#back").onclick = () => (location.hash = "#/path");
   view().querySelector("#prac").onclick = () => {
     if (nq) return startGrammarPractice(g, it);
