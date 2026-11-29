@@ -37,7 +37,10 @@ DATA = os.environ.get("A1_DATA") or os.path.join(ROOT, "progress")  # same files
 BACKUPS = os.path.join(DATA, "backups")
 USERS_FILE = os.path.join(DATA, "users.json")
 DEFAULT_USERS = [{"id": "taha", "name": "Taha", "color": "#1c7cd6"}, {"id": "batul", "name": "Batul", "color": "#ce4fa0"}]
-DEFAULT_COURSE = "de-a1"  # German A1 keeps the original file names (progress/<user>.json)
+# Every course saves <user>@<course>.json; there is no default course. Until 11-30 the first German course ("de-a1", now
+# "de-a1-classic") saved <user>.json, and "de-a1-core" was called "de-los". The old ids are never used again.
+RETIRED_IDS = {"de-a1", "de-los"}
+OLD_STEMS = {"de-a1-classic": "{uid}", "de-a1-core": "{uid}@de-los"}   # file names before 11-30
 MAX_BODY = 5_000_000
 STARTED = time.time()
 
@@ -64,14 +67,45 @@ def user_ok(uid: str) -> bool:
 
 
 def tag_of(uid: str, course: str) -> str:
-    return uid if course == DEFAULT_COURSE else f"{uid}@{course}"
+    return f"{uid}@{course}"
 
 
-def state_path(uid: str, course: str = DEFAULT_COURSE) -> str:
+def state_path(uid: str, course: str) -> str:
     return os.path.join(DATA, tag_of(uid, course) + ".json")
 
 
-def read_state(uid: str, course: str = DEFAULT_COURSE) -> dict | None:
+def is_progress(path: str) -> bool:
+    try:
+        with open(path) as f:
+            s = json.load(f)
+    except (OSError, ValueError):
+        return False
+    return isinstance(s, dict) and "settings" in s and "words" in s
+
+
+def rename_old_files(uid: str) -> None:
+    """The first time the server needs a learner's German progress, move the files saved under the old names (progress
+    and daily backups) to the new names. Nothing is overwritten. Only a real progress file moves, because <user>.json
+    could be a server file (parties.json …)."""
+    with lock_for(f"rename:{uid}"):
+        for course, stem in OLD_STEMS.items():
+            old = stem.format(uid=uid)
+            src, dst = os.path.join(DATA, old + ".json"), state_path(uid, course)
+            if os.path.exists(dst) or not is_progress(src):
+                continue
+            pat = re.compile(re.escape(old) + r"-(\d{4}-\d{2}-\d{2})\.json")
+            for name in os.listdir(BACKUPS) if os.path.isdir(BACKUPS) else []:
+                m = pat.fullmatch(name)
+                new = os.path.join(BACKUPS, f"{tag_of(uid, course)}-{m.group(1)}.json") if m else ""
+                if new and not os.path.exists(new):
+                    os.rename(os.path.join(BACKUPS, name), new)
+            os.rename(src, dst)   # last, so an interrupted run starts again
+            print(f"renamed progress {old}.json -> {os.path.basename(dst)}", file=sys.stderr, flush=True)
+
+
+def read_state(uid: str, course: str) -> dict | None:
+    if course in OLD_STEMS:
+        rename_old_files(uid)
     try:
         with open(state_path(uid, course)) as f:
             return json.load(f)
@@ -182,7 +216,15 @@ async def cache_and_log(request: Request, call_next):
     return response
 
 
-CourseQ = Query(DEFAULT_COURSE, pattern=COURSE_RE, description="Course id, e.g. de-a1")
+CourseQ = Query("", pattern=r"^[a-z0-9_-]{0,40}$", description="Course id, e.g. de-a1-core (required)")
+
+
+def old_app(c: str) -> JSONResponse | None:
+    """403 when a request names no course, or a retired id: it comes from an app copy older than 11-30. The code is 403
+    because that app then keeps the change on the phone as not saved; after its reload the new app uploads it."""
+    if not c or c in RETIRED_IDS:
+        return err("this copy of LevelUp is old: close it and open it again", 403)
+    return None
 
 
 # ---------- accounts (see auth.py) ----------
@@ -377,6 +419,8 @@ def get_states(request: Request, c: str = CourseQ):
     denied = need(request)
     if denied:
         return denied
+    if stale := old_app(c):
+        return stale
     who = me(request)
     p = party_of(load_parties(), who)
     ids = p["members"] if p else [who]
@@ -776,7 +820,7 @@ class AskItem(BaseModel):
 
 
 class AskIn(BaseModel):
-    course: str = Field(DEFAULT_COURSE, pattern=COURSE_RE)
+    course: str = Field(..., pattern=COURSE_RE)
     target_lang: clip(20) = ""
     ui_lang: clip(5) = "en"
     lesson: clip(80) = ""
@@ -960,7 +1004,7 @@ def seen_nudges(request: Request, body: NudgeSeen):
 @app.get("/api/state/{uid}", response_model=StateEnvelope, responses={404: {"model": ErrorOut}}, tags=["progress"])
 def get_state(request: Request, uid: str = Path(...), c: str = CourseQ):
     """Your progress (null if you haven't started this course)."""
-    denied = need(request, uid)
+    denied = need(request, uid) or old_app(c)
     if denied:
         return denied
     if not user_ok(uid):
@@ -977,7 +1021,7 @@ def get_state(request: Request, uid: str = Path(...), c: str = CourseQ):
 )
 async def put_state(request: Request, uid: str = Path(...), c: str = CourseQ):
     """Save your progress. Rejects stale writes (409) and keeps one backup per learner per day."""
-    denied = need(request, uid)
+    denied = need(request, uid) or old_app(c)
     if denied:
         return denied
     if not user_ok(uid):
@@ -1017,12 +1061,14 @@ def health():
 @app.get("/api/backups/{uid}", response_model=list[Backup], responses={404: {"model": ErrorOut}}, tags=["backups"])
 def list_backups(request: Request, uid: str = Path(...), c: str = CourseQ):
     """Your daily backups for a course, newest first."""
-    denied = need(request, uid)
+    denied = need(request, uid) or old_app(c)
     if denied:
         return denied
     if not user_ok(uid):
         return err("unknown user", 404)
     ensure_dirs()
+    if c in OLD_STEMS:
+        rename_old_files(uid)
     pat = re.compile(re.escape(tag_of(uid, c)) + r"-(\d{4}-\d{2}-\d{2})\.json$")
     out = []
     for name in os.listdir(BACKUPS):
@@ -1035,11 +1081,13 @@ def list_backups(request: Request, uid: str = Path(...), c: str = CourseQ):
 @app.get("/api/backups/{uid}/{day}", responses={404: {"model": ErrorOut}}, tags=["backups"])
 def get_backup(request: Request, uid: str = Path(...), day: str = Path(..., pattern=r"^\d{4}-\d{2}-\d{2}$"), c: str = CourseQ):
     """Download one day's backup (JSON). Import it in the app's Settings to restore."""
-    denied = need(request, uid)
+    denied = need(request, uid) or old_app(c)
     if denied:
         return denied
     if not user_ok(uid):
         return err("unknown user", 404)
+    if c in OLD_STEMS:
+        rename_old_files(uid)
     name = f"{tag_of(uid, c)}-{day}.json"
     path = os.path.join(BACKUPS, name)
     if not os.path.isfile(path):

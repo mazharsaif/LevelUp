@@ -8,11 +8,11 @@ import org.junit.Test
  * through the Kotlin Store must give the same results, for German A1 and French A1.
  */
 class GoldenStoreTest {
-    @Test fun germanCourse() = checkCourse("de-a1")
+    @Test fun germanCourse() = checkCourse("de-a1-classic")
     @Test fun frenchCourse() = checkCourse("fr-a1")
-    @Test fun germanStates() = checkStates("de-a1")
+    @Test fun germanStates() = checkStates("de-a1-classic")
     @Test fun frenchStates() = checkStates("fr-a1")
-    @Test fun germanMutations() = checkMutations("de-a1")
+    @Test fun germanMutations() = checkMutations("de-a1-classic")
     @Test fun frenchMutations() = checkMutations("fr-a1")
 
     @Test fun hero() {

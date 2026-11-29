@@ -29,8 +29,7 @@ function pageName() {
 
 function capture() {
   const view = document.getElementById("view"), sheet = document.getElementById("sheet-root");
-  let course = COURSE;
-  try { course = courseInfo(COURSE).title + ` (${COURSE})`; } catch { /* ignore */ }
+  const course = COURSE ? `${courseInfo(COURSE).title} (${COURSE})` : "none";
   return {
     capturedAt: new Date().toISOString(),
     page: pageName(),

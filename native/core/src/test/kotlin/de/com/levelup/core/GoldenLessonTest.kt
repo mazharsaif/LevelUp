@@ -5,7 +5,7 @@ import org.junit.Test
 
 /** Golden tests for the lesson.js / lang.js text logic (answers, typos, articles, accents, meanings, Say it, glosses). */
 class GoldenLessonTest {
-    @Test fun german() = check("de-a1")
+    @Test fun german() = check("de-a1-classic")
     @Test fun french() = check("fr-a1")
 
     private fun check(id: String) {

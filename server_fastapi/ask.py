@@ -632,6 +632,15 @@ def _card_of(p: dict, phase: str) -> dict:
     return {"card": card, "sess": _clean(p.get("sess"), 24), "phase": phase} if card else {}
 
 
+def _card_now(card: object) -> object:
+    """Card ids start with the course id; chats logged before the 11-30 course rename still belong to the same card."""
+    if isinstance(card, str):
+        for old, new in (("de-a1:", "de-a1-classic:"), ("de-los:", "de-a1-core:")):
+            if card.startswith(old):
+                return new + card[len(old):]
+    return card
+
+
 def history(data: str, uid: str, card: str) -> dict:
     card = _clean(card, 120)
     if not card:
@@ -650,7 +659,7 @@ def history(data: str, uid: str, card: str) -> dict:
                     continue
                 if r.get("feedback") == "wrong":
                     wrong.add(r.get("id"))
-                elif r.get("card") == card and r.get("phase") == "after" and r.get("q") and isinstance(r.get("a"), str) and not r.get("mode"):
+                elif _card_now(r.get("card")) == card and r.get("phase") == "after" and r.get("q") and isinstance(r.get("a"), str) and not r.get("mode"):
                     rows.append(r)
     chats: dict[str, dict] = {}
     for r in rows:

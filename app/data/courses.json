@@ -1,5 +1,5 @@
 {
- "_help": "Each course: id, title, subject group, flag/emoji, colour, status (ready | soon), and for ready courses the content file. Add a course by adding an entry plus its content.",
+ "_help": "Each course: id, title, subject group, flag/emoji, colour, status (ready | soon | hidden), and for ready courses the content file. A hidden course is not shown or opened (saved progress stays). There is no default course. An id names the saved progress: never change or reuse one without a rename step (store.js RENAMED, server_fastapi/main.py). Add a course by adding an entry plus its content.",
  "courses": [
   {
    "id": "hunter",
@@ -14,20 +14,19 @@
    "content": "data/life.json"
   },
   {
-   "id": "de-a1",
-   "title": "German A1",
+   "id": "de-a1-classic",
+   "title": "German A1 (classic)",
    "subtitle": "Goethe A1 · 35 situations · 821 words · 28 grammar chapters",
    "group": "Languages",
    "icon": "🇩🇪",
    "color": "#4FB3FF",
-   "status": "ready",
+   "status": "hidden",
    "type": "language",
    "content": "data/content.json"
   },
   {
-   "id": "de-los",
-   "title": "German A1 · Los geht's!",
-   "short": "Los geht's!",
+   "id": "de-a1-core",
+   "title": "German A1",
    "subtitle": "66 lessons · words, practice and quizzes",
    "group": "Languages",
    "icon": "🇩🇪",

@@ -36,6 +36,13 @@ export function pushStatus(st) { try { const n = N(); if (n && n.setReminderStat
 
 const daysText = d => !d || d.length === 7 || !d.length ? "Every day" : d.join() === "1,2,3,4,5" ? "Mon–Fri" : d.join() === "6,7" ? "Weekends" : d.map(k => DAYS[k - 1]).join(" ");
 const courseOf = id => host.courses().find(c => c.id === id);
+/** point saved reminders at a new course id (courses renamed 11-30) */
+export function moveReminders(map) {
+  if (!remindOn()) return;
+  const list = getList(), old = list.filter(r => map[r.course]);
+  old.forEach(r => { r.course = map[r.course]; const c = courseOf(r.course); if (c) r.title = c.title; });
+  if (old.length) saveList(list);
+}
 function titleOf(r) {
   const c = courseOf(r.course);
   if (r.kind === "custom") return r.label || "Own reminder";

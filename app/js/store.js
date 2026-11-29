@@ -5,15 +5,15 @@ export const C = { content: null, course: null, word: {}, item: {}, grammar: {},
 
 // ---------- courses (German A1 now; more languages / subjects later) ----------
 export let COURSES = [];
-export const DEFAULT_COURSE = "de-a1";
-export let COURSE = DEFAULT_COURSE;
+export let COURSE = null;   // no default course: null until the learner picks one
 export async function loadCourses() {
   try { COURSES = (await (await fetch("data/courses.json", { cache: "no-store" })).json()).courses; }
-  catch { COURSES = [{ id: DEFAULT_COURSE, title: "German A1", icon: "🇩🇪", status: "ready", content: "data/content.json" }]; }
+  catch { COURSES = []; }
   return COURSES;
 }
-export const courseInfo = id => COURSES.find(c => c.id === id) || COURSES[0];
-const cq = () => (COURSE === DEFAULT_COURSE ? "" : `?c=${encodeURIComponent(COURSE)}`);
+export const courseInfo = id => COURSES.find(c => c.id === id) || {};
+export const canOpen = id => COURSES.some(c => c.id === id && c.status === "ready");
+const cq = (cid = COURSE) => `?c=${encodeURIComponent(cid)}`;
 
 export async function loadContent(courseId = COURSE) {
   const info = courseInfo(courseId);
@@ -152,22 +152,37 @@ const ls = {
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } },
   del(k) { try { localStorage.removeItem(k); } catch { /* storage blocked */ } },
 };
-const cacheKey = u => COURSE === DEFAULT_COURSE ? `a1.state.${u}` : `a1.state.${u}@${COURSE}`;
+const cacheKey = (u, cid = COURSE) => `a1.state.${u}@${cid}`;
 export const lastCourse = u => ls.get(`a1.course.${u}`);
 // Has this learner started course cid? (course picker: "Continue" for every started course, not only the open one)
 const startedState = st => !!st && !!(st.setup || Object.keys(st.done || {}).length || Object.keys(st.tree || {}).length || Object.keys(st.tracks || {}).length || (st.log || []).length);
 export function startedLocal(u, cid) {
-  try { return startedState(JSON.parse(ls.get(cid === DEFAULT_COURSE ? `a1.state.${u}` : `a1.state.${u}@${cid}`) || "null")); } catch { return false; }
+  try { return startedState(JSON.parse(ls.get(cacheKey(u, cid)) || "null")); } catch { return false; }
 }
 export async function startedRemote(u, cid) {
   if (!u || isGuest()) return false;
   try {
-    const r = await fetch(`api/state/${u}` + (cid === DEFAULT_COURSE ? "" : `?c=${encodeURIComponent(cid)}`), { cache: "no-store" });
+    const r = await fetch(`api/state/${u}` + cq(cid), { cache: "no-store" });
     return r.ok && startedState((await r.json()).state);
   } catch { return false; }
 }
 export function setCourse(id) { COURSE = id; if (USER) ls.set(`a1.course.${USER}`, id); }
 const LEGACY = "a1.state.v1";
+// 11-30: the German course ids changed. Move what this device saved under the old ones; nothing is overwritten.
+export const RENAMED = { "de-a1": "de-a1-classic", "de-los": "de-a1-core" };
+export function renameLocal() {
+  let keys = [];
+  try { keys = Object.keys(localStorage); } catch { /* storage blocked */ }
+  for (const k of keys) {
+    let to = k, m;
+    if (/^a1\.course\./.test(k)) { const v = ls.get(k); if (RENAMED[v]) ls.set(k, RENAMED[v]); continue; }
+    if (k !== LEGACY && /^a1\.state\.[^.@]+$/.test(k)) to = `${k}@de-a1-classic`;   // the first course had no id in its key
+    else if ((m = k.match(/^(a1\.(?:state|trRecent)\..+[@.]|a1\.tour\.[a-z]+\.)(de-a1|de-los)$/))) to = m[1] + RENAMED[m[2]];
+    else if ((m = k.match(/^a1\.about\.(de-a1|de-los)(\..*)$/))) to = `a1.about.${RENAMED[m[1]]}${m[2]}`;
+    if (to === k) continue;
+    try { if (localStorage.getItem(to) === null) { localStorage.setItem(to, localStorage.getItem(k)); localStorage.removeItem(k); } } catch { /* storage full: the old key stays */ }
+  }
+}
 
 // ---------- users ----------
 export let USERS = [];
@@ -257,6 +272,7 @@ export async function logout() {
 const authLost = () => window.dispatchEvent(new Event("a1:auth"));
 export async function fetchAllStates() {
   if (isGuest()) return { [GUEST]: S };
+  if (!COURSE) return {};
   try { const r = await fetch("api/states" + cq(), { cache: "no-store" }); return await r.json(); }
   catch { const o = {}; USERS.forEach(u => (o[u.id] = u.id === USER ? S : JSON.parse(ls.get(cacheKey(u.id)) || "null"))); return o; }
 }
@@ -340,6 +356,7 @@ function pick(local, server) {
 export async function switchUser(id) {
   if (S && USER && SYNC.pending) { clearTimeout(timer); await push(); } // flush the previous learner first
   USER = id; ls.set("a1.user", id);
+  if (!COURSE) { S = null; return S; }   // no course picked yet: the course list comes first
   let local = JSON.parse(ls.get(cacheKey(id)) || "null");
   let server = null;
   if (id === GUEST) { S = normalize(local); ls.set(cacheKey(id), JSON.stringify(S)); checkMissed(); return S; } // guest: this phone only
@@ -349,7 +366,7 @@ export async function switchUser(id) {
   } catch { SYNC.online = false; }
   // one-time migration of progress made before profiles existed
   const legacy = JSON.parse(ls.get(LEGACY) || "null");
-  if (!server && !local && legacy && legacy.setup && id === USERS[0].id) { local = legacy; local.updated = Date.now(); ls.del(LEGACY); }
+  if (COURSE === "de-a1-classic" && !server && !local && legacy && legacy.setup && id === USERS[0].id) { local = legacy; local.updated = Date.now(); ls.del(LEGACY); }
   const p = pick(local, server), upd = p.st && p.st.updated;
   S = normalize(p.st);
   ls.set(cacheKey(id), JSON.stringify(S));
@@ -399,7 +416,7 @@ export async function push(retried = false) {
 }
 // pull newer data saved from another device (called when the app comes back to the foreground)
 export async function refreshFromServer() {
-  if (!USER) return false;
+  if (!USER || !S) return false;
   if (isGuest()) return checkMissed();
   if (SYNC.pending) { await push(); return false; }
   try {

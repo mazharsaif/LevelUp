@@ -78,7 +78,7 @@ class ApiClient(baseUrl: String, kv: KeyValue, client: OkHttpClient? = null) {
         .cookieJar(cookies).connectTimeout(8, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).build()
     private val JSON = "application/json".toMediaType()
 
-    fun cq(course: String) = if (course == DEFAULT_COURSE) "" else "?c=" + java.net.URLEncoder.encode(course, "UTF-8")
+    fun cq(course: String) = "?c=" + java.net.URLEncoder.encode(course, "UTF-8")
 
     private fun call(method: String, path: String, body: Any? = Undef): Net<Any?> = try {
         val b = Request.Builder().url(base + path).header("Cache-Control", "no-store")
@@ -143,6 +143,4 @@ class ApiClient(baseUrl: String, kv: KeyValue, client: OkHttpClient? = null) {
     fun fetchText(path: String): Net<String> = when (val r = fetchBytes(path)) { is Net.Ok -> Net.Ok(String(r.v, Charsets.UTF_8)); is Net.Err -> r; Net.Offline -> Net.Offline }
 
     private fun enc(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
-
-    companion object { const val DEFAULT_COURSE = "de-a1" }
 }

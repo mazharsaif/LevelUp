@@ -19,7 +19,7 @@ import org.junit.Test
  */
 class SyncIntegrationTest {
     private val base = System.getenv("LU_TEST_SERVER").orEmpty()
-    private fun engine(kv: MemoryKeyValue = MemoryKeyValue(), course: String = "de-a1"): SyncEngine {
+    private fun engine(kv: MemoryKeyValue = MemoryKeyValue(), course: String = "de-a1-classic"): SyncEngine {
         val cd = Golden.course(course)
         return SyncEngine(ApiClient(base, kv), kv, Store(cd)).also { it.selectCourse(course) }
     }
@@ -51,14 +51,14 @@ class SyncIntegrationTest {
         b.store.addXP(5.0); assertEquals(PutResult.Saved, b.push())
         a.store.S!!["updated"] = 1.0                       // A's write is older than the server's copy
         var replaced = false; a.onStateReplaced = { replaced = true }
-        val p2 = a.api.putState("taha", "de-a1", a.store.S!!)
+        val p2 = a.api.putState("taha", "de-a1-classic", a.store.S!!)
         assertTrue("stale write rejected: $p2", p2 is PutResult.Conflict)
         a.store.S!!["updated"] = 1.0
         a.push()
         assertTrue("A took the newer copy", replaced)
         assertEquals(b.store.totalXP(), a.store.totalXP(), 1e-9)
         // another learner's progress is off limits
-        val other = a.api.putState("batul", "de-a1", a.store.S!!)
+        val other = a.api.putState("batul", "de-a1-classic", a.store.S!!)
         assertEquals(PutResult.AuthLost, other)
         // per-course files: French progress is separate
         val fr = engine(kvA, "fr-a1"); fr.checkAuth(); fr.loadUsers()
@@ -67,6 +67,6 @@ class SyncIntegrationTest {
         // logout ends the session
         a.logout()
         assertFalse(a.api.cookies.hasSession())
-        assertTrue(a.api.getState("taha", "de-a1") is Net.Err)
+        assertTrue(a.api.getState("taha", "de-a1-classic") is Net.Err)
     }
 }

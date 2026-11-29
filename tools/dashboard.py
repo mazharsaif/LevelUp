@@ -35,7 +35,8 @@ for u in users:
     courses = []
     for f in sorted(glob.glob(os.path.join(D, uid + ".json")) + glob.glob(os.path.join(D, uid + "@*.json"))):
         cid = os.path.basename(f)[:-5]
-        cid = cid.split("@", 1)[1] if "@" in cid else "de-a1"
+        cid = cid.split("@", 1)[1] if "@" in cid else "de-a1-classic"   # <user>.json and @de-los: names before 11-30
+        cid = {"de-los": "de-a1-core"}.get(cid, cid)
         try: st = json.load(open(f))
         except Exception: continue
         xp = st.get("xp") or {}
