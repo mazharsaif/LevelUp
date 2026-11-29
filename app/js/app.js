@@ -2,7 +2,7 @@ import { C, S, USERS, USER, SYNC, userInfo, loadUsers, switchUser, signOut, COUR
   save, loadContent, addXP, today, addDays, daysBetween, fmtDate, parse, streak, xpToday, totalXP,
   dueWords, wordStatus, progress, retention, pace, history, nextItem, learnWord, resetAll, exportState,
   importState, lockedBy, chapterKind, WEIGHTS, level, rank, A1_LEVEL, POST_A1_XP, memory, weekPlan, weekOf, thisWeek, goalFor, autoGoal, remainingXP, bitsOf, bitCount, bitsDone, nextBit, phraseTopics, mondayOf, overdueDays, checkRewards, openGift, nextMilestone, tierFor, TIERS, QUEST_GEMS, grammarOf, gPart, questMode, completeItem, health, AUTH, checkAuth, login, signup, changePassword, logout, isGuest, hasGuestData, startGuest, leaveGuest, claimGuest, forgetLocal, personalize, partsGoal, partsToday, nextPick, planParts, startTimeTracking, dayCounts , unitOf } from "./store.js";
-import { setAskHost, loadQuota, askOn, askCap, askLimited, openAsk } from "./ask.js";
+import { setAskHost, loadQuota, askOn, askCap, askLimited, openAsk, mountReasons } from "./ask.js";
 import { setRemindHost, remindOn, remindersSheet, pushStatus, getList } from "./remind.js";
 import * as ct from "./cardtime.js";
 import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, startPhrases, abortLesson, inLesson, speakAvailable, confirmQuit, setNextHook } from "./lesson.js";
@@ -855,7 +855,7 @@ function settingsView() {
     <label class="toggle">Sounds on <input type="checkbox" id="snd" ${S.settings.sound ? "checked" : ""}></label>
     <label class="toggle">🔇 Skip hearing exercises <input type="checkbox" id="nl" ${S.settings.noListen ? "checked" : ""}></label>
     <p class="muted small" style="margin:4px 0 0">For public places: lessons leave out “What do you hear?” questions. A skipped one isn't counted against you.</p>
-    ${askOn() ? `<div style="font-weight:700;margin-top:12px">💬 Study helper</div><p class="muted small" style="margin:4px 0 0">Ask about the card you're on (a hint before you answer, more help after). Free${askLimited() ? `, up to ${askCap()} questions a day` : ""}. Your question and the card text go to an AI service (Groq) and are saved to improve the answers. Your name and email are never sent. Answers can be wrong: tap 🚩 to report one.</p>` : ""}
+    ${askOn() ? `<div style="font-weight:700;margin-top:12px">💬 Study helper</div><p class="muted small" style="margin:4px 0 0">Ask about the card you're on (a hint before you answer, more help after). Free${askLimited() ? `, up to ${askCap()} questions a day` : ""}. Your question and the card text go to an AI service (Groq) and are saved to improve the answers. Your name and email are never sent. Answers can be wrong: tap 🚩 to report one. <b>✨ Suggest reasons</b> on a Hunter's Path gate sends only the gate's name and kind.</p>` : ""}
     ${!isGuest() ? `<div style="font-weight:700;margin-top:12px">⏱️ Time per card</div><p class="muted small" style="margin:4px 0 0">LevelUp records how many seconds you spend on each card and lesson step, and whether you opened the study helper there. Nothing you type is recorded. It shows which cards are hard to follow, so they can be made clearer.</p>` : ""}
     ${speakAvailable() ? `<label class="toggle">🎤 Speaking practice in phrase lessons <input type="checkbox" id="spk" ${S.settings.speak !== false ? "checked" : ""}></label>
     <p class="muted small" style="margin:4px 0 0">Uses the microphone; Chrome sends the audio to Google to recognise it. Optional, never costs XP.</p>` : ""}</div>
@@ -3097,13 +3097,14 @@ function lifeBuilder(arg) {
   const tp = lifeTemplates().find(x => x.id === arg) || null, inParty = pgOk() && !!PG.party;
   const f = tp ? { ...tp, template: tp.id, steps: (tp.steps || []).join("\n") } : { kind: "daily", title: "", icon: "⭐", stat: "discipline", days: 30, schedule: [1, 1, 1, 1, 1, 1, 1], period: "week", steps: "" };
   f.schedule = f.schedule || [1, 1, 1, 1, 1, 1, 1];
-  f.party = inParty && !(tp && tp.private);   // feedback 11-23: party mode is the default for new gates (untick it to run solo)
+  f.private = true;                            // feedback 11-29: new gates are private unless the user unticks it
+  f.party = inParty && arg === "party";        // party mode only when the user asks for it (the Party tab's button, or the switch)
   if (f.party && !f.days) f.days = 21;
   if (arg === "party" && !inParty) setTimeout(() => toast(pgOk() ? "Join a party first (Party tab), then start a party gate" : "Party gates need an account"), 300);
   const KINDS = [["daily", "✅", "Daily", "Do it on set days"], ["abstain", "🛡", "Quit", "A clean run: stay off something"], ["target", "🎯", "Target", "An amount per week or in total"], ["milestone", "🏔", "Big goal", "Steps by a date"]];
   const draw = () => {
     const lens = f.kind === "target" && f.period === "week" ? [[14, "2 weeks"], [28, "4 weeks"], [56, "8 weeks"], [84, "12 weeks"]]
-      : [[7, "7 days"], [14, "14 days"], [21, "21 days"], [30, "30 days"], [45, "45 days"], [60, "60 days"], [120, "120 days"]].concat((f.kind === "daily" || f.kind === "abstain") && !f.party ? [[0, "No end"]] : []);
+      : [[7, "7 days"], [14, "14 days"], [21, "21 days"], [30, "30 days"], [45, "45 days"], [60, "60 days"], [90, "90 days"]].concat((f.kind === "daily" || f.kind === "abstain") && !f.party ? [[0, "No end"]] : []);
     view().innerHTML = `<button class="link" id="bx" style="padding:0">‹ Back</button><h1 style="margin:6px 0 10px">${tp ? `${tp.icon} ${esc(tp.title)}` : "New gate"}</h1>
     <div class="card"><label class="f">What kind?</label><div class="kinds">${KINDS.map(([k, i, l, d]) => `<button class="kind ${f.kind === k ? "on" : ""}" data-k="${k}"><span>${i}</span><b>${l}</b><small>${d}</small></button>`).join("")}</div>
       <label class="f">Name</label><input id="ti" value="${esc(f.title || "")}" maxlength="60" placeholder="${{ daily: "Read 20 minutes", abstain: "No sugar", target: "Gym 3 times a week", milestone: "Run a 10K" }[f.kind]}">
@@ -3116,10 +3117,11 @@ function lifeBuilder(arg) {
         <div class="chips" style="margin-top:8px">${[["week", "Every week"], ["total", "In total"]].map(([k, l]) => `<button class="chipx ${f.period === k ? "on" : ""}" data-p="${k}">${l}</button>`).join("")}</div>` : ""}
       ${f.kind === "milestone" ? `<label class="f">Steps <span class="muted">(one per line)</span></label><textarea id="st" rows="4" placeholder="Run 3 km&#10;Run 5 km&#10;Run 10 km">${esc(f.steps || "")}</textarea>` : ""}
       <label class="f">${f.kind === "milestone" ? "Finish within" : "How long? (the gate)"}</label><div class="chips">${lens.map(([d, l]) => `<button class="chipx ${(f.days || 0) === d ? "on" : ""}" data-l="${d}">${l} ${d ? gateBadge(d) : ""}</button>`).join("")}</div>
-      <p class="tiny muted" style="margin:6px 0 0">Longer gates rank higher (E 7 days → S 120 days), pay more XP and 💎, and give more ❤️ lives (E/D 1, C/B 2, A/S 3).</p>
+      <p class="tiny muted" style="margin:6px 0 0">Longer gates rank higher (E 7 days → S 90 days), pay more XP and 💎, and give more ❤️ lives (E/D 1, C/B 2, A/S 3).</p>
       ${f.days ? `<div class="row" style="gap:8px;align-items:center;margin-top:10px"><span class="grow small">Rank: ${gateBadge(f.days, { days: f.days, rank: LF.raisedRank(f.days, f.rank) })} ${LF.raisedRank(f.days, f.rank) !== LF.gateRank(f.days) ? `<span class="muted">raised from ${LF.gateRank(f.days)} (length)</span> <button class="link" id="rkx" style="padding:0">undo</button>` : `<span class="muted">from its length</span>`}</span>
         ${LF.gateRank(f.days) !== "S" ? `<button class="btn ghost sm" id="rku" style="width:auto;margin:0">⬆ Raise rank</button>` : ""}</div>` : ""}</div>
     <div class="card"><label class="f">Why are you doing this? <span class="muted">(shown when it gets hard)</span></label><textarea id="wy" rows="2" placeholder="${f.kind === "abstain" ? "For the moment an urge hits…" : "What will be better when you've done it?"}">${esc(tp && tp.why && tp.why.startsWith("Why do you") ? "" : f.why || "")}</textarea>
+      <div id="why-ai"></div>
       <label class="f">Penalty quest <span class="muted">(only in System mode)</span></label><input id="pq" value="${esc(f.penalty || "")}" placeholder="e.g. 20 push-ups">
       ${inParty ? `<label class="toggle"><span><b>👥 Run it with my party</b><div class="small muted">Starts tomorrow so everyone can join. The whole team must survive: if one run breaks, the gate fails for all.</div></span><input type="checkbox" id="pty" ${f.party ? "checked" : ""}></label>` : ""}
       <label class="toggle">Private (never shown to your party) <input type="checkbox" id="pv" ${f.private && !f.party ? "checked" : ""} ${f.party ? "disabled" : ""}></label>
@@ -3128,10 +3130,11 @@ function lifeBuilder(arg) {
     <button class="btn" id="go">🌀 Enter the gate</button>`;
     const v = view(), keep = () => {
       const pty = v.querySelector("#pty"); if (pty) f.party = pty.checked;
-      f.title = v.querySelector("#ti").value; f.why = v.querySelector("#wy").value; f.penalty = v.querySelector("#pq").value; f.private = v.querySelector("#pv").checked; f.alias = v.querySelector("#al").value; f.hard = v.querySelector("#hd").checked;
+      f.title = v.querySelector("#ti").value; f.why = v.querySelector("#wy").value; f.penalty = v.querySelector("#pq").value; if (!v.querySelector("#pv").disabled) f.private = v.querySelector("#pv").checked; f.alias = v.querySelector("#al").value; f.hard = v.querySelector("#hd").checked;
       const am = v.querySelector("#am"), un = v.querySelector("#un"), st = v.querySelector("#st");
       if (am) f.amount = parseInt(am.value, 10) || null; if (un) f.unit = un.value.trim(); if (st) f.steps = st.value;
     };
+    mountReasons(v.querySelector("#why-ai"), v.querySelector("#wy"), () => ({ title: v.querySelector("#ti").value.trim(), kind: f.kind }), toast);
     v.querySelector("#bx").onclick = () => window.history.back();
     v.querySelectorAll("[data-k]").forEach(b => (b.onclick = () => { keep(); f.kind = b.dataset.k; if (f.kind === "target" && f.period === "week" && f.days % 7) f.days = 28; if (f.kind === "milestone" && !f.days) f.days = 45; draw(); }));
     v.querySelectorAll("[data-i]").forEach(b => (b.onclick = () => { keep(); f.icon = b.dataset.i; draw(); }));
@@ -3271,7 +3274,7 @@ function editTrackSheet(tr, done) {
     <label class="f">Name on widgets and in Party</label><input id="al" value="${esc(tr.alias || "")}" placeholder="optional">
     <label class="toggle">Private <input type="checkbox" id="pv" ${tr.private ? "checked" : ""}></label>
     ${tr.days ? (() => { const cur = LF.rankOf(tr), all = Object.keys(LF.GATE_REWARD), up = all.slice(all.indexOf(cur)); return `<label class="f">Gate rank <span class="muted">(you can make it harder, not easier: a higher rank pays more XP and 💎)</span></label><select id="rk">${up.map(r => `<option value="${r}" ${r === cur ? "selected" : ""}>${r}-rank${r === cur ? " (current)" : ` · ${LF.GATE_REWARD[r][0]} XP · ${LF.GATE_REWARD[r][1]} 💎`}</option>`).join("")}</select>`; })() : ""}
-    <label class="f">Why</label><textarea id="wy" rows="2">${esc(tr.why || "")}</textarea>
+    <label class="f">Why</label><textarea id="wy" rows="2">${esc(tr.why || "")}</textarea><div id="why-ai"></div>
     <label class="f">Penalty quest</label><input id="pq" value="${esc(tr.penalty || "")}">
     <label class="f">Icon</label><div class="icons">${ICONS.map(i => `<button class="ico ${tr.icon === i ? "on" : ""}" data-i="${i}">${i}</button>`).join("")}</div>
     <button class="btn" id="ok">Save</button><button class="btn ghost" id="cx">Cancel</button>`, el => {
@@ -3386,7 +3389,7 @@ function lifeGuide() {
     ${idea(2, "🛡", "Quit", "A clean run: no sugar, no smoking, no phone after 22:00. Check in “still clean” each day.")}
     ${idea(3, "🎯", "Target", "An amount per week or in total: 1 book a week, gym 3 times a week.")}
     ${idea(4, "🏔", "Big goal", "Steps by a date: run a 10K.")}`)}
-  ${sec("🌀", "Gates and ranks", `<p>Longer gates rank higher: <b>E</b> 7 days, <b>D</b> 14, <b>C</b> 30, <b>B</b> 45, <b>A</b> 60, <b>S</b> 120. Clearing one pays XP and 💎. Fail a gate and you keep the XP you earned; re-enter it right away.</p>`)}
+  ${sec("🌀", "Gates and ranks", `<p>Longer gates rank higher: <b>E</b> 7 days, <b>D</b> 14, <b>C</b> 30, <b>B</b> 45, <b>A</b> 60, <b>S</b> 90. Clearing one pays XP and 💎. Fail a gate and you keep the XP you earned; re-enter it right away.</p>`)}
   ${sec("❤️", "Lives", `<ul class="gtips">
     ${tip(true, "Every gate has <b>lives</b>, and longer gates get more: <b>1</b> for an E or D gate, <b>2</b> for C or B, <b>3</b> for A or S, and <b>2</b> for a gate with no end date.")}
     ${tip(true, "A missed or slipped day costs <b>one life</b>. The run goes on.")}
