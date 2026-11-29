@@ -113,7 +113,7 @@ German content comes from `../German Learning/legacy/Data/Iteration_v3/_source` 
 
 ## Pending / ideas
 - **Los geht's!:** user review of the 66 lessons on live (German, English and Hindi pronunciation); Quest-Mode-off skill map check; der/die/das colours.
-- **Gate reminders (web live 11-30): build and publish a new APK** on the Asus (`tools/android/build_native.sh`); until then the installed app cannot show gate reminders correctly.
+- **APK 2026.11.30.02 deployed 11-30** (gate reminders, same key, built on the Asus): check the update prompt and a gate reminder on a phone.
 - **Back up the new Android signing key (made 11-29 on the Asus), TWO places, then mark it here:** `~/.levelup-android/levelup-release.keystore` + `keystore-password.txt`, SHA-256 `79:CA:81:6E:…:F2:FB`. Planned: (1) USB stick, kept offline; (2) password manager (password as a login item, keystore file as an attachment). Status: **not backed up yet**.
 - **Finish the 11-26 server move** (in order):
   1. Old droplets are powered off (11-26). **Delete** 168.144.78.71 and the spares 167.71.237.48 (has a full data copy) / 206.189.136.229 / 206.189.138.165 once sure nothing is missing; powered-off droplets still cost money.
@@ -170,6 +170,7 @@ German content comes from `../German Learning/legacy/Data/Iteration_v3/_source` 
 - **Python 3.13** everywhere (repo `.python-version`, droplet via uv). Server code: `X | None`, typed helpers, was ruff E,F,W,UP,I,B clean (11-26: 39 E501 at 130 and 6 findings with Ruff 0.17's bigger default set) (`uvx ruff check --target-version py313 --line-length 130 server_fastapi/`).
 
 ## Changelog (newest first, one line per session)
+- 11-30: APK 2026.11.30.02 (gate reminders) deployed.
 - 11-30: Los geht's!: all 66 lessons + study documents; deployed together with the 11-29 gate reminders.
 - 11-29: **Gate reminders**: ⏰ on each Hunter's Path gate page ("Remind me about this gate"), new reminder kind `gate` (remind.js, Reminders.kt): own time/days/style, quiet when that gate is done today or gone from today's list; text = sarcastic gate line + "Day 12 of 30 · 2 lives left"; tap opens the gate (`#/go/gate/<id>`). Fix: the ⏰ list showed the old list right after Save (the phone stores it a moment later). Tested in the emulator. sw v107. **Needs a new APK** (normal update with the new key).
 - 11-29: **APK 2026.11.29.06 with the new key** (first reinstall build: Reminders + nudges; `reinstallBelow` 2026112906). New key made on the Asus. build_native.sh runs on Linux now (JDK on PATH; the launcher-icon renderer is Mac-only, so the committed icons are used).
