@@ -269,6 +269,8 @@ function paceCard(pc) {
 }
 
 let tleftTimer = 0;
+// nothing left to open: either the course is finished, or its next lessons are not written yet (`planned`)
+const allDoneCard = () => `<div class="card next-card"><div style="font-size:calc(21px*var(--fs));font-weight:800">${C.content.planned?.length ? "You are up to date! ✓" : "All lessons done! 🎓"}</div><div class="muted">${C.content.planned?.length ? "The next lessons are coming soon. Keep your reviews going." : "Keep your reviews going until the exam."}</div></div>`;
 // 📋 Today's plan: what the rest of today's parts will teach (feedback 11-20)
 function agendaCard(due) {
   const need = Math.max(0, partsGoal() - partsToday()), plan = planParts(need || 1);
@@ -306,7 +308,7 @@ function todayView() {
       ${bitCount(it) > 1 ? `<div class="muted tiny">This lesson has ${bitCount(it)} short parts${minPerPart() ? ` (about ${minPerPart()} min each)` : ""}. Each part you finish counts for the daily quest.</div>` : ""}
       <button class="btn" id="next">${bitsDone(it) ? "Continue" : "Start"}</button></div>
     ${agendaCard(due)}`
-    : `<div class="card next-card"><div style="font-size:calc(21px*var(--fs));font-weight:800">All lessons done! 🎓</div><div class="muted">Keep your reviews going until the exam.</div></div>`}
+    : allDoneCard()}
   ${due.length ? `<div class="card"><div class="sys-h">Memory training</div>
     <div class="quest" style="border:0"><span class="box"></span><div class="grow"><b>Review ${due.length} word${due.length > 1 ? "s" : ""} to remember</b>
       <div class="muted small">Review them now to keep them fresh</div></div>
@@ -334,7 +336,7 @@ const wkRange = w => `${fmtDate(w.from, { weekday: "short", day: "numeric", mont
 function weekHead(w, items) {
   const tw = thisWeek(), done = items.filter(i => S.done[i.id]).length;
   const tag = w.n === tw ? `<span class="pill green" style="margin-left:6px">This week</span>` : w.n < tw && done < items.length ? `<span class="pill amber" style="margin-left:6px">Catch up</span>` : "";
-  return `<b>Week ${w.n}</b>${tag}<div class="small">${wkRange(w)}</div><div class="muted tiny">${done}/${items.length} done${items.length ? "" : " · no new lessons – review week"}</div>`;
+  return `<b>Week ${w.n}</b>${tag}<div class="small">${wkRange(w)}</div><div class="muted tiny">${w.soon ? `${items.length ? `${done}/${items.length} done · ` : ""}${w.soon.length} coming soon` : `${done}/${items.length} done${items.length ? "" : " · no new lessons – review week"}`}</div>`;
 }
 
 // ------------------------------------------------------------------ free mode (Quest Mode off): skill map like the SE track
@@ -368,7 +370,7 @@ function freeToday() {
       <div class="muted small">${partLabel(it) || "A suggestion – or pick any skill"}</div>
       <button class="btn" id="next">${bitsDone(it) ? "Continue" : "Start"}</button>
       <button class="btn ghost" id="all">🧩 Pick a skill</button><button class="link" id="ord" style="display:block;margin:6px auto 0">↓ See the recommended order</button></div>`
-    : `<div class="card next-card"><div style="font-size:calc(21px*var(--fs));font-weight:800">All lessons done! 🎓</div><div class="muted">Keep your reviews going until the exam.</div></div>`}
+    : allDoneCard()}
   ${due.length ? `<div class="card"><div class="sys-h">Memory training</div>
     <div class="quest" style="border:0"><span class="box"></span><div class="grow"><b>Review ${due.length} word${due.length > 1 ? "s" : ""} to remember</b>
       <div class="muted small">No pressure – reviews just keep words fresh</div></div>
@@ -489,7 +491,7 @@ function pathView() {
   const nx = nextPick();
   const plan = weekPlan();
   let k = 0; const ust = { u: null };
-  view().innerHTML = `<h1>Your path to A1</h1>${paceCard(pace())}<p class="muted small">Everything is open – tap any lesson.</p>${allLessonsBtn()}` +
+  view().innerHTML = `<h1>Your path to A1</h1>${paceCard(pace())}<p class="muted small">${C.content.planned?.length ? "Tap any open lesson. Locked lessons are coming soon." : "Everything is open – tap any lesson."}</p>${allLessonsBtn()}` +
     plan.weeks.map(W => [W, W.items]).map(([W, items]) => `<div class="week"><div class="week-h">${weekHead(W, items)}</div>
       <div class="nodes">${items.map(i => {
         const off = Math.round(Math.sin(k++ * 0.95) * 64);
@@ -498,8 +500,10 @@ function pathView() {
         return uh + `<button class="node ${i.kind} ${done ? "done" : "avail"} ${cur ? "cur" : ""}" data-id="${i.id}" style="transform:translateX(${off}px)">
           ${nodeRing(i)}${cur ? `<span class="start-tip">${bitsDone(i) ? `Part ${Math.min(bitsDone(i) + 1, bitCount(i))}/${bitCount(i)}` : "START"}</span>` : ""}<span class="nglyph">${done ? "✓" : GLYPH[i.kind]}</span>
           <span class="lbl ${side}">${esc(i.kind === "vocab" ? `${i.n}. ${i.title}` : i.title)}</span></button>`;
-      }).join("")}</div></div>`).join("");
-  view().querySelectorAll(".node").forEach(b => (b.onclick = () => itemSheet(C.item[b.dataset.id])));
+      }).join("")}${(W.soon || []).map(p => { const off = Math.round(Math.sin(k++ * 0.95) * 64);
+        return `<button class="node soon" disabled style="transform:translateX(${off}px)"><span class="nglyph">🔒</span>
+          <span class="lbl ${off > 0 ? "l" : "r"}">${p.lesson}. ${esc(p.title)}</span></button>`; }).join("")}</div></div>`).join("");
+  view().querySelectorAll(".node[data-id]").forEach(b => (b.onclick = () => itemSheet(C.item[b.dataset.id])));
   wireUnits(view());
   view().querySelector("#pacecard").onclick = () => (location.hash = "#/progress");
   const cur = view().querySelector(".node.cur");
@@ -740,6 +744,7 @@ function progressView() {
   const wDone = nV.filter(i => S.done[i.id]).reduce((a, i) => a + i.words.length, 0);
   const bar = (label, val, max, sub, color) => `<div class="b"><div class="row"><span class="grow">${label}</span><span class="muted">${sub}</span></div>
     <div class="hbar"><div style="width:${100 * val / max}%;background:${color}"></div></div></div>`;
+  const max = C.content.shares || WEIGHTS; // a course with its own split (and maybe no phrases)
   const projTxt = pc.actual >= 99.9 ? "Done 🎓" : pc.projected ? fmtDate(pc.projected, { day: "numeric", month: "short", year: "numeric" }) : "—";
   const late = pc.projected && pc.projected > S.settings.targetDate;
   view().innerHTML = `<div class="row"><h1 class="grow">Progress</h1>${userChip()}</div>
@@ -747,9 +752,9 @@ function progressView() {
   <div class="card" style="display:flex;gap:16px;align-items:center">
     <div class="ring big" style="--p:${pr.total}"><div>${pr.total.toFixed(0)}%<small>of A1</small></div></div>
     <div class="grow bars">
-      ${bar("🔤 Vocabulary", pr.vocab, WEIGHTS.vocab, `${wDone}/${C.content.words.length}`, "var(--green)")}
-      ${bar("📐 Grammar", pr.grammar, WEIGHTS.grammar, `${chaptersDone()}/${C.content.grammar.length} chapters`, "var(--blue)")}
-      ${bar("💬 Phrases", pr.phrases, WEIGHTS.phrases, `${cnt(nP)}/${nP.length}`, "#ce82ff")}
+      ${bar("🔤 Vocabulary", pr.vocab, max.vocab, `${wDone}/${C.content.words.length}`, "var(--green)")}
+      ${bar("📐 Grammar", pr.grammar, max.grammar, `${chaptersDone()}/${C.content.grammar.length} chapters`, "var(--blue)")}
+      ${max.phrases ? bar("💬 Phrases", pr.phrases, max.phrases, `${cnt(nP)}/${nP.length}`, "#ce82ff") : ""}
     </div></div>
   <div class="card"><div class="row"><div class="grow" style="font-weight:800">Pace to ${fmtDate(S.settings.targetDate, { day: "numeric", month: "short", year: "numeric" })}</div>${paceLine(pc)}</div>
     ${chartSVG(pc)}
@@ -762,7 +767,7 @@ function progressView() {
       <div class="tile"><span>Projected finish</span><b style="color:${late ? "var(--amber)" : "var(--green)"}">${projTxt}</b></div>
       <div class="tile"><span>Days left</span><b>${pc.left}</b></div>
     </div>
-    <p class="muted tiny">A1 % = vocabulary ${WEIGHTS.vocab}% (by words) + grammar ${WEIGHTS.grammar}% (20 chapters) + phrases ${WEIGHTS.phrases}% (14 topics). Expected pace is a straight line from your start date to your target.</p>
+    <p class="muted tiny">A1 % = ${C.content.planned ? `all ${C.content.lessons} lessons with equal weight (in each lesson: words ${max.vocab}%, practice ${max.grammar}%)` : `vocabulary ${WEIGHTS.vocab}% (by words) + grammar ${WEIGHTS.grammar}% (20 chapters) + phrases ${WEIGHTS.phrases}% (14 topics)`}. Expected pace is a straight line from your start date to your target.</p>
   </div>
   ${calendarCard()}
   <div class="card"><div style="font-weight:800;margin-bottom:6px">🧠 Memory</div>
@@ -1658,7 +1663,7 @@ const RANK_INFO = {
 const lvAtPct = p => Math.max(1, Math.floor(1 + (p * (A1_LEVEL - 1)) / 100 + 1e-9));
 function ranksView() {
   const pr = progress(), pc = pace(), L = level(pr.total), cur = rank(pr.total).r, ci = RANKS.findIndex(x => x[0] === cur);
-  const lang = ((C.course && C.course.title) || "A1").replace(/\s*A1$/, "");
+  const lang = ((C.course && C.course.title) || "A1").replace(/\s*A1\b.*$/, "");
   const when = pct => { // at your recent pace, else on your plan
     if (pc.actualPerDay > 0) return `at your pace about ${fmtDate(addDays(today(), Math.ceil((pct - pr.total) / pc.actualPerDay)))}`;
     return `on your plan ${fmtDate(addDays(S.settings.startDate, Math.round((pct / 100) * pc.span)))}`;
@@ -1675,7 +1680,7 @@ function ranksView() {
     <div class="card"><div class="row" style="gap:14px">${rankEmblem(L.lv, "md", cur)}<div class="grow" style="min-width:0">
       <div style="font-size:calc(20px*var(--fs));font-weight:700">${cur}-Rank · ${esc(RANK_INFO[cur].name)}</div>
       <div class="small muted">Level ${L.lv} · ${pr.total.toFixed(1)}% of A1 · Aura: ${auraName(L.lv)}</div></div></div>
-      <p class="small muted" style="margin:10px 0 0"><b>Each course has its own rank</b>, so this one is only for ${esc(C.course.title)}. Your rank is how much of ${esc(lang)} A1 you know: words you still remember (55%), grammar (30%) and phrases (15%). It climbs from E to S and the purple aura grows with every level. Forgotten words lower your %, so reviews keep your rank.</p></div>
+      <p class="small muted" style="margin:10px 0 0"><b>Each course has its own rank</b>, so this one is only for ${esc(C.course.title)}. Your rank is how much of ${esc(lang)} A1 you know: words you still remember (${(C.content.shares || WEIGHTS).vocab}%)${C.content.shares ? ` and practice (${C.content.shares.grammar}%)` : ", grammar (30%) and phrases (15%)"}. It climbs from E to S and the purple aura grows with every level. Forgotten words lower your %, so reviews keep your rank.</p></div>
     <div class="rladder">${rows}</div>`;
   view().querySelector("#rback").onclick = () => { if (window.history.length > 1) window.history.back(); else location.hash = "#/progress"; };
 }
@@ -2696,7 +2701,7 @@ async function goAction(act, arg, sub) {
   const tree = courseInfo(COURSE).type === "tree";
   if (act === "next") {
     if (tree) { const ct = continueTarget(); if (ct) openReader(ct.br, ct.n); return; }
-    const it = nextPick() || nextItem(); if (it) startItem(it); else toast("All lessons done 🎓");
+    const it = nextPick() || nextItem(); if (it) startItem(it); else toast(C.content.planned?.length ? "The next lessons are coming soon" : "All lessons done 🎓");
   } else if (act === "review" && !tree) {
     const d = dueWords(); if (d.length) startReview(d.slice(0, 20)); else toast("No words due right now ✓");
   } else if (act === "word" && !tree && C.word[arg]) { location.hash = "#/words"; setTimeout(() => wordSheet(C.word[arg]), 150); }

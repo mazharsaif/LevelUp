@@ -1,0 +1,245 @@
+"""Build the "German A1 · Los geht's!" course: content/de-los/lessons/NN.md -> app/data/de-los.json
+(+ tools/audio_manifest_los.json).
+
+Run:  uv run tools/build_los_content.py            (then: uv run tools/fetch_audio.py --lang los)
+      uv run tools/build_los_content.py --check    (only validate and print counts)
+
+One file per lesson, in teaching order. Each lesson gives one vocabulary lesson and (if it has questions)
+one practice chapter.
+
+content/de-los/plan.md lists every lesson of the course ("number | title"). A listed lesson without a file is
+"coming soon". Each lesson is worth the same share of A1 %, so progress stays valid while lessons are added.
+
+  # Lesson N | German title | English title
+  goal: ...                              (not shown in the app yet)
+  tip: heading | text                    teaching card in the first part of the vocabulary lesson
+  ## Section name                        for the reader of this file only
+  German | English | type | pronunciation | hi=Hindi; note=when to use it; alt=a, b
+    > German example | English           (2 per item)
+  ## Practice | chapter title
+  intro: ...
+  ### Heading                            a heading in the chapter text (the app can split long text here)
+  Plain text with **bold**.              one paragraph per line
+  | Situation | Say |                    a table; a blank line or other line ends it (several are allowed)
+  ## Questions
+  ? question
+  + right answer
+  - wrong answer
+  ## Notes                               last section, for the study document only (tools/build_los_docs.py);
+                                         the app build stops here. Use ### headings: Situations, Mini dialogue, Remember.
+
+German clip ids are sha1(text)[:12], the same as the other German course, so equal texts share one clip.
+"""
+import hashlib
+import html
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "content" / "de-los" / "lessons"
+PLAN = ROOT / "content" / "de-los" / "plan.md"
+SHARES = {"vocab": 70, "grammar": 30, "phrases": 0}  # percent of one lesson (and so of the course)
+OUT = ROOT / "app" / "data" / "de-los.json"
+MANIFEST = ROOT / "tools" / "audio_manifest_los.json"
+TYPES = {"noun", "verb", "adj.", "adv.", "number", "prep.", "pron.", "phrase", "question", "exclam.", "conj.", "det.", "article"}
+
+ERRORS: list[str] = []
+AUDIO: dict[str, str] = {}
+
+
+def say(text: str) -> str | None:
+    """Register a clip for this German text and return its id."""
+    clean = re.sub(r"\s*\([^()]*\)", "", text)
+    clean = re.sub(r"\s+", " ", clean.replace("…", " ")).strip(" ,;/")
+    if not re.search(r"[A-Za-zÄÖÜäöüß]", clean):
+        return None
+    clip = hashlib.sha1(clean.encode("utf-8")).hexdigest()[:12]
+    AUDIO[clip] = clean
+    return clip
+
+
+def bold(text: str) -> str:
+    return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html.escape(text, quote=False))
+
+
+def table(rows: list[str]) -> str:
+    if not rows:
+        return ""
+    cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows]
+    head, body = cells[0], [r for r in cells[1:] if not r[0].startswith("--")]
+    return ("<table><thead><tr>" + "".join(f"<th>{bold(c)}</th>" for c in head) + "</tr></thead><tbody>"
+            + "".join("<tr>" + "".join(f"<td>{bold(c)}</td>" for c in r) + "</tr>" for r in body) + "</tbody></table>")
+
+
+def parse_item(line: str, where: str, ident: str, topic: str) -> dict[str, Any] | None:
+    cols = [c.strip() for c in line.split("|")]
+    if len(cols) < 4:
+        ERRORS.append(f"{where}: needs German | English | type | pronunciation")
+        return None
+    de, en, kind, hint = cols[:4]
+    extra: dict[str, str] = {}
+    if len(cols) > 4:
+        for pair in re.split(r";\s*(?=\w+=)", cols[4]):
+            key, _, value = pair.partition("=")
+            extra[key.strip()] = value.strip()
+    base, _, gender = kind.partition(":")
+    if base not in TYPES:
+        ERRORS.append(f"{where}: unknown type {kind}")
+    word: dict[str, Any] = {"id": ident, "de": de, "en": en, "type": base, "topic": topic, "core": True,
+                            "hint": hint, "hintHi": extra.get("hi", ""), "type_ans": de, "a": say(de), "ex": []}
+    if base == "noun":
+        if gender not in ("m", "f", "n", "pl") or not re.match(r"^(der|die|das) ", de):
+            ERRORS.append(f"{where}: a noun needs noun:m/f/n/pl and der / die / das")
+        word["g"] = gender
+    if extra.get("note"):
+        word["notes"] = [extra["note"]]
+    if extra.get("alt"):
+        word["alt"] = [a.strip() for a in extra["alt"].split(",")]
+    return word
+
+
+def parse_lesson(path: Path) -> tuple[int, str, list[dict[str, Any]], list[dict[str, str]], dict[str, Any] | None]:
+    """Return (lesson number, English title, words, teaching cards, practice chapter or None)."""
+    number, title = 0, ""
+    words: list[dict[str, Any]] = []
+    cards: list[dict[str, str]] = []
+    chapter: dict[str, Any] | None = None
+    blocks: list[str] = []  # chapter text, as HTML
+    rows: list[str] = []  # rows of the table that is open
+    mode = "words"
+    for k, raw in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
+        line, where = raw.strip(), f"{path.name}:{k}"
+        if rows and not line.startswith("|"):
+            blocks.append(table(rows))
+            rows = []
+        if not line:
+            continue
+        if line.startswith("# "):
+            head = re.match(r"^# Lesson (\d+) \| .+ \| (.+)$", line)
+            if head:
+                number, title = int(head[1]), head[2].strip()
+            continue
+        if line == "## Notes":
+            break
+        if line.startswith("## Practice"):
+            mode = "practice"
+            chapter = {"title": line.partition("|")[2].strip(), "intro": "", "q": []}
+        elif line == "## Questions":
+            mode = "questions"
+        elif mode == "practice" and line.startswith("### "):
+            blocks.append(f"<h3>{bold(line[4:])}</h3>")
+        elif line.startswith(("## ", "goal:")):
+            continue
+        elif line.startswith("tip:"):
+            heading, _, text = line[4:].partition("|")
+            cards.append({"h": heading.strip(), "p": text.strip()})
+        elif mode == "practice" and chapter is not None:
+            if line.startswith("intro:"):
+                chapter["intro"] = line[6:].strip()
+            elif line.startswith("|"):
+                rows.append(line)
+            elif line.startswith(("#", ">", "?", "+ ", "- ", "tip:")):
+                ERRORS.append(f"{where}: unknown practice line")
+            else:
+                blocks.append(f"<p>{bold(line)}</p>")
+        elif mode == "questions" and chapter is not None:
+            if line.startswith("? "):
+                chapter["q"].append({"q": line[2:], "a": "", "opts": []})
+            elif line[:2] in ("+ ", "- ") and chapter["q"]:
+                chapter["q"][-1]["opts"].append(line[2:])
+                if line[0] == "+":
+                    chapter["q"][-1]["a"] = line[2:]
+            else:
+                ERRORS.append(f"{where}: unknown question line")
+        elif line.startswith(">"):
+            de, _, en = line[1:].partition("|")
+            if not words or not en.strip():
+                ERRORS.append(f"{where}: an example needs a word before it and an English part")
+                continue
+            words[-1]["ex"].append({"de": de.strip(), "en": en.strip(), "a": say(de.strip())})
+        elif mode == "words":
+            word = parse_item(line, where, f"l{number}w{len(words) + 1}", title)
+            if word:
+                words.append(word)
+    if not number:
+        ERRORS.append(f"{path.name}: first line must be '# Lesson N | German | English'")
+    for w in words:
+        if len(w["ex"]) < 2:
+            ERRORS.append(f"{path.name}: {w['de']} needs 2 examples")
+    if chapter is not None:
+        for q in chapter["q"]:
+            if not q["a"] or len(q["opts"]) < 2:
+                ERRORS.append(f"{path.name}: question needs one + answer and a wrong option: {q['q']}")
+        chapter["body"] = "".join(blocks) + table(rows)
+    return number, title, words, cards, chapter
+
+
+def parse_plan() -> dict[int, str]:
+    """Return lesson number -> title for the whole course."""
+    plan: dict[int, str] = {}
+    for k, line in enumerate(PLAN.read_text(encoding="utf-8").split("\n"), 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        number, _, title = line.partition("|")
+        if number.strip() != str(len(plan) + 1) or not title.strip():
+            ERRORS.append(f"plan.md:{k}: expected lesson {len(plan) + 1} | title")
+            continue
+        plan[len(plan) + 1] = title.strip()
+    return plan
+
+
+def main() -> None:
+    plan = parse_plan()
+    built: set[int] = set()
+    words: list[dict[str, Any]] = []
+    grammar: list[dict[str, Any]] = []
+    path: list[dict[str, Any]] = []
+    for source in sorted(SRC.glob("*.md")):
+        number, title, lesson_words, cards, chapter = parse_lesson(source)
+        if number not in plan or number in built:
+            ERRORS.append(f"{source.name}: lesson {number} is not in plan.md, or is there twice")
+        built.add(number)
+        words += lesson_words
+        day = max(0, number - 1)
+        when = {"week": day // 7 + 1, "day": day}
+        share = 100 / max(1, len(plan))
+        vocab_weight = share * SHARES["vocab"] / 100 if chapter is not None else share
+        item: dict[str, Any] = {"id": f"l{number}v", "kind": "vocab", "n": number, "title": title,
+                                "words": [w["id"] for w in lesson_words], "weight": vocab_weight, **when}
+        if cards:
+            item["notes"] = [{"at": "start", "cards": cards}]
+        path.append(item)
+        if chapter is not None:
+            ident = f"g{number}"
+            grammar.append({"id": ident, "num": number, "title": chapter["title"], "intro": chapter["intro"],
+                            "body": chapter["body"], "after": "", "ex": [], "mist": [], "q": chapter["q"]})
+            path.append({"id": ident, "kind": "grammar", "title": f"Ch {number}: {chapter['title']}",
+                         "weight": share - vocab_weight, **when})
+
+    seen: set[str] = set()
+    for w in words:
+        if w["de"] in seen:
+            ERRORS.append(f"duplicate word: {w['de']}")
+        seen.add(w["de"])
+    print(f"lessons {len(built)} of {len(plan)} · words {len(words)} · practice chapters {len(grammar)} · "
+          f"path items {len(path)} · audio clips {len(AUDIO)}")
+    if ERRORS:
+        print(f"{len(ERRORS)} problem(s):", *ERRORS, sep="\n  - ")
+        sys.exit(1)
+    if "--check" in sys.argv:
+        return
+    # "ordered": keep the lessons in playlist order (the app does not spread topics apart)
+    planned = [{"lesson": n, "title": t} for n, t in plan.items() if n not in built]
+    data = {"version": 1, "lang": "de", "ordered": True, "planStart": "2026-11-30", "goals": [], "words": words,
+            "grammar": grammar, "phrases": [], "path": path, "roadmap": [], "lessons": len(plan), "planned": planned,
+            "shares": SHARES}
+    OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    MANIFEST.write_text(json.dumps(AUDIO, ensure_ascii=False, indent=0), encoding="utf-8")
+    print("wrote", OUT.relative_to(ROOT), "and", MANIFEST.relative_to(ROOT))
+
+
+if __name__ == "__main__":
+    main()

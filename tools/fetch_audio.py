@@ -1,6 +1,6 @@
 """Download pronunciation audio for every word, example and phrase (Microsoft neural TTS).
 
-Run:  uv run tools/fetch_audio.py [--lang de|fr] [--engine edge|azure] [--voice de-DE-KatjaNeural] [--out DIR] [--limit N]
+Run:  uv run tools/fetch_audio.py [--lang de|fr|los] [--engine edge|azure] [--voice de-DE-KatjaNeural] [--out DIR] [--limit N]
   --lang fr: French A1 (tools/audio_manifest_fr.json from build_fr_content.py, voice fr-FR-DeniseNeural).
              French ids include the voice in the hash, so they never collide with German clips in app/audio.
   edge  (default): edge-tts, free but unofficial (personal use only; see PROJECT_LOG "Before selling").
@@ -18,9 +18,10 @@ def arg(name, default=None):
 
 OUT = os.path.abspath(arg("--out", os.path.join(ROOT, "app", "audio")))
 LANG = arg("--lang", "de")
-LANGS = {"de": ("audio_manifest.json", "de-DE-KatjaNeural"), "fr": ("audio_manifest_fr.json", "fr-FR-DeniseNeural")}
+LANGS = {"de": ("audio_manifest.json", "de-DE-KatjaNeural"), "fr": ("audio_manifest_fr.json", "fr-FR-DeniseNeural"),
+         "los": ("audio_manifest_los.json", "de-DE-KatjaNeural")}
 if LANG not in LANGS:
-    sys.exit("--lang must be de or fr")
+    sys.exit("--lang must be de, fr or los")
 MANIFEST, DEFAULT_VOICE = LANGS[LANG]
 VOICE = arg("--voice", DEFAULT_VOICE)
 ENGINE = arg("--engine", "edge")
