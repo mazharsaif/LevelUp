@@ -25,6 +25,19 @@
    "content": "data/content.json"
   },
   {
+   "id": "de-los",
+   "title": "German A1 · Los geht's!",
+   "short": "Los geht's!",
+   "subtitle": "66 lessons · words, practice and quizzes",
+   "group": "Languages",
+   "icon": "🇩🇪",
+   "color": "#FFCC4D",
+   "status": "ready",
+   "type": "language",
+   "lang": "de",
+   "content": "data/de-los.json"
+  },
+  {
    "id": "es-a1",
    "title": "Spanish A1",
    "subtitle": "Coming Soon",

@@ -27,8 +27,8 @@ export async function loadContent(courseId = COURSE) {
   (c.words || []).forEach(w => (C.word[w.id] = w));
   (c.grammar || []).forEach(g => (C.grammar[g.id] = g));
   C.gparts = {};
-  // unit content (situation-first roadmap) is already in teaching order: split long chapters into parts but do not re-spread topics
-  if (c.grammar && c.path && !c._expanded) { c.path = expandGrammar(c.path); if (!c.units) c.path = spreadPath(c.path); c._expanded = true; }
+  // unit content (situation-first roadmap) is already in teaching order: split long chapters into parts but do not re-spread topics (the same for `ordered` content, e.g. the video-lesson course)
+  if (c.grammar && c.path && !c._expanded) { c.path = expandGrammar(c.path); if (!c.units && !c.ordered) c.path = spreadPath(c.path); c._expanded = true; }
   (c.path || []).forEach(p => { if (p.gid) (C.gparts[p.gid] = C.gparts[p.gid] || []).push(p.id); });
   numberTopics(c.path || []);
   (c.path || []).forEach(p => (C.item[p.id] = p));
@@ -609,7 +609,9 @@ export function itemWeights() {
   const nG = new Set(p.filter(i => i.kind === "grammar").map(i => i.gid || i.id)).size, nP = p.filter(i => i.kind === "phrases").length;
   _w = {};
   for (const i of p) {
-    _w[i.id] = i.kind === "vocab" ? WEIGHTS.vocab * i.words.length / nWords
+    // content with `planned` lessons (not written yet) gives each item its own weight: its share of the whole course
+    _w[i.id] = i.weight != null ? i.weight / (i.of || 1)
+      : i.kind === "vocab" ? WEIGHTS.vocab * i.words.length / nWords
       : i.kind === "grammar" ? WEIGHTS.grammar / nG / (i.of || 1) : WEIGHTS.phrases / nP;
   }
   return _w;
@@ -623,7 +625,8 @@ export function progress(st = S) {
     const frac = st.done[it.id] ? 1 : n / bitCount(it);
     out.coverage += w[it.id] * frac;
     if (it.kind === "vocab") {
-      const v = it.words.reduce((a, wid) => a + (st.words[wid] ? perWord * health(st.words[wid]) : 0), 0);
+      const per = it.weight != null ? w[it.id] / it.words.length : perWord;
+      const v = it.words.reduce((a, wid) => a + (st.words[wid] ? per * health(st.words[wid]) : 0), 0);
       out.vocab += v; out.total += v;
     } else { out[it.kind] += w[it.id] * frac; out.total += w[it.id] * frac; }
   }
@@ -655,7 +658,9 @@ export function pace(st = S) {
   const span = Math.max(1, daysBetween(start, target));
   // feedback 11-23: count today as due, so clearing today's daily quest puts you on the plan (the quest is sized as remaining / days left)
   const el = Math.min(Math.max(daysBetween(start, t) + 1, 0), span);
-  const expected = Math.min(100, 100 * el / span);
+  // nobody is behind on lessons that don't exist yet: expected stops at the share of the course that is written
+  const built = C.content.planned ? Object.values(itemWeights()).reduce((a, x) => a + x, 0) : 100;
+  const expected = Math.min(built, 100 * el / span);
   const p = progress(st).coverage;
   const left = Math.max(0, daysBetween(t, target));
   const needPerDay = left > 0 ? (100 - p) / left : 100 - p;
@@ -672,7 +677,7 @@ export function pace(st = S) {
   const actualPerDay = recent / win;
   const projDays = actualPerDay > 0 ? Math.ceil((100 - p) / actualPerDay) : null;
   const projected = projDays != null ? addDays(t, projDays) : null;
-  const avgItem = 100 / C.content.path.length; // translate % into lessons
+  const avgItem = 100 / (C.content.lessons || C.content.path.length); // translate % into lessons
   const gap = p - expected; // + ahead, – behind
   return { expected, actual: progress(st).total, coverage: p, needPerDay, actualPerDay, projected, left, gap, gapLessons: gap / avgItem,
            needLessonsPerWeek: needPerDay * 7 / avgItem, actualLessonsPerWeek: actualPerDay * 7 / avgItem, span, el };
@@ -768,6 +773,11 @@ export function weekPlan(st = S) {
     const day = addDays(start, Math.floor((span * mid) / 100));
     const k = Math.min(nWeeks - 1, Math.max(0, Math.floor(daysBetween(m0, day) / 7)));
     weeks[k].items.push(it); of[it.id] = k + 1;
+  }
+  for (const p of C.content.planned || []) { // lessons still to be written: same straight line, shown as "coming soon"
+    const day = addDays(start, Math.floor(span * (p.lesson - 0.5) / C.content.lessons));
+    const k = Math.min(nWeeks - 1, Math.max(0, Math.floor(daysBetween(m0, day) / 7)));
+    (weeks[k].soon || (weeks[k].soon = [])).push(p);
   }
   _plan = { weeks, of, nWeeks }; _planKey = key;
   return _plan;
