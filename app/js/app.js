@@ -3,7 +3,7 @@ import { C, S, USERS, USER, SYNC, userInfo, loadUsers, switchUser, signOut, COUR
   dueWords, wordStatus, progress, retention, pace, history, nextItem, learnWord, resetAll, exportState,
   importState, WEIGHTS, level, rank, A1_LEVEL, POST_A1_XP, memory, weekPlan, weekOf, thisWeek, goalFor, autoGoal, remainingXP, bitsOf, bitCount, bitsDone, nextBit, phraseTopics, mondayOf, overdueDays, checkRewards, openGift, nextMilestone, tierFor, TIERS, QUEST_GEMS, grammarOf, gPart, questMode, completeItem, health, AUTH, checkAuth, login, signup, changePassword, logout, isGuest, hasGuestData, startGuest, leaveGuest, claimGuest, forgetLocal, personalize, partsGoal, partsToday, nextPick, planParts, startTimeTracking, dayCounts , unitOf } from "./store.js";
 import { setAskHost, loadQuota, askOn, askCap, askLimited, openAsk } from "./ask.js";
-import { setRemindHost, remindOn, remindersSheet, pushStatus } from "./remind.js";
+import { setRemindHost, remindOn, remindersSheet, pushStatus, getList } from "./remind.js";
 import * as ct from "./cardtime.js";
 import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, startPhrases, abortLesson, inLesson, speakAvailable, confirmQuit, setNextHook } from "./lesson.js";
 import { play, stopAudio } from "./audio.js";
@@ -49,7 +49,10 @@ const closeSheet = () => {
 setAskHost({ sheet, closeSheet, toast });   // the study helper (js/ask.js) opens its bottom sheet through these
 // ⏰ reminders (js/remind.js, native app only): the courses a reminder can be for (every ready course, Hunter's Path included)
 setRemindHost({ sheet, closeSheet, toast, courses: () => COURSES.filter(c => c.status === "ready")
-  .sort((a, b) => (b.id === COURSE) - (a.id === COURSE)).map(c => ({ id: c.id, title: c.short || c.title, icon: c.icon, review: c.type === "language" || !!c.review })) });
+  .sort((a, b) => (b.id === COURSE) - (a.id === COURSE)).map(c => ({ id: c.id, title: c.short || c.title, icon: c.icon, review: c.type === "language" || !!c.review })),
+  gates: () => (isLife() && S ? Object.values(S.tracks).filter(t => t.status === "active").map(gateRem) : null) });
+// a gate as ⏰ reminders show it: private gates by their alias, like the widget (lifeSnapshot)
+const gateRem = tr => ({ id: tr.id, icon: tr.icon, title: tr.private ? (tr.alias || "Private quest") : LF.shown(tr) });
 // ---------- Android back gesture ----------
 // Back closes an open sheet, skips entries of sheets already closed, asks before quitting a lesson (in route()),
 // and on the first page asks for a second back before the app closes instead of dropping to the home screen.
@@ -2679,6 +2682,11 @@ async function goAction(act, arg, sub) {
     if (sub === "review") setTimeout(() => (courseInfo(COURSE).type === "tree" ? reviewOn() && reviewDue().length && openReview() : goAction("review")), 300);
     return;
   }
+  if (act === "gate") {                     // gate reminder tap: #/go/gate/<id> opens that gate's page
+    if (!isLife()) { await switchCourse("hunter"); markPicked(); }
+    location.hash = arg && S.tracks[arg] ? "#/track/" + arg : "#/home";
+    return;
+  }
   if (act === "life") {                     // Hunter's Path widget / reminder: open that course from anywhere
     if (!isLife()) { await switchCourse("hunter"); markPicked(); }
     if (location.hash !== "#/home") location.hash = "#/home"; else route();
@@ -3187,7 +3195,8 @@ function lifeTrack(id) {
   ${tr.why ? `<div class="card"><div class="sys-h">Why I'm doing this</div><p style="margin:0">${esc(tr.why)}</p></div>` : ""}
   ${st.events.length ? `<div class="card"><div class="sys-h">History</div>${st.events.slice(-8).reverse().map(e => `<div class="small" style="margin:4px 0"><span class="muted">${fmtDate(e.d)}</span> · ${esc(e.txt)}</div>`).join("")}</div>` : ""}
   <div class="row" style="gap:8px;margin-top:6px"><button class="btn ghost grow" id="ed" style="margin:0">Edit</button>
-    ${tr.status === "active" ? `<button class="btn ghost grow" id="gu" style="margin:0">Give up</button>` : `<button class="btn grow" id="re" style="margin:0">Re-enter the gate</button>`}</div>`;
+    ${tr.status === "active" ? `<button class="btn ghost grow" id="gu" style="margin:0">Give up</button>` : `<button class="btn grow" id="re" style="margin:0">Re-enter the gate</button>`}</div>
+  ${tr.status === "active" && remindOn() ? (n => `<button class="btn ghost" id="grm" style="margin-top:8px">⏰ ${n ? `Reminders for this gate (${n})` : "Remind me about this gate"}</button>`)(getList().filter(r => r.kind === "gate" && r.gate === tr.id).length) : ""}`;
   window.scrollTo(0, 0);
   const v = view(), rr = () => lifeTrack(id);
   v.querySelector("#bx").onclick = () => (location.hash = "#/home");
@@ -3196,6 +3205,7 @@ function lifeTrack(id) {
   wireCounter(v, tr, rr);
   const bd = v.querySelector("#bigdone"); if (bd) bd.onclick = () => { LF.checkIn(tr, t, LF.doneToday(tr) ? null : true); questToast(tr); rr(); };
   v.querySelector("#ed").onclick = () => editTrackSheet(tr, rr);
+  const grm = v.querySelector("#grm"); if (grm) grm.onclick = () => remindersSheet(gateRem(tr));
   // party gate: who has checked in today, with a Nudge button for the ones who haven't (feedback 11-23)
   const tpg = v.querySelector("#tpg");
   if (tpg) {
