@@ -1,6 +1,7 @@
 {
- "versionCode": 2026112210,
- "versionName": "2026.11.22.10",
+ "versionCode": 2026112906,
+ "versionName": "2026.11.29.06",
  "url": "download/levelup-native.apk",
- "notes": "Party gates: run a gate with your party (the whole team must survive) and get a notification when a friend nudges you."
+ "notes": "New app: Reminders and nudges. Reinstall once.",
+ "reinstallBelow": 2026112906
 }
