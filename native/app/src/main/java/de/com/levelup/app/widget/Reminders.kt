@@ -81,6 +81,7 @@ object Reminders {
         val id = o.optString("course").ifBlank { return }
         val all = statuses(c).put(id, o)
         p(c).edit().putString("remStatus", all.toString()).apply()
+        schedule(c)   // a new status moves the built-in nudges (see Nudges)
     }
     private fun statuses(c: Context): JSONObject = runCatching { JSONObject(p(c).getString("remStatus", "{}")) }.getOrDefault(JSONObject())
 
@@ -132,6 +133,10 @@ object Reminders {
             val at = nextAt(r) ?: continue
             arm(c, pi(c, id) ?: continue, millis(at), r.optString("style", "exact")); now += id
         }
+        for ((id, at) in listOf(Nudges.AWAY to Nudges.awayAt(statuses(c)), Nudges.QUESTS to Nudges.questsAt(statuses(c), LifeStore.snap(c)))) {
+            if (at == null) continue
+            arm(c, pi(c, id) ?: continue, millis(at), "soft"); now += id
+        }
         (armed - now).forEach { id -> pi(c, id, flags = PendingIntent.FLAG_NO_CREATE)?.let { am.cancel(it); it.cancel() } }
         p(c).edit().putStringSet("remArmed", now).apply()
     }
@@ -161,7 +166,7 @@ object Reminders {
                     val items = life?.optJSONArray("items")?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) }.filter { !it.optBoolean("done") } }
                     if (!test && items != null && items.isEmpty() && (life?.optJSONArray("items")?.length() ?: 0) > 0) return null
                     if (items != null && items.isNotEmpty()) Note("⚔️ ${items.size} quest${if (items.size > 1) "s" else ""} left today",
-                        items.take(3).joinToString(" · ") { "${it.optString("icon")} ${it.optString("title")}" }, "go/c/hunter")
+                        Nudges.questLine(c, items.size) + "\n" + items.take(3).joinToString(" · ") { "${it.optString("icon")} ${it.optString("title")}" }, "go/c/hunter")
                     else Note("⚔️ Time for today's quests", "Check in on Hunter's Path before the day ends.", "go/c/hunter")
                 } else Note("$icon Time for $name".trim(), "Today's goal is still open. A few minutes keep you on track.", "go/c/$course")
             }
@@ -194,6 +199,10 @@ object Reminders {
     /** an alarm went off: re-arm, then show the reminder if it is needed */
     fun fire(c: Context, id: String, snoozed: Boolean) {
         schedule(c)
+        if (id == Nudges.AWAY || id == Nudges.QUESTS) {
+            val n = (if (id == Nudges.AWAY) Nudges.away(c, statuses(c)) else Nudges.quests(c, statuses(c), LifeStore.snap(c))) ?: return
+            return post(c, JSONObject().put("id", id).put("style", "soft"), n, snooze = false)
+        }
         val r = find(c, id) ?: return
         if (!r.optBoolean("on", true)) return
         val n = content(c, r) ?: return
@@ -222,7 +231,7 @@ object Reminders {
         })
     }
 
-    private fun post(c: Context, r: JSONObject, n: Note) {
+    private fun post(c: Context, r: JSONObject, n: Note, snooze: Boolean = true) {
         if (!canNotify(c)) return
         val nm = c.getSystemService(NotificationManager::class.java) ?: return
         channels(nm)
@@ -232,7 +241,7 @@ object Reminders {
         val b = NotificationCompat.Builder(c, if (alarm) "alarms" else "reminders").setSmallIcon(R.drawable.ic_notify)
             .setContentTitle(n.title).setContentText(n.text).setStyle(NotificationCompat.BigTextStyle().bigText(n.text))
             .setContentIntent(open).setAutoCancel(true)
-            .addAction(0, "Snooze $SNOOZE_MIN min", pi(c, id, ACTION_SNOOZE))
+        if (snooze) b.addAction(0, "Snooze $SNOOZE_MIN min", pi(c, id, ACTION_SNOOZE))
         if (alarm) {
             val full = PendingIntent.getActivity(c, nid, Intent(c, AlarmActivity::class.java).putExtra("id", id).putExtra("title", n.title)
                 .putExtra("text", n.text).putExtra("route", n.route).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION), flags)

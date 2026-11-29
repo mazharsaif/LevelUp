@@ -294,7 +294,15 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun getReminders(): String = de.com.levelup.app.widget.Reminders.list(a).toString()
         @JavascriptInterface fun setReminders(json: String) = a.runOnUiThread { a.setReminders(json) }
         /** the open course's status ({course, day, done, streak, lastHit, due}), so a reminder that isn't needed stays quiet */
-        @JavascriptInterface fun setReminderStatus(json: String) = de.com.levelup.app.widget.Reminders.setStatus(a, json)
+        @JavascriptInterface fun setReminderStatus(json: String) {
+            de.com.levelup.app.widget.Reminders.setStatus(a, json)
+            // the built-in nudges (widget/Nudges.kt) are for everyone: ask for notifications once, when a language course is first used
+            val prefs = a.getSharedPreferences("levelup.widget", MODE_PRIVATE)
+            if (Regex("\"course\":\"(de|fr|es)-").containsMatchIn(json) && !prefs.getBoolean("askedNotifyNudges", false)) {
+                prefs.edit().putBoolean("askedNotifyNudges", true).apply()
+                a.runOnUiThread { a.askNotifications() }
+            }
+        }
         @JavascriptInterface fun testReminder(json: String) = a.runOnUiThread { a.askNotifications(); de.com.levelup.app.widget.Reminders.test(a, json) }
         /** {notify, exact, fullScreen}: what Android allows now */
         @JavascriptInterface fun reminderPerms(): String = de.com.levelup.app.widget.Reminders.perms(a)
