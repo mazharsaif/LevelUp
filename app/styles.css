@@ -82,6 +82,7 @@ h3{font-size:calc(16px*var(--fs));margin:16px 0 6px}
 .node.done{background:#ffc800;box-shadow:0 6px 0 #e0a800;color:#fff}
 .node.cur{outline:6px solid rgba(88,167,0,.25);animation:pulse 1.6s infinite}
 .node.soon{cursor:default;opacity:.55}
+.node.locked{opacity:.6}
 @keyframes pulse{50%{outline-color:rgba(88,167,0,.05)}}
 .node .lbl{position:absolute;top:50%;transform:translateY(-50%);width:min(130px,34vw);font-size:calc(12px*var(--fs));font-weight:700;color:var(--muted);line-height:1.2;text-align:left}
 .node .lbl.r{left:86px}.node .lbl.l{right:86px;text-align:right}

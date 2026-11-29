@@ -99,6 +99,8 @@ function expandGrammar(path) {
   return out;
 }
 export const grammarOf = it => C.grammar[it.gid || it.id];
+// a course can call its chapters something else ("Practice" in the video-lesson course: most are not grammar)
+export const chapterKind = () => (C.content && C.content.grammarLabel) || "Grammar";
 // situation-first A1: the unit a path item belongs to ({n, title, cando, stage, stageTitle, items, keys, ...}) or null
 export const unitOf = it => { const us = C.content && C.content.units; if (!us || !it || !it.unit) return null; return (C.unitMap || (C.unitMap = Object.fromEntries(us.map(u => [u.n, u]))))[it.unit] || null; };
 export const gPart = it => { const g = grammarOf(it); return it.gid ? g.parts[it.part] : null; };
@@ -886,7 +888,10 @@ export function partsToday(st = S) {
   return n;
 }
 
-export const nextItem = () => C.content.path.find(i => !S.done[i.id]);
+// An item with `after` (a practice chapter) opens only when that item is done: practice never comes before its words
+// (feedback 11-30). Returns the item that has to be finished first, or null.
+export const lockedBy = (it, isDone = id => !!S.done[id]) => (it && it.after && C.item[it.after] && !isDone(it.id) && !isDone(it.after) ? C.item[it.after] : null);
+export const nextItem = () => C.content.path.find(i => !S.done[i.id] && !lockedBy(i));
 // Lesson of the last part finished today (or null)
 export function lastPartToday(st = S) {
   const t = today();
@@ -897,7 +902,7 @@ export function lastPartToday(st = S) {
 // unfinished lessons (another kind if there is one), so a day alternates lessons instead of one long run (feedback 11-20).
 export function pickFrom(isDone, last) {
   const open = [];
-  for (const i of C.content.path) if (!isDone(i.id) && open.push(i) >= 3) break;
+  for (const i of C.content.path) if (!isDone(i.id) && !lockedBy(i, isDone) && open.push(i) >= 3) break;
   if (!open.length) return null;
   if (!last || open[0].id !== last) return open[0];
   const k = C.item[last] && C.item[last].kind;

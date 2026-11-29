@@ -1196,7 +1196,7 @@ export function startGrammarPractice(g, item) {
   if (!mock) qs = [...qs.filter(x => x.t === "gmc"), ...qs.filter(x => x.t === "gq")];
   qs = qs.map((x, i) => ({ ...x, n: i + 1, of: qs.length, ph: mock ? "Mock exam" : x.t === "gmc" ? "Pick it" : "Type it" }));
   runLesson({
-    title: P ? item.title : `Ch ${g.num}: ${g.title}`, kind: "grammar", steps: qs,
+    title: item && (P || C.content.grammarLabel) ? item.title : `Ch ${g.num}: ${g.title}`, kind: "grammar", steps: qs,
     onFinish: (r, acc) => { const xp = grammarXP(g, item, acc); addXP(xp); return xp; },
   });
 }

@@ -216,7 +216,8 @@ def main() -> None:
             ident = f"g{number}"
             grammar.append({"id": ident, "num": number, "title": chapter["title"], "intro": chapter["intro"],
                             "body": chapter["body"], "after": "", "ex": [], "mist": [], "q": chapter["q"]})
-            path.append({"id": ident, "kind": "grammar", "title": f"Ch {number}: {chapter['title']}",
+            # "after": the app opens this practice only when the words of the lesson are done
+            path.append({"id": ident, "kind": "grammar", "title": f"Practice {number}: {chapter['title']}", "after": f"l{number}v",
                          "weight": share - vocab_weight, **when})
 
     seen: set[str] = set()
@@ -235,7 +236,7 @@ def main() -> None:
     planned = [{"lesson": n, "title": t} for n, t in plan.items() if n not in built]
     data = {"version": 1, "lang": "de", "ordered": True, "planStart": "2026-11-30", "goals": [], "words": words,
             "grammar": grammar, "phrases": [], "path": path, "roadmap": [], "lessons": len(plan), "planned": planned,
-            "shares": SHARES}
+            "shares": SHARES, "grammarLabel": "Practice"}
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     MANIFEST.write_text(json.dumps(AUDIO, ensure_ascii=False, indent=0), encoding="utf-8")
     print("wrote", OUT.relative_to(ROOT), "and", MANIFEST.relative_to(ROOT))
