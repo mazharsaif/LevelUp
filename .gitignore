@@ -34,3 +34,6 @@ android/*.idsig
 
 # Local reports built from live user data (tools/dashboard.py)
 private/
+
+# Video-lesson transcripts (another creator's text, local source material only)
+transcripts/
