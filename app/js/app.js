@@ -2093,6 +2093,31 @@ const NATIVE_APK_URL = "download/levelup-native.apk";
 // Native app: when a newer APK is published (download/native.json, written by tools/android/build_native.sh), offer it
 // at start. Web-only changes never trigger this: they reach the native app by themselves. Asked once per app start.
 const verCode = v => { const m = String(v || "").match(/(\d{4})\.(\d{2})\.(\d{2})\.(\d{2})/); return m ? +(m[1] + m[2] + m[3] + m[4]) : 0; };
+// 11-29: the old signing key was lost with the Mac. Apps signed with it (versionCode below native.json "reinstallBelow")
+// can't update in place: Android refuses an APK with a different signature. They get these steps instead, every start.
+const needsReinstall = (r, mine) => !!(r && r.reinstallBelow && mine && mine < r.reinstallBelow);
+function reinstallSheet(r) {
+  const N = window.LevelUpNative;
+  document.getElementById("upd-root")?.remove();
+  const box = document.createElement("div");
+  box.id = "upd-root";
+  box.innerHTML = `<div class="sheet-bg"><div class="sheet"><h2 style="margin-top:0">📲 New LevelUp app: reinstall needed</h2>
+    <p>This version of the Android app can't update itself any more. Reinstall it once to keep getting updates. It takes about a minute, and your progress stays: it's saved on your account.</p>
+    <ol class="small" style="padding-left:20px">
+      <li>Check you know your <b>username and password</b>: you'll log in again.</li>
+      <li>Tap <b>Download</b>. The file saves to Downloads.</li>
+      <li>Uninstall this app: hold the LevelUp icon, then tap <b>Uninstall</b>.</li>
+      <li>Open the downloaded file (from the notification, or Files → Downloads) and tap <b>Install</b>.</li>
+      <li>Open LevelUp and log in.</li>
+    </ol>
+    <p class="muted small">Home-screen widgets and reminders need to be added again after the reinstall.</p>
+    <button class="btn" id="upd">Download</button><button class="btn ghost" id="later" style="margin-top:8px">Later</button></div></div>`;
+  document.body.appendChild(box);
+  const close = () => box.remove();
+  box.querySelector("#upd").onclick = () => N.openExternal(new URL(r.url || NATIVE_APK_URL, location.href).href);
+  box.querySelector("#later").onclick = close;
+  box.querySelector(".sheet-bg").onclick = e => { if (e.target === e.currentTarget) close(); };
+}
 async function checkNativeUpdate() {
   const N = window.LevelUpNative;
   if (!N || !N.version) return;
@@ -2102,6 +2127,7 @@ async function checkNativeUpdate() {
   const r = await fetch("download/native.json", { cache: "no-store" }).then(x => (x.ok ? x.json() : null)).catch(() => null);
   if (!r || !(r.versionCode > mine) || inLesson()) return;
   try { if (sessionStorage.getItem("a1.nativeUpd") === String(r.versionCode)) return; sessionStorage.setItem("a1.nativeUpd", String(r.versionCode)); } catch { /* ignore */ }
+  if (needsReinstall(r, mine)) return reinstallSheet(r);
   // its own overlay (not sheet()): route() closes sheets, and start-up routes more than once
   const box = document.createElement("div");
   box.id = "upd-root";
@@ -2153,6 +2179,8 @@ async function fillVersions(root = document, force = false) {
       + (more.length > 1 ? `<details class="verdet"><summary>details</summary>${more.map(x => `<div>${x}</div>`).join("")}</details>` : "");
     const u = b.querySelector("[data-verupd]");
     if (u) u.onclick = async () => { const r = await fetch("download/native.json", { cache: "no-store" }).then(x => x.json()).catch(() => null);
+      let mine = 0; try { mine = (N.deviceInfo && JSON.parse(N.deviceInfo()).appVersionCode) || verCode(N.version()); } catch { mine = verCode(N.version()); }
+      if (needsReinstall(r, mine)) return reinstallSheet(r);
       N.openExternal(new URL((r && r.url) || NATIVE_APK_URL, location.href).href); };
     const rl = b.querySelector("[data-verreload]"); if (rl) rl.onclick = () => location.reload();
     b.querySelector("[data-vercheck]").onclick = () => fillVersions(b.parentNode || document, true);

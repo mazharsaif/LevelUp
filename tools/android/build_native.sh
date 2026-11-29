@@ -1,7 +1,8 @@
 #!/bin/bash
 # Builds the signed Android app from native/ → app/download/levelup-native.apk (the only Android app from 11-22).
 # Release build: id de.com.levelup.app.native, named "LevelUp", talks to https://levelrise.org.
-# Same signing key as the TWA (~/.levelup-android/levelup-release.keystore, alias levelup).
+# Signing key: ~/.levelup-android/levelup-release.keystore, alias levelup. The first key (11-20, Mac) is lost; the
+# current one is made by tools/android/new_keystore.sh (11-29). BACK IT UP: without it no update installs.
 set -euo pipefail
 T="$HOME/.levelup-android"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -19,11 +20,17 @@ OUT="app/build/outputs/apk/release"
 "$BT/apksigner" sign --ks "$T/levelup-release.keystore" --ks-key-alias levelup \
   --ks-pass "pass:$PW" --key-pass "pass:$PW" --v4-signing-enabled false --out "$ROOT/app/download/levelup-native.apk" "$OUT/aligned.apk"
 "$BT/apksigner" verify "$ROOT/app/download/levelup-native.apk"
-# what the app checks at start to offer an update (NOTES="…" adds a line about what's new)
-python3 - "$ROOT/app/download/native.json" "$CODE" "$VER" "${NOTES:-}" <<'PY'
-import json, sys
-p, code, ver, notes = sys.argv[1:5]
-json.dump({"versionCode": int(code), "versionName": ver, "url": "download/levelup-native.apk", "notes": notes}, open(p, "w"), indent=1)
+# what the app checks at start to offer an update (NOTES="…" adds a line about what's new).
+# "reinstallBelow" (kept from the old file; REINSTALL=1 sets it to this build): apps older than it were signed with the
+# lost pre-11-29 key and are shown reinstall steps instead of "Update" (app.js reinstallSheet).
+python3 - "$ROOT/app/download/native.json" "$CODE" "$VER" "${NOTES:-}" "${REINSTALL:-}" <<'PY'
+import json, os, sys
+p, code, ver, notes, reinstall = sys.argv[1:6]
+old = json.load(open(p)) if os.path.exists(p) else {}
+out = {"versionCode": int(code), "versionName": ver, "url": "download/levelup-native.apk", "notes": notes}
+below = int(code) if reinstall else old.get("reinstallBelow")
+if below: out["reinstallBelow"] = below
+json.dump(out, open(p, "w"), indent=1)
 PY
 "$BT/aapt2" dump badging "$ROOT/app/download/levelup-native.apk" | head -1
 ls -la "$ROOT/app/download/levelup-native.apk"
