@@ -15,6 +15,23 @@ export function deHTML(w) {
   const m = w.g && L.splitArt(w.de);
   return m ? `<span class="art ${w.g}">${esc(m[0])}</span>${m[2]}${esc(m[1])}` : esc(w.de);
 }
+// German courses: every "der", "die", "das" in a teaching card gets its gender colour, so they stand out (feedback 11-29).
+// A "die" in front of a plural can't be told apart in running text, so it keeps the "die" colour there.
+const ART_CLASS = { der: "m", die: "f", das: "n" };
+export function colorArticles(root) {
+  if (L.code !== "de") return;
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+  while (walk.nextNode()) if (/(^|[^\p{L}])(der|die|das)(?![\p{L}])/iu.test(walk.currentNode.nodeValue)) nodes.push(walk.currentNode);
+  for (const node of nodes) {
+    if (node.parentElement.closest(".art, button")) continue;
+    const parts = node.nodeValue.split(/(?<![\p{L}])(der|die|das|Der|Die|Das)(?![\p{L}])/u);
+    node.replaceWith(...parts.map(p => {
+      const cls = ART_CLASS[p.toLowerCase()];
+      if (!cls) return document.createTextNode(p);
+      const s = document.createElement("span"); s.className = "art " + cls; s.textContent = p; return s;
+    }));
+  }
+}
 const nounOnly = w => { const m = L.splitArt(w.de); return m ? m[1] : w.de; };
 const canGender = w => L.canGender ? L.canGender(w) : w.g && /^(der|die|das) [^\s/()]+$/.test(w.de);
 const keysHTML = () => `<div class="uml${L.keys.length > 5 ? " many" : ""}">${L.keys.map(c => `<button data-c="${c}">${c}</button>`).join("")}</div>`;
@@ -643,6 +660,7 @@ function note(s, lb) {
   const c = s.c;
   lb.innerHTML = `<div class="q-title">Good to know</div><div class="card note-card"><h3 style="margin-top:0">${esc(c.h)}</h3><p>${esc(c.p)}</p>
     ${(c.ex || []).map(([de, en, a]) => `<div class="ex"><button class="spk sm" data-a="${a || noteClip(de)}" data-t="${esc(de)}">🔊</button><div class="t"><b>${esc(de)}</b><div class="muted small">${esc(en)}</div></div></div>`).join("")}</div>`;
+  colorArticles(lb.querySelector(".note-card"));
   wireSpeakers(lb);   // feedback d294: 🔊 on the note's examples (the word's own clip when the course has it, else the phone's voice)
   foot(`<button class="btn" id="go">Got it</button>`).querySelector("#go").onclick = next;
 }
