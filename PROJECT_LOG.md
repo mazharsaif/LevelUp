@@ -173,6 +173,7 @@ German content comes from `../German Learning/legacy/Data/Iteration_v3/_source` 
 - **Python 3.13** everywhere (repo `.python-version`, droplet via uv). Server code: `X | None`, typed helpers, was ruff E,F,W,UP,I,B clean (11-26: 39 E501 at 130 and 6 findings with Ruff 0.17's bigger default set) (`uvx ruff check --target-version py313 --line-length 130 server_fastapi/`).
 
 ## Changelog (newest first, one line per session)
+- 11-30: course button fix (v2026.11.30.04): `summary()` threw in the course list when a non-language save had `setup: true`, so the button did nothing; reproduced on 8899. How a save gets that flag, and whether this is the user's case, is not confirmed. SW v111.
 - 11-30: course rename: `de-los` → `de-a1-core` ("German A1"), `de-a1` → `de-a1-classic` (hidden), no default course, all progress files `<user>@<course>.json`; Android core + golden data updated (16/16 pass); deployed v2026.11.30.03; server data copy before it: `~/levelup-data-backup-2026-11-30` on the droplet.
 - 11-30: feedback (taha + 1 approved): practice locked until its words are done (path item `after`), "Practice" label (`grammarLabel`), word list card on a path tap, der/die/das colours in teaching cards, liebe/lieber + Auf Wiedersehen cards (`content/de-a1/word_fixes.py`), first-login tour, S gate 90 days, gates private by default, ✨ AI reasons (`/api/reasons`, env `ASK_REASONS_CAP`, 0 = no daily limit), "What is LevelUp?" button; SW v110; deployed v2026.11.30.03.
 - 11-30: Los geht's!: 66 transcripts corrected, 28 words added; deployed.

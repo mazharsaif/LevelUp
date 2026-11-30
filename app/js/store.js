@@ -704,7 +704,8 @@ export function pace(st = S) {
 
 // one-line stats for the comparison views
 export function summary(st) {
-  if (!st || !st.setup) return null;
+  // only language courses have a lesson path: a skill tree or Hunter's Path save has no summary, even if marked "set up"
+  if (!st || !st.setup || !C.content.path) return null;
   st = normalize(st);
   const pc = pace(st);
   return { gems: st.gems || 0, lv: level(pc.actual, st).lv, rank: rank(pc.actual).r, xpToday: xpToday(st), xp: totalXP(st), streak: streak(st), lessons: Object.keys(st.done).filter(id => C.item[id]).length,
