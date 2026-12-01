@@ -370,7 +370,7 @@ body.theme-sl .sl-only.row,body.theme-sl .sl-only.player{display:flex !important
 .lv b{font-size:calc(26px*var(--fs));color:#eaf4ff;letter-spacing:1px;text-shadow:0 0 10px #2f8cff}
 .quest{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:calc(16px*var(--fs));border-bottom:1px dashed rgba(80,160,255,.2)}
 .quest:last-of-type{border-bottom:0}
-.quest .box{width:20px;height:20px;border:1.5px solid #6fb8ff;border-radius:2px;display:grid;place-items:center;font-size:calc(14px*var(--fs));color:#57e3a0;flex:none}
+.quest .box{width:calc(20px*var(--fs));height:calc(20px*var(--fs));line-height:1;border:1.5px solid #6fb8ff;border-radius:2px;display:grid;place-content:center;place-items:center;font-size:calc(14px*var(--fs));color:#57e3a0;flex:none}
 .quest.ok{color:#9fb7d6}.quest.ok .box{border-color:#57e3a0;box-shadow:0 0 8px rgba(87,227,160,.6)}
 .quest .v{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
 .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:calc(16px*var(--fs))}
