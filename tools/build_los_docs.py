@@ -52,7 +52,11 @@ def render(source: Path) -> str:
             goal = line[5:].strip()
         elif line.startswith("tip:"):
             heading, _, text = line[4:].partition("|")
-            tips.append(f"- **{heading.strip()}:** {text.strip()}")
+            tips.append(f"- **{heading.strip()}:** {text.partition('| at=')[0].strip()}")
+        elif line.startswith("tip>"):
+            de, _, en = line[4:].partition("|")
+            if tips:
+                tips[-1] += f" *{de.strip()}* ({en.strip()})."
         elif line.startswith("## "):
             words += ["", f"### {line[3:]}", "", "| German | English | Say it | Note |", "|---|---|---|---|"]
         elif not line.startswith(("#", ">")):
