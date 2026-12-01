@@ -1,7 +1,8 @@
 {
- "versionCode": 2026120104,
- "versionName": "2026.12.01.04",
+ "versionCode": 2026120106,
+ "versionName": "2026.12.01.06",
  "url": "download/levelup-native.apk",
- "notes": "Reminders: a waiting reminder is no longer lost. Bug reports include reminder settings. Widgets follow lesson locks.",
+ "notes": "The app now downloads updates itself. From the next version: tap Update now.",
+ "sha256": "cbde14e0fc9df0d3a746dffb7596b5f837f07663cc4e04900155805c4e4f7f68",
  "reinstallBelow": 2026112906
 }
