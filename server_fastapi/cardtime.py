@@ -16,6 +16,7 @@ import threading
 import time
 from collections import defaultdict
 from datetime import datetime, timedelta
+from typing import Any
 
 MAX_S = 600          # one visit counts at most 10 minutes (a phone left open on a card)
 MAX_BATCH = 100      # records per request
@@ -42,7 +43,7 @@ def allowed(uid: str, n: int) -> bool:
         return True
 
 
-def record(data: str, uid: str, recs: list[dict]) -> int:
+def record(data: str, uid: str, recs: list[dict[str, Any]]) -> int:
     """Append the visits to this month's log. Returns how many lines were written."""
     t = datetime.now().isoformat(timespec="seconds")
     lines = []
@@ -59,11 +60,11 @@ def record(data: str, uid: str, recs: list[dict]) -> int:
     return len(lines)
 
 
-def load(data: str, days: int) -> list[dict]:
+def load(data: str, days: int) -> list[dict[str, Any]]:
     """All visits from the last `days` days, developer accounts left out."""
     since = (datetime.now() - timedelta(days=days)).isoformat(timespec="seconds")
     d = os.path.join(data, "cardtime")
-    out: list[dict] = []
+    out: list[dict[str, Any]] = []
     if not os.path.isdir(d):
         return out
     for name in sorted(os.listdir(d)):
@@ -80,9 +81,9 @@ def load(data: str, days: int) -> list[dict]:
     return out
 
 
-def summary(recs: list[dict], course: str = "", top: int = 30) -> list[dict]:
+def summary(recs: list[dict[str, Any]], course: str = "", top: int = 30) -> list[dict[str, Any]]:
     """One row per card: visits, learners, median and longest seconds, how often the helper was opened. Slowest first."""
-    by: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    by: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     for r in recs:
         if course and r.get("course") != course:
             continue

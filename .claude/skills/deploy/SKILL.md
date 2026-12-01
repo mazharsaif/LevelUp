@@ -20,7 +20,7 @@ git branch --show-current   # must be main
   following the repo's commit conventions and attribution lines).
 - Not on `main`: stop and ask. The droplet deploys `main` only.
 - Check the app code is sane: `node --check app/js/*.js` and
-  `uv run python -c "import ast,sys;[ast.parse(open(f).read()) for f in sys.argv[1:]]" server_fastapi/*.py`.
+  `uv run --group typecheck pyrefly check` (all Python; must end with 0 errors, otherwise stop and fix).
 - If any file under `app/` (js, css, html, data) changed since the last deploy, `app/sw.js` `SHELL` must have
   been bumped (`a1-shell-vN`); otherwise phones keep the old cached code. Check with
   `git diff origin/main --stat -- app/` and `git diff origin/main -- app/sw.js`. If not bumped, bump it and commit.

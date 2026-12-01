@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sys
+from typing import Any
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TREE = sys.argv[sys.argv.index("--tree") + 1] if "--tree" in sys.argv else "se"   # se = Software Engineering, math = Mathematics
@@ -79,8 +80,9 @@ def parse_blocks(md: str):
             yield ("table", rows)
             continue
         if re.match(r"^\s*([-*]|\d+\.)\s+", line):
-            ordered = bool(re.match(r"^\s*\d+\.", line))
-            start = int(re.match(r"^\s*(\d+)", line).group(1)) if ordered else 1
+            number = re.match(r"^\s*(\d+)\.", line)
+            ordered = bool(number)
+            start = int(number.group(1)) if number else 1
             items = []
             while i < n and lines[i].strip() and (re.match(r"^\s*([-*]|\d+\.)\s+", lines[i]) or lines[i].startswith("    ")):
                 if re.match(r"^\s*([-*]|\d+\.)\s+", lines[i]) and not lines[i].startswith("    "):
@@ -171,6 +173,7 @@ def chapter_cards(md: str):
 
     for kind, data in split_big(parse_blocks(md)):
         if kind == "h2":
+            assert isinstance(data, str)
             title = re.sub(r"^\d+\.\s*", "", data)
             continue
         if kind == "h3":
@@ -230,6 +233,7 @@ def split_parts(cards, chapter_title=""):
         if best_cost is None or cost < best_cost:
             best, best_cost = bounds, cost
     parts = []
+    assert best is not None   # combinations() always gives at least one cut
     for j in range(k):
         a, b = best[j], best[j + 1] - 1
         titles = []
@@ -332,7 +336,7 @@ def main():
         IMG_BASE = f"data/{TREE}/{branch}/"
         if os.path.isdir(os.path.join(bdir, "img")):                           # diagrams referenced as ![caption](img/x.svg)
             shutil.copytree(os.path.join(bdir, "img"), os.path.join(odir, "img"))
-        index = {}
+        index: dict[str, dict[str, Any]] = {}
         for name in sorted(os.listdir(bdir)):
             m = re.match(r"^(\d+)\.md$", name)
             if not m:

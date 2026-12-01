@@ -6,6 +6,7 @@ unchanged; phrase sections become one per unit (`u<N>p`), vocab items one per un
 Fails loudly if a word is unplaced or ambiguous, or if a unit is badly sized.
 """
 import copy, os, sys
+from typing import Any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(os.path.dirname(HERE), "content", "de-a1")
@@ -60,7 +61,7 @@ def apply(content, say, notes):
 
     # --- phrase sections: one per unit; existing phrases keep their audio id and tidbit
     old = {p["id"]: p for p in content["phrases"]}
-    sections = {}
+    sections: dict[int, dict[str, Any]] = {}
     for u in STUDY_UNITS:
         items = []
         for sid, idx in PH.get(u, []):

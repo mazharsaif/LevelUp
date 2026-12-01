@@ -15,6 +15,7 @@ Standard library only. Prints a summary (chapter, title, words).
 import os
 import re
 import sys
+from typing import Any
 
 INTRO = re.compile(r"^(how to (read|use)|about|introduction|overview|start here)\b", re.I)
 
@@ -31,7 +32,9 @@ def unescape(line: str) -> str:
 
 
 def split(md: str):
-    lines, out, cur, in_code = md.splitlines(), [], None, False
+    lines, in_code = md.splitlines(), False
+    out: list[dict[str, Any]] = []
+    cur: dict[str, Any] | None = None
     for line in lines:
         if line.startswith("```"):
             in_code = not in_code

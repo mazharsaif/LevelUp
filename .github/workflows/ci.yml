@@ -61,6 +61,21 @@ jobs:
           kill "$PID"
           if [ "$ok" != 0 ]; then cat "$RUNNER_TEMP/server.log"; exit 1; fi
 
+  types:
+    name: Python type check (Pyrefly)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.0  # this action has no "v10" major tag
+        with:
+          enable-cache: true
+
+      # settings: [tool.pyrefly] in pyproject.toml (strict rules for server_fastapi/)
+      - name: Type check all Python code
+        run: uv run --frozen --group typecheck pyrefly check --output-format full-text-with-github
+
   web:
     name: Web app (JavaScript) syntax check
     runs-on: ubuntu-latest

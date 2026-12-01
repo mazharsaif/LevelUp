@@ -23,6 +23,7 @@ Word line format (one word, then its examples indented with "> "):
         ü = French u (lips round, say "ee"); uh = the soft e / eu; zh = the s in "measure". hintHi is made from it.
 """
 import hashlib, html, json, os, re, sys
+from typing import Any
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "content", "fr-a1")
@@ -162,13 +163,14 @@ def plural(de, g):
     else: p = n + "s"
     return "les " + p
 
-TOPICS = {}  # key -> {fr, en, words: [...]}
+TOPICS: dict[str, dict[str, Any]] = {}  # key -> {fr, en, words: [...]}
 def parse_words():
     words, n = [], 0
     for fn in sorted(os.listdir(os.path.join(SRC, "words"))):
         if not fn.endswith(".md"):
             continue
-        cur, topic = None, None
+        cur: dict[str, Any] | None = None
+        topic: dict[str, Any] | None = None
         for k, raw in enumerate(open(os.path.join(SRC, "words", fn), encoding="utf-8").read().split("\n"), 1):
             line = raw.rstrip()
             where = f"{fn}:{k}"
@@ -199,7 +201,8 @@ def parse_words():
             base, _, g = typ.partition(":")
             if base not in TYPES:
                 ERR.append(f"{where}: unknown type {typ}")
-            w = {"id": f"w{n}", "de": fr, "en": en, "type": base, "topic": topic["en"], "core": extra.get("core") != "no",
+            assert topic, f"{where}: word before a topic heading"
+            w: dict[str, Any] = {"id": f"w{n}", "de": fr, "en": en, "type": base, "topic": topic["en"], "core": extra.get("core") != "no",
                  "hint": hint, "hintHi": extra.get("hi") or to_deva(hint)}
             n += 1
             if base == "noun":
@@ -250,9 +253,11 @@ def parse_grammar():
         text = open(os.path.join(SRC, "grammar", fn), encoding="utf-8").read()
         secs = re.split(r"^---(\w*)\s*$", text, flags=re.M)
         head, rest = secs[0], dict(zip(secs[1::2], secs[2::2]))
-        title = re.search(r"^# (.+)$", head, re.M).group(1).strip()
+        heading = re.search(r"^# (.+)$", head, re.M)
+        assert heading, f"{fn}: no title"
+        title = heading.group(1).strip()
         meta = dict(re.findall(r"^(\w+):\s*(.+)$", head, re.M))
-        g = {"id": f"g{num}", "num": num, "title": title, "intro": meta.get("intro", ""), "body": "", "after": "", "ex": [], "mist": [], "q": []}
+        g: dict[str, Any] = {"id": f"g{num}", "num": num, "title": title, "intro": meta.get("intro", ""), "body": "", "after": "", "ex": [], "mist": [], "q": []}
         body = rest.get("", "")
         if meta.get("gap"):
             g["gap"] = int(meta["gap"])
@@ -315,13 +320,16 @@ def parse_grammar():
 
 # ---------------------------------------------------------------- phrases
 def parse_phrases():
-    out, cur, grp = [], None, None
+    out: list[dict[str, Any]] = []
+    cur: dict[str, Any] | None = None
+    grp = None
     for k, ln in enumerate(open(os.path.join(SRC, "phrases.md"), encoding="utf-8").read().split("\n"), 1):
         if ln.startswith("# "):
             key, title = [x.strip() for x in ln[2:].split("|")]
             cur = {"id": f"p{len(out)}", "key": key, "title": title, "tip": "", "items": []}
             out.append(cur); grp = None
         elif ln.startswith("tip:"):
+            assert cur, f"phrases.md:{k}: tip before a heading"
             cur["tip"] = ln[4:].strip()
         elif ln.startswith("## "):
             grp = ln[3:].strip()
@@ -333,6 +341,7 @@ def parse_phrases():
             it = {"de": fr_typo(fr), "en": en, "grp": grp, "a": say(fr)}
             if not grp:
                 del it["grp"]
+            assert cur, f"phrases.md:{k}: phrase before a heading"
             cur["items"].append(it)
     return out
 

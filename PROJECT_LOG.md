@@ -14,6 +14,7 @@ German content comes from `../German Learning/legacy/Data/Iteration_v3/_source` 
 - **StayLit: dropped project (11-26).** Ignore it. Its Caddy block was removed 11-26; the Cloudflare `staylit` DNS record is a leftover the user can delete.
 - **FastAPI alternative** (same app/API/files, plus docs, gzip, locks, backups API): `cd server_fastapi && uv run main.py` → port 8766 (`/docs`). See `server_fastapi/README.md`.
 - **One environment (11-23): live only, no dev copy.** Test on live with developer accounts `_test_user1…` (`server_fastapi/devaccounts.py create|nudge`, run on the droplet with `A1_DATA=~/levelup-data`); sign-up refuses usernames starting with `_` (server 400 + app check) and `/api/users` hides them from ordinary learners. Why: `docs/guides/single-environment.md`. A local scratch server (`cd server_fastapi && A1_DATA=<tmpdir> uv run main.py 8899`; passwords `A1_DATA=<tmpdir> LU_PASSWORD=<pw> uv run python auth.py <uid>`; `LU_MASTER_PASSWORD=admin` logs in as any existing user there, never on the droplet) is only for trying risky code. Run it as a background task and stop it with the task tool.
+- **Python type check (12-01):** `uv run --group typecheck pyrefly check` (settings `[tool.pyrefly]` in `pyproject.toml`: all Python files, strict rules for `server_fastapi/`). Must report 0 errors: CI job and a deploy pre-flight step. Run it after each Python change. The JavaScript app is not type checked. Pyrefly is in the `typecheck` group, so the droplet's `uv sync` does not install it.
 - Rebuild French: `uv run tools/build_fr_content.py` (`--check` = validate only) then `uv run tools/fetch_audio.py --lang fr` (fr-FR-DeniseNeural, manifest `tools/audio_manifest_fr.json`) + rsync audio.
 - Rebuild content: `uv run tools/export_data.py`; audio: `uv run tools/fetch_audio.py` (edge-tts, de-DE-KatjaNeural, only fetches missing clips). Licensed option: `--engine azure` (env `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`; same Katja voice); `--out DIR` for a fresh set, `--limit N` to try a voice.
 - **Extra-info tidbits / teaching cards (German)**: in `tools/export_data.py` add to `TIDBITS` `{card german text: dict(h,p,ex?)}` (= 💡 button on that word/phrase card, sheet) or to `NOTES[path id]` (`at`: "start" / word id / phrase text = "Good to know" card). Then rebuild.
@@ -185,6 +186,7 @@ German content comes from `../German Learning/legacy/Data/Iteration_v3/_source` 
 
 ## Changelog (newest first, one line per session)
 - 12-01: Hunter's Path rebuilt as tiles (H1 home, Q2 Today, gates, record, gate, license, settings); SW v121.
+- 12-01: Pyrefly type checking added (strict for the server, default for scripts); all existing errors fixed, no behaviour change intended; CI job + deploy step.
 - 12-01: Today page rebuilt in design T2; SW v120; deployed v2026.12.01.08.
 - 12-01: feedback (taha) 8e1b: Article Rush noun is centred again in the Hunter themes; SW v119; deployed v2026.12.01.07.
 - 12-01: Android app downloads and installs its own updates ("Update now"); SW v118; APK 2026.12.01.06 deployed.

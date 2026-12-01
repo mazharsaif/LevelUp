@@ -13,6 +13,7 @@ import secrets
 import sys
 import time
 from datetime import date
+from typing import Any
 
 import auth
 
@@ -23,14 +24,14 @@ USERS = os.path.join(DATA, "users.json")
 PGATES = os.path.join(DATA, "party_gates.json")
 
 
-def _write(path: str, obj) -> None:
+def _write(path: str, obj: object) -> None:
     tmp = path + ".tmp"
     with open(tmp, "w") as f:
         json.dump(obj, f, indent=1, ensure_ascii=False)
     os.replace(tmp, path)
 
 
-def _load(path: str, default):
+def _load(path: str, default: Any) -> Any:
     try:
         with open(path) as f:
             return json.load(f)

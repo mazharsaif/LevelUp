@@ -3,6 +3,7 @@
 Run:  uv run tools/export_data.py
 """
 import hashlib, html, json, os, re, sys
+from typing import Any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -119,7 +120,7 @@ E = V.fix(V.load())
 by_de = {e["de"]: e for e in E}
 batches = json.load(open(os.path.join(SRC, "batches.json")))
 
-words = []
+words: list[dict[str, Any]] = []
 wid = {}
 for e in E:
     w = dict(
@@ -152,7 +153,7 @@ def no_playlist(t: str) -> str:
     return re.sub(r"\s*[–-]\s*playlist lessons? [\d, ]+\.", ".", t, flags=re.I)
 
 
-grammar = []
+grammar: list[dict[str, Any]] = []
 for c in G.CH:
     grammar.append(dict(
         id=f"g{c['num']}",
@@ -342,11 +343,11 @@ def _whole_phrase(x: str) -> bool:
     return (x[:1].isupper() or x[:1].isdigit()) and x[-1:] in ".!?…" and not re.search(r"[.!?] \S", x)
 
 
-phrases = []
+phrases: list[dict[str, Any]] = []
 for n, sec in enumerate(P.SECTIONS):
     title, groups = sec[0], sec[1]
     tip = sec[2] if len(sec) > 2 else ""
-    items = []
+    items: list[Any] = []   # phrase dicts here, (day, order, lesson) tuples further down
     for g, its in groups:
         for de, en in its:
             for d, e in split_alternatives(strip_tags(de), strip_tags(en)):

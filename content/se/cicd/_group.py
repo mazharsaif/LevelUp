@@ -67,8 +67,8 @@ for n, (title, ks) in enumerate(SK, 1):
 b = open(os.path.join(WS, "cicd-tutorial/source/book.typ")).read()
 k = b.index("How to use this book]"); k = b.index("\n", k)
 start = b.rfind("[", 0, b.index("How to use this book]") - 60)
-end = match(b, start, "[", "]")
-how = tidy(conv(b[k:end - 1]))
+end = match(b, start, "[", "]")  # pyrefly: ignore[unknown-name]  (defined by the exec above)
+how = tidy(conv(b[k:end - 1]))  # pyrefly: ignore[unknown-name]
 how = re.sub(r"^#{2,} ", "### ", how, flags=re.M)
 study = secs[("08-appendix", "Study plan: four weeks, about 45 hours")]
 open(f"{OUT}/00.md", "w").write("## How to use this guide\n\nThis branch is the full text of *CI/CD for ML Engineers* (Edition November 2026), split into 20 skills. The companion code lives in `cicd-tutorial/code/credit-api` and `cicd-tutorial/code/rag-api`.\n\n### How to use this book\n\n" + how.strip() + "\n\n" + study + "\n")

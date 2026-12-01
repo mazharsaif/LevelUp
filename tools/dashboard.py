@@ -11,6 +11,7 @@ next login, so this is exact for anyone who has logged in within 90 days.
 """
 import html, json, subprocess, sys, datetime as dt
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "private" / "dashboard.html"
@@ -77,7 +78,7 @@ def build(data):
     rows, active7 = [], 0
     for u in data["users"]:
         login = u.get("last_login") or ((u["last_exp"] - SESSION_DAYS * 86400) if u["last_exp"] else None)
-        cs = []
+        cs: list[dict[str, Any]] = []
         best_act = None
         for c in u["courses"]:
             upd = c["updated"] / 1000 if c.get("updated") else None

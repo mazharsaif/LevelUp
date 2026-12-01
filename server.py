@@ -59,9 +59,9 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=APP, **kw)
 
-    def log_message(self, fmt, *args):  # keep the terminal quiet except for API writes / errors
+    def log_message(self, format, *args):  # keep the terminal quiet except for API writes / errors
         if "/audio/" not in self.path or (args and str(args[1])[:1] in "45"):
-            sys.stderr.write("%s from %s: %s\n" % (self.log_date_time_string(), self.client_address[0], fmt % args))
+            sys.stderr.write("%s from %s: %s\n" % (self.log_date_time_string(), self.client_address[0], format % args))
             sys.stderr.flush()
 
     def end_headers(self):

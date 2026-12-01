@@ -11,3 +11,25 @@ dependencies = [
 
 [tool.uv]
 package = false
+
+[dependency-groups]
+typecheck = [
+    "pyrefly>=1.5.1",
+]
+
+# Type check:  uv run --group typecheck pyrefly check   (CI runs the same command)
+[tool.pyrefly]
+preset = "default"
+project-includes = ["server.py", "server_fastapi", "tools", "content", ".claude/skills"]
+# the default excludes skip every hidden folder, and .claude/skills holds Python scripts
+disable-project-excludes-heuristics = true
+project-excludes = ["**/__pycache__"]
+# the folders the scripts add to sys.path when they run
+search-path = ["server_fastapi", "tools", "tools/quiz_src", "content/de-a1"]
+# tools/export_data.py imports these from ../German Learning/, which is outside the repository
+ignore-missing-imports = ["vocab_data", "grammar", "phrases", "roadmap"]
+
+# the server runs live, so it follows the strict rules
+[[tool.pyrefly.sub-config]]
+matches = "server_fastapi/**"
+preset = "strict"

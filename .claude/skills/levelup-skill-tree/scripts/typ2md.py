@@ -155,6 +155,7 @@ def call(name, rest):
         return f"\n\n![{one_line(value(pos[1]))}](img/{string(pos[0])}.svg)\n\n", i
     if n == "figure":
         img = re.search(r'image\("(?:\.\./)?diagrams/([\w-]+)\.svg"', rest[:i])
+        assert img, "figure without a diagram image"
         FIGS.add(img.group(1))
         return f"\n\n![{one_line(value(kw['caption'])) if 'caption' in kw else ''}](img/{img.group(1)}.svg)\n\n", i
     if n in ("grid", "two", "text", "block", "box", "align", "pad", "stack"):
@@ -218,7 +219,9 @@ def skip_let(s, i):
         if s[j] in "([{":
             j = match(s, j, s[j], {"(": ")", "[": "]", "{": "}"}[s[j]])
         elif re.match(r"[\w.\"-]", s[j]):
-            m = re.match(r'"(?:\\.|[^"\\])*"|[\w.-]+', s[j:]); j += m.end()
+            m = re.match(r'"(?:\\.|[^"\\])*"|[\w.-]+', s[j:])
+            assert m, f"cannot read the value at {s[j:j + 40]!r}"
+            j += m.end()
         else:
             break
         if j < len(s) and s[j] == "\n":
