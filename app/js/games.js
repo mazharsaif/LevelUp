@@ -1,10 +1,11 @@
 // Mini games for the language courses: Article Rush (gender) and Sound Match (listening).
 // Rules (12-01): only learned words, weak ones first. A game never changes review dates.
-// A game gives a little XP, with a daily limit. The entry is the Games card on Today.
+// A game gives a little XP, with a daily limit. The entry is the Games tile on the home page.
 import { C, S, save, today, addXP, health } from "./store.js";
 import { esc, shuffle, deHTML, overlaps, canGender } from "./lesson.js";
 import { play, blip, stopAudio, playSoon } from "./audio.js";
 import { L } from "./lang.js";
+import { goBack } from "./nav.js";
 
 const ROUNDS = 20;          // questions in one game
 const LIVES = 3;
@@ -58,16 +59,21 @@ function record(id, score) {
   return { xp, record };
 }
 
-// ---------- Games card on Today ----------
+// ---------- the Games tile and page ----------
+const playable = () => Object.keys(GAMES).filter(id => id !== "rush" || C.content.words.some(canGender));
+export function gamesSummary() {
+  if (!playable().some(id => pools[id]().length >= GAMES[id].need)) return "Learn words first";
+  return xpLeft() ? `${xpLeft()} XP left today` : "Play for your best";
+}
 export function gamesCard() {
   if (!learned().length) return "";
-  const rows = Object.entries(GAMES).filter(([id]) => id !== "rush" || C.content.words.some(canGender)).map(([id, g]) => {
-    const have = pools[id]().length, locked = have < g.need;
+  const rows = playable().map(id => {
+    const g = GAMES[id], have = pools[id]().length, locked = have < g.need;
     const sub = locked ? `Learn ${g.need - have} more ${g.unit} to open it` : best(id) ? `Best: ${best(id)}/${ROUNDS}` : "Not played yet";
     return `<div class="quest game-row"><span class="game-ic">${g.icon}</span><div class="grow"><b>${g.name}</b><div class="muted small">${sub}</div></div>
       <button class="btn blue sm" data-game="${id}" ${locked ? "disabled" : ""}>${locked ? "🔒" : "Play"}</button></div>`;
   }).join("");
-  return `<div class="card games-card"><div class="sys-h">Games</div>
+  return `<div class="card games-card">
     <div class="muted small">${xpLeft() ? `Up to ${xpLeft()} XP left today` : "Today's game XP is complete. Play for your best score."}</div>${rows}</div>`;
 }
 export const wireGames = root => root.querySelectorAll("[data-game]").forEach(b => (b.onclick = () => (location.hash = "#/game/" + b.dataset.game)));
@@ -79,14 +85,14 @@ export function stopGame() {
   if (!G) return;
   cancelAnimationFrame(G.raf); clearTimeout(G.timer); G = null; stopAudio();
 }
-const home = () => { location.hash = "#/today"; };
+const close = () => goBack("#/games");
 const alive = g => G === g && g.root.isConnected;
 
 /** the start page of a game (route #/game/<id>) */
 export function openGame(id) {
   stopGame();
   const info = GAMES[id];
-  if (!info || pools[id]().length < info.need) return home();
+  if (!info || pools[id]().length < info.need) return location.replace("#/games");
   document.body.classList.add("in-lesson");
   const how = id === "rush"
     ? `A noun falls. Choose its article before it lands: tap a button, or swipe the screen toward that button.`
@@ -99,14 +105,14 @@ export function openGame(id) {
       1 XP for each ${PER_XP} right answers · ${xpLeft()} XP left today<br>Games do not change your review dates.</p>
     ${noSound ? `<p class="warn-line">Sound is off. Turn it on in Settings to play.</p>` : ""}
     <button class="btn" id="go" ${noSound ? "disabled" : ""}>Start</button></div>`;
-  view().querySelector("#gx").onclick = home;
+  view().querySelector("#gx").onclick = close;
   view().querySelector("#go").onclick = () => start(id);
 }
 
 function start(id) {
   stopGame();
   view().innerHTML = `<div class="lesson-top"><button class="x" id="gx" aria-label="Close">✕</button><div class="grow game-count" id="gc"></div><div id="gl" class="game-lives"></div></div><div id="gb"></div>`;
-  view().querySelector("#gx").onclick = home;
+  view().querySelector("#gx").onclick = close;
   G = { id, root: view().querySelector("#gb"), words: queue(pools[id]()), i: 0, score: 0, lives: LIVES, missed: new Map(), raf: 0, timer: 0 };
   (id === "rush" ? rushRound : soundRound)(G);
 }
@@ -136,10 +142,10 @@ function result(g) {
     ${isBest ? `<p><b>New best score!</b></p>` : ""}${!xp && !xpLeft() ? `<p class="muted small">Today's game XP is complete.</p>` : ""}
     ${missed.length ? `<div class="card" style="text-align:left"><div class="sys-h">Look at these again</div>${missed.map(w => `<div class="row game-miss"><button class="spk sm" data-w="${w.id}" aria-label="Play">🔊</button>
       <div class="grow"><div><b>${deHTML(w)}</b></div><div class="muted small">${esc(w.en)}</div></div></div>`).join("")}</div>` : ""}
-    <button class="btn" id="again">Play again</button><button class="btn ghost" id="home">Back to Today</button></div>`;
+    <button class="btn" id="again">Play again</button><button class="btn ghost" id="home">Back to games</button></div>`;
   view().querySelectorAll("[data-w]").forEach(b => (b.onclick = () => play(C.word[b.dataset.w].a, C.word[b.dataset.w].de)));
   view().querySelector("#again").onclick = () => start(id);
-  view().querySelector("#home").onclick = home;
+  view().querySelector("#home").onclick = close;
   window.scrollTo(0, 0);
 }
 
