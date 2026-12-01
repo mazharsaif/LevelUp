@@ -8,6 +8,7 @@ import * as ct from "./cardtime.js";
 import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, startPhrases, abortLesson, inLesson, speakAvailable, confirmQuit, setNextHook } from "./lesson.js";
 import { play, stopAudio } from "./audio.js";
 import { mountTranslator } from "./translate.js";
+import { gamesCard, wireGames, openGame, gameOn, stopGame } from "./games.js";
 import { installBugButton } from "./bugreport.js";
 import { rankEmblem, applyAura, aura, auraName, AURA_FULL_LEVEL } from "./hero.js";
 import { RANKS } from "./store.js";
@@ -77,6 +78,9 @@ function armBack() {
 
 // ------------------------------------------------------------------ routing
 function route() {
+  // a sync or a return to the app calls route() again: the running game must stay
+  if (location.hash.startsWith("#/game/") && gameOn(location.hash.slice(7))) return;
+  stopGame();
   if (inLesson() && location.hash !== "#/lesson") { window.history.pushState(null, "", "#/lesson"); confirmQuit(); return; } // back gesture mid-lesson
   closeSheet();
   stopAudio();
@@ -111,7 +115,7 @@ function route() {
   document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === (name === "lessons" ? "path" : name)));   // All lessons is opened from the Path page, so Path stays lit
   const pt = document.querySelector('#tabs a[data-tab="path"]');
   if (pt) pt.innerHTML = questMode() ? `<span class="ti">🗺️</span><span>Path</span>` : `<span class="ti">🧩</span><span>Skills</span>`;
-  ({ today: todayView, path: pathView, lessons: lessonsView, settings: settingsView, words: wordsView, progress: progressView, ranks: ranksView, grammar: () => grammarView(arg),
+  ({ today: todayView, path: pathView, lessons: lessonsView, settings: settingsView, words: wordsView, progress: progressView, ranks: ranksView, grammar: () => grammarView(arg), game: () => openGame(arg),
      stories: storiesView, story: () => storyView(arg) }[name] || todayView)();
   window.scrollTo(0, 0);
 }
@@ -322,7 +326,9 @@ function todayView() {
     <div class="quest" style="border:0"><span class="box"></span><div class="grow"><b>Review ${due.length} word${due.length > 1 ? "s" : ""} to remember</b>
       <div class="muted small">Review them now to keep them fresh</div></div>
       <button class="btn blue sm" id="rev">Review ${Math.min(20, due.length)}</button></div>
-    ${memWarn()}</div>` : practiceCard()}`;
+    ${memWarn()}</div>` : practiceCard()}
+  ${gamesCard()}`;
+  wireGames(view());
   appendStories();
   const nb = view().querySelector("#next"); if (nb) nb.onclick = () => startItem(it);
   const gb = view().querySelector("#gbk"); if (gb) gb.onclick = () => guidebookSheet(it.unit);
@@ -384,11 +390,13 @@ function freeToday() {
     <div class="quest" style="border:0"><span class="box"></span><div class="grow"><b>Review ${due.length} word${due.length > 1 ? "s" : ""} to remember</b>
       <div class="muted small">No pressure – reviews just keep words fresh</div></div>
       <button class="btn blue sm" id="rev">Review ${Math.min(20, due.length)}</button></div></div>` : practiceCard()}
+  ${gamesCard()}
   <p class="small muted" style="text-align:center">Quest Mode is off – no daily goal, quests or penalties. <a href="#/settings" class="link" style="padding:0">Change</a></p>`;
   const nb = view().querySelector("#next"); if (nb) nb.onclick = () => startItem(it);
   const ab = view().querySelector("#all"); if (ab) ab.onclick = () => { try { localStorage.setItem("a1.freeLayout", "skills"); } catch { /* ignore */ } location.hash = "#/path"; };
   const ob = view().querySelector("#ord"); if (ob) ob.onclick = () => { try { localStorage.setItem("a1.freeLayout", "order"); } catch { /* ignore */ } location.hash = "#/path"; };
   const rv = view().querySelector("#rev"); if (rv) rv.onclick = () => startReview(due.slice(0, 20));
+  wireGames(view());
   appendStories();
   levelWatch();
   wireTop(); maybeTour(); wireGuideCard();

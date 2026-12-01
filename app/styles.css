@@ -1482,3 +1482,16 @@ body.in-lesson .lnav{display:flex}
 .remstyle.on{border-color:var(--blue)}
 .remstyle input{margin-top:3px;flex:none}
 .remstyle span{display:flex;flex-direction:column}
+
+/* mini games (games.js) */
+.game-row .btn{flex:none}.game-ic{font-size:calc(24px*var(--fs));width:32px;text-align:center;flex:none}
+.game-intro p{margin:10px 0}.game-count{font-weight:800}.game-lives{white-space:nowrap}
+.rush-sky{position:relative;height:calc(100dvh - 220px);min-height:240px;overflow:hidden;touch-action:none;user-select:none;border-bottom:3px dashed var(--line);margin-bottom:14px}
+.rush-noun{position:absolute;left:8%;right:8%;top:0;text-align:center;margin:0;pointer-events:none;overflow-wrap:anywhere}
+.rush-noun>b{display:block;font-size:calc(28px*var(--fs))}
+.card.rush-noun.ok{border:2px solid #57e3a0}.card.rush-noun.bad{border:2px solid #ff4d6d}
+.opts.rush-opts .opt{text-align:center;font-size:calc(22px*var(--fs));min-height:64px}
+.sound-top{text-align:center;margin:4px 0 18px}.sound-top .spk.xl{margin-bottom:8px}
+.sound-word{font-size:calc(22px*var(--fs));color:var(--ink)}
+.opts.sound-opts{grid-template-columns:1fr 1fr}.opts.sound-opts .opt{text-align:center;min-height:76px;overflow-wrap:anywhere}
+.game-miss{padding:6px 0}

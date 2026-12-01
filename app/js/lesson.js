@@ -33,7 +33,7 @@ export function colorArticles(root) {
   }
 }
 const nounOnly = w => { const m = L.splitArt(w.de); return m ? m[1] : w.de; };
-const canGender = w => L.canGender ? L.canGender(w) : w.g && /^(der|die|das) [^\s/()]+$/.test(w.de);
+export const canGender = w => L.canGender ? L.canGender(w) : w.g && /^(der|die|das) [^\s/()]+$/.test(w.de);
 const keysHTML = () => `<div class="uml${L.keys.length > 5 ? " many" : ""}">${L.keys.map(c => `<button data-c="${c}">${c}</button>`).join("")}</div>`;
 
 export function norm(s) {
