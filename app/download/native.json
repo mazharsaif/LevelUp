@@ -1,7 +1,7 @@
 {
- "versionCode": 2026113002,
- "versionName": "2026.11.30.02",
+ "versionCode": 2026120104,
+ "versionName": "2026.12.01.04",
  "url": "download/levelup-native.apk",
- "notes": "Reminders for a single Hunter's Path gate.",
+ "notes": "Reminders: a waiting reminder is no longer lost. Bug reports include reminder settings. Widgets follow lesson locks.",
  "reinstallBelow": 2026112906
 }
