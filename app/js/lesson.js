@@ -379,8 +379,16 @@ export function vocabBitSteps(item, bit) {
   shuffle(ws).slice(0, 2).forEach((w, i) => add("Say it", hardStep(w, i + Math.floor(Math.random() * 4))));
   const bs = shuffle(ws).map(w => buildFor(w, ws, ctxAll)).filter(Boolean);
   bs.slice(0, 2).forEach(x => add("Say it", x));
+  // the closing sentence: from this part's words; else from an older word, but only a sentence the learner has not
+  // produced yet (feedback 12-01: "Danke! – Bitte." came back part after part). Two-speaker lines are never typed.
   let cap = null;
-  for (const w of [...shuffle(ws), ...shuffle(knownList(ws).filter(k => !ws.includes(k))).slice(0, 40)]) { const e = fairSentence(w, ws, undefined, ctxAll); const sy = e && sayStep({ de: e.de, en: e.en, a: e.a }, ws.flatMap(x => x.ex || []).filter(x => x.de && x.en), { forceType: true }); if (sy) { cap = { ...sy, w }; break; } }
+  const said = (S && S.say) || {}, pool = ws.flatMap(x => x.ex || []).filter(x => x.de && x.en);
+  for (const w of [...shuffle(ws), ...shuffle(knownList(ws).filter(k => !ws.includes(k))).slice(0, 40)]) {
+    const ex = (w.ex || []).filter(x => !/\s[–—-]\s/.test(x.de) && (ws.includes(w) || !said[x.de]));
+    const e = fairSentence({ ...w, ex }, ws, undefined, ctxAll);
+    const sy = e && sayStep({ de: e.de, en: e.en, a: e.a }, pool, { forceType: true });
+    if (sy) { cap = { ...sy, w }; break; }
+  }
   if (cap) add("Say it", cap); else { const g = shuffle(ws).map(w => buildFor(w, ws, ctxAll)).filter(x => x && !bs.slice(0, 2).includes(x))[0]; if (g) add("Say it", g); }
   return steps;
 }
@@ -1155,11 +1163,17 @@ function failedPart(r, acc, retry) {
   r.failed = true; r.retry = retry;
   return xp;
 }
+// count the sentences produced in this run: a right answer adds one, a wrong answer takes one away
+function recordSay(r) {
+  S.say = S.say || {};
+  for (const [k, ok] of Object.entries(r.say || {})) S.say[k] = ok ? (S.say[k] || 0) + 1 : Math.max(0, (S.say[k] || 0) - 1);
+}
 export function startVocab(item, bit = 0) {
   const n = bitsOf(item).length;
   runLesson({
     title: `Lesson ${item.n}: ${item.title}`, kind: "vocab", steps: vocabBitSteps(item, bit),
     onFinish: (r, acc) => {
+      recordSay(r);
       if (acc < PASS_ACC && !S.done[item.id]) return failedPart(r, acc, () => startVocab(item, bit));
       const ids = bitsOf(item)[bit], repeat = !!(S.done[item.id] || ((S.bits || {})[item.id] || [])[bit]);
       const fresh = ids.filter(id => !S.words[id]).length;
@@ -1248,8 +1262,7 @@ export function startPhrases(sec, item, bit = 0) {
   runLesson({
     title: sec.title, kind: "phrases", steps,
     onFinish: (r, acc) => {
-      S.say = S.say || {};
-      for (const [k, ok] of Object.entries(r.say || {})) S.say[k] = ok ? (S.say[k] || 0) + 1 : Math.max(0, (S.say[k] || 0) - 1);
+      recordSay(r);
       if (item && acc < PASS_ACC && !S.done[item.id]) return failedPart(r, acc, () => startPhrases(sec, item, bit));
       const done = item ? completeBit(item, bit, acc, 0) : false;
       const xp = item ? partXP(repeat ? 0 : items.length, acc, repeat, done) : XPR.repeat; // free practice outside the path
