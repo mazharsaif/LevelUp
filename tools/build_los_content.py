@@ -17,7 +17,7 @@ content/de-los/plan.md lists every lesson of the course ("number | title"). A li
   tip: heading | text | at=German        teaching card right after the card of this word (a word of this lesson)
   tip> German example | English          an example with audio for the tip above it
   ## Section name                        for the reader of this file only
-  German | English | type | pronunciation | hi=Hindi; note=when to use it; alt=a, b
+  German | English | type | pronunciation | hi=Hindi; note=when to use it; alt=a, b; senses=1
     > German example | English           (2 per item)
   ## Practice | chapter title
   intro: ...
@@ -99,6 +99,8 @@ def parse_item(line: str, where: str, ident: str, topic: str) -> dict[str, Any] 
         word["g"] = gender
     if extra.get("note"):
         word["notes"] = [extra["note"]]
+    if extra.get("senses"):  # shown split: meaning N of "A / B" goes with example N
+        word["senses"] = True
     if extra.get("alt"):
         word["alt"] = [a.strip() for a in extra["alt"].split(",")]
     return word
@@ -183,6 +185,8 @@ def parse_lesson(path: Path) -> tuple[int, str, list[dict[str, Any]], list[dict[
     if not number:
         ERRORS.append(f"{path.name}: first line must be '# Lesson N | German | English'")
     for w in words:
+        if w.get("senses") and not 2 <= len(w["en"].split(" / ")) <= len(w["ex"]):
+            ERRORS.append(f"{path.name}: {w['de']} with senses needs 'A / B' in English and one example per meaning")
         if len(w["ex"]) < 2:
             ERRORS.append(f"{path.name}: {w['de']} needs 2 examples")
     if chapter is not None:
