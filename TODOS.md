@@ -12,6 +12,7 @@ Two lists. **Mine** = Mazhar's own todos and feedback (accounts `mazhar` / `taha
 - Party join system: list parties, request to join, any member accepts, max 10, party tab
 
 ### Todos
+- **Voice translate button (12-01, think about it first):** tap an always-visible 🎤 button, say "how do I say …", get the German. `POST /api/translate` and speech recognition already exist. Plan: (1) a 🎤 button next to 🐞 and a voice sheet that removes "how do I say"; (2) optional Android floating bubble over all apps that opens the same sheet. Other choices: Quick Settings tile or widget; Groq Whisper if phone transcription is poor. Open questions: only inside LevelUp or over all apps? Android or iPhone? German only or the course language?
 - Welcome tour should show up on the first login of a new account (feedback 7f8b, 11-29; the report was deleted with the account).
 - **CI follow-ups (11-29):** Gradle 8.11.1 is out of date (CI warning, not urgent). After CI is green: decide on automatic deploy on tag (CD). Options: A) keep manual, B) a CI-only SSH key with a forced `levelup-deploy` command, and the droplet pulls over HTTPS, C) a droplet timer that pulls new tags. Recommended: B.
 - **Reminders APK (11-29):** build the signed release on the Lenovo (`tools/android/build_native.sh`, key in `~/.levelup-android`), then deploy so `native.json` offers it. The web part is live; the ⏰ Reminders button shows only in the new APK.
