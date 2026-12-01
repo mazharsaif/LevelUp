@@ -94,9 +94,12 @@ def parse_item(line: str, where: str, ident: str, topic: str) -> dict[str, Any] 
     word: dict[str, Any] = {"id": ident, "de": de, "en": en, "type": base, "topic": topic, "core": True,
                             "hint": hint, "hintHi": extra.get("hi", ""), "type_ans": de, "a": say(de), "ex": []}
     if base == "noun":
-        if gender not in ("m", "f", "n", "pl") or not re.match(r"^(der|die|das) ", de):
-            ERRORS.append(f"{where}: a noun needs noun:m/f/n/pl and der / die / das")
-        word["g"] = gender
+        if gender == "name":  # a country or language name: no article, so no gender
+            pass
+        elif gender not in ("m", "f", "n", "pl") or not re.match(r"^(der|die|das) ", de):
+            ERRORS.append(f"{where}: a noun needs noun:m/f/n/pl and der / die / das, or noun:name")
+        else:
+            word["g"] = gender
     if extra.get("note"):
         word["notes"] = [extra["note"]]
     if extra.get("senses"):  # shown split: meaning N of "A / B" goes with example N
