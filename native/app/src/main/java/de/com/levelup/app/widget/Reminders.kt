@@ -19,6 +19,7 @@ import de.com.levelup.app.AlarmActivity
 import de.com.levelup.app.R
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -109,14 +110,31 @@ object Reminders {
     }
     private fun millis(t: LocalDateTime) = t.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
-    private fun arm(c: Context, id: String, pi: PendingIntent, at: Long, style: String) {
-        val am = c.getSystemService(AlarmManager::class.java) ?: return
+    private fun howFor(c: Context, style: String): String {
         val exact = canExact(c)
-        val how = when {
+        return when {
             style == "alarm" && exact -> "alarm clock"
             style != "soft" && exact -> "exact"
             else -> "10 min window"
         }
+    }
+
+    /** how long an alarm that is due may wait for Android before the next time replaces it */
+    private const val WAIT_MS = 60 * 60 * 1000L
+
+    /**
+     * True while the alarm of [id] is due but Android has not delivered it yet: a "soft" one may wait 10 minutes, and
+     * battery limits can delay any of them. Setting the next time now would replace it, so it would never show.
+     * [unchanged] gets the planned time and way; it is false when the learner changed the reminder since.
+     */
+    private fun waiting(c: Context, id: String, unchanged: (Long, String) -> Boolean = { _, _ -> true }): Boolean {
+        val (at, how) = ReminderDiag.planOf(c, id) ?: return false
+        return System.currentTimeMillis() - at in 0..WAIT_MS && pi(c, id, flags = PendingIntent.FLAG_NO_CREATE) != null && unchanged(at, how)
+    }
+
+    private fun arm(c: Context, id: String, pi: PendingIntent, at: Long, style: String) {
+        val am = c.getSystemService(AlarmManager::class.java) ?: return
+        val how = howFor(c, style)
         when (how) {
             "alarm clock" -> am.setAlarmClock(AlarmManager.AlarmClockInfo(at, PendingIntent.getActivity(c, 11, Go.intent(c, "home"),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)), pi)
@@ -126,8 +144,11 @@ object Reminders {
         ReminderDiag.planned(c, id, at, how)
     }
 
-    /** (re)arms every reminder that is on and cancels the rest; safe to call often (start, boot, time change, each change) */
-    fun schedule(c: Context) {
+    /**
+     * (Re)arms every reminder that is on and cancels the rest; safe to call often (start, boot, time change, each change).
+     * An alarm that is due and still waiting is left alone. [fresh] (after a restart or an app update) sets all of them again.
+     */
+    fun schedule(c: Context, fresh: Boolean = false) {
         val am = c.getSystemService(AlarmManager::class.java) ?: return
         val l = list(c)
         val armed = p(c).getStringSet("remArmed", emptySet()).orEmpty()
@@ -136,10 +157,17 @@ object Reminders {
             val r = l.optJSONObject(k) ?: continue
             val id = r.optString("id"); if (id.isBlank()) continue
             if (!r.optBoolean("on", true)) continue
+            val style = r.optString("style", "exact")
+            val keep = !fresh && waiting(c, id) { due, how ->   // same way, and the due time still fits its time and days
+                val local = LocalDateTime.ofInstant(Instant.ofEpochMilli(due), ZoneId.systemDefault())
+                how == howFor(c, style) && nextAt(r, local.minusMinutes(1))?.let { millis(it) } == due
+            }
+            if (keep) { now += id; continue }
             val at = nextAt(r) ?: continue
-            arm(c, id, pi(c, id) ?: continue, millis(at), r.optString("style", "exact")); now += id
+            arm(c, id, pi(c, id) ?: continue, millis(at), style); now += id
         }
         for ((id, at) in listOf(Nudges.AWAY to Nudges.awayAt(statuses(c)), Nudges.QUESTS to Nudges.questsAt(statuses(c), LifeStore.snap(c)))) {
+            if (!fresh && waiting(c, id)) { now += id; continue }   // its text is checked again when it fires
             if (at == null) continue
             arm(c, id, pi(c, id) ?: continue, millis(at), "soft"); now += id
         }
@@ -295,7 +323,7 @@ class ReminderReceiver : BroadcastReceiver() {
             Reminders.ACTION_FIRE -> if (id.endsWith("/snooze")) Reminders.fire(context, id.removeSuffix("/snooze"), true) else Reminders.fire(context, id, false)
             Reminders.ACTION_SNOOZE -> Reminders.snooze(context, id)
             Reminders.ACTION_STOP -> Reminders.cancelNote(context, id)
-            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> { Reminders.schedule(context); Widgets.schedule(context) }
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> { Reminders.schedule(context, fresh = true); Widgets.schedule(context) }
             else -> Reminders.schedule(context)   // time set, time zone changed, exact-alarm permission changed, old alarms from before 11-29
         }
     }
