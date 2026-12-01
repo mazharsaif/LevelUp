@@ -13,6 +13,8 @@ content/de-los/plan.md lists every lesson of the course ("number | title"). A li
   # Lesson N | German title | English title
   goal: ...                              (not shown in the app yet)
   tip: heading | text                    teaching card in the first part of the vocabulary lesson
+  tip: heading | text | at=German        teaching card right after the card of this word (a word of this lesson)
+  tip> German example | English          an example with audio for the tip above it
   ## Section name                        for the reader of this file only
   German | English | type | pronunciation | hi=Hindi; note=when to use it; alt=a, b
     > German example | English           (2 per item)
@@ -101,11 +103,11 @@ def parse_item(line: str, where: str, ident: str, topic: str) -> dict[str, Any] 
     return word
 
 
-def parse_lesson(path: Path) -> tuple[int, str, list[dict[str, Any]], list[dict[str, str]], dict[str, Any] | None]:
+def parse_lesson(path: Path) -> tuple[int, str, list[dict[str, Any]], list[dict[str, Any]], dict[str, Any] | None]:
     """Return (lesson number, English title, words, teaching cards, practice chapter or None)."""
     number, title = 0, ""
     words: list[dict[str, Any]] = []
-    cards: list[dict[str, str]] = []
+    cards: list[dict[str, Any]] = []
     chapter: dict[str, Any] | None = None
     blocks: list[str] = []  # chapter text, as HTML
     rows: list[str] = []  # rows of the table that is open
@@ -135,7 +137,14 @@ def parse_lesson(path: Path) -> tuple[int, str, list[dict[str, Any]], list[dict[
             continue
         elif line.startswith("tip:"):
             heading, _, text = line[4:].partition("|")
-            cards.append({"h": heading.strip(), "p": text.strip()})
+            text, _, anchor = text.partition("| at=")
+            cards.append({"h": heading.strip(), "p": text.strip(), "at": anchor.strip()})
+        elif line.startswith("tip>"):
+            de, _, en = line[4:].partition("|")
+            if not cards or not en.strip():
+                ERRORS.append(f"{where}: a tip example needs a tip before it and an English part")
+                continue
+            cards[-1].setdefault("ex", []).append([de.strip(), en.strip(), say(de.strip())])
         elif mode == "practice" and chapter is not None:
             if line.startswith("intro:"):
                 chapter["intro"] = line[6:].strip()
@@ -177,6 +186,18 @@ def parse_lesson(path: Path) -> tuple[int, str, list[dict[str, Any]], list[dict[
     return number, title, words, cards, chapter
 
 
+def note_groups(cards: list[dict[str, Any]], words: list[dict[str, Any]], name: str) -> list[dict[str, Any]]:
+    """Group the teaching cards by place: "start" or the id of the word they follow."""
+    ids = {w["de"]: w["id"] for w in words}
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for card in cards:
+        anchor = card.pop("at")
+        if anchor and anchor not in ids:
+            ERRORS.append(f"{name}: tip '{card['h']}' points to a word that is not in this lesson: {anchor}")
+        groups.setdefault(ids.get(anchor, "start"), []).append(card)
+    return [{"at": at, "cards": group} for at, group in groups.items()]
+
+
 def parse_plan() -> dict[int, str]:
     """Return lesson number -> title for the whole course."""
     plan: dict[int, str] = {}
@@ -210,7 +231,7 @@ def main() -> None:
         item: dict[str, Any] = {"id": f"l{number}v", "kind": "vocab", "n": number, "title": title,
                                 "words": [w["id"] for w in lesson_words], "weight": vocab_weight, **when}
         if cards:
-            item["notes"] = [{"at": "start", "cards": cards}]
+            item["notes"] = note_groups(cards, lesson_words, source.name)
         path.append(item)
         if chapter is not None:
             ident = f"g{number}"
