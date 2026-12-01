@@ -1,5 +1,5 @@
 // Exercise engine: vocab lessons, reviews, grammar practice, phrase sections.
-import { C, S, save, today, addXP, xpToday, totalXP, level, progress, learnWord, gradeWord, nextIvl, addPenalty, GRADES, completeItem, bitsOf, completeBit, goalFor, XPR, nameSpellQuestion } from "./store.js";
+import { C, S, save, today, addXP, xpToday, totalXP, level, progress, learnWord, gradeWord, practiceMiss, nextIvl, addPenalty, GRADES, completeItem, bitsOf, completeBit, goalFor, XPR, nameSpellQuestion } from "./store.js";
 import { play, blip, stopAudio, playSoon } from "./audio.js";
 import { L } from "./lang.js";
 import { askOn, mountBefore, mountExplain, mountAfter } from "./ask.js";
@@ -842,12 +842,13 @@ function recall(s, lb) {
     play(w.a, w.de);
     const st = S.words[w.id] || { ivl: 0, ef: 2.5, reps: 0 };
     f.innerHTML = `<div class="small muted" style="text-align:center;margin-bottom:8px">How well did you remember it?</div><div class="grades">${[1, 2, 3, 4].map(g =>
-      `<button class="gr g${g} ${s.dir === "type" && g === suggested ? "sug" : ""}" data-g="${g}"><b>${GRADES[g]}</b><span>${s.relearn || R.practice ? "" : fmtIvl(g === 1 ? 0 : nextIvl(st, g))}</span></button>`).join("")}</div>`;
+      `<button class="gr g${g} ${s.dir === "type" && g === suggested ? "sug" : ""}" data-g="${g}"><b>${GRADES[g]}</b><span>${s.relearn ? "" : R.practice ? (g === 1 ? "tomorrow" : "") : fmtIvl(g === 1 ? 0 : nextIvl(st, g))}</span></button>`).join("")}</div>`;
     f.querySelectorAll(".gr").forEach(b => (b.onclick = () => grade(+b.dataset.g)));
   };
   const grade = g => {
     if (!s.relearn) {
-      if (!R.practice) gradeWord(w.id, g);   // extra practice leaves the review schedule alone
+      if (!R.practice) gradeWord(w.id, g);
+      else if (g === 1) practiceMiss(w.id);   // extra practice: only a miss touches the schedule
       R.grades[g]++; R.answered++; if (g >= 3) R.right++;
       R.combo = g >= 3 ? R.combo + 1 : g === 2 ? R.combo : 0; R.best = Math.max(R.best, R.combo);   // Good/Easy build the combo, Hard keeps it, Again breaks it
       if (g === 1) R.wrongIds.add(w.id);
@@ -1195,7 +1196,7 @@ export function startVocab(item, bit = 0) {
   });
 }
 /** extra recall practice (feedback 11-23: "why do I not have any recall exercises?"): when nothing is due, drill words anyway.
- *  Doesn't change the review schedule, XP or penalties. */
+ *  No XP or penalties. Only a miss changes the schedule: that word is due tomorrow (practiceMiss). */
 export function startPractice(ids, onDone) {
   runLesson({ title: `${ids.length} words practised`, kind: "review", practice: true, steps: reviewSteps(ids),
     onFinish: r => { const [, again, hard, good, easy] = r.grades, n = again + hard + good + easy || 1; r.recallRate = Math.round(100 * (hard + good + easy) / n); if (onDone) onDone(r); return 0; } });

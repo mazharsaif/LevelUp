@@ -586,6 +586,14 @@ export function nextIvl(s, g) {
   if (g === 3) return s.reps === 0 ? 3 : Math.max(s.ivl + 1, Math.round(s.ivl * s.ef));
   return s.reps === 0 ? 6 : Math.max(s.ivl + 2, Math.round(s.ivl * s.ef * 1.3));
 }
+/** a miss in extra practice (feedback 12-01): the word comes back for review tomorrow. A right answer changes nothing,
+ *  and a miss costs no XP, level or memory health: it only moves the date. */
+export function practiceMiss(id) {
+  const s = S.words[id]; if (!s) return;
+  const next = addDays(today(), 1); if (s.due <= next) return;
+  srs(s); s.due = next; s.ivl = 1; s.last = today();
+  save();
+}
 export function gradeWord(id, g) {
   const s = srs(S.words[id] || (S.words[id] = { ivl: 0, ef: 2.5, reps: 0, lapses: 0, due: today(), since: today(), r: 0, w: 0 }));
   const ivl = Math.min(365, nextIvl(s, g));
