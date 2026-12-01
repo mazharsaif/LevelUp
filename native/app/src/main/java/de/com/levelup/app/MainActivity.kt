@@ -138,6 +138,20 @@ class MainActivity : ComponentActivity() {
         if (route != null || savedInstanceState == null || web.restoreState(savedInstanceState) == null) load(route)
         de.com.levelup.app.widget.Widgets.schedule(this); de.com.levelup.app.widget.Reminders.schedule(this)
         runCatching { de.com.levelup.app.widget.NudgeWorker.schedule(this) }
+        runCatching { UpdateWorker.schedule(this) }
+        Updater.onChange = { runOnUiThread { web.evaluateJavascript("window.dispatchEvent(new Event('a1:update'))", null) } }
+        Updater.checkInBackground(this)
+    }
+
+    // a confirmation left unanswered, or a version downloaded while the app was in the background: let the page look again
+    override fun onResume() { super.onResume(); Updater.resumed(); Updater.onChange?.invoke() }
+
+    /** "Update now": Android first needs "Install unknown apps" allowed for LevelUp (once) */
+    fun installUpdate() {
+        if (Updater.allowed(this)) return Updater.install(this)
+        toast("Allow LevelUp to install apps, go back, then tap Update now again")
+        runCatching { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))) }
+            .onFailure { toast("Open Settings › Apps › LevelUp › Install unknown apps") }
     }
 
     /** widget tap: levelup://open/<route> → the web route #/<route> (e.g. go/next, go/review, ranks) */
@@ -202,7 +216,7 @@ class MainActivity : ComponentActivity() {
     private fun speechEvent(id: String, type: String, json: String) =
         web.evaluateJavascript("window.__luSpeech && __luSpeech(${JSONObject.quote(id)}, \"$type\", $json)", null)
 
-    override fun onDestroy() { recognizer?.destroy(); recognizer = null; super.onDestroy() }
+    override fun onDestroy() { Updater.onChange = null; recognizer?.destroy(); recognizer = null; super.onDestroy() }
 
     override fun onSaveInstanceState(out: Bundle) { super.onSaveInstanceState(out); web.saveState(out) }
     override fun onPause() { super.onPause(); CookieManager.getInstance().flush() }
@@ -271,6 +285,10 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun openExternal(url: String) = a.runOnUiThread { a.openExternal(url) }
         @JavascriptInterface fun saveFile(name: String, text: String) = a.runOnUiThread { a.save(name, text) }
         @JavascriptInterface fun retry() = a.runOnUiThread { a.retry() }
+        /** app updates (Updater.kt): {state, versionCode, error}; checkUpdate() downloads a newer version; installUpdate() installs it */
+        @JavascriptInterface fun updateState(): String = Updater.state(a)
+        @JavascriptInterface fun checkUpdate() = Updater.checkInBackground(a)
+        @JavascriptInterface fun installUpdate() = a.runOnUiThread { a.installUpdate() }
         @JavascriptInterface fun speechAvailable(): Boolean = SpeechRecognizer.isRecognitionAvailable(a)
         @JavascriptInterface fun micGranted(): Boolean = ContextCompat.checkSelfPermission(a, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         /** asked after picking a language course, so Speak it doesn't interrupt a lesson with the dialog */
