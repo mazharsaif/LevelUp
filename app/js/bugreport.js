@@ -63,6 +63,18 @@ function appKind() {
   if (matchMedia("(display-mode: standalone)").matches) return "installed-pwa";
   return "browser";
 }
+// ⏰ reminder facts from the Android app (feedback 12-01: reminders missing with the app closed). The learner's own
+// reminder and gate names are left out.
+function reminderInfo(N) {
+  if (!N || !N.getReminders) return null;
+  const read = name => { try { return N[name] ? JSON.parse(N[name]()) : null; } catch { return null; } };
+  const list = read("getReminders");
+  return {
+    perms: read("reminderPerms"),
+    list: Array.isArray(list) ? list.map(r => ({ id: r.id, kind: r.kind, course: r.course, time: r.time, days: r.days, style: r.style, on: r.on })) : null,
+    phone: read("reminderDiagnostics"),                      // APK with ReminderDiag; null on older ones
+  };
+}
 const within = (p, ms = 1500) => Promise.race([Promise.resolve(p).catch(() => null), new Promise(r => setTimeout(() => r(null), ms))]);
 async function envInfo() {
   const N = window.LevelUpNative, c = navigator.connection || {};
@@ -82,6 +94,7 @@ async function envInfo() {
     swControlled: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
     apkVersion: (() => { if (appKind() !== "android-apk") return null; try { return new URLSearchParams(location.search).get("v") || localStorage.getItem("a1.apkVersion") || "before 2026.11.21"; } catch { return null; } })(),
     native,                                                 // native app: manufacturer, model, Android, APK version, mic, speech
+    reminders: reminderInfo(N),
     device: hints ? { model: hints.model || null, platform: hints.platform, platformVersion: hints.platformVersion,
       browser: (hints.fullVersionList || []).map(b => `${b.brand} ${b.version}`).filter(b => !/Not.A.Brand/i.test(b)).join(", ") } : null,
     screen: `${screen.width}x${screen.height}`, touch: navigator.maxTouchPoints || 0,
