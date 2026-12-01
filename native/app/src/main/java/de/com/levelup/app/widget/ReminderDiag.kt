@@ -39,9 +39,13 @@ object ReminderDiag {
         p(c).edit().putString("remLog", l.put(e).toString()).apply()
     }
 
+    /** the planned time of [id] and how it was set, or null */
+    @Synchronized
+    fun planOf(c: Context, id: String): Pair<Long, String>? = plan(c).optJSONObject(id)?.let { it.optLong("at") to it.optString("how") }
+
     /**
-     * [id] is now set for [at]. When the earlier time has passed and nothing fired, that is logged as "missed": Android
-     * dropped or delayed it. ("missed" and then "fired" means it only came late.)
+     * [id] is now set for [at]. When the earlier time has passed and nothing fired, that is logged as "missed": the alarm
+     * was replaced before it arrived (it waited over an hour, or after a restart, a force stop or a change).
      */
     @Synchronized
     fun planned(c: Context, id: String, at: Long, how: String) {
@@ -59,7 +63,7 @@ object ReminderDiag {
         savePlan(c, all); log(c, "cancelled", id)
     }
 
-    /** the alarm for [id] reached the app. A planned time in the future is already the next one ("missed" has the old one). */
+    /** the alarm for [id] reached the app. A planned time in the future is already the next one. */
     @Synchronized
     fun fired(c: Context, id: String) {
         val all = plan(c); val now = System.currentTimeMillis()
