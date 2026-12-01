@@ -100,9 +100,8 @@ function route() {
   if (!picked() && !askCourse && lastCourse(USER) === COURSE && (h.startsWith("#/go/") || (/[?&]src=native\b/.test(location.search) && /^#\/(today|ranks|progress|words|home)$/.test(h)))) markPicked();
   if (!picked()) return courseView();
   if (h === "#/party") {
-    homeBar(langCourse());
-    const navFix = () => { if (isLife() && location.hash === "#/party") { document.body.classList.add("in-lesson"); if (!view().querySelector(".lnav")) view().insertAdjacentHTML("afterbegin", lifeNav("party")); } };   // Hunter's Path has its own nav
-    navFix(); return Promise.resolve(partyView()).then(navFix);
+    if (isLife()) homeBar(true, "#/home"); else homeBar(langCourse());
+    return partyView();
   }
   if (h.startsWith("#/go/")) {        // widget tap: show the course home, then run the action
     const [, , act, arg, sub] = h.split("/");
@@ -124,7 +123,7 @@ function route() {
 }
 // pages that get the "‹ Home" button (the others have their own back link)
 const HOMEBAR = ["quests", "games", "path", "words", "progress", "settings", "stories"];
-function homeBar(show) { const b = document.getElementById("homebar"); b.hidden = !show; b.firstElementChild.onclick = () => goBack("#/today"); }
+function homeBar(show, home = "#/today") { const b = document.getElementById("homebar"); b.hidden = !show; b.firstElementChild.onclick = () => goBack(home); }
 
 function startItem(it, bit) {
   closeSheet();
@@ -261,6 +260,12 @@ const HUB_IC = {
   settings: svg(`<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>`),
   today: svg(`<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M9 15l2 2 4-4"/>`),
   lock: svg(`<path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3"/>`),
+  gates: svg(`<path d="M12 2l9 5v10l-9 5-9-5V7zM12 7v10M8 9v6M16 9v6"/>`),
+  new: svg(`<path d="M12 4v16M4 12h16"/>`),
+  license: svg(`<path d="M3 5h18v14H3zM7 15h5M14 9h4M14 13h4"/><circle cx="8.5" cy="10" r="2"/>`),
+  record: svg(`<path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v4M8 21h8"/>`),
+  reminders: svg(`<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M3 5l4-3M21 5l-4-3"/>`),
+  guide: svg(`<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17v.5"/>`),
 };
 function homeHead() {
   return `<div class="row home-head" style="gap:8px">${courseChip()}<span class="grow"></span><span class="tiny muted" id="syncst">${syncText()}</span>
@@ -2844,19 +2849,19 @@ async function goAction(act, arg, sub) {
   if (act === "c") {                       // reminder tap: #/go/c/<course>[/review] opens that course (and its review)
     arg = RENAMED[arg] || arg;             // a notification made before the courses were renamed
     if (arg !== COURSE && canOpen(arg)) { await switchCourse(arg); markPicked(); }
-    const home = ["tree", "life"].includes(courseInfo(COURSE).type) ? "#/home" : "#/today";
+    const home = isLife() ? "#/quests" : courseInfo(COURSE).type === "tree" ? "#/home" : "#/today";
     if (location.hash !== home) location.hash = home; else route();
     if (sub === "review") setTimeout(() => (courseInfo(COURSE).type === "tree" ? reviewOn() && reviewDue().length && openReview() : goAction("review")), 300);
     return;
   }
   if (act === "gate") {                     // gate reminder tap: #/go/gate/<id> opens that gate's page
     if (!isLife()) { await switchCourse("hunter"); markPicked(); }
-    location.hash = arg && S.tracks[arg] ? "#/track/" + arg : "#/home";
+    location.hash = arg && S.tracks[arg] ? "#/track/" + arg : "#/quests";
     return;
   }
   if (act === "life") {                     // Hunter's Path widget / reminder: open that course from anywhere
     if (!isLife()) { await switchCourse("hunter"); markPicked(); }
-    if (location.hash !== "#/home") location.hash = "#/home"; else route();
+    if (location.hash !== "#/quests") location.hash = "#/quests"; else route();
     return;
   }
   if (isLife()) { if (arg && S.tracks[arg]) location.hash = "#/track/" + arg; return; }
@@ -2931,7 +2936,7 @@ function maybeTour() {
   setTimeout(() => {
     // wait for pop-ups (rewards, updates, sheets) to be gone; try again on the next render
     if (tourRunning() || inLesson() || document.querySelector("#sheet-root .sheet-bg, #upd-root, .bug-bg")) return;
-    const home = k === "life" ? /^#\/(home)?$/.test(location.hash || "#/home") : k === "tree" ? !location.hash.startsWith("#/branch") : /^#\/(today)?$/.test(location.hash || "#/today");
+    const home = k === "life" ? /^#\/(home|today)?$/.test(location.hash || "#/home") : k === "tree" ? !location.hash.startsWith("#/branch") : /^#\/(today)?$/.test(location.hash || "#/today");
     if (!home) return;
     tourPending = false; tourMark(k);
     startTour(k === "life" ? lifeSteps() : k === "tree" ? treeSteps() : langSteps());
@@ -3017,25 +3022,28 @@ document.addEventListener("click", e => { if (e.target.closest("[data-guide]")) 
 const endTourIfAny = () => { if (tourRunning()) endTour(true); };
 
 // ------------------------------------------------------------------ Hunter's Path (personal tracks; engine in js/life.js)
-// Routes: #/home (today's quests), #/gates (gate board + record), #/new[/template] (builder), #/track/<id>, #/hunter.
-// Design: docs/design/personal-tracks.md. Shield rules (anti-abuse) live in life.js.
+// Routes (tiles, design H1 + Q2, 12-01): #/home (tile home), #/quests (today's quests), #/gates (gate board), #/record,
+// #/new[/template] (builder), #/track/<id>, #/hunter (license), #/settings, #/guide. No bottom bar.
+// Design: docs/design/personal-tracks.md. Life rules (anti-abuse) live in life.js.
 const isLife = () => courseInfo(COURSE).type === "life";
 const lifeTemplates = () => C.content.templates || [];
 const DAYNAMES = ["M", "T", "W", "T", "F", "S", "S"];
 function lifeRoute(h) {
-  document.body.classList.add("in-lesson");
   LF.H(); LF.settleAll(); applyWidgetTicks();
-  if (pgOk() && Date.now() - PG.at > 15000) syncPartyGates().then(() => { if (/^#\/(home)?$/.test(location.hash || "#/home") && !document.querySelector("#sheet-root .sheet-bg, .sos")) lifeHome(); });
+  if (pgOk() && Date.now() - PG.at > 15000) syncPartyGates().then(lifeRefresh);
   const [, nm, arg] = h.split("/");
-  if (nm === "guide") return guideView();
-  if (nm === "gates") return lifeGates();
-  if (nm === "new") return lifeBuilder(decodeURIComponent(arg || ""));
-  if (nm === "track" && arg && S.tracks[arg]) return lifeTrack(arg);
-  if (nm === "hunter") return lifeHunter();
-  return lifeHome();
+  if (nm === "guide" || nm === "new") { document.body.classList.add("in-lesson"); return nm === "guide" ? guideView() : lifeBuilder(decodeURIComponent(arg || "")); }
+  if (nm === "track" && S.tracks[arg]) { lifeTrack(arg); return window.scrollTo(0, 0); }
+  const page = { quests: lifeToday, gates: lifeGates, record: lifeRecord, hunter: lifeLicense, settings: lifeSettings }[nm];
+  if (page) { homeBar(true, "#/home"); page(); } else lifeHome();
+  window.scrollTo(0, 0);
 }
-const lifeNav = cur => `<div class="lnav">${[["home", "⚔️ Today"], ["gates", "🌀 Gates"], ["hunter", "🧬 License"], ["party", "👥 Party"]].map(([k, l]) =>
-  `<a href="#/${k}" class="${cur === k ? "on" : ""}">${l}</a>`).join("")}</div>`;
+// a sync or a return to the app draws the open page again (home or Today), unless a sheet is open
+function lifeRefresh() {
+  if (!isLife() || !S || !picked() || document.querySelector("#sheet-root .sheet-bg, .sos")) return;
+  const h = location.hash || "#/home";
+  if (h === "#/quests") lifeToday(); else if (/^#\/(home|today)?$/.test(h)) lifeHome();
+}
 const hunter = () => { const lv = LF.hunterLevel(LF.totalLifeXP()); return { ...lv, rk: LF.hunterRank(lv.lv) }; };
 // Gate emblem (feedback 82bb): solid shield (Classic/Calm) or glow hex (Hunter), coloured by stat, text = the gate's rank letter ("∞" open-ended, "+" create). CSS picks the variant per theme.
 const gateEmblem = (letter, stat, px, label) => `<span class="gemb gs-${stat}" style="width:${px}px;height:${px}px" role="img" aria-label="${esc(label)}"><svg viewBox="0 0 64 64" aria-hidden="true"><g class="gv3"><path d="M32 3L58 11V33C58 47 46 57 32 62C18 57 6 47 6 33V11Z" fill="var(--gc)" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linejoin="round"/><text x="32" y="46" text-anchor="middle" font-weight="900" font-size="34" fill="#fff">${letter}</text></g><g class="gv6"><polygon points="32,2 58,17 58,47 32,62 6,47 6,17" fill="#060c18" stroke="var(--gn)" stroke-width="2.6" stroke-linejoin="round"/><polygon points="32,8 52,20 52,44 32,56 12,44 12,20" fill="var(--gn)" fill-opacity=".1" stroke="var(--gn)" stroke-opacity=".4"/><text x="32" y="44" text-anchor="middle" font-weight="900" font-size="34" fill="#eaf6ff">${letter}</text></g></svg></span>`;
@@ -3056,30 +3064,37 @@ function trackLine(tr) {
   if (tr.kind === "target" && tr.period === "total") parts.push(`${tr.amount} ${esc(tr.unit)} in total, not per day`); // feedback 12-01
   return parts.join(" · ");
 }
-function questAction(tr) {
-  const t = today(), v = tr.log[t], done = LF.doneToday(tr, t);
-  if (tr.auto === "learn") return `<span class="qauto ${done ? "ok" : ""}">${done ? "✓ Goal reached" : "Ticks itself"}</span>`;
-  if (tr.kind === "abstain") {
-    if (v === true) return `<button class="qbtn ok" data-un="${tr.id}" aria-label="Undo">✓ Clean</button>`;
-    if (v === "slip") return `<span class="qauto bad">Slipped</span>`;
-    return `<button class="qbtn" data-clean="${tr.id}">Still clean ✓</button><button class="qlink" data-slip="${tr.id}">I slipped</button>`;
-  }
-  if (tr.kind === "daily" && v === "slip") return `<span class="qauto bad">Missed</span>`;
-  if (tr.kind === "daily" && tr.amount) return `<button class="qbtn ${done ? "ok" : ""}" data-amt="${tr.id}">${+v || 0} / ${tr.amount} ${esc(tr.unit)}</button>`;
-  if (tr.kind === "daily") return `<button class="qcheck ${done ? "ok" : ""}" data-ck="${tr.id}" aria-label="${done ? "Done" : "Mark done"}">${done ? "✓" : ""}</button>`;
-  if (tr.kind === "target") {
-    const n = tr.period === "week" ? LF.weekCount(tr, Math.floor(LF.dayNo(tr, t) / 7.0001)) : LF.totalCount(tr);
-    return `<span class="qprog ${done ? "ok" : ""}">${n} / ${tr.amount}</span><button class="qbtn sm2" data-add="${tr.id}">+1 ${esc(tr.unit)}</button>`;
-  }
-  const k = tr.steps.filter(s => s.d).length;
-  return `<span class="qprog">${k} / ${tr.steps.length} steps</span>`;
+const isDaySlip = tr => tr.log[today()] === "slip";
+// still to answer today: not done, not marked missed, and not a gate that ticks itself
+const isOpen = tr => !LF.doneToday(tr) && !isDaySlip(tr) && tr.auto !== "learn";
+// how far a gate is today (0-1), for the gates that count something; null for the others
+function questCount(tr) {
+  const t = today();
+  if (tr.kind === "daily" && tr.amount) return { n: +tr.log[t] || 0, of: tr.amount, when: "today" };
+  if (tr.kind === "target") return { n: tr.period === "week" ? LF.weekCount(tr, Math.floor(LF.dayNo(tr, t) / 7.0001)) : LF.totalCount(tr), of: tr.amount, when: tr.period === "week" ? "this week" : "in total" };
+  if (tr.kind === "milestone") return { n: tr.steps.filter(s => s.d).length, of: tr.steps.length, when: "steps" };
+  return null;
 }
-function questRow(tr) {
-  const done = LF.doneToday(tr);
-  return `<div class="qrow ${done ? "done" : ""} ${LF.healLeft(tr) ? "cracked" : ""}" data-open="${tr.id}">
-    <span class="qic">${tr.icon}</span><div class="grow qmid"><b>${esc(LF.shown(tr))}</b> ${gateBadge(tr.days, tr)}
-      <div class="tiny muted">${trackLine(tr)}${teamLine(tr)}${LF.healLeft(tr) ? ` · <span class="crk">${livesText(tr)}</span>` : ""}</div></div>
-    <div class="qact">${questAction(tr)}</div></div>`;
+// one quest as a wide tile: the top opens the gate; the buttons check in (Q2)
+function questTileL(tr) {
+  const t = today(), v = tr.log[t], done = LF.doneToday(tr, t), c = questCount(tr);
+  const side = (attr, text, label) => `<button type="button" class="lq-side" ${attr} aria-label="${esc(label)}">${text}</button>`;
+  const note = (text, cls = "") => `<span class="lq-note ${cls}">${text}</span>`;
+  let act = "", row = "";
+  if (tr.auto === "learn") act = note(done ? "✓ Goal reached" : "Ticks itself", done ? "ok" : "");
+  else if (tr.kind === "abstain") {
+    if (v === true) act = side(`data-un="${tr.id}"`, "✓ Undo", "Undo: clean today");
+    else if (v === "slip") act = note("Slipped", "bad");
+    else row = `<div class="lq-row"><button type="button" class="lq-btn" data-clean="${tr.id}">✓ Still clean</button><button type="button" class="lq-btn alt" data-slip="${tr.id}">I slipped</button></div>`;
+  } else if (tr.kind === "daily" && v === "slip") act = note("Missed", "bad");
+  else if (tr.kind === "daily" && tr.amount) act = side(`data-amt="${tr.id}"`, done ? "✓" : "Enter", `Enter ${tr.unit} for today`);
+  else if (tr.kind === "daily") act = side(`data-ck="${tr.id}"`, done ? "✓ Undo" : "Done", done ? "Undo" : "Mark done");
+  else if (tr.kind === "target") act = side(`data-add="${tr.id}"`, "+1", `Add one ${tr.unit}`);
+  else act = side(`data-open="${tr.id}"`, "Steps", "Open the steps");
+  return `<div class="lq gs-${tr.stat} ${done ? "done" : ""}">
+    <div class="lq-top"><a class="lq-main" href="#/track/${tr.id}">${gateEmb(tr.days, tr, tr.stat, 44)}<span class="lq-tx"><b>${tr.icon} ${esc(LF.shown(tr))}</b>
+      <small>${trackLine(tr)}${teamLine(tr)}</small>${LF.healLeft(tr) ? `<small class="crk">${livesText(tr)}</small>` : ""}
+      ${c ? `<small>${c.n} of ${c.of} ${c.when === "steps" ? "steps" : `${esc(tr.unit)} ${c.when}`}</small><span class="lq-bar"><i style="width:${Math.min(100, 100 * c.n / Math.max(1, c.of))}%"></i></span>` : ""}</span></a>${act}</div>${row}</div>`;
 }
 function wireQuests(root, rerender) {
   const T = id => S.tracks[id], t = today();
@@ -3160,69 +3175,145 @@ function livesSheet() {
     ${act.length ? `<div class="card">${act.map(tr => `<div class="small" style="margin:4px 0">${tr.icon} <b>${esc(LF.shown(tr))}</b> · ${livesText(tr)}</div>`).join("")}</div>` : ""}
     <button class="btn ghost" id="cx">Close</button>`, el => { el.querySelector("#cx").onclick = closeSheet; });
 }
-let rankSent = "";
-function lifeHome() {
-  const h = LF.H(), t = today(), list = LF.todayList(), hu = hunter(), y = addDays(t, -1);
-  const doneN = list.filter(tr => LF.doneToday(tr)).length;
-  const pens = LF.active().filter(tr => tr.st.pendingPen && tr.st.pendingPen <= t && !tr.pen[t]);
-  const back = LF.active().filter(tr => (tr.kind === "daily" || tr.kind === "abstain") && !tr.auto && y >= tr.start && LF.scheduled(tr, y) && tr.st.settled < y && LF.dayValue(tr, y) === null);
-  const ended = Object.values(S.tracks).filter(tr => (tr.status === "cleared" || tr.status === "failed") && !tr.seen);
-  const rest = LF.active().filter(tr => !list.includes(tr));
-  const soon = LF.upcoming();
-  if (AUTH === "on" && !isGuest() && (userInfo(USER).avatar || {}).rank !== hu.rk && rankSent !== USER + hu.rk) { rankSent = USER + hu.rk; saveAvatar({ rank: hu.rk }); }   // the avatar frame follows your rank
-  view().innerHTML = topRow() + guideCard() + lifeNav("home") + nudgeBanner() + `
-  <div class="card hcard"><a href="#/hunter" class="emb-link">${rankEmblem(Math.min(100, hu.lv), "sm", hu.rk)}</a>
-    <div class="grow"><div class="lv">Level <b>${hu.lv}</b> · ${hu.rk}-Rank Hunter</div><div class="tiny muted rk-course">Hunter's Path rank · separate from your language courses</div><div class="hbar" style="margin-top:4px"><div style="width:${100 * hu.frac}%"></div></div>
-      <div class="tiny muted" style="margin-top:3px">${hu.into} / ${hu.need} XP to level ${hu.lv + 1}</div></div>
-    <div class="hchips"><button class="hchip" id="shl" aria-label="Lives">❤️ Lives</button><span class="hchip">🔥 ${streak()} day${streak() === 1 ? "" : "s"}</span><span class="hchip">💎 ${S.gems || 0}</span></div></div>
-  ${ended.map(tr => `<div class="card endcard ${tr.status}"><div class="grow"><b>${tr.status === "cleared" ? `🏆 Gate cleared: ${esc(LF.shown(tr))}` : `Gate failed: ${esc(LF.shown(tr))}`}</b>
+let rankSent = "", showDone = false, gateStat = "";
+// a cleared or failed gate that the learner has not dismissed yet
+function endTiles() {
+  return Object.values(S.tracks).filter(tr => (tr.status === "cleared" || tr.status === "failed") && !tr.seen).map(tr => `<div class="card endcard ${tr.status}"><div class="grow"><b>${tr.status === "cleared" ? `🏆 Gate cleared: ${esc(LF.shown(tr))}` : `Gate failed: ${esc(LF.shown(tr))}`}</b>
     <div class="small muted">${tr.status === "cleared" && tr.reward ? `${tr.reward.g}-rank · +${tr.reward.x} XP · 💎 ${tr.reward.dm}` : `${esc((tr.st.events.at(-1) || {}).txt || "")}${/keep the XP/.test((tr.st.events.at(-1) || {}).txt || "") ? "" : " You keep the XP you earned."}`}</div></div>
-    ${tr.status === "failed" ? `<button class="btn sm" data-re="${tr.id}" style="width:auto;margin:0">Re-enter</button>` : ""}<button class="link" data-seen="${tr.id}" aria-label="Dismiss">✕</button></div>`).join("")}
-  <div class="card sysq"><div class="sys-h"><span class="ex">!</span> Daily quests</div>
-    ${list.length ? `<div class="tiny muted" style="text-align:center;margin:-4px 0 8px;letter-spacing:1px">${doneN === list.length ? "ALL QUESTS COMPLETE ✓" : `${doneN} OF ${list.length} DONE`}</div>${doneN === list.length ? "" : dayLeftBlock("quests")}` : ""}
-    ${pens.map(tr => `<div class="qrow pen"><span class="qic">⚡</span><div class="grow qmid"><b>Penalty quest</b><div class="tiny">${esc(tr.penalty)} · for ${esc(LF.shown(tr))}</div></div><div class="qact"><button class="qbtn" data-pen="${tr.id}">Done</button></div></div>`).join("")}
-    ${back.map(tr => `<div class="qrow back"><span class="qic">${tr.icon}</span><div class="grow qmid"><b>Yesterday: ${esc(LF.shown(tr))}?</b><div class="tiny muted">You didn't check in. Answer before midnight.</div></div>
-      <div class="qact"><button class="qbtn" data-yes="${tr.id}">${tr.kind === "abstain" ? "Clean ✓" : "Done ✓"}</button><button class="qlink" data-no="${tr.id}">${tr.kind === "abstain" ? "Slipped" : "Missed"}</button></div></div>`).join("")}
-    ${list.map(questRow).join("") || `<div class="lempty"><div style="font-size:calc(40px*var(--fs))">🌀</div><b>No gates open yet</b><p class="muted small">Pick a challenge from the gate board, or make your own: a habit to build, something to quit, a target or a big goal.</p>
-      <a class="btn" href="#/gates" style="display:block;text-decoration:none;text-align:center">Open the gate board</a></div>`}
-    ${list.some(tr => tr.kind === "abstain") ? `<button class="btn ghost sosbtn" data-sos="${list.find(tr => tr.kind === "abstain").id}">🆘 Urge SOS</button>` : ""}</div>
-  ${rest.length ? `<div class="card"><div class="sys-h">Rest day</div>${rest.map(questRow).join("")}</div>` : ""}
-  ${soon.length ? `<div class="card"><div class="sys-h">Starting soon</div>${soon.map(tr => `<div class="qrow" data-open="${tr.id}"><span class="qic">${tr.icon}</span><div class="grow qmid"><b>${esc(LF.shown(tr))}</b> ${gateBadge(tr.days, tr)}
-    <div class="tiny muted">Starts ${fmtDate(tr.start, { weekday: "long", day: "numeric", month: "short" })}${tr.pgate ? " · 👥 party gate" : ""}</div></div></div>`).join("")}</div>` : ""}
-  ${list.length ? `<a class="btn ghost" href="#/gates" style="display:block;text-decoration:none;text-align:center">＋ Enter another gate</a>` : ""}`;
-  wireTop(); wireGuideCard(); maybeTour();
-  view().querySelector("#shl").onclick = livesSheet;
-  clearInterval(tleftTimer); tleftTimer = setInterval(tickLeft, 30000);
-  const nx = view().querySelector("#nudgex"); if (nx) nx.onclick = () => { markNudgesSeen(PG.nudges.map(n => n.id)); PG.nudges = []; lifeHome(); };
-  view().querySelectorAll("[data-seen]").forEach(b => (b.onclick = () => { S.tracks[b.dataset.seen].seen = true; save(); lifeHome(); }));
+    ${tr.status === "failed" ? `<button class="btn sm" data-re="${tr.id}" style="width:auto;margin:0">Re-enter</button>` : ""}<button class="link" data-seen="${tr.id}" aria-label="Dismiss">✕</button></div>`).join("");
+}
+// nudges and ended gates show on the home page and on Today
+function wireNotices(rerender) {
+  const nx = view().querySelector("#nudgex"); if (nx) nx.onclick = () => { markNudgesSeen(PG.nudges.map(n => n.id)); PG.nudges = []; rerender(); };
+  view().querySelectorAll("[data-seen]").forEach(b => (b.onclick = () => { S.tracks[b.dataset.seen].seen = true; save(); rerender(); }));
   view().querySelectorAll("[data-re]").forEach(b => (b.onclick = () => { const n = LF.reenter(S.tracks[b.dataset.re]); S.tracks[b.dataset.re].seen = true; save(); toast("Gate re-entered. Day 1."); location.hash = "#/track/" + n.id; }));
-  wireQuests(view(), lifeHome);
+}
+// what waits for an answer besides today's quests
+const penaltyList = () => { const t = today(); return LF.active().filter(tr => tr.st.pendingPen && tr.st.pendingPen <= t && !tr.pen[t]); };
+const yesterdayList = () => { const y = addDays(today(), -1);
+  return LF.active().filter(tr => (tr.kind === "daily" || tr.kind === "abstain") && !tr.auto && y >= tr.start && LF.scheduled(tr, y) && tr.st.settled < y && LF.dayValue(tr, y) === null); };
+function lifeTodayTile(list) {
+  const doneN = list.filter(tr => LF.doneToday(tr)).length, open = list.filter(isOpen), pens = penaltyList().length, back = yesterdayList().length;
+  const names = open.slice(0, 3).map(tr => esc(LF.shown(tr))).join(", ") + (open.length > 3 ? ` +${open.length - 3}` : "");
+  const ring = list.length ? `<span class="hub-ring" style="--p:${Math.round(100 * doneN / list.length)}"><span><b>${doneN}/${list.length}</b><small>quests</small></span></span>` : `<span class="hub-ic">${HUB_IC.today}</span>`;
+  const state = !list.length ? "No quests today" : doneN === list.length ? "All quests complete ✓" : open.length ? `Open: ${names}` : "Nothing left to answer";
+  return `<a class="hub-t t-today t-life wide" href="#/quests" data-tile="today">${ring}<span class="hub-tx"><b>Today</b>
+    <span class="hub-line">${state}</span>
+    ${back ? `<span class="hub-alert">❓ ${back} question${back > 1 ? "s" : ""} about yesterday</span>` : ""}${pens ? `<span class="hub-alert bad">⚡ ${pens} penalty quest${pens > 1 ? "s" : ""}</span>` : ""}
+    ${list.length && doneN < list.length ? `<span class="hub-sub"><b id="tleft">${leftToday()}</b> left</span>` : ""}</span></a>`;
+}
+// the fixed button at the bottom of the home page: the next quest, or the first gate
+function lifeCTA(list) {
+  const nx = list.find(isOpen);
+  const btn = (href, top, sub) => `<div class="home-cta"><a class="btn" href="${href}"><span class="cta-t">${top}</span><span class="cta-s">${sub}</span></a></div>`;
+  if (nx) return btn(`#/track/${nx.id}`, `Check in: ${esc(LF.shown(nx))}`, trackLine(nx));
+  return Object.values(S.tracks).some(tr => tr.status === "active") ? "" : btn("#/gates", "Open the gate board", "Enter your first gate");
+}
+function lifeHome() {
+  const list = LF.todayList(), hu = hunter(), cleared = LF.H().cleared, openN = Object.values(S.tracks).filter(tr => tr.status === "active").length;
+  if (AUTH === "on" && !isGuest() && (userInfo(USER).avatar || {}).rank !== hu.rk && rankSent !== USER + hu.rk) { rankSent = USER + hu.rk; saveAvatar({ rank: hu.rk }); }   // the avatar frame follows your rank
+  const nudges = PG.nudges.length, rems = remindOn() ? getList().length : 0, cta = lifeCTA(list);
+  homeBar(false);
+  document.body.classList.toggle("home-page", !!cta);
+  view().innerHTML = `${homeHead()}${guideCard()}${nudgeBanner()}${endTiles()}<nav class="hub" aria-label="Pages">
+    ${lifeTodayTile(list)}
+    ${hubTile("gates", "Gates", `${openN} open`, { href: "#/gates" })}
+    ${hubTile("new", "New gate", "Make your own", { href: "#/new" })}
+    ${hubTile("license", "License", `${hu.rk}-rank, level ${hu.lv}`, { href: "#/hunter" })}
+    ${hubTile("record", "Record", `${cleared} cleared`, { href: "#/record" })}
+    ${hubTile("party", "Party", nudges ? `${nudges} nudge${nudges > 1 ? "s" : ""}` : partySub(), { href: "#/party", badge: nudges + partyRequests() })}
+    ${remindOn() ? hubTile("reminders", "Reminders", rems ? `${rems} set` : "None set") : hubTile("guide", "Guide", "How it works", { href: "#/guide" })}
+    ${hubTile("settings", "Settings", "System mode, theme", { href: "#/settings", wide: true })}
+  </nav>${cta}`;
+  wireTop(); wireGuideCard(); maybeTour();
+  const rm = view().querySelector('[data-tile="reminders"]'); if (rm) rm.onclick = () => remindersSheet();
+  clearInterval(tleftTimer); tleftTimer = setInterval(tickLeft, 30000);
+  wireNotices(lifeHome);
   pushWidget();
 }
+// the ring: one segment for each quest, bright in its stat colour when done
+function questRing(list) {
+  const n = list.length, step = 360 / n, gap = n > 1 ? Math.min(3, step / 6) : 0;
+  const stops = list.map((tr, i) => {
+    const col = isDaySlip(tr) ? "color-mix(in srgb,var(--red) 55%,var(--bg))" : LF.doneToday(tr) ? `var(--st-${tr.stat})` : `color-mix(in srgb,var(--st-${tr.stat}) 24%,var(--bg))`;
+    return `${col} ${(i * step).toFixed(2)}deg ${((i + 1) * step - gap).toFixed(2)}deg,var(--bg) ${((i + 1) * step - gap).toFixed(2)}deg ${((i + 1) * step).toFixed(2)}deg`;
+  }).join(",");
+  const doneN = list.filter(tr => LF.doneToday(tr)).length;
+  return `<div class="today-ring lring" style="background:conic-gradient(${stops})" role="img" aria-label="${doneN} of ${n} quests done"><span><b>${doneN}/${n}</b>
+    <small>${doneN === n ? "All complete ✓" : `<span id="tleft">${leftToday()}</span> left`}</small></span></div>`;
+}
+function lifeToday() {
+  const t = today(), list = LF.todayList(), pens = penaltyList(), back = yesterdayList();
+  const done = list.filter(tr => LF.doneToday(tr)), rest = LF.active().filter(tr => !list.includes(tr)), soon = LF.upcoming();
+  const quit = list.find(tr => tr.kind === "abstain"), st = streak();
+  view().innerHTML = `<div class="row today-head" style="gap:8px"><h1 class="grow">Today</h1><button type="button" class="gemchip" id="shl">❤️ Lives</button><span class="gemchip" style="cursor:default">💎 <b>${S.gems || 0}</b></span></div>
+  ${list.length ? `${questRing(list)}<p class="small muted lstreak">🔥 ${st} day streak</p>` : ""}
+  ${nudgeBanner()}${endTiles()}
+  ${pens.map(tr => `<div class="lalert bad"><span class="grow"><b>⚡ Penalty quest</b><small>${esc(tr.penalty)} · for ${esc(LF.shown(tr))}</small></span><button type="button" class="lq-btn" data-pen="${tr.id}">Done</button></div>`).join("")}
+  ${back.map(tr => `<div class="lalert"><span class="grow"><b>Yesterday: ${esc(LF.shown(tr))}?</b><small>Answer before midnight.</small></span>
+    <button type="button" class="lq-btn" data-yes="${tr.id}">${tr.kind === "abstain" ? "Clean ✓" : "Done ✓"}</button><button type="button" class="lq-btn alt" data-no="${tr.id}">${tr.kind === "abstain" ? "Slipped" : "Missed"}</button></div>`).join("")}
+  ${list.filter(tr => !LF.doneToday(tr)).map(questTileL).join("")}
+  ${done.length ? `<button type="button" class="ldone" id="ldone" aria-expanded="${showDone}"><span class="grow"><b>✓ ${done.length} done</b><small>${done.map(tr => esc(LF.shown(tr))).join(", ")}</small></span><span>${showDone ? "Hide ▴" : "Show ▾"}</span></button>
+    ${showDone ? done.map(questTileL).join("") : ""}` : ""}
+  ${list.length ? "" : `<div class="card lempty"><div style="font-size:calc(40px*var(--fs))">🌀</div><b>${LF.active().length ? "No quests today" : "No gates open yet"}</b><p class="muted small">Pick a challenge from the gate board, or make your own: a habit to build, something to quit, a target or a big goal.</p></div>`}
+  <div class="hub lpair">${quit ? `<button type="button" class="hub-t sos-t2" data-sos="${quit.id}"><b>🆘 Urge SOS</b></button>` : ""}<a class="hub-t t-new${quit ? "" : " wide"}" href="#/gates"><b>＋ Enter a gate</b></a></div>
+  ${rest.length ? `<h2 class="lh">Rest day</h2>${rest.map(questTileL).join("")}` : ""}
+  ${soon.length ? `<h2 class="lh">Starting soon</h2>${soon.map(tr => `<div class="lq gs-${tr.stat}"><div class="lq-top"><a class="lq-main" href="#/track/${tr.id}">${gateEmb(tr.days, tr, tr.stat, 44)}<span class="lq-tx"><b>${tr.icon} ${esc(LF.shown(tr))}</b>
+    <small>Starts ${fmtDate(tr.start, { weekday: "long", day: "numeric", month: "short" })}${tr.pgate ? " · 👥 party gate" : ""}</small></span></a></div></div>`).join("")}` : ""}`;
+  wireTop();
+  view().querySelector("#shl").onclick = livesSheet;
+  const dn = view().querySelector("#ldone"); if (dn) dn.onclick = () => { showDone = !showDone; lifeToday(); };
+  clearInterval(tleftTimer); tleftTimer = setInterval(tickLeft, 30000);
+  wireNotices(lifeToday);
+  wireQuests(view(), lifeToday);
+  view().querySelectorAll("#view [data-open].lq-side").forEach(b => (b.onclick = () => (location.hash = "#/track/" + b.dataset.open)));
+  pushWidget();
+}
+// one gate as a tile: emblem, name and one line of facts
+const gateTile = (attrs, tag, emb, title, sub, cls = "") => `<${tag} class="gtile ${cls}" ${attrs}>${emb}<b>${title}</b><small>${sub}</small></${tag}>`;
+const endLabel = tr => `${tr.status === "cleared" ? "Cleared ✓" : tr.status === "failed" ? "Failed" : "Gave up"}${tr.ended ? " " + fmtDate(tr.ended) : ""}`;
+function ranksSheet() {
+  sheet(`<h2 style="margin-top:0">Ranks and lives</h2><p class="small">The longer the gate, the higher its rank. Higher ranks pay more XP and 💎, and give more ❤️ lives.</p>
+    <div class="tl">${LF.GATES.map(([d, g]) => `<div class="tl-row"><span class="gbadge g-${g}">${g}</span><span class="grow">${d} days</span><span class="tiny muted">+${LF.GATE_REWARD[g][0]} XP · 💎 ${LF.GATE_REWARD[g][1]} · ${"❤️".repeat(LF.LIVES[g])}</span></div>`).join("")}</div>
+    <button class="btn ghost" id="lv">❤️ How lives work</button><button class="btn ghost" data-tour>🧭 Take the tour</button><button class="btn" id="cx">Close</button>`, el => {
+    el.querySelector("#lv").onclick = () => { closeSheet(); livesSheet(); };
+    el.querySelector("#cx").onclick = closeSheet;
+  });
+}
 function lifeGates() {
-  const all = Object.values(S.tracks || {}), rec = all.filter(tr => tr.status !== "active").sort((a, b) => (b.ended || "").localeCompare(a.ended || ""));
-  const open = new Set(LF.active().map(tr => tr.template).filter(Boolean));
+  const all = Object.values(S.tracks || {}), active = all.filter(tr => tr.status === "active"), tps = lifeTemplates();
   // a gate you already ran (gave up, failed or cleared) shows how it ended, and entering it again asks first (feedback 11-23)
   const ran = {}; for (const tr of all) if (tr.template && tr.status !== "active" && (!ran[tr.template] || (tr.ended || "") > (ran[tr.template].ended || ""))) ran[tr.template] = tr;
-  const ranLabel = tr => `${tr.status === "cleared" ? "Cleared ✓" : tr.status === "failed" ? "Failed" : "Gave up"}${tr.ended ? " " + fmtDate(tr.ended) : ""}`;
-  view().innerHTML = topRow() + lifeNav("gates") + `
-  <a class="card gnew" href="#/new"><div class="grow"><b>Create your own gate</b><div class="small muted">A habit to build, something to quit, a target, or a big goal with steps.</div></div>${gateEmblem("+", "mind", 72, "Create your own gate")}</a>
-  <div class="card rankstrip"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><b class="small">Rank = length:</b>${LF.GATES.map(([d, g]) => `<span class="tl-chip"><span class="gbadge g-${g}">${g}</span> ${d}d</span>`).join("")}</div>
-    <div class="row" style="margin-top:6px;gap:8px"><span class="tiny muted grow">Longer gates pay more XP and 💎, and higher ranks give more ❤️ lives.</span><button class="btn ghost sm" data-tour style="width:auto;margin:0">🧭 Tour</button></div></div>
-  <div class="sys-h" style="margin:14px 2px 6px">Gate board</div>
-  ${lifeTemplates().map(tp => { const atr = all.find(x => x.template === tp.id && x.status === "active"), rtr = ran[tp.id], etr = atr || (open.has(tp.id) ? null : rtr);
-    return `<div class="card gtpl"><div class="row" style="gap:10px;align-items:flex-start">
-    <div class="grow"><b>${esc(tp.title)}</b><div class="small muted">${esc(tp.blurb || "")}</div>
-      <div class="tiny muted" style="margin-top:3px">${LF.STATS[tp.stat][0]} ${LF.STATS[tp.stat][1]} · ${tp.days ? `${tp.days} days` : "no end"}${tp.private ? " · private" : ""}</div></div>
-    <div class="grail">${open.has(tp.id) ? `<span class="tiny muted">Open ✓</span>` : rtr ? `<div class="tiny muted">${ranLabel(rtr)}</div><button class="btn ghost sm" data-again="${tp.id}" style="width:auto;margin:0">Enter again</button>` : `<a class="btn sm" href="#/new/${tp.id}" style="width:auto;margin:0;text-decoration:none">Enter</a>`}${gateEmb(tp.days, etr, tp.stat)}</div></div></div>`; }).join("")}
-  ${rec.length ? `<div class="sys-h" style="margin:14px 2px 6px">Your record</div><div class="card">${rec.slice(0, 30).map(tr => `<div class="recrow" data-open="${tr.id}"><span>${tr.icon}</span><span class="grow">${esc(LF.shown(tr))} ${gateBadge(tr.days, tr)}</span>
-    <span class="tiny ${tr.status === "cleared" ? "okc" : "muted"}">${tr.status === "cleared" ? "Cleared" : tr.status === "failed" ? "Failed" : "Ended"} ${tr.ended ? fmtDate(tr.ended) : ""}</span></div>`).join("")}</div>` : ""}`;
-  wireTop();
-  view().querySelectorAll("[data-open]").forEach(r => (r.onclick = () => (location.hash = "#/track/" + r.dataset.open)));
+  const fits = stat => !gateStat || stat === gateStat;
+  const openTile = tr => gateTile(`href="#/track/${tr.id}"`, "a", gateEmb(tr.days, tr, tr.stat, 56), `${tr.icon} ${esc(LF.shown(tr))}`,
+    tr.start > today() ? `Starts ${fmtDate(tr.start)}` : `Open · ${tr.days ? `day ${Math.min(tr.days, LF.dayNo(tr))} of ${tr.days}` : `day ${LF.dayNo(tr)}`}`, `gs-${tr.stat} open`);
+  const own = active.filter(tr => !tps.some(tp => tp.id === tr.template));
+  const board = tps.filter(tp => fits(tp.stat)).map(tp => {
+    const act = active.find(x => x.template === tp.id), old = ran[tp.id], facts = `${tp.days ? `${tp.days} days` : "No end"}${tp.private ? " · private" : ""}`;
+    if (act) return openTile(act);
+    const g = LF.gateRank(tp.days), emb = gateEmb(tp.days, null, tp.stat, 56), title = `${tp.icon} ${esc(tp.title)}`;
+    return old ? gateTile(`type="button" data-again="${tp.id}"`, "button", emb, title, `${endLabel(old)} · enter again`, `gs-${tp.stat} old`)
+      : gateTile(`href="#/new/${tp.id}"`, "a", emb, title, `${facts}${g ? ` · ${LF.GATE_REWARD[g][0]} XP` : ""}`, `gs-${tp.stat}`);
+  });
+  view().innerHTML = `<h1>Gates</h1>
+  <div class="gfilter" role="group" aria-label="Filter by stat">${[["", "All"], ...Object.entries(LF.STATS).map(([k, [, l]]) => [k, l])].map(([k, l]) => `<button type="button" class="${k ? `gs-${k}` : ""}" data-f="${k}" aria-pressed="${gateStat === k}">${l}</button>`).join("")}</div>
+  <a class="card gnew" href="#/new">${gateEmblem("+", "mind", 56, "Create your own gate")}<div class="grow"><b>Create your own gate</b><div class="small muted">Habit, quit, target or big goal</div></div></a>
+  <div class="ggrid">${own.filter(tr => fits(tr.stat)).map(openTile).join("")}${board.join("")}</div>
+  <button type="button" class="btn ghost" id="rk">How ranks and lives work</button>`;
+  view().querySelectorAll("[data-f]").forEach(b => (b.onclick = () => { gateStat = b.dataset.f; lifeGates(); }));
+  view().querySelector("#rk").onclick = ranksSheet;
   view().querySelectorAll("[data-again]").forEach(b => (b.onclick = () => { const tr = ran[b.dataset.again]; sheet(`<h2 style="margin-top:0">Enter this gate again?</h2>
-    <p class="small">${tr.icon} <b>${esc(LF.shown(tr))}</b>: ${esc(ranLabel(tr))}. A new run starts from Day 1 and the old one stays in your record.</p>
+    <p class="small">${tr.icon} <b>${esc(LF.shown(tr))}</b>: ${esc(endLabel(tr))}. A new run starts from Day 1 and the old one stays in your record.</p>
     <button class="btn" id="ay">Enter again</button><button class="btn ghost" id="an">Not now</button>`, el => {
     el.querySelector("#ay").onclick = () => { closeSheet(); location.hash = "#/new/" + b.dataset.again; }; el.querySelector("#an").onclick = closeSheet; }); }));
+}
+const statTile = (v, l) => `<div class="stile"><b>${v}</b><span>${l}</span></div>`;
+function lifeRecord() {
+  const rec = Object.values(S.tracks || {}).filter(tr => tr.status !== "active").sort((a, b) => (b.ended || "").localeCompare(a.ended || ""));
+  const count = st => rec.filter(tr => tr.status === st).length;
+  view().innerHTML = `<h1>Record</h1><div class="sgrid">${statTile(LF.H().cleared, "Cleared")}${statTile(count("failed"), "Failed")}${statTile(rec.length - count("cleared") - count("failed"), "Gave up")}</div>
+  ${rec.slice(0, 30).map(tr => `<div class="lq gs-${tr.stat} ${tr.status === "cleared" ? "done" : "old"}"><div class="lq-top"><a class="lq-main" href="#/track/${tr.id}">${gateEmb(tr.days, tr, tr.stat, 44)}<span class="lq-tx"><b>${tr.icon} ${esc(LF.shown(tr))}</b><small>${endLabel(tr)}</small></span></a></div></div>`).join("")
+    || `<div class="card muted small">No finished gates yet. Cleared, failed and ended gates show here.</div>`}`;
 }
 const ICONS = ["⭐", "🛡", "📚", "🧘", "🏋️", "🏃", "👟", "💧", "🍬", "📵", "⏰", "📓", "🚿", "🌙", "🎓", "🎸", "🎨", "💰", "🥗", "🚭", "🍺", "🙏", "✍️", "🧹"];
 function lifeBuilder(arg) {
@@ -3239,6 +3330,7 @@ function lifeBuilder(arg) {
     const lens = f.kind === "target" && f.period === "week" ? [[14, "2 weeks"], [28, "4 weeks"], [56, "8 weeks"], [84, "12 weeks"]]
       : [[7, "7 days"], [14, "14 days"], [21, "21 days"], [30, "30 days"], [45, "45 days"], [60, "60 days"], [90, "90 days"]].concat((f.kind === "daily" || f.kind === "abstain") && !f.party ? [[0, "No end"]] : []);
     view().innerHTML = `<button class="link" id="bx" style="padding:0">‹ Back</button><h1 style="margin:6px 0 10px">${tp ? `${tp.icon} ${esc(tp.title)}` : "New gate"}</h1>
+    ${tp && tp.blurb ? `<p class="muted small" style="margin:-4px 0 10px">${esc(tp.blurb)}</p>` : ""}
     <div class="card"><label class="f">What kind?</label><div class="kinds">${KINDS.map(([k, i, l, d]) => `<button class="kind ${f.kind === k ? "on" : ""}" data-k="${k}"><span>${i}</span><b>${l}</b><small>${d}</small></button>`).join("")}</div>
       <label class="f">Name</label><input id="ti" value="${esc(f.title || "")}" maxlength="60" placeholder="${{ daily: "Read 20 minutes", abstain: "No sugar", target: "Gym 3 times a week", milestone: "Run a 10K" }[f.kind]}">
       <label class="f">Icon</label><div class="icons">${ICONS.map(i => `<button class="ico ${f.icon === i ? "on" : ""}" data-i="${i}">${i}</button>`).join("")}</div>
@@ -3330,9 +3422,13 @@ function wireCounter(v, tr, rr) {
   i.onkeydown = e => { if (e.key === "Enter") i.blur(); };
 }
 function lifeTrack(id) {
-  const tr = S.tracks[id], t = today(), st = tr.st, end = LF.endDate(tr), n = LF.dayNo(tr, t);
-  const frac = tr.kind === "milestone" ? tr.steps.filter(s => s.d).length / Math.max(1, tr.steps.length) : tr.kind === "target" && tr.period === "total" ? Math.min(1, LF.totalCount(tr) / tr.amount)
-    : tr.days ? Math.min(1, (tr.status === "active" ? n - 1 : tr.days) / tr.days) : 0;
+  const tr = S.tracks[id], t = today(), st = tr.st, end = LF.endDate(tr), n = LF.dayNo(tr, t), live = tr.status === "active", started = tr.start <= t;
+  const c = tr.kind === "milestone" || (tr.kind === "target" && tr.period === "total") ? questCount(tr) : null;
+  const frac = c ? Math.min(1, c.n / Math.max(1, c.of)) : tr.days ? Math.min(1, Math.max(0, live ? n - 1 : tr.days) / tr.days) : 0;
+  // the big ring: the day of the gate, or what you counted so far
+  const ring = !live ? [tr.status === "cleared" ? "" : "Gate", tr.status === "cleared" ? "✓" : "✗", tr.status === "cleared" ? "cleared" : tr.status === "failed" ? "failed" : "ended"]
+    : !started ? ["Starts", fmtDate(tr.start, { day: "numeric", month: "short" }), ""]
+    : c ? [tr.kind === "milestone" ? "Step" : esc(tr.unit), c.n, `of ${c.of}`] : ["Day", tr.days ? Math.min(n, tr.days) : n, tr.days ? `of ${tr.days}` : "no end"];
   // calendar: every day from the start to the end (or today), Monday-aligned
   let cal = "";
   if (tr.kind !== "milestone") {
@@ -3341,52 +3437,67 @@ function lifeTrack(id) {
     cal = `<div class="lcal">${DAYNAMES.map(d => `<b>${d}</b>`).join("")}${"<i></i>".repeat(pad)}`;
     for (let d = first; d <= last; d = addDays(d, 1)) {
       const v = LF.dayValue(tr, d), sched = LF.scheduled(tr, d);
-      const c = d > t ? "fut" : !sched ? "off" : tr.kind === "target" ? (+tr.log[d] ? "ok" : "none") : v === true ? "ok" : tr.log[d] === "slip" || v === false ? "bad" : d < t && d <= st.settled ? "bad" : "none";
-      cal += `<i class="${c} ${d === t ? "now" : ""}" title="${d}">${tr.kind === "target" && +tr.log[d] ? +tr.log[d] : ""}</i>`;
+      const k = d > t ? "fut" : !sched ? "off" : tr.kind === "target" ? (+tr.log[d] ? "ok" : "none") : v === true ? "ok" : tr.log[d] === "slip" || v === false ? "bad" : d < t && d <= st.settled ? "bad" : "none";
+      cal += `<i class="${k} ${d === t ? "now" : ""}" title="${d}">${tr.kind === "target" && +tr.log[d] ? +tr.log[d] : ""}</i>`;
     }
     cal += `</div>`;
   }
-  const stat = (v, l) => `<div class="tstat"><b>${v}</b><span>${l}</span></div>`;
-  view().innerHTML = `<button class="link" id="bx" style="padding:0">‹ Today</button>
-  <div class="thead"><span class="tic">${tr.icon}</span><div class="grow"><h1 style="margin:0">${esc(tr.title)}</h1>
-    <div class="small muted">${gateBadge(tr.days, tr)} ${tr.days ? `${LF.rankOf(tr)}-rank gate · ${tr.days} days` : "No end"} · ${LF.STATS[tr.stat][0]} ${LF.STATS[tr.stat][1]}${tr.private ? " · 🔒 private" : ""}${tr.hard ? " · hard mode" : ""}${tr.alias ? ` · shown as “${esc(tr.alias)}”` : ""}</div></div></div>
-  ${tr.status !== "active" ? `<div class="note">${tr.status === "cleared" ? `🏆 Cleared on ${fmtDate(tr.ended)}` : tr.status === "failed" ? `Gate failed on ${fmtDate(tr.ended)}. ${esc((st.events.at(-1) || {}).txt || "")}` : "Archived"}</div>` : ""}
-  <div class="card"><div class="row" style="gap:14px;align-items:center">${ringSVG(frac, "var(--blue)", tr.icon, 64)}
-    <div class="grow"><div style="font-weight:800;font-size:calc(18px*var(--fs))">${tr.status === "active" ? trackLine(tr) : tr.status === "cleared" ? "Cleared ✓" : "Ended"}</div>
-      ${end ? `<div class="tiny muted">${tr.status === "active" ? `Ends ${fmtDate(end, { day: "numeric", month: "long" })}` : ""}</div>` : ""}
-      ${tr.status === "active" && tr.kind !== "milestone" && !(tr.kind === "target" && tr.period === "total") ? `<div class="small ${LF.healLeft(tr) ? "crk" : "muted"}">${livesText(tr)}</div>` : ""}</div></div>
-    ${tr.status === "active" && tr.start <= t ? bigAction(tr) : ""}
-    <div class="tstats">${tr.kind === "daily" || tr.kind === "abstain" ? stat(st.run, "current run") + stat(Math.max(st.best, st.run), "best run") + stat(st.good, tr.kind === "abstain" ? "clean days" : "days done") : tr.kind === "target" ? stat(LF.totalCount(tr), `${tr.unit} logged`) + stat(st.good, "weeks hit") + stat(st.bad, "weeks missed") : stat(tr.steps.filter(s => s.d).length + " / " + tr.steps.length, "steps")}</div></div>
-  ${tr.kind === "milestone" ? `<div class="card">${tr.steps.map((s, i) => `<label class="toggle"><span>${s.d ? "✅" : "⬜"} ${esc(s.t)}${s.d ? ` <span class="tiny muted">${fmtDate(s.d)}</span>` : ""}</span><input type="checkbox" data-step="${i}" ${s.d ? "checked" : ""} ${tr.status !== "active" ? "disabled" : ""}></label>`).join("")}</div>` : ""}
+  const stats = tr.kind === "daily" || tr.kind === "abstain" ? statTile(st.run, "Current run") + statTile(Math.max(st.best, st.run), "Best run") + statTile(st.good, tr.kind === "abstain" ? "Clean days" : "Days done")
+    : tr.kind === "target" ? statTile(LF.totalCount(tr), `${esc(tr.unit)} logged`) + statTile(st.good, "Weeks hit") + statTile(st.bad, "Weeks missed") : "";
+  const lives = live && tr.kind !== "milestone" && !(tr.kind === "target" && tr.period === "total");
+  const rank = tr.days ? LF.rankOf(tr) : null, reward = rank ? LF.GATE_REWARD[rank] : null;
+  // the main action: a check-in or "mark as done" button sits in the thumb zone; a counter sits under the ring
+  const counts = (tr.kind === "daily" && tr.amount) || tr.kind === "target";
+  const act = live && started ? bigAction(tr) : "";
+  const quit = live && started && tr.kind === "abstain";
+  const foot = !live ? `<button type="button" class="btn" id="re">Re-enter the gate</button>`
+    : `${counts ? "" : act}${quit ? `<button type="button" class="btn red" data-sos="${tr.id}">🆘 SOS</button>` : ""}`;
+  const rems = live && remindOn() ? getList().filter(r => r.kind === "gate" && r.gate === tr.id).length : null;
+  const from = (window.history.state || {}).from;
+  const backTo = from === "#/quests" ? "Today" : from === "#/gates" ? "Gates" : from === "#/record" ? "Record" : "Home";
+  const mini = (idn, text) => `<button type="button" class="stile tap" id="${idn}"><span>${text}</span></button>`;
+  homeBar(false);
+  document.body.classList.toggle("home-page", !!foot.trim());
+  view().innerHTML = `<button class="link lback2" id="bx">‹ ${backTo}</button>
+  <div class="thead">${gateEmb(tr.days, tr, tr.stat, 56)}<div class="grow"><h1 style="margin:0">${tr.icon} ${esc(tr.title)}</h1>
+    <div class="small muted">${tr.days ? `${rank}-rank gate · ${tr.days} days` : "No end"} · ${LF.STATS[tr.stat][1]}${tr.private ? " · 🔒 private" : ""}${tr.hard ? " · hard mode" : ""}${tr.alias ? ` · shown as “${esc(tr.alias)}”` : ""}</div></div></div>
+  ${live ? "" : `<div class="note">${tr.status === "cleared" ? `🏆 Cleared on ${fmtDate(tr.ended)}` : tr.status === "failed" ? `Gate failed on ${fmtDate(tr.ended)}. ${esc((st.events.at(-1) || {}).txt || "")}` : "Archived"}</div>`}
+  <div class="today-ring lring gs-${tr.stat}" style="--p:${Math.round(100 * frac)};--c:var(--st-${tr.stat})"><span><small>${ring[0]}</small><b class="${String(ring[1]).length > 3 ? "long" : ""}">${ring[1]}</b><small>${ring[2]}</small></span></div>
+  ${started ? `<p class="small muted lstreak">${trackLine(tr)}</p>` : ""}
+  ${counts && act ? `<div class="card lcount">${act}</div>` : ""}
+  ${stats ? `<div class="sgrid">${stats}</div>` : ""}
+  <div class="sgrid two">${lives ? `<button type="button" class="stile tap ${LF.healLeft(tr) ? "crk" : ""}" id="tlv"><b>${LF.livesMax(tr) ? hearts(tr) : "Hard"}</b><span>${LF.livesMax(tr) ? `${LF.livesLeft(tr)} of ${LF.livesMax(tr)} ${LF.livesMax(tr) === 1 ? "life" : "lives"} left` : "One miss ends it"}</span></button>` : ""}
+    <div class="stile"><b>${end ? fmtDate(live ? end : tr.ended || end, { day: "numeric", month: "short" }) : "∞"}</b><span>${end ? (live ? "Ends" : "Ended") : "No end date"}${reward ? ` · ${reward[0]} XP, 💎 ${reward[1]}` : ""}</span></div></div>
+  ${lives && LF.healLeft(tr) ? `<p class="small crk">${livesText(tr)}</p>` : ""}
+  ${tr.kind === "milestone" ? `<div class="card">${tr.steps.map((s, i) => `<label class="toggle"><span>${s.d ? "✅" : "⬜"} ${esc(s.t)}${s.d ? ` <span class="tiny muted">${fmtDate(s.d)}</span>` : ""}</span><input type="checkbox" data-step="${i}" ${s.d ? "checked" : ""} ${live ? "" : "disabled"}></label>`).join("")}</div>` : ""}
   ${tr.pgate ? `<div id="tpg"></div>` : ""}
-  ${cal ? `<div class="card"><div class="sys-h">Calendar</div>${cal}<div class="tiny muted lleg"><span><i class="ok"></i>done</span><span><i class="bad"></i>missed / slipped</span></div></div>` : ""}
-  ${tr.kind === "abstain" && tr.status === "active" ? `<button class="btn ghost sosbtn" data-sos="${tr.id}">🆘 Urge SOS</button>` : ""}
-  ${tr.why ? `<div class="card"><div class="sys-h">Why I'm doing this</div><p style="margin:0">${esc(tr.why)}</p></div>` : ""}
-  ${st.events.length ? `<div class="card"><div class="sys-h">History</div>${st.events.slice(-8).reverse().map(e => `<div class="small" style="margin:4px 0"><span class="muted">${fmtDate(e.d)}</span> · ${esc(e.txt)}</div>`).join("")}</div>` : ""}
-  <div class="row" style="gap:8px;margin-top:6px"><button class="btn ghost grow" id="ed" style="margin:0">Edit</button>
-    ${tr.status === "active" ? `<button class="btn ghost grow" id="gu" style="margin:0">Give up</button>` : `<button class="btn grow" id="re" style="margin:0">Re-enter the gate</button>`}</div>
-  ${tr.status === "active" && remindOn() ? (n => `<button class="btn ghost" id="grm" style="margin-top:8px">⏰ ${n ? `Reminders for this gate (${n})` : "Remind me about this gate"}</button>`)(getList().filter(r => r.kind === "gate" && r.gate === tr.id).length) : ""}`;
-  window.scrollTo(0, 0);
-  const v = view(), rr = () => lifeTrack(id);
-  v.querySelector("#bx").onclick = () => (location.hash = "#/home");
+  ${cal ? `<div class="card"><b>Calendar</b>${cal}<div class="tiny muted lleg"><span><i class="ok"></i>done</span><span><i class="bad"></i>missed / slipped</span></div></div>` : ""}
+  <div class="sgrid">${tr.why ? mini("why", "💭 My reason") : ""}${rems != null ? mini("grm", `⏰ Reminders${rems ? ` (${rems})` : ""}`) : ""}${st.events.length ? mini("hist", "📜 History") : ""}${mini("ed", "✏️ Edit")}${live ? mini("gu", "🏳 Give up") : ""}</div>
+  ${foot.trim() ? `<div class="home-cta lfoot">${foot}</div>` : ""}`;
+  const v = view(), rr = () => lifeTrack(id), info = (title, body) => sheet(`<h2 style="margin-top:0">${title}</h2>${body}<button class="btn" id="cx">Close</button>`, el => (el.querySelector("#cx").onclick = closeSheet));
+  v.querySelector("#bx").onclick = () => goBack(from || "#/home");
   wireQuests(v, rr);
-  v.querySelectorAll("[data-step]").forEach(c => (c.onchange = () => { LF.toggleStep(tr, +c.dataset.step); LF.settleAll(); rr(); }));
+  v.querySelectorAll("[data-step]").forEach(x => (x.onchange = () => { LF.toggleStep(tr, +x.dataset.step); LF.settleAll(); rr(); }));
   wireCounter(v, tr, rr);
   const bd = v.querySelector("#bigdone"); if (bd) bd.onclick = () => { LF.checkIn(tr, t, LF.doneToday(tr) ? null : true); questToast(tr); rr(); };
-  v.querySelector("#ed").onclick = () => editTrackSheet(tr, rr);
-  const grm = v.querySelector("#grm"); if (grm) grm.onclick = () => remindersSheet(gateRem(tr));
+  const on = (idn, fn) => { const b = v.querySelector("#" + idn); if (b) b.onclick = fn; };
+  on("tlv", livesSheet);
+  on("why", () => info("Why I'm doing this", `<p>${esc(tr.why)}</p>`));
+  on("hist", () => info("History", st.events.slice(-8).reverse().map(e => `<div class="small" style="margin:4px 0"><span class="muted">${fmtDate(e.d)}</span> · ${esc(e.txt)}</div>`).join("")));
+  on("ed", () => editTrackSheet(tr, rr));
+  on("grm", () => remindersSheet(gateRem(tr)));
   // party gate: who has checked in today, with a Nudge button for the ones who haven't (feedback 11-23)
   const tpg = v.querySelector("#tpg");
   if (tpg) {
-    const drawParty = () => { const g = gateOf(tr); tpg.innerHTML = g ? `<div class="sys-h" style="margin:14px 2px 6px">👥 Your party · ${g.members.filter(m => m.checked === today()).length}/${g.members.length} checked in today</div>${pgateCard(g)}` : "";
+    const drawParty = () => { const g = gateOf(tr); tpg.innerHTML = g ? `<h2 class="lh">👥 Your party · ${g.members.filter(m => m.checked === today()).length}/${g.members.length} checked in today</h2>${pgateCard(g)}` : "";
       tpg.querySelectorAll("[data-nudge]").forEach(b => (b.onclick = () => { const [gid, uid] = b.dataset.nudge.split(":"), gg = PG.gates.find(x => x.id === gid); sendNudge(gg, gg.members.find(m => m.id === uid), b); })); };
     drawParty(); if (pgOk()) syncPartyGates(true).then(drawParty);
   }
-  const gu = v.querySelector("#gu"); if (gu) gu.onclick = () => sheet(`<h2 style="margin-top:0">Give up this gate?</h2><p class="small">It moves to your record as ended. You keep the XP you earned.</p>
+  on("gu", () => sheet(`<h2 style="margin-top:0">Give up this gate?</h2><p class="small">It moves to your record as ended. You keep the XP you earned.</p>
     <button class="btn" id="y" style="background:var(--red)">Give up</button><button class="btn ghost" id="n">Keep going</button>`, el => {
     el.querySelector("#y").onclick = () => { tr.status = "archived"; tr.ended = t; tr.seen = true; save(); closeSheet(); location.hash = "#/home"; };
-    el.querySelector("#n").onclick = closeSheet; });
-  const re = v.querySelector("#re"); if (re) re.onclick = () => { const nt = LF.reenter(tr); tr.seen = true; save(); toast("Gate re-entered. Day 1."); location.hash = "#/track/" + nt.id; };
+    el.querySelector("#n").onclick = closeSheet; }));
+  on("re", () => { const nt = LF.reenter(tr); tr.seen = true; save(); toast("Gate re-entered. Day 1."); location.hash = "#/track/" + nt.id; });
 }
 // raise a new gate's rank above what its length gives (for a truly harder challenge, e.g. 150 push-ups a day for a week)
 function raiseRankSheet(days, cur, pick) {
@@ -3422,41 +3533,52 @@ function editTrackSheet(tr, done) {
     el.querySelector("#cx").onclick = closeSheet;
   });
 }
-function radarSVG(vals, max) {
-  const keys = Object.keys(LF.STATS), cx = 110, cy = 105, R = 78, pt = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / keys.length; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
-  const ring = f => keys.map((_, i) => pt(i, R * f).join(",")).join(" ");
-  const poly = keys.map((k, i) => pt(i, R * Math.max(0.06, Math.min(1, (vals[k] || 0) / max))).join(",")).join(" ");
-  return `<svg viewBox="0 0 220 210" class="radar" role="img" aria-label="Stats">${[0.25, 0.5, 0.75, 1].map(f => `<polygon points="${ring(f)}" class="rg"/>`).join("")}
-    ${keys.map((_, i) => `<line x1="${cx}" y1="${cy}" x2="${pt(i, R)[0]}" y2="${pt(i, R)[1]}" class="rg"/>`).join("")}<polygon points="${poly}" class="rv"/>
-    ${keys.map((k, i) => { const [x, y] = pt(i, R + 18); return `<text x="${x}" y="${y + 4}" text-anchor="middle" class="rl">${LF.STATS[k][0]} ${vals[k] || 0}</text>`; }).join("")}</svg>`;
-}
 function otherXP() {
   let n = 0;
   try { for (const k of Object.keys(localStorage)) if (k.startsWith(`a1.state.${USER}@`) && !k.endsWith(`@${COURSE}`)) n += Object.values((JSON.parse(localStorage.getItem(k) || "{}").xp) || {}).reduce((a, b) => a + b, 0); } catch { /* ignore */ }
   return n;
 }
-function lifeHunter() {
-  const h = LF.H(), hu = hunter(), vals = h.stats, max = Math.max(50, ...Object.values(vals));
-  const N = window.LevelUpNative, rem = N && N.setLifeReminder;
+// System mode and reminders: on the License page and on Settings
+function lifeSwitches() {
+  const h = LF.H(), N = window.LevelUpNative, rem = N && N.setLifeReminder;
   let remAt = ""; try { remAt = localStorage.getItem("a1.lifeRem") || ""; } catch { /* ignore */ }
-  view().innerHTML = topRow() + lifeNav("hunter") + `
-  <div class="card" style="text-align:center"><div style="display:inline-block">${rankEmblem(Math.min(100, hu.lv), "big", hu.rk)}</div>
-    <div style="font-weight:900;font-size:calc(22px*var(--fs));margin-top:6px">${hu.rk}-Rank Hunter · Level ${hu.lv}</div>
-    <div class="hbar" style="margin:8px 0 4px"><div style="width:${100 * hu.frac}%"></div></div><div class="tiny muted">${hu.into} / ${hu.need} XP to level ${hu.lv + 1} · Hunter XP ${LF.totalLifeXP()}</div>
-    ${h.titles.length ? `<div class="chips" style="justify-content:center;margin-top:10px">${h.titles.map(t => `<span class="chipx on">🏅 ${esc(t)}</span>`).join("")}</div>` : ""}</div>
-  <div class="card"><div class="sys-h">Stats</div>${radarSVG(vals, max)}<p class="tiny muted" style="text-align:center;margin:0">Each gate trains one stat. A balanced shape beats one huge spike.</p></div>
-  <div class="card"><div class="tstats">${[[h.cleared, "gates cleared"], [Object.values(S.tracks).filter(t => t.status === "failed").length, "gates failed"], [streak(), "day streak"], [LF.totalLifeXP() + otherXP(), "all XP (incl. learning)"]].map(([v, l]) => `<div class="tstat"><b>${v}</b><span>${l}</span></div>`).join("")}</div></div>
-  <div class="card"><div class="row"><div class="grow"><b>❤️ Lives</b><div class="small muted">Each gate has 1 to 3 lives; longer gates get more. A miss costs one, and one comes back after ${LF.HEAL_DAYS} good days in a row.</div></div><button class="btn ghost sm" id="shl" style="width:auto;margin:0">Details</button></div></div>
-  <div class="card"><label class="toggle"><span><b>⚡ System mode</b><div class="small muted">A missed day gives you a penalty quest for the next day.</div></span><input type="checkbox" id="sys" ${h.system ? "checked" : ""}></label>
-    ${remindOn() ? `<button class="btn ghost" id="rmd" style="margin-top:10px">⏰ Reminders</button><p class="tiny muted" style="margin:4px 0 0">Quest, streak and own reminders on this phone.</p>` : rem ? `<label class="f">Daily reminder (this phone)</label><select id="rem"><option value="">Off</option>${["07:00", "08:00", "12:00", "18:00", "20:00", "21:00", "22:00"].map(x => `<option ${remAt === x ? "selected" : ""}>${x}</option>`).join("")}</select>
-      <p class="tiny muted" style="margin:4px 0 0">Only if some of today's quests are still open.</p>` : ""}</div>
-  <div class="card"><div class="sys-h">Log</div>${h.log.slice(-10).reverse().map(e => `<div class="small" style="margin:3px 0"><span class="muted">${fmtDate(e.d)}</span> · ${esc(e.why)}${e.n ? ` <b>${e.n > 0 ? "+" : ""}${e.n} XP</b>` : ""}</div>`).join("") || `<p class="muted small" style="margin:0">Nothing yet.</p>`}</div>`;
+  return `<div class="sgrid two"><button type="button" class="stile tap left" id="sys" aria-pressed="${h.system}"><b>⚡ System mode</b><span>${h.system ? "On: a miss gives a penalty quest" : "Off: no penalty quests"}</span></button>
+    ${remindOn() ? `<button type="button" class="stile tap left" id="rmd"><b>⏰ Reminders</b><span>Quest, streak and own</span></button>` : `<button type="button" class="stile tap left" id="shl"><b>❤️ Lives</b><span>How lives work</span></button>`}</div>
+    ${!remindOn() && rem ? `<div class="card"><label class="f" style="margin-top:0">Daily reminder (this phone)</label><select id="rem"><option value="">Off</option>${["07:00", "08:00", "12:00", "18:00", "20:00", "21:00", "22:00"].map(x => `<option ${remAt === x ? "selected" : ""}>${x}</option>`).join("")}</select>
+      <p class="tiny muted" style="margin:4px 0 0">Only if some of today's quests are still open.</p></div>` : ""}`;
+}
+function wireSwitches(rerender) {
+  const v = view(), h = LF.H();
+  v.querySelector("#sys").onclick = () => { h.system = !h.system; save(); toast(h.system ? "⚡ System mode on: penalties are real now" : "System mode off"); rerender(); };
+  const rmd = v.querySelector("#rmd"); if (rmd) rmd.onclick = () => remindersSheet();
+  const shl = v.querySelector("#shl"); if (shl) shl.onclick = livesSheet;
+  const r = v.querySelector("#rem");
+  if (r) r.onchange = () => { try { localStorage.setItem("a1.lifeRem", r.value); } catch { /* ignore */ } window.LevelUpNative.setLifeReminder(r.value); toast(r.value ? `Reminder at ${r.value}` : "Reminder off"); };
+}
+function lifeLicense() {
+  const h = LF.H(), hu = hunter(), vals = h.stats, max = Math.max(50, ...Object.values(vals));
+  view().innerHTML = `<h1>License</h1>
+  <div class="lhero"><div class="today-ring lring rankring" style="--p:${Math.round(100 * hu.frac)};--c:var(--violet,#8a5cff)" role="img" aria-label="${hu.rk}-rank, level ${hu.lv}"><span><b>${hu.rk}</b></span></div>
+    <b>${hu.rk}-Rank Hunter · Level ${hu.lv}</b><span class="small muted">${hu.into} / ${hu.need} XP to level ${hu.lv + 1}</span>
+    ${h.titles.length ? `<div class="chips" style="justify-content:center">${h.titles.map(t => `<span class="chipx on">🏅 ${esc(t)}</span>`).join("")}</div>` : ""}</div>
+  <div class="sgrid two">${Object.entries(LF.STATS).map(([k, [i, l]]) => `<div class="stile left gs-${k}"><span>${i} ${l}</span><b>${vals[k] || 0}</b><span class="lq-bar"><i style="width:${Math.min(100, 100 * (vals[k] || 0) / max)}%"></i></span></div>`).join("")}</div>
+  <p class="tiny muted" style="text-align:center">Each gate trains one stat. A balanced shape beats one huge spike.</p>
+  <div class="sgrid">${statTile(h.cleared, "Gates cleared")}${statTile(Object.values(S.tracks).filter(t => t.status === "failed").length, "Gates failed")}${statTile(streak(), "Day streak")}</div>
+  <div class="sgrid two">${statTile(LF.totalLifeXP(), "Hunter XP")}${statTile(LF.totalLifeXP() + otherXP(), "All XP (incl. learning)")}</div>
+  ${lifeSwitches()}
+  <details class="card"><summary><b>XP log</b></summary>${h.log.slice(-10).reverse().map(e => `<div class="small" style="margin:3px 0"><span class="muted">${fmtDate(e.d)}</span> · ${esc(e.why)}${e.n ? ` <b>${e.n > 0 ? "+" : ""}${e.n} XP</b>` : ""}</div>`).join("") || `<p class="muted small" style="margin:6px 0 0">Nothing yet.</p>`}</details>`;
+  wireSwitches(lifeLicense);
+}
+function lifeSettings() {
+  view().innerHTML = `<div class="row"><h1 class="grow">Settings</h1>${userChip()}</div>
+  ${lifeSwitches()}
+  <div class="card"><label class="f" style="margin-top:0">Theme</label><select id="th">${themeOptions(S.settings.theme || "system")}</select>
+    <button type="button" class="btn ghost" data-aa style="margin-top:10px">Aa Text size</button></div>
+  <div class="card"><button type="button" class="btn ghost" data-guide style="margin-top:0">📘 How Hunter's Path works</button><button type="button" class="btn ghost" data-tour>🧭 Take the tour</button>
+    <p class="muted small">Account, password and log out: tap your picture at the top.</p>${verBox()}</div>`;
   wireTop();
-  view().querySelector("#shl").onclick = livesSheet;
-  view().querySelector("#sys").onchange = e => { h.system = e.target.checked; save(); toast(h.system ? "⚡ System mode on: penalties are real now" : "System mode off"); };
-  const rmd = view().querySelector("#rmd"); if (rmd) rmd.onclick = remindersSheet;
-  const r = view().querySelector("#rem");
-  if (r) r.onchange = () => { try { localStorage.setItem("a1.lifeRem", r.value); } catch { /* ignore */ } N.setLifeReminder(r.value); toast(r.value ? `Reminder at ${r.value}` : "Reminder off"); };
+  wireSwitches(lifeSettings);
+  view().querySelector("#th").onchange = e => { S.settings.theme = e.target.value; save(); applyTheme(); };
 }
 // widget ticks made on the home screen (native app): applied when Hunter's Path opens
 function applyWidgetTicks() {
@@ -3502,11 +3624,11 @@ function lifeSteps() {
     { title: "Welcome to Hunter's Path ⚔️", text: "Your own goals, played like a game: habits to build, things to quit, targets and big goals. A 1-minute tour." },
     { title: "What is a gate? 🌀", text: "A <b>gate</b> is a challenge you enter for a set number of days, like <i>Gym 3× a week for 8 weeks</i> or <i>Read every day for 30 days</i>.<br><br>Check in on every day you do it. Reach the last day without breaking your run and the gate is <b>cleared</b> 🏆." },
     { title: "Gate ranks: E to S", text: `The longer the gate, the higher its rank and the bigger the reward:<div class="tl">${ladder}</div><span class="tiny muted">❤️ = lives: misses the gate can take.</span>` },
-    { sel: ".hcard", title: "Your Hunter rank", text: `Separate from gate ranks: every check-in earns XP, XP raises your <b>level</b>, and your level sets your rank.<div class="tl-chips">${hr}</div>` },
-    { sel: "#shl", title: "Miss a day? ❤️", text: "Every gate has <b>lives</b>: E/D 1, C/B 2, A/S 3. A miss costs one; miss with none left and the gate fails. A lost life comes back after 7 good days in a row.<br><br>In <b>hard mode</b> a single miss fails it. You keep all XP you earned and can re-enter." },
-    { sel: ".lnav", title: "Today · Gates · License · Party", text: "<b>Today</b>: your check-ins. <b>Gates</b>: the board of challenges. <b>License</b>: your stats and rank. <b>Party</b>: run gates together; the whole team must survive." },
-    { sel: ".sysq", title: "Daily quests", text: "One tap per quest each day. Finish them all for 💎 2. Forgot yesterday? You can still answer it today." },
-    { sel: ".lnav a[href='#/gates']", title: "Enter your first gate", text: "Pick a ready-made challenge (a book a week, gym 3× a week, no sugar…) or build your own. Start small: an E-rank gate is just 7 days." },
+    { sel: '[data-tile="today"]', title: "Today's quests", text: "Your check-ins for today. One or two taps for each quest. Finish them all for 💎 2. Forgot yesterday? You can still answer it today." },
+    { sel: '[data-tile="license"]', title: "Your Hunter rank", text: `Separate from gate ranks: every check-in earns XP, XP raises your <b>level</b>, and your level sets your rank.<div class="tl-chips">${hr}</div>` },
+    { title: "Miss a day? ❤️", text: "Every gate has <b>lives</b>: E/D 1, C/B 2, A/S 3. A miss costs one; miss with none left and the gate fails. A lost life comes back after 7 good days in a row.<br><br>In <b>hard mode</b> a single miss fails it. You keep all XP you earned and can re-enter." },
+    { sel: '[data-tile="party"]', title: "Party", text: "Run gates together. The whole team must survive." },
+    { sel: '[data-tile="gates"]', title: "Enter your first gate", text: "Pick a ready-made challenge (a book a week, gym 3× a week, no sugar…) or build your own. Start small: an E-rank gate is just 7 days." },
     { title: "You're ready 🎉", text: `Go clear your first gate.<br><button class="link" data-guide style="padding:0;margin-top:6px">📘 Read how Hunter's Path works</button>` },
   ];
 }
@@ -3653,6 +3775,6 @@ async function checkNudges() {
   try { const r = await fetch("api/nudges", { cache: "no-store" }); if (!r.ok) return; const n = (await r.json()).nudges || [];
     if (n.length) toast(`🔔 ${n[0].fromName} nudged you: check in on ${n[0].title} (Hunter's Path)`); } catch { /* offline */ }
 }
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { checkNudges(); if (isLife() && S) syncPartyGates().then(() => { if (/^#\/(home)?$/.test(location.hash || "#/home") && !document.querySelector("#sheet-root .sheet-bg")) lifeHome(); }); } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { checkNudges(); if (isLife() && S) syncPartyGates().then(lifeRefresh); } });
 // two devices changed progress at the same time (e.g. the phone was offline): both were kept (merge.js)
 window.addEventListener("a1:merged", () => toast("🔄 Progress from your other device was merged"));
