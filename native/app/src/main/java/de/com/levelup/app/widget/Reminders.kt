@@ -109,15 +109,21 @@ object Reminders {
     }
     private fun millis(t: LocalDateTime) = t.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
-    private fun arm(c: Context, pi: PendingIntent, at: Long, style: String) {
+    private fun arm(c: Context, id: String, pi: PendingIntent, at: Long, style: String) {
         val am = c.getSystemService(AlarmManager::class.java) ?: return
         val exact = canExact(c)
-        when {
-            style == "alarm" && exact -> am.setAlarmClock(AlarmManager.AlarmClockInfo(at, PendingIntent.getActivity(c, 11, Go.intent(c, "home"),
+        val how = when {
+            style == "alarm" && exact -> "alarm clock"
+            style != "soft" && exact -> "exact"
+            else -> "10 min window"
+        }
+        when (how) {
+            "alarm clock" -> am.setAlarmClock(AlarmManager.AlarmClockInfo(at, PendingIntent.getActivity(c, 11, Go.intent(c, "home"),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)), pi)
-            style != "soft" && exact -> am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            "exact" -> am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
             else -> am.setWindow(AlarmManager.RTC_WAKEUP, at, 10 * 60 * 1000L, pi)
         }
+        ReminderDiag.planned(c, id, at, how)
     }
 
     /** (re)arms every reminder that is on and cancels the rest; safe to call often (start, boot, time change, each change) */
@@ -131,20 +137,20 @@ object Reminders {
             val id = r.optString("id"); if (id.isBlank()) continue
             if (!r.optBoolean("on", true)) continue
             val at = nextAt(r) ?: continue
-            arm(c, pi(c, id) ?: continue, millis(at), r.optString("style", "exact")); now += id
+            arm(c, id, pi(c, id) ?: continue, millis(at), r.optString("style", "exact")); now += id
         }
         for ((id, at) in listOf(Nudges.AWAY to Nudges.awayAt(statuses(c)), Nudges.QUESTS to Nudges.questsAt(statuses(c), LifeStore.snap(c)))) {
             if (at == null) continue
-            arm(c, pi(c, id) ?: continue, millis(at), "soft"); now += id
+            arm(c, id, pi(c, id) ?: continue, millis(at), "soft"); now += id
         }
-        (armed - now).forEach { id -> pi(c, id, flags = PendingIntent.FLAG_NO_CREATE)?.let { am.cancel(it); it.cancel() } }
+        (armed - now).forEach { id -> pi(c, id, flags = PendingIntent.FLAG_NO_CREATE)?.let { am.cancel(it); it.cancel() }; ReminderDiag.cancelled(c, id) }
         p(c).edit().putStringSet("remArmed", now).apply()
     }
 
     fun snooze(c: Context, id: String) {
         cancelNote(c, id)
         val r = find(c, id) ?: return
-        arm(c, pi(c, "$id/snooze") ?: return, System.currentTimeMillis() + SNOOZE_MIN * 60_000L, r.optString("style", "exact"))
+        arm(c, "$id/snooze", pi(c, "$id/snooze") ?: return, System.currentTimeMillis() + SNOOZE_MIN * 60_000L, r.optString("style", "exact"))
     }
 
     // ---- firing ----
@@ -213,20 +219,27 @@ object Reminders {
 
     /** an alarm went off: re-arm, then show the reminder if it is needed */
     fun fire(c: Context, id: String, snoozed: Boolean) {
+        ReminderDiag.fired(c, if (snoozed) "$id/snooze" else id)   // before schedule(), which sets the next time
         schedule(c)
         if (id == Nudges.AWAY || id == Nudges.QUESTS) {
-            val n = (if (id == Nudges.AWAY) Nudges.away(c, statuses(c)) else Nudges.quests(c, statuses(c), LifeStore.snap(c))) ?: return
+            val n = (if (id == Nudges.AWAY) Nudges.away(c, statuses(c)) else Nudges.quests(c, statuses(c), LifeStore.snap(c)))
+                ?: return ReminderDiag.log(c, "quiet", id)
             return post(c, JSONObject().put("id", id).put("style", "soft"), n, snooze = false)
         }
-        val r = find(c, id) ?: return
-        if (!r.optBoolean("on", true)) return
-        val n = content(c, r) ?: return
+        val r = find(c, id)
+        if (r == null || !r.optBoolean("on", true)) return ReminderDiag.log(c, "off", id)
+        val n = content(c, r)
+        if (n == null) {   // not needed now; the kind says why (goal done, no streak at risk, nothing due, gate done)
+            val s = statuses(c).optJSONObject(r.optString("course"))
+            return ReminderDiag.log(c, "quiet", id, "kind" to r.optString("kind"), "statusDay" to s?.optString("day"), "done" to s?.optBoolean("done"))
+        }
         post(c, r, n)
     }
 
     /** "Try it now" in the editor: shows the reminder at once, without the checks */
     fun test(c: Context, json: String) {
         val r = runCatching { JSONObject(json) }.getOrNull() ?: return
+        ReminderDiag.log(c, "try it now", r.optString("id"))
         post(c, r.put("id", r.optString("id").ifBlank { "test" }), content(c, r, test = true) ?: return)
     }
 
@@ -247,7 +260,7 @@ object Reminders {
     }
 
     private fun post(c: Context, r: JSONObject, n: Note, snooze: Boolean = true) {
-        if (!canNotify(c)) return
+        if (!canNotify(c)) return ReminderDiag.log(c, "blocked", r.optString("id"), "why" to "no notification permission")
         val nm = c.getSystemService(NotificationManager::class.java) ?: return
         channels(nm)
         val id = r.optString("id"); val nid = noteId(id); val alarm = r.optString("style") == "alarm"
@@ -268,6 +281,7 @@ object Reminders {
         val note = b.build()
         if (alarm) note.flags = note.flags or android.app.Notification.FLAG_INSISTENT   // the sound repeats until stopped
         nm.notify(nid, note)
+        ReminderDiag.log(c, if (notificationsOn(c)) "shown" else "blocked", id, "style" to r.optString("style"))
     }
 }
 
@@ -275,6 +289,8 @@ object Reminders {
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val id = intent.data?.path.orEmpty().removePrefix("/")
+        val ours = intent.action in listOf(Reminders.ACTION_FIRE, Reminders.ACTION_SNOOZE, Reminders.ACTION_STOP)
+        if (!ours) ReminderDiag.log(context, "system", more = arrayOf("action" to intent.action?.substringAfterLast('.')))
         when (intent.action) {
             Reminders.ACTION_FIRE -> if (id.endsWith("/snooze")) Reminders.fire(context, id.removeSuffix("/snooze"), true) else Reminders.fire(context, id, false)
             Reminders.ACTION_SNOOZE -> Reminders.snooze(context, id)

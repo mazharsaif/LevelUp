@@ -307,6 +307,8 @@ class MainActivity : ComponentActivity() {
         /** {notify, exact, fullScreen}: what Android allows now */
         @JavascriptInterface fun reminderPerms(): String = de.com.levelup.app.widget.Reminders.perms(a)
         @JavascriptInterface fun openReminderSettings(which: String) = a.runOnUiThread { a.openReminderSettings(which) }
+        /** for bug reports: settings, battery limits, planned times and history (widget/ReminderDiag.kt) */
+        @JavascriptInterface fun reminderDiagnostics(): String = de.com.levelup.app.widget.ReminderDiag.report(a)
     }
 }
 
