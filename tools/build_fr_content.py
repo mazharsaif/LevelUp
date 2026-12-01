@@ -7,7 +7,7 @@ Sources (all hand-written study material, see docs/french/a1-plan.md):
   content/fr-a1/words/NN-<topic>.md   one file per vocabulary theme
   content/fr-a1/grammar/NN.md         one file per grammar chapter
   content/fr-a1/phrases.md            all phrase topics
-  content/fr-a1/path.md               lesson order (V <topic> / G <num> / P <topic>)
+  content/fr-a1/path.md               lesson order (V <topic> / G <num> / P <topic>; `after` = prerequisite)
 
 The app engine reads the target language from the field `de` (German came first), so the French text is stored in
 `de` too; `lang: "fr"` at the top of the file switches the app's language profile (app/js/lang.js).
@@ -352,14 +352,21 @@ def build_path(grammar, phrases):
         if not ln:
             continue
         kind, _, arg = ln.partition(" ")
-        arg = arg.strip()
+        arg, _, need = (x.strip() for x in arg.partition(" after "))
+        before = None  # the path item this one builds on
+        if need == "prev" and kind == "V":
+            before = next((x["id"] for x in reversed(path) if x.get("topic") == arg), None)
+        elif need.startswith("G "):
+            before = next((x["id"] for x in path if x["id"] == f"g{need[2:]}"), None)
+        if need and not before:
+            ERR.append(f"path.md:{k}: after needs an earlier line (V <topic> after prev, or G <num> after G <num>)")
         if kind == "V":
             if arg not in lessons or used[arg] >= len(lessons[arg]):
                 ERR.append(f"path.md:{k}: no lesson left for topic {arg}"); continue
             ws = lessons[arg][used[arg]]; used[arg] += 1
             day += 1; nv += 1
             t = TOPICS[arg]
-            path.append({"id": f"v{nv}", "kind": "vocab", "n": nv, "title": f"{t['fr']} ({t['en']})", "words": ws})
+            path.append({"id": f"v{nv}", "kind": "vocab", "n": nv, "title": f"{t['fr']} ({t['en']})", "words": ws, "topic": arg})
         elif kind == "G":
             g = next((x for x in grammar if x["num"] == int(arg)), None)
             if not g:
@@ -373,7 +380,11 @@ def build_path(grammar, phrases):
         else:
             ERR.append(f"path.md:{k}: unknown line {ln}")
             continue
+        if before:
+            path[-1]["after"] = before
         path[-1]["week"], path[-1]["day"] = max(0, day) // 7 + 1, max(0, day)
+    for x in path:
+        x.pop("topic", None)
     for k, n in used.items():
         if n < len(lessons[k]):
             ERR.append(f"path.md: topic {k} has {len(lessons[k]) - n} lesson(s) not on the path")

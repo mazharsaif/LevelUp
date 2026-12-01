@@ -118,6 +118,8 @@ function route() {
 
 function startItem(it, bit) {
   closeSheet();
+  const first = lockedBy(it);   // a locked lesson (also from its part list or the skill map) opens what comes before it
+  if (first && it.kind !== "grammar") { toast(`🔒 First finish ${itemName(first)}`); it = first; bit = undefined; }
   const b = bit != null ? bit : nextBit(it);
   if (it.kind === "vocab") startVocab(it, b);
   else if (it.kind === "grammar") location.hash = "#/grammar/" + it.id;
@@ -126,7 +128,11 @@ function startItem(it, bit) {
 const chapterDone = gid => (C.gparts[gid] || [gid]).every(id => S.done[id]);
 const chaptersDone = () => C.content.grammar.filter(g => chapterDone(g.id)).length;
 const partLabel = it => { const n = bitCount(it), d = bitsDone(it); return n > 1 ? `Part ${Math.min(d + 1, n)} of ${n}` : ""; };
-const itemName = it => (it.kind === "vocab" ? `Lesson ${it.n}: ${it.title}` : it.title);
+const itemName = it => (it.kind === "vocab" && C.content.ordered ? `Lesson ${it.n}: ${it.title}` : it.kind === "vocab" ? `${it.n}. ${it.title}` : it.title);
+// why an item is locked: a practice waits for its own words; anything else builds on an earlier item
+const ownWords = (it, wait) => it.kind === "grammar" && wait.kind === "vocab" && wait.id === it.after;
+const lockText = (it, wait) => (ownWords(it, wait) ? `<b>🔒 First learn the words</b> of ${esc(itemName(wait))}.` : `<b>🔒 First finish ${esc(itemName(wait))}.</b> This one builds on it.`);
+const unlockLabel = (it, wait) => (ownWords(it, wait) ? "Learn the words" : "Open the earlier lesson");
 // one segment per part of a lesson: done / next / to do (feedback 11-20: "part x of y" alone wasn't clear)
 function partBar(it) {
   const n = bitCount(it); if (n < 2) return "";
@@ -494,7 +500,7 @@ function pathView() {
   const nx = nextPick();
   const plan = weekPlan();
   let k = 0; const ust = { u: null };
-  view().innerHTML = `<h1>Your path to A1</h1>${paceCard(pace())}<p class="muted small">${C.content.planned?.length ? "Tap any open lesson. Locked lessons are coming soon." : C.content.path.some(i => i.after) ? "Tap any lesson. A practice opens after you learn its words." : "Everything is open – tap any lesson."}</p>${allLessonsBtn()}` +
+  view().innerHTML = `<h1>Your path to A1</h1>${paceCard(pace())}<p class="muted small">${C.content.planned?.length ? "Tap any open lesson. Locked lessons are coming soon." : C.content.path.some(i => i.after) ? "Tap a lesson. 🔒 means: first finish the lesson it builds on." : "Everything is open – tap any lesson."}</p>${allLessonsBtn()}` +
     plan.weeks.map(W => [W, W.items]).map(([W, items]) => `<div class="week"><div class="week-h">${weekHead(W, items)}</div>
       <div class="nodes">${items.map(i => {
         const off = Math.round(Math.sin(k++ * 0.95) * 64);
@@ -523,7 +529,7 @@ function itemSheet(it, refresh = pathView) {
       <div class="wl-t"><div class="wl-de">${deHTML(w)}</div><div class="muted small">${esc(w.en)}</div></div></div>`).join("")}</div>
     ${it.kind === "vocab" ? `<button class="btn ghost sm" id="full" aria-expanded="false">📖 Open full cards</button>` : ""}`;
   if (it.kind === "grammar") { const g = grammarOf(it), P = gPart(it); body = `${P ? `<p class="small"><b>Part ${it.part + 1} of ${it.of}</b> · ${P.q.length ? `${P.q.length} question${P.q.length > 1 ? "s" : ""}` : "short read"}</p>` : ""}<p class="small muted">${esc(g.intro).slice(0, 220)}…</p>`; }
-  if (wait) body += `<p class="small"><b>🔒 First learn the words</b> of ${esc(itemName(wait))}.</p>`;
+  if (wait) body += `<p class="small">${lockText(it, wait)}</p>`;
   sheet(`<div class="small muted row" style="font-weight:800;gap:6px">${kicon(it.kind, false, true)} ${KIND[it.kind].toUpperCase()}${questMode() ? ` · WEEK ${weekOf(it)}` : ""}</div>
     ${unitOf(it) ? `<div class="small muted" style="margin-top:2px">Unit ${it.unit} · ${esc(unitOf(it).title)}</div>` : ""}
     <h2 style="margin-top:4px">${esc(it.kind === "vocab" ? `Lesson ${it.n}: ${it.title}` : it.title)}</h2>${body}
@@ -531,7 +537,7 @@ function itemSheet(it, refresh = pathView) {
     ${bitCount(it) > 1 ? `<div class="parts">${bitsOf(it).map((b, k) => { const ok = d || (S.bits[it.id] || [])[k];
       const lbl = it.kind === "vocab" ? b.map(id => C.word[id].de).join(", ") : b.map(j => C.phrases[it.id].items[j].de).join(" · ");
       return `<button class="part ${ok ? "ok" : ""}" data-b="${k}"><span class="pn">${ok ? "✓" : k + 1}</span><span class="grow pl">${esc(lbl)}</span><span>›</span></button>`; }).join("")}</div>` : ""}
-    <button class="btn" id="go">${d ? "Practise again" : wait ? "Learn the words" : it.kind === "grammar" ? "Read & practise" : bitsDone(it) ? `Continue · ${partLabel(it)}` : bitCount(it) > 1 ? `Start · ${partLabel(it)}` : "Start"}</button>
+    <button class="btn" id="go">${d ? "Practise again" : wait ? esc(unlockLabel(it, wait)) : it.kind === "grammar" ? "Read & practise" : bitsDone(it) ? `Continue · ${partLabel(it)}` : bitCount(it) > 1 ? `Start · ${partLabel(it)}` : "Start"}</button>
     ${d ? `<button class="btn ghost" id="undo">Mark as not done</button>` : `<button class="btn ghost" id="mk">I already know this – mark done</button>`}`,
   s => {
     s.querySelector("#go").onclick = () => startItem(wait || it);
@@ -562,9 +568,9 @@ function grammarView(id) {
   if (first_) {
     view().innerHTML = `<button class="link" id="back">‹ ${questMode() ? "Path" : "Skills"}</button>
     <div class="small muted" style="font-weight:800">📐 ${esc(chapterKind().toUpperCase())} · LESSON ${g.num}</div><h1>${esc(g.title)}</h1>
-    <div class="card"><div style="font-weight:800">🔒 First learn the words</div>
-      <p class="small muted" style="margin:6px 0 0">This practice uses the words of <b>${esc(itemName(first_))}</b>. Finish that lesson, then come back.</p></div>
-    <button class="btn" id="learn">${bitsDone(first_) ? `Continue · ${partLabel(first_)}` : "Learn the words"}</button>`;
+    <div class="card"><div style="font-weight:800">🔒 Locked for now</div>
+      <p class="small muted" style="margin:6px 0 0">${lockText(it, first_)} Then come back.</p></div>
+    <button class="btn" id="learn">${esc(bitsDone(first_) ? `Continue · ${partLabel(first_)}` : unlockLabel(it, first_))}</button>`;
     view().querySelector("#back").onclick = () => (location.hash = "#/path");
     view().querySelector("#learn").onclick = () => startItem(first_);
     return;

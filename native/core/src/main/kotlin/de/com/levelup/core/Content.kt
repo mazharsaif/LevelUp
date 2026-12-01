@@ -61,6 +61,8 @@ data class PathItem(
     val week: Int? = null, val day: Int? = null,
     // set when a grammar chapter is cut into parts
     val gid: String? = null, val part: Int? = null, val of: Int? = null,
+    // opens only when this item (or every part of this grammar chapter) is done
+    val after: String? = null,
 )
 
 @Serializable

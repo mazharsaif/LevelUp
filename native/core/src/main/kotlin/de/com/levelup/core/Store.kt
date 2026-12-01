@@ -517,16 +517,28 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
         }
         return n
     }
-    fun nextItem(st: JObj = s): PathItem? = path.firstOrNull { !truthy(st.obj("done")[it.id]) }
+    fun nextItem(st: JObj = s): PathItem? = path.firstOrNull { i -> !truthy(st.obj("done")[i.id]) && lockedBy(i) { truthy(st.obj("done")[it]) } == null }
     fun lastPartToday(st: JObj = s): String? {
         val t = today(); val log = st.arr("log")
         var k = log.size - 1
         while (k >= 0 && log[k].asObj()?.get("d") == t) { val id = log[k].asObj()!!.str("id"); if (id != null && c?.item?.containsKey(id) == true) return id; k-- }
         return null
     }
+    /** the item to do before [item] (the start of its prerequisite chain), or null when it is open; see store.js lockedBy */
+    fun lockedBy(item: PathItem, isDone: (String) -> Boolean): PathItem? {
+        var wait: PathItem? = null; var x: PathItem? = item
+        while (x != null) {
+            val after = x.after ?: break
+            if (isDone(x.id) || isDone(after)) break
+            val open = (c?.gparts?.get(after) ?: listOf(after)).firstOrNull { !isDone(it) } ?: break
+            wait = c?.item?.get(open) ?: break
+            x = wait
+        }
+        return wait
+    }
     fun pickFrom(isDone: (String) -> Boolean, last: String?): PathItem? {
         val open = ArrayList<PathItem>()
-        for (i in path) if (!isDone(i.id)) { open.add(i); if (open.size >= 3) break }
+        for (i in path) if (!isDone(i.id) && lockedBy(i, isDone) == null) { open.add(i); if (open.size >= 3) break }
         if (open.isEmpty()) return null
         if (last == null || open[0].id != last) return open[0]
         val k = c?.item?.get(last)?.kind
