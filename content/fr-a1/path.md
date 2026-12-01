@@ -2,6 +2,8 @@
 #   V <topic>  = next vocabulary lesson of that word file (~12 words each; a topic's lessons are used in order)
 #   G <n>      = grammar chapter n (long chapters are split into parts by the app)
 #   P <topic>  = phrase topic (key from phrases.md)
+#   ... after prev  = (V) opens only after the lesson before it of the same topic (it continues it)
+#   G n after G m   = chapter n opens only after chapter m (all its parts)
 # The app spreads items so the same topic never comes back to back.
 
 # week 1: sounds, numbers, greetings, tu / vous
@@ -10,7 +12,7 @@ G 1
 P greetings
 V greetings
 P polite
-V numbers
+V numbers after prev
 G 2
 P understand
 V greetings
@@ -26,7 +28,7 @@ V countries
 P personal
 V people
 V countries
-V numbers
+V numbers after prev
 V countries
 # week 3: gender, professions, articles, family
 G 6
@@ -37,7 +39,7 @@ V jobs
 P family
 V family
 V jobs
-V numbers
+V numbers after prev
 V family
 G 15
 # week 4: questions, c'est / il y a, classroom
@@ -63,15 +65,15 @@ V home
 V describing
 V home
 # week 6: irregular verbs, time and dates, everyday verbs
-G 5
+G 5 after G 4
 V calendar
 V verbs
 G 16
-V calendar
+V calendar after prev
 P time
 V time
 V verbs
-V calendar
+V calendar after prev
 V time
 V verbs
 V time
@@ -81,7 +83,7 @@ V verbs
 G 13
 V food
 V food
-G 8
+G 8 after G 7
 P cafe
 V food
 V food
@@ -122,7 +124,7 @@ V hobbies
 V health
 V hobbies
 # week 11: futur proche, passé composé, connectors, writing
-G 22
+G 22 after G 5
 V smallwords
 P inviting
 V smallwords

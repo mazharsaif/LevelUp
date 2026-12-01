@@ -12,6 +12,7 @@ content/de-los/plan.md lists every lesson of the course ("number | title"). A li
 
   # Lesson N | German title | English title
   goal: ...                              (not shown in the app yet)
+  needs: 3                               this lesson opens after lesson 3 is done (it builds on it)
   tip: heading | text                    teaching card in the first part of the vocabulary lesson
   tip: heading | text | at=German        teaching card right after the card of this word (a word of this lesson)
   tip> German example | English          an example with audio for the tip above it
@@ -103,9 +104,9 @@ def parse_item(line: str, where: str, ident: str, topic: str) -> dict[str, Any] 
     return word
 
 
-def parse_lesson(path: Path) -> tuple[int, str, list[dict[str, Any]], list[dict[str, Any]], dict[str, Any] | None]:
-    """Return (lesson number, English title, words, teaching cards, practice chapter or None)."""
-    number, title = 0, ""
+def parse_lesson(path: Path) -> tuple[int, str, list[dict[str, Any]], list[dict[str, Any]], dict[str, Any] | None, int]:
+    """Return (lesson number, English title, words, teaching cards, practice chapter or None, needed lesson or 0)."""
+    number, title, needs = 0, "", 0
     words: list[dict[str, Any]] = []
     cards: list[dict[str, Any]] = []
     chapter: dict[str, Any] | None = None
@@ -135,6 +136,12 @@ def parse_lesson(path: Path) -> tuple[int, str, list[dict[str, Any]], list[dict[
             blocks.append(f"<h3>{bold(line[4:])}</h3>")
         elif line.startswith(("## ", "goal:")):
             continue
+        elif line.startswith("needs:"):
+            value = line[6:].strip()
+            if not value.isdigit():
+                ERRORS.append(f"{where}: needs takes one lesson number")
+                continue
+            needs = int(value)
         elif line.startswith("tip:"):
             heading, _, text = line[4:].partition("|")
             text, _, anchor = text.partition("| at=")
@@ -183,7 +190,7 @@ def parse_lesson(path: Path) -> tuple[int, str, list[dict[str, Any]], list[dict[
             if not q["a"] or len(q["opts"]) < 2:
                 ERRORS.append(f"{path.name}: question needs one + answer and a wrong option: {q['q']}")
         chapter["body"] = "".join(blocks) + table(rows)
-    return number, title, words, cards, chapter
+    return number, title, words, cards, chapter, needs
 
 
 def note_groups(cards: list[dict[str, Any]], words: list[dict[str, Any]], name: str) -> list[dict[str, Any]]:
@@ -219,7 +226,7 @@ def main() -> None:
     grammar: list[dict[str, Any]] = []
     path: list[dict[str, Any]] = []
     for source in sorted(SRC.glob("*.md")):
-        number, title, lesson_words, cards, chapter = parse_lesson(source)
+        number, title, lesson_words, cards, chapter, needs = parse_lesson(source)
         if number not in plan or number in built:
             ERRORS.append(f"{source.name}: lesson {number} is not in plan.md, or is there twice")
         built.add(number)
@@ -230,6 +237,10 @@ def main() -> None:
         vocab_weight = share * SHARES["vocab"] / 100 if chapter is not None else share
         item: dict[str, Any] = {"id": f"l{number}v", "kind": "vocab", "n": number, "title": title,
                                 "words": [w["id"] for w in lesson_words], "weight": vocab_weight, **when}
+        if needs:
+            if needs not in built or needs >= number:
+                ERRORS.append(f"{source.name}: needs must name an earlier lesson that has a file")
+            item["after"] = f"l{needs}v"
         if cards:
             item["notes"] = note_groups(cards, lesson_words, source.name)
         path.append(item)

@@ -906,9 +906,19 @@ export function partsToday(st = S) {
   return n;
 }
 
-// An item with `after` (a practice chapter) opens only when that item is done: practice never comes before its words
-// (feedback 11-30). Returns the item that has to be finished first, or null.
-export const lockedBy = (it, isDone = id => !!S.done[id]) => (it && it.after && C.item[it.after] && !isDone(it.id) && !isDone(it.after) ? C.item[it.after] : null);
+// An item with `after` opens only when that item is done: practice never comes before its words (feedback 11-30), and
+// a lesson that builds on an earlier one never comes before it (feedback 12-01: 21–29 came before "zwanzig").
+// Returns the item to do first (the start of the chain when that one is locked too), or null. `after` may name a
+// grammar chapter that is cut into parts: then all its parts come first.
+export function lockedBy(it, isDone = id => !!S.done[id]) {
+  let wait = null;
+  for (let x = it; x && x.after && !isDone(x.id) && !isDone(x.after); x = wait) {
+    const open = ((C.gparts || {})[x.after] || [x.after]).find(id => !isDone(id));
+    if (!open || !C.item[open]) break;
+    wait = C.item[open];
+  }
+  return wait;
+}
 export const nextItem = () => C.content.path.find(i => !S.done[i.id] && !lockedBy(i));
 // Lesson of the last part finished today (or null)
 export function lastPartToday(st = S) {
