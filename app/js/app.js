@@ -354,7 +354,7 @@ function skillGroups() {
   const grammar = [...C.content.grammar].sort((a, b) => a.num - b.num).map(g => ({ key: "g:" + g.id, kind: "grammar", title: `${g.num}. ${g.title}`,
     items: (C.gparts[g.id] || [g.id]).map(id => C.item[id]).filter(Boolean) })).filter(s => s.items.length);
   const phrases = C.content.phrases.map(p => ({ key: "p:" + p.id, kind: "phrases", title: p.title, items: [C.item[p.id]].filter(Boolean) })).filter(s => s.items.length);
-  return [["vocab", "🔤 Words", [...words.values()]], ["grammar", `📐 ${chapterKind()}`, grammar], ["phrases", "💬 Phrases", phrases]];
+  return [["vocab", "🔤 Words", [...words.values()]], ["grammar", `📐 ${chapterKind()}`, grammar], ["phrases", "💬 Phrases", phrases]].filter(g => g[2].length);
 }
 const skillUnits = sk => sk.items.flatMap(it => bitsOf(it).map((b, k) => ({ it, k, b })));
 const unitDone = u => !!(S.done[u.it.id] || ((S.bits || {})[u.it.id] || [])[u.k]);
@@ -1800,7 +1800,7 @@ function statusWindow(pr, pc, r) {
     <div class="hbar"><div style="width:${100 * L.frac}%"></div></div><div class="tiny muted" style="margin:3px 0 10px">${L.a1 ? `A1 reached 🎓 · ${L.xpInto}/${L.xpNeed} XP to level ${L.lv + 1}` : `${L.toNext.toFixed(1)}% of A1 to level ${L.lv + 1} · A1 at level ${A1_LEVEL}`}</div>
     <div class="statgrid">
       <div><span>📖 Words</span><b>${r.learned}</b></div><div><span>🏆 Mastered</span><b>${r.mastered}</b></div>
-      <div><span>📐 Grammar</span><b>${nG}/${C.content.grammar.length}</b></div><div><span>💬 Phrases</span><b>${nP}/${C.content.phrases.length}</b></div>
+      <div><span>📐 ${esc(chapterKind())}</span><b>${nG}/${C.content.grammar.length}</b></div>${C.content.phrases.length ? `<div><span>💬 Phrases</span><b>${nP}/${C.content.phrases.length}</b></div>` : ""}
       <div><span>🔥 Streak</span><b>${streak()}</b></div><div><span>🎯 Accuracy</span><b>${acc}%</b></div>
       <div><span>⚡ Total XP</span><b>${totalXP()}</b></div><div><span>📈 A1</span><b>${pr.total.toFixed(1)}%</b></div>
     </div></div>`;
@@ -1924,17 +1924,19 @@ function lessonsView() {
   const by = k => P.filter(i => i.kind === k), dk = k => by(k).filter(i => S.done[i.id]).length;
   const xpBy = {};
   (S.log || []).forEach(l => (xpBy[l.id] = (xpBy[l.id] || 0) + (l.xp || 0)));
+  if (lf === "phrases" && !by("phrases").length) lf = "all";
   const list = P.filter(i => lf === "all" || (lf === "done" ? S.done[i.id] : lf === "todo" ? !S.done[i.id] : i.kind === lf));
   const plan = weekPlan(), inList = new Set(list.map(i => i.id));
+  const hasP = by("phrases").length > 0; // a course without phrase lessons shows no phrase tile or filter
   view().innerHTML = `<button class="link" id="lback">‹ ${questMode() ? "Path" : "Skills"}</button><h1>All lessons</h1>
   <div class="card"><div class="row"><div class="grow"><div style="font-size:calc(28px*var(--fs));font-weight:900">${done.length}<span class="muted" style="font-size:calc(18px*var(--fs))"> / ${P.length}</span></div>
     <div class="muted small">lessons done</div></div><div class="ring" style="--p:${100 * done.length / P.length}"><div>${Math.round(100 * done.length / P.length)}%</div></div></div>
-    <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);margin-top:10px">
+    <div class="stat-grid" style="grid-template-columns:repeat(${hasP ? 3 : 2},1fr);margin-top:10px">
       <div class="tile"><span>🔤 Vocab</span><b>${dk("vocab")}<span class="tiny muted">/${by("vocab").length}</span></b></div>
       <div class="tile"><span>📐 ${esc(chapterKind())}</span><b>${dk("grammar")}<span class="tiny muted">/${by("grammar").length}</span></b></div>
-      <div class="tile"><span>💬 Phrases</span><b>${dk("phrases")}<span class="tiny muted">/${by("phrases").length}</span></b></div></div>
+      ${hasP ? `<div class="tile"><span>💬 Phrases</span><b>${dk("phrases")}<span class="tiny muted">/${by("phrases").length}</span></b></div>` : ""}</div>
     <button class="link" id="xph">⚡ How is XP measured?</button></div>
-  <div class="seg" id="lseg">${[["all", "All"], ["todo", "To do"], ["done", "Done"], ["vocab", "🔤 Vocab"], ["grammar", `📐 ${chapterKind()}`], ["phrases", "💬 Phrases"]]
+  <div class="seg" id="lseg">${[["all", "All"], ["todo", "To do"], ["done", "Done"], ["vocab", "🔤 Vocab"], ["grammar", `📐 ${chapterKind()}`], ...(hasP ? [["phrases", "💬 Phrases"]] : [])]
     .map(([k, l]) => `<button data-f="${k}" class="${lf === k ? "on" : ""}">${l}</button>`).join("")}</div>
   ${plan.weeks.map(W => [W, W.items.filter(i => inList.has(i.id))]).filter(([, items]) => items.length).map(([W, items]) => `<div class="week-h" style="margin:14px 0 6px">${weekHead(W, W.items)}</div>
     <div class="wl ll">${items.map(i => { const d = S.done[i.id]; return `<div class="wrow" data-id="${i.id}">
