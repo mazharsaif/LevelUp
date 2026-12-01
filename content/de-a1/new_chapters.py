@@ -1,14 +1,18 @@
 """New grammar chapters for the situation-first A1 roadmap (g21-g26): the gaps vs the old plan and vs Duolingo's A1.
 Same schema as the exported chapters: id, num, title, intro, body (HTML), after, ex [{de,en}], mist [{wrong,right,why}], q [{q,a[,opts,note]}]."""
+from typing import Any
+
 def T(head, rows):
     h = "".join(f"<th>{x}</th>" for x in head)
     r = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in row) + "</tr>" for row in rows)
     return f'<table class=""><thead><tr>{h}</tr></thead><tbody>{r}</tbody></table>'
 E = lambda *a: [dict(de=d, en=e) for d, e in a]
 M = lambda *a: [dict(wrong=w, right=r, why=y) for w, r, y in a]
-C = lambda q, a, *opts, note="": dict(q=q, a=a, **({"opts": list(opts)} if opts else {}), **({"note": note} if note else {}))
+def C(q, a, *opts, note=""):
+    return dict(q=q, a=a, **({"opts": list(opts)} if opts else {}), **({"note": note} if note else {}))
 
-CHAPTERS = [
+
+CHAPTERS: list[dict[str, Any]] = [
  dict(id="g21", num=21, title="und, oder, mit, aber, denn: small words that join",
   intro="Five little words do most of the joining at A1. Und, oder and mit work just like their English twins. Aber and denn join two whole sentences, and they do not change the word order: the verb stays in second place.",
   body=T(["Word", "Meaning", "Example"], [["<b>und</b>", "and", "Kaffee <b>und</b> Tee"], ["<b>oder</b>", "or", "Kaffee <b>oder</b> Tee?"], ["<b>mit</b>", "with", "Tee <b>mit</b> Milch"],

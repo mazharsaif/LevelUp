@@ -23,6 +23,7 @@ import secrets
 import threading
 import time
 from datetime import date
+from typing import Any
 
 ITERATIONS = 200_000
 SESSION_DAYS = 90
@@ -35,7 +36,7 @@ def _paths(data: str) -> tuple[str, str]:
     return os.path.join(data, "auth.json"), os.path.join(data, "sessions.json")
 
 
-def _load(path: str) -> dict:
+def _load(path: str) -> dict[str, Any]:
     try:
         with open(path) as f:
             return json.load(f)
@@ -43,7 +44,7 @@ def _load(path: str) -> dict:
         return {}
 
 
-def _save(path: str, obj: dict) -> None:
+def _save(path: str, obj: dict[str, Any]) -> None:
     tmp = path + ".tmp"
     with open(tmp, "w") as f:
         json.dump(obj, f, indent=1)

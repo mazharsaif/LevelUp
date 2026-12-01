@@ -18,17 +18,18 @@ import sys
 import threading
 import time
 from datetime import date
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 import ask
 import auth
 import cardtime
-from fastapi import FastAPI, Path, Query, Request
+from fastapi import FastAPI, HTTPException, Path, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, BeforeValidator, Field
+from starlette.middleware.base import RequestResponseEndpoint
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)  # LevelUp/
@@ -56,7 +57,7 @@ def ensure_dirs() -> None:
             json.dump(DEFAULT_USERS, f, indent=1)
 
 
-def users() -> list[dict]:
+def users() -> list[dict[str, Any]]:
     ensure_dirs()
     with open(USERS_FILE) as f:
         return json.load(f)
@@ -103,7 +104,7 @@ def rename_old_files(uid: str) -> None:
             print(f"renamed progress {old}.json -> {os.path.basename(dst)}", file=sys.stderr, flush=True)
 
 
-def read_state(uid: str, course: str) -> dict | None:
+def read_state(uid: str, course: str) -> dict[str, Any] | None:
     if course in OLD_STEMS:
         rename_old_files(uid)
     try:
@@ -134,11 +135,11 @@ class User(BaseModel):
     name: str
     color: str
     demo: bool | None = None
-    avatar: dict | None = None   # {"sym": "⚔️", "color": "#rrggbb", "rank": "E".."S"} (party avatars, feedback 11-22)
+    avatar: dict[str, Any] | None = None   # {"sym": "⚔️", "color": "#rrggbb", "rank": "E".."S"} (party avatars, feedback 11-22)
 
 
 class StateEnvelope(BaseModel):
-    state: dict | None
+    state: dict[str, Any] | None
 
 
 class SaveOk(BaseModel):
@@ -149,7 +150,7 @@ class SaveOk(BaseModel):
 class SaveConflict(BaseModel):
     ok: bool = False
     conflict: bool = True
-    state: dict
+    state: dict[str, Any]
 
 
 class ErrorOut(BaseModel):
@@ -198,7 +199,7 @@ app.add_middleware(CORSMiddleware, allow_origin_regex=r"^http://(192\.168\.\d{1,
 
 
 @app.middleware("http")
-async def cache_and_log(request: Request, call_next):
+async def cache_and_log(request: Request, call_next: RequestResponseEndpoint) -> Response:
     t0 = time.perf_counter()
     response = await call_next(request)
     path = request.url.path
@@ -272,6 +273,14 @@ def need(request: Request, uid: str | None = None) -> JSONResponse | None:
     if uid is not None and uid != who:
         return err("not your account", 403)
     return None
+
+
+def signed_in(request: Request) -> str:
+    """The learner's id, for a request that already passed need(). 401 if the session ended in between."""
+    uid = me(request)
+    if uid is None:
+        raise HTTPException(401, "login required")
+    return uid
 
 
 class LoginIn(BaseModel):
@@ -413,7 +422,7 @@ def get_users(request: Request):
     return [u for u in users() if not u["id"].startswith(DEV_PREFIX)]
 
 
-@app.get("/api/states", response_model=dict[str, dict | None], tags=["progress"])
+@app.get("/api/states", response_model=dict[str, dict[str, Any] | None], tags=["progress"])
 def get_states(request: Request, c: str = CourseQ):
     """Progress for one course of you and your party members (the Party comparison; login required)."""
     denied = need(request)
@@ -421,7 +430,7 @@ def get_states(request: Request, c: str = CourseQ):
         return denied
     if stale := old_app(c):
         return stale
-    who = me(request)
+    who = signed_in(request)
     p = party_of(load_parties(), who)
     ids = p["members"] if p else [who]
     return {uid: read_state(uid, c) for uid in ids if user_ok(uid)}
@@ -435,7 +444,7 @@ PARTY_MAX = 10
 _party_lock = threading.Lock()
 
 
-def load_parties() -> dict:
+def load_parties() -> dict[str, Any]:
     try:
         with open(PARTIES_FILE) as f:
             return json.load(f)
@@ -443,14 +452,14 @@ def load_parties() -> dict:
         return {}
 
 
-def save_parties(d: dict) -> None:
+def save_parties(d: dict[str, Any]) -> None:
     tmp = PARTIES_FILE + ".tmp"
     with open(tmp, "w") as f:
         json.dump(d, f, indent=1)
     os.replace(tmp, PARTIES_FILE)
 
 
-def party_of(d: dict, uid: str) -> dict | None:
+def party_of(d: dict[str, Any], uid: str) -> dict[str, Any] | None:
     return next((dict(p, id=k) for k, p in d.items() if uid in p["members"]), None)
 
 
@@ -462,10 +471,10 @@ class PartyUid(BaseModel):
     uid: str = Field(..., pattern=ID_RE)
 
 
-def party_view(d: dict, who: str) -> dict:
+def party_view(d: dict[str, Any], who: str) -> dict[str, Any]:
     names = {u["id"]: u["name"] for u in users()}
     mine = party_of(d, who)
-    out = {"max": PARTY_MAX, "mine": None, "parties": []}
+    out: dict[str, Any] = {"max": PARTY_MAX, "mine": None, "parties": []}
     for k, p in sorted(d.items(), key=lambda kv: kv[1]["name"].lower()):
         out["parties"].append({"id": k, "name": p["name"], "count": len(p["members"]), "full": len(p["members"]) >= PARTY_MAX,
                                "requested": any(r["uid"] == who for r in p.get("requests", []))})
@@ -482,7 +491,7 @@ def get_parties(request: Request):
     denied = need(request)
     if denied:
         return denied
-    return party_view(load_parties(), me(request))
+    return party_view(load_parties(), signed_in(request))
 
 
 @app.post("/api/parties", tags=["parties"], responses={409: {"model": ErrorOut}})
@@ -491,7 +500,7 @@ def create_party(request: Request, body: PartyIn):
     denied = need(request)
     if denied:
         return denied
-    who = me(request)
+    who = signed_in(request)
     with _party_lock:
         d = load_parties()
         if party_of(d, who):
@@ -515,7 +524,7 @@ def request_join(request: Request, pid: str = Path(..., pattern=ID_RE)):
     denied = need(request)
     if denied:
         return denied
-    who = me(request)
+    who = signed_in(request)
     with _party_lock:
         d = load_parties()
         if pid not in d:
@@ -537,7 +546,7 @@ def cancel_request(request: Request, pid: str = Path(..., pattern=ID_RE)):
     denied = need(request)
     if denied:
         return denied
-    who = me(request)
+    who = signed_in(request)
     with _party_lock:
         d = load_parties()
         if pid in d:
@@ -550,7 +559,7 @@ def _answer(request: Request, pid: str, uid: str, accept: bool):
     denied = need(request)
     if denied:
         return denied
-    who = me(request)
+    who = signed_in(request)
     with _party_lock:
         d = load_parties()
         p = d.get(pid)
@@ -592,7 +601,7 @@ def leave_party(request: Request, pid: str = Path(..., pattern=ID_RE)):
     denied = need(request)
     if denied:
         return denied
-    who = me(request)
+    who = signed_in(request)
     with _party_lock:
         d = load_parties()
         p = d.get(pid)
@@ -616,7 +625,8 @@ DAY_RE = r"^\d{4}-\d{2}-\d{2}$"
 TRACK_RE = r"^[a-z0-9]{1,40}$"
 
 
-def load_pg() -> dict:
+def load_pg() -> dict[str, Any]:
+    d: dict[str, Any]
     try:
         with open(PGATES_FILE) as f:
             d = json.load(f)
@@ -627,7 +637,7 @@ def load_pg() -> dict:
     return d
 
 
-def save_pg(d: dict) -> None:
+def save_pg(d: dict[str, Any]) -> None:
     tmp = PGATES_FILE + ".tmp"
     with open(tmp, "w") as f:
         json.dump(d, f, indent=1, ensure_ascii=False)
@@ -641,7 +651,7 @@ class PGateIn(BaseModel):
     kind: str = Field(..., pattern="^(daily|abstain|target|milestone)$")
     days: int = Field(..., ge=7, le=365)
     start: str = Field(..., pattern=DAY_RE)
-    spec: dict = Field(default_factory=dict, description="schedule, amount, unit, period, stat, steps: copied to members who join")
+    spec: dict[str, Any] = Field(default_factory=dict, description="schedule, amount, unit, period, stat, steps: copied to members who join")
 
 
 class PGateJoin(BaseModel):
@@ -668,7 +678,7 @@ class NudgeSeen(BaseModel):
     ids: list[str] = Field(default_factory=list, max_length=100)
 
 
-def pg_view(d: dict, who: str) -> dict:
+def pg_view(d: dict[str, Any], who: str) -> dict[str, Any]:
     names = {u["id"]: u["name"] for u in users()}
     mine = party_of(load_parties(), who)
     gates = []
@@ -690,7 +700,7 @@ def get_pgates(request: Request):
     if denied:
         return denied
     with _pg_lock:
-        return pg_view(load_pg(), me(request))
+        return pg_view(load_pg(), signed_in(request))
 
 
 @app.post("/api/party-gates", tags=["party gates"], responses={409: {"model": ErrorOut}})
@@ -699,7 +709,7 @@ def create_pgate(request: Request, body: PGateIn):
     denied = need(request)
     if denied:
         return denied
-    who = me(request)
+    who = signed_in(request)
     party = party_of(load_parties(), who)
     if not party:
         return err("join a party first", 409)
@@ -719,7 +729,7 @@ def join_pgate(request: Request, body: PGateJoin, gid: str = Path(..., pattern=I
     denied = need(request)
     if denied:
         return denied
-    who = me(request)
+    who = signed_in(request)
     party = party_of(load_parties(), who)
     with _pg_lock:
         d = load_pg()
@@ -742,7 +752,7 @@ def report_pgate(request: Request, body: PGateReport, gid: str = Path(..., patte
     denied = need(request)
     if denied:
         return denied
-    who = me(request)
+    who = signed_in(request)
     with _pg_lock:
         d = load_pg()
         g = d["gates"].get(gid)
@@ -769,7 +779,7 @@ def leave_pgate(request: Request, gid: str = Path(..., pattern=ID_RE)):
     denied = need(request)
     if denied:
         return denied
-    who = me(request)
+    who = signed_in(request)
     with _pg_lock:
         d = load_pg()
         g = d["gates"].get(gid)
@@ -808,46 +818,48 @@ def send_nudge(request: Request, body: NudgeIn):
 
 
 # ---------- study helper (see ask.py and docs/design/chatbot/) ----------
-def clip(n: int):
+def clip(n: int) -> BeforeValidator:
     """Text field cut to n characters instead of rejected: a 422 (e.g. a long previous answer or branch title) reached the learner as "Something went wrong"."""
-    return Annotated[str, BeforeValidator(lambda v: v[:n] if isinstance(v, str) else v)]
+    def cut(v: object) -> object:
+        return v[:n] if isinstance(v, str) else v
+    return BeforeValidator(cut)
 
 
 class AskItem(BaseModel):
-    text: clip(140) = ""
-    meaning: clip(140) = ""
-    kind: clip(20) = ""
+    text: Annotated[str, clip(140)] = ""
+    meaning: Annotated[str, clip(140)] = ""
+    kind: Annotated[str, clip(20)] = ""
 
 
 class AskIn(BaseModel):
     course: str = Field(..., pattern=COURSE_RE)
-    target_lang: clip(20) = ""
-    ui_lang: clip(5) = "en"
-    lesson: clip(80) = ""
-    step_type: clip(20) = ""
+    target_lang: Annotated[str, clip(20)] = ""
+    ui_lang: Annotated[str, clip(5)] = "en"
+    lesson: Annotated[str, clip(80)] = ""
+    step_type: Annotated[str, clip(20)] = ""
     phase: Literal["before", "after"] = "after"
     item: AskItem = AskItem()
-    screen_text: clip(500) = ""
-    card_text: clip(1500) = ""
-    correct: clip(140) = ""
+    screen_text: Annotated[str, clip(500)] = ""
+    card_text: Annotated[str, clip(1500)] = ""
+    correct: Annotated[str, clip(140)] = ""
     was_right: bool | None = None
-    question: clip(140)
-    chip_id: clip(20) = "custom"
-    prev_q: clip(140) = ""
-    prev_a: clip(1000) = ""
+    question: Annotated[str, clip(140)]
+    chip_id: Annotated[str, clip(20)] = "custom"
+    prev_q: Annotated[str, clip(140)] = ""
+    prev_a: Annotated[str, clip(1000)] = ""
     card: str = ""                # where it was asked (older chats on the same card, feedback 3946); ask.py clips it
     sess: str = ""                # one id per opened sheet, so a chat's questions stay together
 
 
 class TranslateIn(BaseModel):
-    lang: clip(5) = "de"          # course language: de | fr (anything else falls back to de)
-    dir: clip(8) = "to_en"        # to_en | from_en
-    text: clip(200) = ""          # clipped, never a 422 (the server also cleans it)
+    lang: Annotated[str, clip(5)] = "de"          # course language: de | fr (anything else falls back to de)
+    dir: Annotated[str, clip(8)] = "to_en"        # to_en | from_en
+    text: Annotated[str, clip(200)] = ""          # clipped, never a 422 (the server also cleans it)
 
 
 class ReasonsIn(BaseModel):
-    title: clip(60) = ""
-    kind: clip(20) = ""
+    title: Annotated[str, clip(60)] = ""
+    kind: Annotated[str, clip(20)] = ""
 
 
 class AskFeedback(BaseModel):
@@ -865,7 +877,7 @@ def ask_quota(request: Request):
     denied = need(request)
     if denied:
         return denied
-    return {"enabled": ask.enabled(DATA), "cap": ask.CAP, "limit": ask.LIMIT_ON, "left_today": ask.left_today(DATA, me(request))}
+    return {"enabled": ask.enabled(DATA), "cap": ask.CAP, "limit": ask.LIMIT_ON, "left_today": ask.left_today(DATA, signed_in(request))}
 
 
 @app.post("/api/ask", tags=["study helper"])
@@ -876,7 +888,7 @@ def ask_question(request: Request, body: AskIn):
         return denied
     p = body.model_dump()
     try:
-        return ask.answer(DATA, me(request), p)
+        return ask.answer(DATA, signed_in(request), p)
     except ask.AskError as e:
         return ask_err(e)
 
@@ -921,7 +933,7 @@ def translate_text(request: Request, body: TranslateIn):
     if denied:
         return denied
     try:
-        return ask.translate(DATA, me(request), body.model_dump())
+        return ask.translate(DATA, signed_in(request), body.model_dump())
     except ask.AskError as e:
         return ask_err(e)
 
@@ -941,7 +953,7 @@ def ask_feedback(request: Request, body: AskFeedback):
     denied = need(request)
     if denied:
         return denied
-    ask.feedback(DATA, me(request), body.id, body.kind)
+    ask.feedback(DATA, signed_in(request), body.id, body.kind)
     return {"ok": True}
 
 
@@ -982,7 +994,7 @@ def get_nudges(request: Request):
     if denied:
         return denied
     with _pg_lock:
-        return {"nudges": pg_view(load_pg(), me(request))["nudges"]}
+        return {"nudges": pg_view(load_pg(), signed_in(request))["nudges"]}
 
 
 @app.post("/api/nudges/seen", tags=["party gates"])
@@ -1103,7 +1115,7 @@ _bug_hits: dict[str, list[float]] = {}
 class BugIn(BaseModel):
     text: str = Field(..., min_length=1, max_length=4000)
     category: str = Field("bug", pattern=r"^(bug|content|idea)$")
-    ctx: dict = Field(default_factory=dict,
+    ctx: dict[str, Any] = Field(default_factory=dict,
                       description="Screen snapshot: page, url, user, course, lesson step, screen text/HTML, errors")
 
 
@@ -1152,7 +1164,7 @@ def list_bugs(request: Request, limit: int = Query(100, ge=1, le=1000)):
     if denied:
         return denied
     if not os.path.isdir(BUGS):
-        return []
+        return list[dict[str, Any]]()
     out = []
     for name in sorted(os.listdir(BUGS), reverse=True)[:limit]:
         try:

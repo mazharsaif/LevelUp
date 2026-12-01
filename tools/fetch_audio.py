@@ -13,7 +13,7 @@ import asyncio, json, os, sys, urllib.request
 from xml.sax.saxutils import escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-def arg(name, default=None):
+def arg(name: str, default: str) -> str:
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
 
 OUT = os.path.abspath(arg("--out", os.path.join(ROOT, "app", "audio")))
