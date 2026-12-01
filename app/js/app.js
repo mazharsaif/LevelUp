@@ -118,7 +118,7 @@ function route() {
   const page = { today: homeView, quests: questsView, games: gamesView, path: pathView, lessons: lessonsView, settings: settingsView, words: wordsView, progress: progressView, ranks: ranksView, grammar: () => grammarView(arg), game: () => openGame(arg),
     stories: storiesView, story: () => storyView(arg) }[name] || homeView;
   homeBar(HOMEBAR.includes(name));
-  document.body.classList.toggle("home-page", page === homeView);
+  document.body.classList.toggle("home-page", page === homeView || (page === questsView && questMode()));
   page();
   window.scrollTo(0, 0);
 }
@@ -144,21 +144,10 @@ const ownWords = (it, wait) => it.kind === "grammar" && wait.kind === "vocab" &&
 const lockText = (it, wait) => (ownWords(it, wait) ? `<b>🔒 First learn the words</b> of ${esc(itemName(wait))}.` : `<b>🔒 First finish ${esc(itemName(wait))}.</b> This one builds on it.`);
 const unlockLabel = (it, wait) => (ownWords(it, wait) ? "Learn the words" : "Open the earlier lesson");
 // one segment per part of a lesson: done / next / to do (feedback 11-20: "part x of y" alone wasn't clear)
-function partBar(it) {
-  const n = bitCount(it); if (n < 2) return "";
-  const b = (S.bits || {})[it.id] || [], all = !!S.done[it.id], cur = nextBit(it);
-  return `<div class="partbar" role="img" aria-label="${bitsDone(it)} of ${n} parts done">${Array.from({ length: n }, (_, k) => `<i class="${all || b[k] ? "on" : k === cur ? "cur" : ""}"></i>`).join("")}</div>`;
-}
 // time until midnight, e.g. "5 h 12 min"
 function leftToday() {
   const m = Math.max(0, Math.ceil((new Date().setHours(24, 0, 0, 0) - Date.now()) / 60000));
   return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
-}
-// "time left today" block (feedback 11-23): plain text, a bar for how much of the day is gone, amber under 4 h, red under 1 h
-function dayLeftBlock(what = "quests") {
-  const n = Date.now(), a = new Date().setHours(0, 0, 0, 0), frac = Math.min(1, Math.max(0, (n - a) / 864e5)), m = Math.ceil((a + 864e5 - n) / 60000);
-  return `<div class="dayleft ${m < 60 ? "late" : m < 240 ? "soon" : ""}" role="timer"><div class="dl-top"><span>⏳ <b id="tleft">${leftToday()}</b> left today</span><span class="tiny">${what} reset at midnight</span></div>
-    <div class="dl-bar" aria-hidden="true"><i style="width:${(frac * 100).toFixed(1)}%"></i></div></div>`;
 }
 function tickLeft() {
   const e = document.getElementById("tleft"); if (!e) { clearInterval(tleftTimer); return; }
@@ -307,7 +296,6 @@ function reviewTileSub(due) { return due.length ? `${due.length} word${due.lengt
 function homeView() {
   const quest = questMode(), due = dueWords(), it = quest ? nextPick() : nextItem();
   const pr = progress(), lv = level(pr.total).lv, week = quest ? thisWeek() : 0;
-  const what = it && (it.kind === "vocab" ? `${bitsOf(it)[nextBit(it)].length} new words` : it.kind === "phrases" ? `${bitsOf(it)[nextBit(it)].length} new phrases` : kindName(it.kind));
   view().innerHTML = homeHead() + apkBanner() + guideCard() + `<nav class="hub" aria-label="Pages">
     ${todayTile(due)}
     ${hubTile("path", quest ? "Path" : "Skills", !quest ? "Pick any skill" : week >= 1 && week <= weekPlan().nWeeks ? `Week ${week}` : "Your lessons", { href: "#/path" })}
@@ -318,17 +306,21 @@ function homeView() {
     ${hubTile("party", "Party", partySub(), { href: "#/party", badge: partyRequests() })}
     ${hubTile("settings", "Settings", "Daily goal, theme, sound", { href: "#/settings", wide: true })}
   </nav>
-  ${it ? `<div class="home-cta"><button class="btn" id="next"><span class="cta-t">${bitsDone(it) ? "Continue" : "Start"}: ${esc(it.title)}</span>
-      <span class="cta-s">${esc([partLabel(it), what].filter(Boolean).join(" · "))}</span></button></div>` : allDoneCard()}`;
+  ${it ? lessonCTA(it) : allDoneCard()}`;
   const nb = view().querySelector("#next"); if (nb) nb.onclick = () => startItem(it);
-  view().querySelector('[data-tile="review"]').onclick = () => {
-    if (due.length) startReview(due.slice(0, 20));
-    else if (practiceIds().length >= 2) startPractice(practiceIds());
-    else toast("Finish a lesson first. Then you can review its words.");
-  };
+  view().querySelector('[data-tile="review"]').onclick = () => reviewOrPractise(due);
   view().querySelectorAll("[data-lock]").forEach(b => (b.onclick = () => { const n = +b.dataset.lock; toast(`🔒 Opens in ${n} day${n > 1 ? "s" : ""}`); }));
   wireGuideCard();
   todayWatch(due);
+}
+const lessonWhat = it => (it.kind === "vocab" ? `${bitsOf(it)[nextBit(it)].length} new words` : it.kind === "phrases" ? `${bitsOf(it)[nextBit(it)].length} new phrases` : kindName(it.kind));
+// the fixed button at the bottom: the next lesson part
+const lessonCTA = it => `<div class="home-cta"><button class="btn" id="next"><span class="cta-t">${bitsDone(it) ? "Continue" : "Start"}: ${esc(it.title)}</span>
+  <span class="cta-s">${esc([partLabel(it), lessonWhat(it)].filter(Boolean).join(" · "))}</span></button></div>`;
+function reviewOrPractise(due) {
+  if (due.length) startReview(due.slice(0, 20));
+  else if (practiceIds().length >= 2) startPractice(practiceIds());
+  else toast("Finish a lesson first. Then you can review its words.");
 }
 // what both the home page and the Today page do after they render: countdown, level changes, tour, quest reward
 function todayWatch(due) {
@@ -342,14 +334,6 @@ function todayWatch(due) {
   const chip = view().querySelector("#gem"); if (chip) { chip.outerHTML = gemChip(); wireTop(); }
   if (rw.gifts.length) giftEarnedSheet(rw.gifts);
   else toast(`💎 +${rw.gems} – daily quest cleared!`);
-}
-function goalRing() {
-  const g = goalFor(), x = xpToday(), p = Math.min(100, Math.round(100 * x / g));
-  return `<div class="top classic-only">
-    <div class="ring" id="xpring" style="--p:${p};cursor:pointer"><div>${x}<br><span class="tiny muted">/${g} XP</span></div></div>
-    <div class="grow"><div style="font-weight:800;font-size:calc(18px*var(--fs))">${x >= g ? "Daily goal done ✅" : "Today's goal"}</div>
-      <div class="muted small">${x >= g ? "Anything extra is a bonus." : `${g - x} XP to go`}</div></div>
-    <div class="stat" title="Day streak">🔥 ${streak()}</div></div>`;
 }
 function gamesView() {
   view().innerHTML = `<h1>Games</h1>${gamesCard() || `<div class="card">Finish your first lesson to open the games.</div>`}`;
@@ -374,55 +358,59 @@ function paceCard(pc) {
 let tleftTimer = 0;
 // nothing left to open: either the course is finished, or its next lessons are not written yet (`planned`)
 const allDoneCard = () => `<div class="card next-card"><div style="font-size:calc(21px*var(--fs));font-weight:800">${C.content.planned?.length ? "You are up to date! ✓" : "All lessons done! 🎓"}</div><div class="muted">${C.content.planned?.length ? "The next lessons are coming soon. Keep your reviews going." : "Keep your reviews going until the exam."}</div></div>`;
-// 📋 Today's plan: what the rest of today's parts will teach (feedback 11-20)
-function agendaCard(due) {
+// ------------------------------------------------------------------ Today page (design T2, 12-01)
+const showXPHelp = () => sheet(XP_HELP + `<button class="btn" id="ok">Got it</button>`, el => (el.querySelector("#ok").onclick = closeSheet));
+// under the ring: quest complete, the streak at risk, or the goal reached; then the time left and the reward
+function questState(all, st, hit) {
+  const paid = S.questDays && S.questDays[today()];
+  const title = all ? "Quest complete ✓" : hit ? "Daily goal done ✓" : st > 0 ? `${st}-day streak at stake` : "";
+  return `<div class="today-state${!all && !hit && st > 0 ? " risk" : ""}">${title ? `<b>${title}</b>` : ""}
+    <span>${all ? `💎 +${QUEST_GEMS}${paid ? " collected" : ""}` : `<span id="tleft">${leftToday()}</span> left · reward 💎 ${QUEST_GEMS}`}</span></div>`;
+}
+// one of the three quests as a small tile
+const questTile = (id, value, label, done) => `<button type="button" class="qt qt-${id}${done ? " done" : ""}" data-q="${id}"><b>${value}</b><span>${label}${done && value !== "✓" ? " ✓" : ""}</span></button>`;
+// 📋 Today's plan: what the rest of today's parts will teach (feedback 11-20); opens the unit's guidebook when there is one
+function planTile(it, due) {
   const need = Math.max(0, partsGoal() - partsToday()), plan = planParts(need || 1);
   if (!plan.length) return "";
-  const words = new Map(), phr = new Map(), gram = [];
-  for (const { it, ids } of plan) {
-    if (it.kind === "vocab") ids.forEach(id => { const t = topicName(C.word[id].topic).split(" (")[0].split(",")[0]; words.set(t, (words.get(t) || 0) + 1); });
-    else if (it.kind === "phrases") phr.set(it.title, (phr.get(it.title) || 0) + ids.length);
-    else gram.push(it.title);
+  let words = 0, phrases = 0; const gram = [];
+  for (const { it: p, ids } of plan) {
+    if (p.kind === "vocab") words += ids.length;
+    else if (p.kind === "phrases") phrases += ids.length;
+    else gram.push(p.title);
   }
-  const sum = m => [...m.values()].reduce((a, b) => a + b, 0), list = m => [...m].map(([t, n]) => `${esc(t)} ${n}`).join(" · ");
-  const mpp = minPerPart(), revN = Math.min(20, due.length);
-  const li = [
-    words.size && `🔤 <b>${sum(words)} new word${sum(words) > 1 ? "s" : ""}</b> <span class="muted">· ${list(words)}</span>`,
-    phr.size && `💬 <b>${sum(phr)} new phrase${sum(phr) > 1 ? "s" : ""}</b> <span class="muted">· ${list(phr)}</span>`,
-    gram.length && `📐 <b>${esc(chapterKind())}</b> <span class="muted">· ${gram.map(esc).join(" · ")}</span>`,
-    revN && `🧠 <b>${revN} word${revN > 1 ? "s" : ""} to recall</b> <span class="muted">· memory training</span>`,
-    mpp && `⏱ <b>about ${mpp * plan.length + Math.ceil(revN / 4)} min</b> <span class="muted">· from your own average</span>`,
-  ].filter(Boolean);
-  return `<div class="card"><div class="sys-h">📋 Today's plan</div>
-    <div class="muted small" style="margin-bottom:6px">${need ? `${need} part${need > 1 ? "s" : ""} left for today's quest:` : "Today's parts are done ✓ Next up, as a bonus:"}</div>
-    <ul class="agenda">${li.map(x => `<li>${x}</li>`).join("")}</ul></div>`;
+  const mpp = minPerPart(), revN = Math.min(20, due.length), unit = it && unitOf(it);
+  const many = (n, w) => n && `${n} ${w}${n > 1 ? "s" : ""}`;
+  const what = [many(words, "new word"), many(phrases, "new phrase"), gram.length && gram.map(t => (t.startsWith(chapterKind()) ? t : `${chapterKind()}: ${t}`)).join(", "), revN && `${many(revN, "word")} to recall`].filter(Boolean).join(", ");
+  const title = !need ? "Parts done ✓ Bonus next" : mpp ? `Plan: about ${mpp * plan.length + Math.ceil(revN / 4)} minutes` : "Today's plan";
+  const tag = unit ? "button" : "div";
+  return `<${tag}${unit ? ' type="button" id="gbk"' : ""} class="hub-t wide t-plan${unit ? "" : " still"}"><span class="hub-ic">${HUB_IC.today}</span>
+    <span class="hub-tx"><b>${title}</b><span class="hub-sub">${esc(what)}</span>
+    ${unit ? `<span class="hub-sub">📖 Unit ${it.unit} guidebook</span>` : ""}</span></${tag}>`;
 }
+const todayHead = chip => `<div class="row today-head"><h1 class="grow">Today</h1>${chip}</div>`;
 function questsView() {
   if (!questMode()) return freeToday();
   const it = nextPick(), due = dueWords();
-  view().innerHTML = `<div class="row" style="margin-bottom:10px"><h1 class="grow" style="margin:0">Today</h1>${gemChip()}</div>${goalRing()}
-  ${dailyQuest(due)}
-  ${it ? `<div class="card next-card"><div class="sys-h"><span class="ex">!</span> New quest</div>
-      <div class="small row" style="font-weight:800;opacity:.9;gap:6px">${kicon(it.kind, false, true)} NEXT · ${kindName(it.kind).toUpperCase()} · WEEK ${weekOf(it)}</div>
-      <div style="font-size:calc(21px*var(--fs));font-weight:800;margin-top:4px">${esc(itemName(it))}</div>
-      ${unitOf(it) ? `<div class="small" style="opacity:.9">Unit ${it.unit} · ${esc(unitOf(it).title)} · <a class="link" id="gbk" style="padding:0">📖 Guidebook</a></div>` : ""}
-      ${partBar(it)}
-      <div class="muted small">${[partLabel(it), it.kind === "vocab" ? `${bitsOf(it)[nextBit(it)].length} new words` : it.kind === "phrases" ? `${bitsOf(it)[nextBit(it)].length} new phrases` : ""].filter(Boolean).join(" · ")}</div>
-      ${bitCount(it) > 1 ? `<div class="muted tiny">This lesson has ${bitCount(it)} short parts${minPerPart() ? ` (about ${minPerPart()} min each)` : ""}. Each part you finish counts for the daily quest.</div>` : ""}
-      <button class="btn" id="next">${bitsDone(it) ? "Continue" : "Start"}</button></div>
-    ${agendaCard(due)}`
-    : allDoneCard()}
-  ${due.length ? `<div class="card"><div class="sys-h">Memory training</div>
-    <div class="quest" style="border:0"><span class="box"></span><div class="grow"><b>Review ${due.length} word${due.length > 1 ? "s" : ""} to remember</b>
-      <div class="muted small">Review them now to keep them fresh</div></div>
-      <button class="btn blue sm" id="rev">Review ${Math.min(20, due.length)}</button></div>
-    ${memWarn()}</div>` : practiceCard()}
-`;
-  appendStories();
+  const { q, all, x, g } = questStatus(due), st = streak(), hit = (S.hit || {})[today()];
+  const pct = Math.min(100, Math.round(100 * x / g));
+  view().innerHTML = `${todayHead(gemChip())}
+  <button type="button" class="today-ring" data-q="xp" style="--p:${pct}" aria-label="${x} of ${g} XP today: how XP works"><span><b>${x}</b><small>of ${g} XP today</small></span></button>
+  ${questState(all, st, hit)}
+  <div class="q3">
+    ${questTile("xp", `${pct}%`, "XP", q[0].ok)}
+    ${questTile("parts", q[1].v, "Lesson parts", q[1].ok)}
+    ${questTile("review", q[2].v, due.length || practiceIds().length < 2 ? "Review" : "Practise words", q[2].ok)}
+  </div>
+  ${memWarn()}
+  ${planTile(it, due)}
+  ${questPace(g)}
+  ${it ? lessonCTA(it) : allDoneCard()}`;
+  const act = { xp: showXPHelp, parts: () => (it ? startItem(it) : toast("No lesson is waiting")), review: () => reviewOrPractise(due) };
+  view().querySelectorAll("[data-q]").forEach(b => (b.onclick = act[b.dataset.q]));
   const nb = view().querySelector("#next"); if (nb) nb.onclick = () => startItem(it);
   const gb = view().querySelector("#gbk"); if (gb) gb.onclick = () => guidebookSheet(it.unit);
-  const rv = view().querySelector("#rev"); if (rv) rv.onclick = () => startReview(due.slice(0, 20));
-  const pr = view().querySelector("#prac"); if (pr) pr.onclick = () => startPractice(practiceIds());
+  appendStories();
   todayWatch(due);
 }
 
@@ -457,24 +445,19 @@ function unitLabel(u) {
 }
 function freeToday() {
   const it = nextItem(), due = dueWords();
-  view().innerHTML = `<div class="row" style="margin-bottom:10px"><h1 class="grow" style="margin:0">Today</h1><span class="gemchip" style="cursor:default">⚡ <b>${totalXP()}</b></span></div>
-  ${it ? `<div class="card next-card"><div class="sys-h">Up next</div>
-      <div class="small row" style="font-weight:800;opacity:.9;gap:6px">${kicon(it.kind, false, true)} ${kindName(it.kind).toUpperCase()}</div>
-      <div style="font-size:calc(21px*var(--fs));font-weight:800;margin-top:4px">${esc(it.kind === "vocab" ? `Lesson ${it.n}: ${it.title}` : it.title)}</div>
-      <div class="muted small">${partLabel(it) || "A suggestion – or pick any skill"}</div>
-      <button class="btn" id="next">${bitsDone(it) ? "Continue" : "Start"}</button>
-      <button class="btn ghost" id="all">🧩 Pick a skill</button><button class="link" id="ord" style="display:block;margin:6px auto 0">↓ See the recommended order</button></div>`
-    : allDoneCard()}
-  ${due.length ? `<div class="card"><div class="sys-h">Memory training</div>
-    <div class="quest" style="border:0"><span class="box"></span><div class="grow"><b>Review ${due.length} word${due.length > 1 ? "s" : ""} to remember</b>
-      <div class="muted small">No pressure – reviews just keep words fresh</div></div>
-      <button class="btn blue sm" id="rev">Review ${Math.min(20, due.length)}</button></div></div>` : practiceCard()}
+  view().innerHTML = `${todayHead(`<span class="gemchip" style="cursor:default">⚡ <b>${totalXP()}</b></span>`)}
+  <div class="hub">
+    ${it ? `<button type="button" class="hub-t wide t-next" id="next"><span class="hub-ic">${HUB_IC.path}</span><span class="hub-tx"><b>${bitsDone(it) ? "Continue" : "Start"}: ${esc(it.title)}</b>
+      <span class="hub-sub">${esc([partLabel(it), lessonWhat(it)].filter(Boolean).join(" · "))}</span></span></button>` : ""}
+    <button type="button" class="hub-t wide t-review" id="rev"><span class="hub-ic">${HUB_IC.review}</span><span class="hub-tx"><b>Review</b>
+      <span class="hub-sub">${reviewTileSub(due)}</span></span></button>
+  </div>
+  ${it ? `<button class="btn ghost" id="all">🧩 Pick a skill</button><button class="link" id="ord" style="display:block;margin:6px auto 0">↓ See the recommended order</button>` : allDoneCard()}
   <p class="small muted" style="text-align:center">Quest Mode is off – no daily goal, quests or penalties. <a href="#/settings" class="link" style="padding:0">Change</a></p>`;
   const nb = view().querySelector("#next"); if (nb) nb.onclick = () => startItem(it);
   const ab = view().querySelector("#all"); if (ab) ab.onclick = () => { try { localStorage.setItem("a1.freeLayout", "skills"); } catch { /* ignore */ } location.hash = "#/path"; };
   const ob = view().querySelector("#ord"); if (ob) ob.onclick = () => { try { localStorage.setItem("a1.freeLayout", "order"); } catch { /* ignore */ } location.hash = "#/path"; };
-  const rv = view().querySelector("#rev"); if (rv) rv.onclick = () => startReview(due.slice(0, 20));
-  const pr = view().querySelector("#prac"); if (pr) pr.onclick = () => startPractice(practiceIds());
+  view().querySelector("#rev").onclick = () => reviewOrPractise(due);
   appendStories();
   todayWatch(due);
 }
@@ -1847,26 +1830,8 @@ function questPace(g) {
   const end = addDays(today(), Math.ceil(left / Math.max(1, g - 3)) - 1), late = daysBetween(to, end);
   return `<div class="small" style="text-align:center;margin-top:6px;color:${late > 0 ? "var(--red)" : "var(--muted)"}">🎯 At ${g} XP a day, A1 ≈ <b>${fmtDate(end, { day: "numeric", month: "short", year: "numeric" })}</b>${late > 0 ? `: ${late} days after your target. Switch to Auto in Settings to make it` : ", on time"}</div>`;
 }
-// nothing due yet: offer extra recall practice on the most recently learned words (doesn't touch the schedule, XP or penalties)
+// extra recall practice on the most recently learned words, when nothing is due (doesn't change the schedule or XP)
 const practiceIds = () => Object.entries(S.words).filter(([id]) => C.word[id]).sort((a, b) => (b[1].since || "").localeCompare(a[1].since || "")).slice(0, 10).map(([id]) => id);
-function practiceCard() {
-  const n = practiceIds().length; if (n < 2) return "";
-  return `<div class="card"><div class="sys-h">Memory training</div>
-    <div class="quest" style="border:0"><span class="box">✓</span><div class="grow"><b>Nothing due yet</b>
-      <div class="muted small">Words come back for review after about a day. Want extra recall now? It won't change your schedule or XP.</div></div>
-      <button class="btn blue sm" id="prac">Practise ${n}</button></div></div>`;
-}
-function dailyQuest(due) {
-  const { q, all, x, g } = questStatus(due), paid = S.questDays && S.questDays[today()], hit = (S.hit || {})[today()], st = streak();
-  return `<div class="card sl-only"><div class="sys-h"><span class="ex">!</span> Daily quest</div>
-    <div class="small muted" style="text-align:center;margin:-4px 0 8px;letter-spacing:1px">TRAINING FOR ${esc((C.course && C.course.title) || "YOUR COURSE").toUpperCase()} HAS ARRIVED</div>
-    ${q.map(i => `<div class="quest ${i.ok ? "ok" : ""}"><span class="box">${i.ok ? "✓" : ""}</span>${esc(i.txt)}<span class="v">${i.v}</span></div>`).join("")}
-    ${questPace(g)}
-    <div class="small" style="text-align:center;margin-top:8px;letter-spacing:1px;color:${all ? "#57e3a0" : "var(--muted)"}">
-      ${all ? `QUEST COMPLETE · 💎 +${QUEST_GEMS} ${paid ? "COLLECTED" : ""}` : `REWARD: 💎 ${QUEST_GEMS}`}</div>
-    ${!hit && st > 0 ? `<div class="warn-line">⚠ Reach ${g} XP today to keep your 🔥 ${st}-day streak · <b id="tleft">${leftToday()}</b> left (${Math.max(0, g - x)} XP to go)</div>`
-      : !all ? dayLeftBlock() : ""}</div>`;
-}
 function statusWindow(pr, pc, r) {
   const L = level(pr.total), rk = rank(pr.total);
   const scores = Object.values(S.done).map(d => d.score).filter(v => v != null);
