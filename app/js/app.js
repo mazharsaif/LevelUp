@@ -8,7 +8,8 @@ import * as ct from "./cardtime.js";
 import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, startPhrases, abortLesson, inLesson, speakAvailable, confirmQuit, setNextHook } from "./lesson.js";
 import { play, stopAudio } from "./audio.js";
 import { mountTranslator } from "./translate.js";
-import { gamesCard, wireGames, openGame, gameOn, stopGame } from "./games.js";
+import { gamesCard, gamesSummary, wireGames, openGame, gameOn, stopGame } from "./games.js";
+import { markFrom, goBack } from "./nav.js";
 import { installBugButton } from "./bugreport.js";
 import { rankEmblem, applyAura, aura, auraName, AURA_FULL_LEVEL } from "./hero.js";
 import { RANKS } from "./store.js";
@@ -81,13 +82,15 @@ function route() {
   // a sync or a return to the app calls route() again: the running game must stay
   if (location.hash.startsWith("#/game/") && gameOn(location.hash.slice(7))) return;
   stopGame();
+  markFrom();
   if (inLesson() && location.hash !== "#/lesson") { window.history.pushState(null, "", "#/lesson"); confirmQuit(); return; } // back gesture mid-lesson
   closeSheet();
   stopAudio();
   const h = location.hash || "#/today";
   if (h === "#/lesson") { if (inLesson()) return; location.replace("#/today"); return; }
   if (inLesson()) abortLesson();
-  document.body.classList.remove("in-lesson");
+  document.body.classList.remove("in-lesson", "home-page");
+  homeBar(false);
   applyTheme();
   applyUnlocks();
   if (!USER) return whoView();
@@ -97,7 +100,7 @@ function route() {
   if (!picked() && !askCourse && lastCourse(USER) === COURSE && (h.startsWith("#/go/") || (/[?&]src=native\b/.test(location.search) && /^#\/(today|ranks|progress|words|home)$/.test(h)))) markPicked();
   if (!picked()) return courseView();
   if (h === "#/party") {
-    document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === "party"));
+    homeBar(langCourse());
     const navFix = () => { if (isLife() && location.hash === "#/party") { document.body.classList.add("in-lesson"); if (!view().querySelector(".lnav")) view().insertAdjacentHTML("afterbegin", lifeNav("party")); } };   // Hunter's Path has its own nav
     navFix(); return Promise.resolve(partyView()).then(navFix);
   }
@@ -109,16 +112,19 @@ function route() {
   pushWidget(); checkNudges(); if (USER) loadQuota();
   if (courseInfo(COURSE).type === "life") return lifeRoute(h);
   if (courseInfo(COURSE).type === "tree") { const [, nm, arg] = h.split("/"); return nm === "guide" ? (document.body.classList.add("in-lesson"), guideView()) : nm === "branch" && arg ? treeView(arg) : seHome(); }
-  if (h === "#/guide") { document.querySelectorAll("#tabs a").forEach(a => a.classList.remove("on")); return guideView(); }
+  if (h === "#/guide") return guideView();
   if (!S.setup) return setupView();
   const [, name, arg] = h.split("/");
-  document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === (name === "lessons" ? "path" : name)));   // All lessons is opened from the Path page, so Path stays lit
-  const pt = document.querySelector('#tabs a[data-tab="path"]');
-  if (pt) pt.innerHTML = questMode() ? `<span class="ti">🗺️</span><span>Path</span>` : `<span class="ti">🧩</span><span>Skills</span>`;
-  ({ today: todayView, path: pathView, lessons: lessonsView, settings: settingsView, words: wordsView, progress: progressView, ranks: ranksView, grammar: () => grammarView(arg), game: () => openGame(arg),
-     stories: storiesView, story: () => storyView(arg) }[name] || todayView)();
+  const page = { today: homeView, quests: questsView, games: gamesView, path: pathView, lessons: lessonsView, settings: settingsView, words: wordsView, progress: progressView, ranks: ranksView, grammar: () => grammarView(arg), game: () => openGame(arg),
+    stories: storiesView, story: () => storyView(arg) }[name] || homeView;
+  homeBar(HOMEBAR.includes(name));
+  document.body.classList.toggle("home-page", page === homeView);
+  page();
   window.scrollTo(0, 0);
 }
+// pages that get the "‹ Home" button (the others have their own back link)
+const HOMEBAR = ["quests", "games", "path", "words", "progress", "settings", "stories"];
+function homeBar(show) { const b = document.getElementById("homebar"); b.hidden = !show; b.firstElementChild.onclick = () => goBack("#/today"); }
 
 function startItem(it, bit) {
   closeSheet();
@@ -174,7 +180,7 @@ const in3Months = () => { const d = parse(today()); d.setMonth(d.getMonth() + 3)
 const fmtISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const daysText = to => { const n = daysBetween(today(), to); return n > 0 ? `${n} day${n === 1 ? "" : "s"}` : "pick a future date"; };
 function setupView() {
-  document.body.classList.add("in-lesson"); // hides the tab bar until setup is done
+  document.body.classList.add("in-lesson"); // full screen until setup is done
   const tgt = in3Months();
   view().innerHTML = `<button class="link" id="sw">‹ Not ${esc(userInfo(USER).name)}?</button><h1>${L.welcome}, ${esc(userInfo(USER).name)}! 👋</h1>
   <p class="muted">${courseIcon(C.course.icon)} <b>${esc(C.course.title)}</b> · ${esc(C.course.subtitle || "")}</p>
@@ -219,20 +225,21 @@ function setupView() {
   };
 }
 
-// Gradual unlock (feedback 8f95, 11-24): per style, the day (counted from setup) each tab appears. Learners without a style
+// Gradual unlock (feedback 8f95, 11-24): per style, the day (counted from setup) each page opens. Learners without a style
 // (everyone before this) and learners who switch on "Show every feature now" see everything.
 const UNLOCK = { calm: { words: 3, path: 7, progress: 7, party: 14 }, planner: { words: 3, path: 0, progress: 0, party: 14 }, game: { words: 3, path: 3, progress: 7, party: 3 } };
 const TAB_LABEL = { words: "Words", path: "Path", progress: "Progress", party: "Party" };
 const langCourse = () => !["life", "tree"].includes(courseInfo(COURSE).type);
-const tabLocked = tab => { const m = S && S.settings && S.settings.mode, d = m && !S.settings.showAll && S.setup ? (UNLOCK[m] || {})[tab] : null; return d != null && daysBetween(S.settings.modeStart || today(), today()) < d; };
+// days until a page opens (0 = open)
+const unlockIn = tab => { const m = S && S.settings && S.settings.mode, d = m && !S.settings.showAll && S.setup ? (UNLOCK[m] || {})[tab] : null; return d == null ? 0 : Math.max(0, d - daysBetween(S.settings.modeStart || today(), today())); };
+const tabLocked = tab => unlockIn(tab) > 0;
 function applyUnlocks() {
   const on = !!(USER && S && langCourse());
-  document.querySelectorAll("#tabs a").forEach(a => { a.style.display = on && tabLocked(a.dataset.tab) ? "none" : ""; });
   if (!on || !S.setup || !S.settings.mode || S.settings.showAll) return;
   const seen = S.settings.unlocked || [], fresh = Object.keys(UNLOCK[S.settings.mode] || {}).filter(t => UNLOCK[S.settings.mode][t] > 0 && !tabLocked(t) && !seen.includes(t));
   if (!fresh.length) return;
   S.settings.unlocked = [...seen, ...fresh]; save();
-  toast(`🔓 New: ${fresh.map(t => TAB_LABEL[t]).join(", ")} ${fresh.length > 1 ? "tabs" : "tab"} unlocked`);
+  toast(`🔓 New: ${fresh.map(t => TAB_LABEL[t]).join(", ")} unlocked`);
 }
 
 function markDone(it, date = today()) {
@@ -253,17 +260,100 @@ const courseIcon = icon => FLAGS[icon]
 // top row: the learner is just their avatar (name in the menu it opens); the course gets the room, icon + name
 const userChip = () => `<button class="userchip avonly" id="uc" aria-label="${esc(userInfo(USER).name)}: switch learner">${avatar(USER, true)}<span class="caret" aria-hidden="true">▾</span></button>`;
 const courseChip = () => `<button class="coursechip" id="cc" aria-label="Course: ${esc(C.course.title)}. Change course"><span class="ci">${courseIcon(C.course.icon)}</span><span class="nm">${esc(C.course.short || C.course.title)}</span><span class="caret" aria-hidden="true">▾</span></button>`;
-// ------------------------------------------------------------------ today
-function topBar() {
-  if (!questMode()) return `<div class="row" style="margin-bottom:10px;gap:8px">${userChip()}${courseChip()}
-    <span class="grow"></span><span class="tiny muted" id="syncst">${syncText()}</span><span class="gemchip" style="cursor:default">⚡ <b>${totalXP()}</b></span></div>${playerBar()}`;
+// ------------------------------------------------------------------ home: tiles (design C1, 12-01)
+const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const HUB_IC = {
+  path: svg(`<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>`),
+  review: svg(`<path d="M4 12a8 8 0 0114-5l2 2M20 4v5h-5M20 12a8 8 0 01-14 5l-2-2M4 20v-5h5"/>`),
+  words: svg(`<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>`),
+  games: svg(`<path d="M13 2L5 14h6l-1 8 9-12h-6z"/>`),
+  progress: svg(`<path d="M3 20h18M4 16l5-6 4 4 7-9"/>`),
+  party: svg(`<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 5a3.5 3.5 0 010 7M18 14c3 .5 4 3 4 6"/>`),
+  settings: svg(`<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>`),
+  today: svg(`<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M9 15l2 2 4-4"/>`),
+  lock: svg(`<path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3"/>`),
+};
+function homeHead() {
+  return `<div class="row home-head" style="gap:8px">${courseChip()}<span class="grow"></span><span class="tiny muted" id="syncst">${syncText()}</span>
+    <span class="home-streak" title="Day streak">🔥 ${streak()}</span>${userChip()}</div>`;
+}
+// one tile: a link or a button; a page that is not open yet shows a lock and when it opens
+function hubTile(id, label, sub, { href, badge = 0, wide = false } = {}) {
+  const days = unlockIn(id), cls = `hub-t t-${id}${wide ? " wide" : ""}${days ? " locked" : ""}`;
+  const inner = `<span class="hub-ic">${days ? HUB_IC.lock : HUB_IC[id]}</span><span class="hub-tx"><b>${esc(label)}</b>
+    <span class="hub-sub">${days ? `Opens in ${days} day${days > 1 ? "s" : ""}` : esc(sub)}</span></span>
+    <span class="pbadge" ${badge && !days ? "" : "hidden"}>${badge || ""}</span>`;
+  return href && !days ? `<a class="${cls}" href="${href}" data-tile="${id}">${inner}</a>`
+    : `<button type="button" class="${cls}" data-tile="${id}" ${days ? `data-lock="${days}"` : ""}>${inner}</button>`;
+}
+function todayTile(due) {
+  const gifts = unopened().length, gift = gifts ? `<span class="giftbadge">🎁${gifts > 1 ? gifts : ""}</span>` : "";
+  if (!questMode()) {
+    const it = nextItem();
+    return `<a class="hub-t t-today wide" href="#/quests" data-tile="today"><span class="hub-ic">${HUB_IC.today}</span><span class="hub-tx"><b>Today</b>
+      <span class="hub-sub">${it ? `Up next: ${esc(itemName(it))}` : "All lessons done"}</span>
+      <span class="hub-sub">${due.length ? `${due.length} word${due.length > 1 ? "s" : ""} to review` : "No words to review"}</span></span></a>`;
+  }
+  const { q, all, x, g } = questStatus(due), st = streak(), hit = (S.hit || {})[today()];
+  return `<a class="hub-t t-today wide" href="#/quests" data-tile="today">
+    <span class="hub-ring" style="--p:${Math.min(100, Math.round(100 * x / g))}"><span><b>${x}</b><small>of ${g} XP</small></span></span>
+    <span class="hub-tx"><b>Today ${gift}</b>
+      <span class="hub-line"><span>Lesson parts</span><span>${q[1].v}</span></span><span class="hub-line"><span>Reviews</span><span>${q[2].v}</span></span>
+      <span class="hub-sub">${all ? "Quest complete ✓" : `<b id="tleft">${leftToday()}</b> left${!hit && st > 0 ? " to keep your streak" : ""}`}</span></span></a>`;
+}
+const partyRequests = () => (partyOK() && PARTY && PARTY.mine ? PARTY.mine.requests.length : 0);
+const partySub = () => { const n = partyRequests(); return n ? `${n} request${n > 1 ? "s" : ""}` : (partyOK() && PARTY && PARTY.mine && PARTY.mine.name) || "Learn with friends"; };
+function reviewTileSub(due) { return due.length ? `${due.length} word${due.length > 1 ? "s" : ""} due` : practiceIds().length >= 2 ? "Practise words" : "No words yet"; }
+function homeView() {
+  const quest = questMode(), due = dueWords(), it = quest ? nextPick() : nextItem();
+  const pr = progress(), lv = level(pr.total).lv, week = quest ? thisWeek() : 0;
+  const what = it && (it.kind === "vocab" ? `${bitsOf(it)[nextBit(it)].length} new words` : it.kind === "phrases" ? `${bitsOf(it)[nextBit(it)].length} new phrases` : kindName(it.kind));
+  view().innerHTML = homeHead() + apkBanner() + guideCard() + `<nav class="hub" aria-label="Pages">
+    ${todayTile(due)}
+    ${hubTile("path", quest ? "Path" : "Skills", !quest ? "Pick any skill" : week >= 1 && week <= weekPlan().nWeeks ? `Week ${week}` : "Your lessons", { href: "#/path" })}
+    ${hubTile("review", "Review", reviewTileSub(due))}
+    ${hubTile("words", "Words", `${retention().learned} learned`, { href: "#/words" })}
+    ${hubTile("games", "Games", gamesSummary(), { href: "#/games" })}
+    ${hubTile("progress", "Progress", `${RANK_TITLE[rank(pr.total).r]}, level ${lv}`, { href: "#/progress" })}
+    ${hubTile("party", "Party", partySub(), { href: "#/party", badge: partyRequests() })}
+    ${hubTile("settings", "Settings", "Daily goal, theme, sound", { href: "#/settings", wide: true })}
+  </nav>
+  ${it ? `<div class="home-cta"><button class="btn" id="next"><span class="cta-t">${bitsDone(it) ? "Continue" : "Start"}: ${esc(it.title)}</span>
+      <span class="cta-s">${esc([partLabel(it), what].filter(Boolean).join(" · "))}</span></button></div>` : allDoneCard()}`;
+  const nb = view().querySelector("#next"); if (nb) nb.onclick = () => startItem(it);
+  view().querySelector('[data-tile="review"]').onclick = () => {
+    if (due.length) startReview(due.slice(0, 20));
+    else if (practiceIds().length >= 2) startPractice(practiceIds());
+    else toast("Finish a lesson first. Then you can review its words.");
+  };
+  view().querySelectorAll("[data-lock]").forEach(b => (b.onclick = () => { const n = +b.dataset.lock; toast(`🔒 Opens in ${n} day${n > 1 ? "s" : ""}`); }));
+  wireGuideCard();
+  todayWatch(due);
+}
+// what both the home page and the Today page do after they render: countdown, level changes, tour, quest reward
+function todayWatch(due) {
+  clearInterval(tleftTimer); tleftTimer = setInterval(tickLeft, 30000);
+  levelWatch();
+  wireTop();
+  maybeTour();
+  if (!questMode()) return;
+  const rw = checkRewards(questStatus(due).all);
+  if (!rw.gems && !rw.gifts.length) return;
+  const chip = view().querySelector("#gem"); if (chip) { chip.outerHTML = gemChip(); wireTop(); }
+  if (rw.gifts.length) giftEarnedSheet(rw.gifts);
+  else toast(`💎 +${rw.gems} – daily quest cleared!`);
+}
+function goalRing() {
   const g = goalFor(), x = xpToday(), p = Math.min(100, Math.round(100 * x / g));
-  return `<div class="row" style="margin-bottom:10px;gap:8px">${userChip()}${courseChip()}
-    <span class="grow"></span><span class="tiny muted" id="syncst">${syncText()}</span>${gemChip()}</div>${playerBar()}<div class="top classic-only">
+  return `<div class="top classic-only">
     <div class="ring" id="xpring" style="--p:${p};cursor:pointer"><div>${x}<br><span class="tiny muted">/${g} XP</span></div></div>
     <div class="grow"><div style="font-weight:800;font-size:calc(18px*var(--fs))">${x >= g ? "Daily goal done ✅" : "Today's goal"}</div>
       <div class="muted small">${x >= g ? "Anything extra is a bonus." : `${g - x} XP to go`}</div></div>
     <div class="stat" title="Day streak">🔥 ${streak()}</div></div>`;
+}
+function gamesView() {
+  view().innerHTML = `<h1>Games</h1>${gamesCard() || `<div class="card">Finish your first lesson to open the games.</div>`}`;
+  wireGames(view());
 }
 
 function paceLine(pc) {
@@ -307,10 +397,10 @@ function agendaCard(due) {
     <div class="muted small" style="margin-bottom:6px">${need ? `${need} part${need > 1 ? "s" : ""} left for today's quest:` : "Today's parts are done ✓ Next up, as a bonus:"}</div>
     <ul class="agenda">${li.map(x => `<li>${x}</li>`).join("")}</ul></div>`;
 }
-function todayView() {
+function questsView() {
   if (!questMode()) return freeToday();
   const it = nextPick(), due = dueWords();
-  view().innerHTML = topBar() + apkBanner() + guideCard() + `
+  view().innerHTML = `<div class="row" style="margin-bottom:10px"><h1 class="grow" style="margin:0">Today</h1>${gemChip()}</div>${goalRing()}
   ${dailyQuest(due)}
   ${it ? `<div class="card next-card"><div class="sys-h"><span class="ex">!</span> New quest</div>
       <div class="small row" style="font-weight:800;opacity:.9;gap:6px">${kicon(it.kind, false, true)} NEXT · ${kindName(it.kind).toUpperCase()} · WEEK ${weekOf(it)}</div>
@@ -327,24 +417,13 @@ function todayView() {
       <div class="muted small">Review them now to keep them fresh</div></div>
       <button class="btn blue sm" id="rev">Review ${Math.min(20, due.length)}</button></div>
     ${memWarn()}</div>` : practiceCard()}
-  ${gamesCard()}`;
-  wireGames(view());
+`;
   appendStories();
   const nb = view().querySelector("#next"); if (nb) nb.onclick = () => startItem(it);
   const gb = view().querySelector("#gbk"); if (gb) gb.onclick = () => guidebookSheet(it.unit);
   const rv = view().querySelector("#rev"); if (rv) rv.onclick = () => startReview(due.slice(0, 20));
   const pr = view().querySelector("#prac"); if (pr) pr.onclick = () => startPractice(practiceIds());
-  clearInterval(tleftTimer); tleftTimer = setInterval(tickLeft, 30000);
-  levelWatch();
-  wireTop();
-  maybeTour(); wireGuideCard();
-  const rw = checkRewards(questStatus(due).all);
-  if (rw.gems || rw.gifts.length) {
-    const chip = view().querySelector("#gem"); if (chip) chip.outerHTML = gemChip();
-    wireTop();
-    if (rw.gifts.length) giftEarnedSheet(rw.gifts);
-    else toast(`💎 +${rw.gems} – daily quest cleared!`);
-  }
+  todayWatch(due);
 }
 
 const wkRange = w => `${fmtDate(w.from, { weekday: "short", day: "numeric", month: "short" })} – ${fmtDate(w.to, { weekday: "short", day: "numeric", month: "short" })}`;
@@ -378,7 +457,7 @@ function unitLabel(u) {
 }
 function freeToday() {
   const it = nextItem(), due = dueWords();
-  view().innerHTML = topBar() + apkBanner() + guideCard() + `
+  view().innerHTML = `<div class="row" style="margin-bottom:10px"><h1 class="grow" style="margin:0">Today</h1><span class="gemchip" style="cursor:default">⚡ <b>${totalXP()}</b></span></div>
   ${it ? `<div class="card next-card"><div class="sys-h">Up next</div>
       <div class="small row" style="font-weight:800;opacity:.9;gap:6px">${kicon(it.kind, false, true)} ${kindName(it.kind).toUpperCase()}</div>
       <div style="font-size:calc(21px*var(--fs));font-weight:800;margin-top:4px">${esc(it.kind === "vocab" ? `Lesson ${it.n}: ${it.title}` : it.title)}</div>
@@ -390,16 +469,14 @@ function freeToday() {
     <div class="quest" style="border:0"><span class="box"></span><div class="grow"><b>Review ${due.length} word${due.length > 1 ? "s" : ""} to remember</b>
       <div class="muted small">No pressure – reviews just keep words fresh</div></div>
       <button class="btn blue sm" id="rev">Review ${Math.min(20, due.length)}</button></div></div>` : practiceCard()}
-  ${gamesCard()}
   <p class="small muted" style="text-align:center">Quest Mode is off – no daily goal, quests or penalties. <a href="#/settings" class="link" style="padding:0">Change</a></p>`;
   const nb = view().querySelector("#next"); if (nb) nb.onclick = () => startItem(it);
   const ab = view().querySelector("#all"); if (ab) ab.onclick = () => { try { localStorage.setItem("a1.freeLayout", "skills"); } catch { /* ignore */ } location.hash = "#/path"; };
   const ob = view().querySelector("#ord"); if (ob) ob.onclick = () => { try { localStorage.setItem("a1.freeLayout", "order"); } catch { /* ignore */ } location.hash = "#/path"; };
   const rv = view().querySelector("#rev"); if (rv) rv.onclick = () => startReview(due.slice(0, 20));
-  wireGames(view());
+  const pr = view().querySelector("#prac"); if (pr) pr.onclick = () => startPractice(practiceIds());
   appendStories();
-  levelWatch();
-  wireTop(); maybeTour(); wireGuideCard();
+  todayWatch(due);
 }
 const freeLayout = () => { try { return localStorage.getItem("a1.freeLayout") || "skills"; } catch { return "skills"; } };
 const layoutSwitch = cur => `<div class="segt" role="group" aria-label="Layout" style="margin:4px 0 10px;--c:var(--green)"><button data-fl="skills" class="${cur === "skills" ? "on" : ""}">🧩 Skills</button><button data-fl="order" class="${cur === "order" ? "on" : ""}">↓ Recommended order</button></div>`;
@@ -568,9 +645,8 @@ function itemSheet(it, refresh = pathView) {
 // ------------------------------------------------------------------ grammar reading
 function grammarView(id) {
   const it = C.item[id], g = it && grammarOf(it);
-  if (!g) return todayView();
+  if (!g) return homeView();
   const P = gPart(it), first = !P || it.part === 0, last = !P || it.part === it.of - 1, nq = P ? P.q.length : g.q.length;
-  document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === "path"));
   const nextPart = P && !last ? C.item[`${g.id}.${it.part + 2}`] : null;
   const first_ = lockedBy(it);
   if (first_) {
@@ -848,7 +924,7 @@ function settingsView() {
   <div class="card"><div class="sys-h">Style</div>
     <label class="f" style="margin-top:0">How you like to learn</label><select id="md2">${[["", "Everything (original)"], ["calm", "Calm"], ["planner", "Planner"], ["game", "Game"]].map(([v, l]) => `<option value="${v}" ${(S.settings.mode || "") === v ? "selected" : ""}>${l}</option>`).join("")}</select>
     <label class="toggle">Show every feature now <input type="checkbox" id="sa" ${S.settings.showAll ? "checked" : ""}></label>
-    <p class="muted small" style="margin:6px 0 0">Calm, Planner and Game reveal tabs over your first days. Choosing a style also sets Quest Mode (Calm turns it off). Your progress is never affected.</p></div>
+    <p class="muted small" style="margin:6px 0 0">Calm, Planner and Game open pages over your first days. Choosing a style also sets Quest Mode (Calm turns it off). Your progress is never affected.</p></div>
   <div class="card"><div class="sys-h">Mode</div><div style="font-weight:800">⚔️ Quest Mode</div>
     <label class="toggle">Follow the quest system <input type="checkbox" id="qm" ${questMode() ? "checked" : ""}></label>
     <p class="muted small" style="margin:6px 0 0">${questMode() ? "<b>On:</b> a guided day-by-day Path with a daily goal, daily quests, 💎 diamonds and streak gifts. Missed review days cost XP."
@@ -995,7 +1071,7 @@ function markPicked() { askCourse = false; try { sessionStorage.setItem(pickKey(
 // set right after a log-in or player switch: always show the course picker then, even in the native app (feedback 032c)
 let askCourse = false;
 function courseView() {
-  document.body.classList.add("in-lesson"); // full-screen, no tabs
+  document.body.classList.add("in-lesson"); // full screen
   const groups = {};
   COURSES.filter(c => c.status !== "hidden").forEach(c => (groups[c.group || "Courses"] = groups[c.group || "Courses"] || []).push(c));
   const sm = S && S.setup ? summary(S) : null;
@@ -1118,7 +1194,7 @@ function seHome() {
   window.scrollTo(0, 0);
 }
 function treeView(id) {
-  document.body.classList.add("in-lesson");                 // full screen: language tabs don't apply here
+  document.body.classList.add("in-lesson");                 // full screen
   S.tree = S.tree || {};
   const T = C.content, brs = openBranches();
   if (id && brs.some(b => b.id === id)) treeBranch = id;
@@ -1752,15 +1828,6 @@ function ranksView() {
 }
 const gearBtn = () => `<button class="gear" id="gear" aria-label="Settings">⚙️</button>`;
 const RANK_TITLE = { E: "E-Rank", D: "D-Rank", C: "C-Rank", B: "B-Rank", A: "A-Rank", S: "S-Rank" };
-function playerBar() {
-  const L = level(progress().total), rk = rank(progress().total);
-  return `<div class="player sl-only"><a href="#/ranks" class="emb-link" aria-label="${RANK_TITLE[rk.r]}: see all ranks">${rankEmblem(L.lv, "sm", rk.r)}</a>
-    <div class="grow"><div class="lv">Level <b>${L.lv}</b> · ${RANK_TITLE[rk.r]}</div>
-    <div class="tiny muted rk-course">${esc(C.course.title)} rank</div>
-    <div class="hbar" style="margin-top:4px"><div style="width:${100 * L.frac}%"></div></div>
-    <div class="tiny muted" style="margin-top:2px">${L.a1 ? `A1 reached 🎓 · ${L.xpInto}/${L.xpNeed} XP to level ${L.lv + 1}` : `${L.toNext.toFixed(1)}% of A1 to level ${L.lv + 1}`}</div></div>
-    <div class="stat" style="font-size:calc(18px*var(--fs))">🔥 ${streak()}</div></div>`;
-}
 function questStatus(due) {
   const t = today(), g = goalFor(), x = xpToday();
   const newToday = partsToday(), pg = partsGoal(); // new lesson parts today vs what the target date needs
@@ -2529,7 +2596,8 @@ async function refreshParty() {
   if (!partyOK()) return null;
   try { PARTY = await partyApi("", undefined, "GET"); } catch { return PARTY; }
   const reqs = PARTY.mine ? PARTY.mine.requests : [];
-  document.querySelectorAll('#tabs a[data-tab="party"] .pbadge').forEach(b => { b.textContent = reqs.length || ""; b.hidden = !reqs.length; });
+  const tile = document.querySelector('[data-tile="party"]:not(.locked)');
+  if (tile) { tile.querySelector(".hub-sub").textContent = partySub(); const b = tile.querySelector(".pbadge"); b.textContent = reqs.length || ""; b.hidden = !reqs.length; }
   const key = `a1.partySeen.${USER}`, seen = (() => { try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch { return []; } })();
   const fresh = reqs.filter(r => !seen.includes(r.id + r.at));
   if (fresh.length && location.hash !== "#/party") toast(`👥 ${fresh.map(r => r.name).join(", ")} ${fresh.length > 1 ? "want" : "wants"} to join ${PARTY.mine.name}. Open Party to accept.`);
@@ -2798,30 +2866,28 @@ function langSteps() {
   const quest = questMode(), m = S.settings.mode;
   if (m) {   // short tour for the three styles (feedback 8f95): the long one named every tab and gem before a first lesson
     const ready = { title: "You're ready 🎉", text: `Start your first part. Little and often beats long sessions.` };
-    const next = { sel: ".next-card", title: "Your next lesson", text: "Lessons come in short parts of a few minutes. Tap <b>Start</b>." };
+    const next = { sel: ".home-cta", title: "Your next lesson", text: "Lessons come in short parts of a few minutes. Tap <b>Start</b>." };
     const course = { sel: "#cc", title: "Your course", text: "Tap to switch courses: German, French, Maths, Software Engineering. Each one keeps its own progress." };
     const welcome = { title: `Welcome to ${esc((C.course && C.course.title) || "LevelUp")} 👋`, text: m === "calm" ? "Short lessons, no penalties. More of the app appears over your first days. Tap <b>Show me</b>." : m === "planner" ? "A plan to your date: pace, progress and reviews are all here. Tap <b>Show me</b>." : "XP, ranks, streaks and daily quests: climb as you learn. Tap <b>Show me</b>." };
-    return (m === "game" ? [welcome, { sel: "#gem", title: "XP and diamonds", text: "⚡ XP for every part you finish and every word you recall. 💎 Diamonds for clearing the daily quest." },
-        { sel: ".player .emb-link, #xpring", title: "Level and rank", text: "Your rank climbs from E to S as you learn. Tap it to see every rank." },
-        quest && { find: cardOf(".quest"), title: "Daily quest", text: "Three goals a day. Reaching the XP goal keeps your 🔥 streak." }, next, course, ready]
-      : m === "planner" ? [welcome, next, { find: cardOf("#rev"), title: "Memory training", text: "Learned words come back right before you'd forget them. Review them so they stay fresh." },
-        { sel: '#tabs a[data-tab="progress"]', title: "Progress", text: "How much of A1 you know and your pace to the target date." }, course, ready]
-      : [welcome, next, course, { sel: '#tabs a[data-tab="settings"]', title: "Settings", text: "Text size and more. <b>Show every feature now</b> is there if you want everything at once." }, ready]).filter(Boolean);
+    const todayStep = { sel: '[data-tile="today"]', title: "Today", text: quest ? "Your daily quest: three goals a day. Reaching the XP goal keeps your 🔥 streak. 💎 Diamonds are for clearing the quest." : "Your next lesson and the words to review." };
+    const progressStep = { sel: '[data-tile="progress"]', title: "Progress", text: "Your level and rank, how much of A1 you know and your pace to the target date." };
+    return (m === "game" ? [welcome, todayStep, progressStep, next, course, ready]
+      : m === "planner" ? [welcome, next, { sel: '[data-tile="review"]', title: "Review", text: "Learned words come back right before you'd forget them. Review them so they stay fresh." }, progressStep, course, ready]
+      : [welcome, next, course, { sel: '[data-tile="settings"]', title: "Settings", text: "Text size and more. <b>Show every feature now</b> is there if you want everything at once." }, ready]).filter(Boolean);
   }
   return [
     { title: `Welcome to ${esc((C.course && C.course.title) || "LevelUp")} 👋`, text: `A quick look at how it works. It takes about 30 seconds. Tap <b>Show me</b>, or anywhere on the screen to go on.` },
     { sel: "#uc", title: "Your profile", text: "Your account: invite friends, text size, password, log out, and the app version." },
     { sel: "#cc", title: "Your course", text: "Tap to switch courses: German, French, Maths, Software Engineering. Each one keeps its own progress." },
-    { sel: "#gem", title: "XP and diamonds", text: "⚡ XP for every part you finish and every word you recall. 💎 Diamonds for clearing the daily quest. Long streaks earn gift boxes 🎁." },
-    { sel: ".player .emb-link, #xpring", title: "Level and rank", text: "Your level grows with how much of A1 you know, and your rank climbs from E to S. Tap it to see every rank." },
-    quest && { find: cardOf(".quest"), title: "Daily quest", text: "Three goals a day: earn the XP goal, finish a few short parts, review the words that are due. Reaching the XP goal keeps your 🔥 streak." },
-    { sel: ".next-card", title: "Your next lesson", text: "Lessons come in short parts of a few minutes. Tap <b>Start</b>; every part counts for today's quest." },
-    { find: cardOf("#rev"), title: "Memory training", text: "Learned words come back right before you'd forget them. Review them so they stay fresh; skipped days cost a little XP." },
-    { sel: '#tabs a[data-tab="path"]', title: quest ? "Path" : "Skills", text: quest ? "The whole course, week by week, up to your target date." : "Every lesson as a skill map: pick any one, at your own pace." },
-    { sel: '#tabs a[data-tab="words"]', title: "Words", text: "Every word and phrase you've learned, with audio, search and how well you know it." },
-    { sel: '#tabs a[data-tab="progress"]', title: "Progress", text: "How much of A1 you know, your pace to the target date and an activity calendar." },
-    { sel: '#tabs a[data-tab="party"]', title: "Party", text: "Learn with friends: join a party and compare progress." },
-    { sel: '#tabs a[data-tab="settings"]', title: "Settings", text: "Daily goal, target date, Quest Mode, theme, text size, offline audio. You can take this tour again there." },
+    { sel: ".home-cta", title: "Your next lesson", text: "Lessons come in short parts of a few minutes. Tap <b>Start</b>; every part counts for today's quest." },
+    { sel: '[data-tile="today"]', title: "Today", text: quest ? "Three goals a day: earn the XP goal, finish a few short parts, review the words that are due. Reaching the XP goal keeps your 🔥 streak. ⚡ XP and 💎 diamonds are here too; long streaks earn gift boxes 🎁." : "Your next lesson and the words to review. No daily goal." },
+    { sel: '[data-tile="review"]', title: "Review", text: "Learned words come back right before you'd forget them. Review them so they stay fresh." },
+    { sel: '[data-tile="path"]', title: quest ? "Path" : "Skills", text: quest ? "The whole course, week by week, up to your target date." : "Every lesson as a skill map: pick any one, at your own pace." },
+    { sel: '[data-tile="words"]', title: "Words", text: "Every word and phrase you've learned, with audio, search and how well you know it." },
+    { sel: '[data-tile="games"]', title: "Games", text: "Short games with the words you learned. They give a little XP." },
+    { sel: '[data-tile="progress"]', title: "Progress", text: "Your level and rank: they grow with how much of A1 you know. Your pace to the target date and an activity calendar." },
+    { sel: '[data-tile="party"]', title: "Party", text: "Learn with friends: join a party and compare progress." },
+    { sel: '[data-tile="settings"]', title: "Settings", text: "Daily goal, target date, Quest Mode, theme, text size, offline audio. You can take this tour again there." },
     { sel: "#bugbtn", title: "Tell us anything", text: "Found a problem or have an idea? Tap 🐞 on any screen. It sends what you see along with your note." },
     { title: "You're ready 🎉", text: `Start your first part. Little and often beats long sessions.<br><button class="link" data-guide style="padding:0;margin-top:6px">📘 Read the 2-minute guide: how to learn well with LevelUp</button>` },
   ].filter(Boolean);
@@ -2916,7 +2982,7 @@ function guideView() {
   </ul>`)}
   ${lang ? sec("📈", "How progress is measured", `<p><b>% of A1</b> counts what you actually know: learned words that you keep reviewing, grammar chapters and phrase topics. Words you stop reviewing slowly fade, so the number can go down. Your <b>level</b> (1–100) and <b>rank</b> (E → S) follow it. Progress shows whether your pace reaches your finish date.</p>`) : ""}
   ${sec("🧭", "Where to find things", `<ul class="gwhere">
-    ${lang ? `<li><b>🏠 Today</b><span>your quest, next lesson and reviews</span></li><li><b>🗺️ ${quest ? "Path" : "Skills"}</b><span>the whole course</span></li><li><b>📖 Words</b><span>everything you've learned, with audio</span></li><li><b>📈 Progress</b><span>% of A1, pace, activity calendar</span></li><li><b>👥 Party</b><span>learn with friends</span></li><li><b>⚙️ Settings</b><span>goal, finish date, Quest Mode, theme</span></li>`
+    ${lang ? `<li><b>🏠 Today</b><span>a tile on the home page: your quest, next lesson and reviews</span></li><li><b>🗺️ ${quest ? "Path" : "Skills"}</b><span>the whole course</span></li><li><b>📖 Words</b><span>everything you've learned, with audio</span></li><li><b>📈 Progress</b><span>% of A1, pace, activity calendar</span></li><li><b>👥 Party</b><span>learn with friends</span></li><li><b>⚙️ Settings</b><span>goal, finish date, Quest Mode, theme</span></li>`
       : `<li><b>Home</b><span>Continue card and all branches</span></li><li><b>A branch</b><span>its skills as a map or a path</span></li><li><b>A skill</b><span>parts, practice and concept check</span></li>`}
     <li><b>Aa</b><span>text size, on reading screens</span></li><li><b>🐞</b><span>report a problem or an idea, on any screen</span></li></ul>`)}
   <div class="gend"><button class="btn" id="gstart">${lang ? (S && S.setup ? "▶ Start learning" : "▶ Set up my plan") : "▶ Continue learning"}</button>
