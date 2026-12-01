@@ -30,6 +30,7 @@ replaces the first version's hand-built Compose screens, which looked different 
 | `deviceInfo()` | JSON for bug reports: APK version/code/id, manufacturer, brand, model, Android, SDK, WebView version, mic, speech, locale. |
 | `setWidgetData(json)` | Stores a progress summary (see core `WidgetSnapshot`) in SharedPreferences `levelup.widget` for widgets/reminders. Not called by the web yet. |
 | `retry()` | Used by the offline page. |
+| `updateState()`, `checkUpdate()`, `installUpdate()` | App updates (`Updater.kt`): the app downloads a newer APK, the page shows "Update now". See App updates below. |
 | `getReminders()`, `setReminders(json)` | ⏰ The learner's reminder list (js/remind.js ↔ widget/Reminders.kt). Saving it re-arms every alarm. |
 | `setReminderStatus(json)` | The open course's status (`{course, day, done, open, streak, lastHit, due}`), sent after every save, so a reminder that isn't needed stays quiet. |
 | `testReminder(json)` | "Try it now" in the editor: shows the reminder at once. |
@@ -55,6 +56,15 @@ Regenerate the goldens after changing web logic: `cd tools/golden && npm install
 
 * 🎤 Speak it uses Android's speech recognition (Google's, usually online); the phone needs the course language (de-DE, fr-FR) available in voice typing. Debug builds over plain http hide it (the web requires a secure context).
 * The `speechSynthesis` fallback (only for clips without an mp3) may be silent; mp3 audio plays normally.
+
+## App updates (12-01)
+
+* `Updater.kt` reads `download/native.json` at app start and every 6 hours (WorkManager, any network). A newer version is
+  downloaded to the app's own storage and checked: SHA-256 from `native.json`, package name, version code, our host only.
+* "Update now" installs it with `PackageInstaller`. The first time, Android asks to allow "Install unknown apps". On
+  Android 12+ the confirmation can be skipped (Android decides). The app closes after the install.
+* `state`: none, downloading, ready, installing, error. On error, and in older apps, the page offers the browser download.
+* Android accepts only the same signing key. Not allowed on Google Play: remove before publishing there.
 
 ## Reminders (11-29)
 

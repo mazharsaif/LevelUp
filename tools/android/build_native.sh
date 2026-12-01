@@ -24,11 +24,12 @@ OUT="app/build/outputs/apk/release"
 # what the app checks at start to offer an update (NOTES="…" adds a line about what's new).
 # "reinstallBelow" (kept from the old file; REINSTALL=1 sets it to this build): apps older than it were signed with the
 # lost pre-11-29 key and are shown reinstall steps instead of "Update" (app.js reinstallSheet).
-python3 - "$ROOT/app/download/native.json" "$CODE" "$VER" "${NOTES:-}" "${REINSTALL:-}" <<'PY'
-import json, os, sys
-p, code, ver, notes, reinstall = sys.argv[1:6]
+python3 - "$ROOT/app/download/native.json" "$CODE" "$VER" "${NOTES:-}" "${REINSTALL:-}" "$ROOT/app/download/levelup-native.apk" <<'PY'
+import hashlib, json, os, sys
+p, code, ver, notes, reinstall, apk = sys.argv[1:7]
 old = json.load(open(p)) if os.path.exists(p) else {}
-out = {"versionCode": int(code), "versionName": ver, "url": "download/levelup-native.apk", "notes": notes}
+out = {"versionCode": int(code), "versionName": ver, "url": "download/levelup-native.apk", "notes": notes,
+       "sha256": hashlib.sha256(open(apk, "rb").read()).hexdigest()}   # the app checks its download against this
 below = int(code) if reinstall else old.get("reinstallBelow")
 if below: out["reinstallBelow"] = below
 json.dump(out, open(p, "w"), indent=1)

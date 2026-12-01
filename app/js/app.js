@@ -2270,8 +2270,58 @@ async function checkNativeUpdate() {
   if (!mine) return;
   const r = await fetch("download/native.json", { cache: "no-store" }).then(x => (x.ok ? x.json() : null)).catch(() => null);
   if (!r || !(r.versionCode > mine) || inLesson()) return;
+  const st = updateState(), self = !needsReinstall(r, mine) && st;   // apps from 12-01 download and install updates themselves
+  if (self && st.state !== "error" && !(st.state === "ready" && st.versionCode === r.versionCode)) {
+    // ask once per version, so a server that answers the two of us differently can't start a loop
+    if (st.state !== "downloading" && st.state !== "installing" && askedUpdate !== r.versionCode) { askedUpdate = r.versionCode; N.checkUpdate(); }
+    return;                                            // the app sends "a1:update" when the download is ready
+  }
   try { if (sessionStorage.getItem("a1.nativeUpd") === String(r.versionCode)) return; sessionStorage.setItem("a1.nativeUpd", String(r.versionCode)); } catch { /* ignore */ }
   if (needsReinstall(r, mine)) return reinstallSheet(r);
+  if (self && st.state === "ready") return readySheet(r);
+  browserUpdateSheet(r);
+}
+let askedUpdate = 0;
+// what the app's own updater is doing; null in older apps (they update through the browser)
+function updateState() {
+  const N = window.LevelUpNative;
+  try { return N && N.updateState ? JSON.parse(N.updateState()) : null; } catch { return null; }
+}
+const shortVer = v => String(v).replace(/-native.*$/, "");
+// the new version is on the phone: one tap installs it
+function readySheet(r) {
+  const N = window.LevelUpNative;
+  document.getElementById("upd-root")?.remove();
+  const box = document.createElement("div");
+  box.id = "upd-root"; box.dataset.ready = String(r.versionCode);
+  box.innerHTML = `<div class="sheet-bg"><div class="sheet"><h2 style="margin-top:0">🚀 Update ready</h2>
+    <p>LevelUp <b>${esc(shortVer(r.versionName))}</b> is downloaded (you have ${esc(shortVer(N.version()))}).</p>
+    ${r.notes ? `<p class="small">${esc(r.notes)}</p>` : ""}
+    <p class="muted small">Tap Update now. If Android asks, confirm the update. The app closes: open it again. Your progress stays.</p>
+    <button class="btn" id="upd">Update now</button><button class="btn ghost" id="later" style="margin-top:8px">Later</button></div></div>`;
+  document.body.appendChild(box);
+  const close = () => box.remove();
+  box.querySelector("#upd").onclick = () => N.installUpdate();
+  box.querySelector("#later").onclick = close;
+  box.querySelector(".sheet-bg").onclick = e => { if (e.target === e.currentTarget) close(); };
+}
+// the app's updater reported a change: keep an open "Update ready" sheet right, or offer the version that just arrived
+window.addEventListener("a1:update", () => {
+  const box = document.querySelector("#upd-root[data-ready]"), st = updateState();
+  if (!st) return;
+  if (!box) return void checkNativeUpdate();
+  const btn = box.querySelector("#upd");
+  btn.disabled = st.state === "installing"; btn.textContent = st.state === "installing" ? "Installing…" : "Update now";
+  if (st.state === "error") {                       // couldn't install: the browser way still works
+    box.remove();
+    try { sessionStorage.removeItem("a1.nativeUpd"); } catch { /* ignore */ }
+    checkNativeUpdate();
+  }
+});
+// older apps, or the app's own download failed: the browser downloads the file and the learner opens it
+function browserUpdateSheet(r) {
+  const N = window.LevelUpNative;
+  document.getElementById("upd-root")?.remove();
   // its own overlay (not sheet()): route() closes sheets, and start-up routes more than once
   const box = document.createElement("div");
   box.id = "upd-root";
@@ -2325,6 +2375,9 @@ async function fillVersions(root = document, force = false) {
     if (u) u.onclick = async () => { const r = await fetch("download/native.json", { cache: "no-store" }).then(x => x.json()).catch(() => null);
       let mine = 0; try { mine = (N.deviceInfo && JSON.parse(N.deviceInfo()).appVersionCode) || verCode(N.version()); } catch { mine = verCode(N.version()); }
       if (needsReinstall(r, mine)) return reinstallSheet(r);
+      const st = updateState();
+      if (r && st && st.state === "ready" && st.versionCode === r.versionCode) { closeSheet(); return readySheet(r); }
+      if (st && st.state !== "error") { N.checkUpdate(); return toast("Downloading the update…"); }
       N.openExternal(new URL((r && r.url) || NATIVE_APK_URL, location.href).href); };
     const rl = b.querySelector("[data-verreload]"); if (rl) rl.onclick = () => location.reload();
     b.querySelector("[data-vercheck]").onclick = () => fillVersions(b.parentNode || document, true);
