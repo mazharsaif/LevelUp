@@ -118,6 +118,12 @@ function distractors(w, field, n = 3) {
 }
 
 // ---------- word card ----------
+/** the meanings of a word that is shown split in blocks (content flag `senses`: meaning N goes with example N), else null */
+export const sensesOf = w => { if (!w.senses) return null; const m = String(w.en).split(/\s+\/\s+/); return m.length > 1 && (w.ex || []).length >= m.length ? m : null; };
+const exRow = e => `<div class="ex"><button class="spk sm" data-a="${e.a || ""}" data-t="${esc(e.de)}">🔊</button>
+    <div class="t"><div>${esc(e.de)}</div><div class="muted small">${esc(e.en)}</div></div></div>`;
+// the English side of a recall card: one line per meaning
+const enSide = w => { const m = sensesOf(w); return m ? m.map((x, i) => `<div class="sense-line">${i + 1}. ${esc(x)}</div>`).join("") : esc(w.en); };
 export function wordCard(w, { examples = 3 } = {}) {
   const g = w.g && L.gtag[w.g] ? `<span class="gtag ${w.g}">${L.gtag[w.g]}</span>` : "";
   const meta = [];
@@ -126,17 +132,16 @@ export function wordCard(w, { examples = 3 } = {}) {
   if (w.forms) meta.push(`<div><b>Forms:</b> ${esc(w.forms)}</div>`);
   if (w.perf) meta.push(`<div><b>${L.perfLabel}:</b> ${esc(w.perf)}</div>`);
   if (w.labels) meta.push(`<div class="chips">${w.labels.map(l => `<span class="chip">${esc(l)}</span>`).join("")}</div>`);
-  const ex = (w.ex || []).slice(0, examples).map(e => `
-    <div class="ex"><button class="spk sm" data-a="${e.a || ""}" data-t="${esc(e.de)}">🔊</button>
-    <div class="t"><div>${esc(e.de)}</div><div class="muted small">${esc(e.en)}</div></div></div>`).join("");
+  const ex = (w.ex || []).slice(0, examples).map(exRow).join("");
+  const senses = sensesOf(w);
   return `<div class="wcard">
     <div class="row"><div class="grow">${g}<span class="muted tiny">${esc(w.type)}${w.core ? " · ★ core" : ""}</span>
       <div class="de">${deHTML(w)}</div></div>
       <button class="spk" data-a="${w.a || ""}" data-t="${esc(w.de)}">🔊</button></div>
     <div class="hint">🗣 ${esc(w.hint || "")}${S.settings.hindi && w.hintHi ? ` · <span class="hi">${esc(w.hintHi)}</span>` : ""}</div>
-    <div class="en">${esc(w.en)}</div>
+    ${senses ? "" : `<div class="en">${esc(w.en)}</div>`}
     ${meta.length ? `<div class="meta">${meta.join("")}</div>` : ""}
-    ${ex}
+    ${senses ? senses.map((m, i) => `<div class="sense"><div class="en">${i + 1}. ${esc(m)}</div>${exRow(w.ex[i])}</div>`).join("") : ex}
     ${(w.notes || []).map(n => `<div class="note">💡 ${esc(n)}</div>`).join("")}
   </div>`;
 }
@@ -228,8 +233,8 @@ function gramTokens(item) {
   return out;
 }
 // The English to translate: own look (tagged, lighter) so it isn't confused with the title or the German
-function enPrompt(en, hint = "") {
-  return `<div class="en-prompt"><span class="en-tag">English</span><div class="en-text">${phone(esc(en))}</div>${hint ? `<div class="muted small" style="margin-top:6px">${phone(hint)}</div>` : ""}</div>`;
+function enPrompt(en, hint = "", html = "") {
+  return `<div class="en-prompt"><span class="en-tag">English</span><div class="en-text">${html || phone(esc(en))}</div>${hint ? `<div class="muted small" style="margin-top:6px">${phone(hint)}</div>` : ""}</div>`;
 }
 // 📞 in front of "on the phone" so phone-only phrases stand out (feedback 11-20)
 export const phone = html => String(html).replace(/(\(?)on the phone/i, "$1📞 on the phone");
@@ -815,7 +820,7 @@ function recall(s, lb) {
     ? `<div class="q-title">What does this ${L.name} word mean? <span class="muted small">(think of it, then check)</span></div>
        <div class="prompt"><button class="spk" data-a="${w.a || ""}" data-t="${esc(w.de)}">🔊</button><div class="big">${deHTML(w)}</div></div>`
     : `<div class="q-title">${s.dir === "type" ? "Type the " + L.name : "Recall the " + L.name} ${w.g ? `<span class="muted small">(${L.artHint})</span>` : ""}</div>
-       ${enPrompt(w.en)}`;
+       ${enPrompt(w.en, "", sensesOf(w) ? enSide(w) : "")}`;
   lb.innerHTML = promptHTML + (s.dir === "type" ? `<input class="type" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type in ${L.name}">
     ${keysHTML()}` :
     `<p class="muted small r-hint" style="text-align:center;margin-top:30px">Say the answer out loud or in your head first – that's what makes it stick.</p>`);
@@ -830,7 +835,7 @@ function recall(s, lb) {
       note = r.ok ? (r.note || "Correct!") : (r.note || "Not quite.");
       blip(r.ok);
     }
-    const ans = s.dir === "de_en" ? esc(w.en) : deHTML(w);
+    const ans = s.dir === "de_en" ? enSide(w) : deHTML(w);
     lb.querySelector(".r-hint") && lb.querySelector(".r-hint").remove();
     lb.insertAdjacentHTML("beforeend", `<div class="answer-box"><span class="tiny muted">Answer</span><div>${ans}</div></div>${note ? `<div class="note" style="margin:10px 0">${esc(note)}</div>` : ""}<div class="card" style="margin-top:10px">${wordCard(w, { examples: 1 })}</div>`);
     wireSpeakers(lb);
