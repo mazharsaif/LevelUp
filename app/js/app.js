@@ -2961,6 +2961,7 @@ function trackLine(tr) {
   const parts = [tr.days ? `Day ${Math.min(n, tr.days)} / ${tr.days}` : `Day ${n}`];
   if (tr.kind === "daily" || tr.kind === "abstain") parts.push(`run ${tr.st.run}`);
   if (tr.kind === "target" && tr.period === "week") parts.push(`week ${Math.floor(LF.dayNo(tr, t) / 7.0001) + 1}`);
+  if (tr.kind === "target" && tr.period === "total") parts.push(`${tr.amount} ${esc(tr.unit)} in total, not per day`); // feedback 12-01
   return parts.join(" · ");
 }
 function questAction(tr) {
