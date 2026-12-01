@@ -1503,3 +1503,25 @@ body.theme-sl .hub-t.t-today{border-color:var(--n)}
 body.theme-sl .hub-t.t-review{border-color:rgba(180,140,255,.65)}
 body.theme-sl .hub-ring>span{background:#060c18}
 body.theme-sl .home-cta{background:#050913;border-top-color:rgba(80,160,255,.35)}
+
+/* Today page: one large ring, three quest tiles, the plan (design T2) */
+.today-ring{--c:var(--n);display:grid;place-items:center;width:min(216px,56vw);aspect-ratio:1;margin:6px auto 12px;padding:0;border:0;border-radius:50%;cursor:pointer;font:inherit;color:var(--ink);
+  background:conic-gradient(var(--c) calc(var(--p)*1%),color-mix(in srgb,var(--c) 18%,var(--bg)) 0);box-shadow:0 0 30px color-mix(in srgb,var(--c) 25%,transparent)}
+.today-ring>span{width:85%;height:85%;border-radius:50%;background:var(--bg);display:grid;place-content:center;text-align:center;line-height:1.1}
+.today-ring b{font-size:min(calc(64px*var(--fs)),17vw)}.today-ring small{font-size:min(calc(16px*var(--fs)),4.4vw);color:var(--muted)}
+.today-state{text-align:center;margin-bottom:14px}.today-state b{display:block;font-size:calc(20px*var(--fs))}.today-state>span{font-size:calc(14px*var(--fs));color:var(--muted)}
+.today-state.risk b{color:var(--red)}
+.q3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.qt{--c:var(--blue);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:96px;padding:10px 4px;text-align:center;font:inherit;color:var(--ink);cursor:pointer;
+  border:1px solid color-mix(in srgb,var(--c) 70%,transparent);border-radius:var(--r);background:color-mix(in srgb,var(--c) 11%,var(--card))}
+.qt:active{filter:brightness(1.15)}
+.qt-xp{--c:var(--n)}.qt-review{--c:var(--pl)}
+.qt b{font-size:min(calc(26px*var(--fs)),7.4vw);line-height:1.15}.qt>span{font-size:min(calc(14px*var(--fs)),4.2vw);color:var(--muted)}
+.qt.done{box-shadow:0 0 12px color-mix(in srgb,var(--c) 45%,transparent)}
+.q3+.warn-line{margin:-2px 0 12px;text-align:center}
+.hub-t.t-plan{width:100%;margin-bottom:10px}.hub-t.t-plan.still{cursor:default}.hub-t.t-plan.still:active{filter:none}
+.t-plan .hub-tx>b,.t-next .hub-tx>b{font-size:min(calc(19px*var(--fs)),6vw)}
+.hub-t.t-next{border-color:var(--blue)}
+body.theme-sl .qt{border-radius:6px}
+body.theme-sl .hub-t.t-next{border-color:var(--blue)}
+.today-head{margin-bottom:10px}.today-head h1,body[class] .today-head h1{margin:0;text-transform:none;letter-spacing:0;font-size:calc(28px*var(--fs))}
