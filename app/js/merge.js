@@ -7,6 +7,7 @@
 //   numbers per day (XP, reviews, time)                             → the higher value per day
 //   balances with a log (💎)                                        → newer side + the other side's logged changes it lacks
 //   Hunter's Path tracks                                            → union of check-ins, then re-checked by the rules (life.js)
+//   deleted tracks (S.gone: id → date)                              → removed from the result
 //   settings and anything else                                      → the copy saved last
 // A reset or a restored backup (resetAt) newer than the other copy wins outright.
 const isObj = v => v && typeof v === "object" && !Array.isArray(v);
@@ -116,6 +117,10 @@ export function mergeStates(local, server) {
   if (local.stories || server.stories) out.stories = bestOf(local.stories, server.stories);
   if (local.read || server.read) out.read = { ...o.read, ...n.read };
   if (local.tracks || server.tracks) out.tracks = mergeTracks(local.tracks, server.tracks, bNewer);
+  if (local.gone || server.gone) {                                     // deleted gates stay deleted (an old copy can't bring them back)
+    out.gone = { ...local.gone, ...server.gone };
+    for (const id of Object.keys(out.gone)) if (out.tracks) delete out.tracks[id];
+  }
   if (local.hunter || server.hunter) out.hunter = mergeHunter(local.hunter, server.hunter, bNewer);
   out.merged = (out.merged || 0) + 1;
   return out;
