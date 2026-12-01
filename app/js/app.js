@@ -462,13 +462,13 @@ function wireUnits(root) {
   root.querySelectorAll("[data-gb]").forEach(b => (b.onclick = e => { e.stopPropagation(); guidebookSheet(+b.dataset.gb); }));
   root.querySelectorAll("[data-ck]").forEach(b => (b.onclick = e => { e.stopPropagation(); checkpointSheet(+b.dataset.ck); }));
 }
-// Checkpoint: a recall of up to 20 words from the block's units, the weakest first. No new words, and it never touches the review schedule.
+// Checkpoint: a recall of up to 20 words from the block's units, the weakest first. No new words; only a miss changes the schedule.
 function checkpointSheet(n) {
   const c = (C.content.checkpoints || []).find(x => x.n === n); if (!c) return;
   const known = c.words.filter(id => S.words[id] && C.word[id]).sort((a, b) => health(S.words[a]) - health(S.words[b]));
   const ids = known.slice(0, 20), done = S.checks && S.checks[n];
   sheet(`<div class="small muted" style="font-weight:800">CHECKPOINT ${n} · UNITS ${c.from}–${c.after}</div><h2 style="margin:2px 0 6px">Do you still remember them?</h2>
-    <p class="small">A mixed recall of words from these three units. No new words, no pressure, and it does not change your review schedule.</p>
+    <p class="small">A mixed recall of words from these three units. No new words, no pressure. A word you miss comes back for review tomorrow.</p>
     ${done ? `<p class="small"><span class="pill green">✓ Done ${fmtDate(done)}</span></p>` : ""}
     ${ids.length < 4 ? `<p class="small muted">Learn a few more words from these units first (you know ${known.length} so far).</p>` : `<p class="small muted">${ids.length} words, the ones you are least sure of first.</p>`}
     <button class="btn" id="go" ${ids.length < 4 ? "disabled" : ""}>${done ? "Do it again" : "Start checkpoint"}</button>`,
