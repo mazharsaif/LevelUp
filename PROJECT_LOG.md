@@ -187,6 +187,7 @@ German content comes from `../German Learning/legacy/Data/Iteration_v3/_source` 
 
 ## Changelog (newest first, one line per session)
 - 12-02: CD code: `.github/workflows/deploy.yml` (after green CI on main: restricted SSH, health check, rollback), `deploy/levelup-deploy` + `deploy/remote-deploy.sh`, `deploy/README.md`. Needs the one-time server setup.
+- 12-02: feedback (taha, batul): 💬 "More about this" on Good to know cards; the words formal / informal are coloured (`colorRegister`, purple / amber) in lessons, grammar and word sheets; study-helper hints no longer guess the answer (server prompt rule + cache key v2; batul 3076); German lessons: tips added (3 mobile numbers, 6 Kinder, 7 kennenzulernen, 8 sehr and toll vs super), lesson 3 "Your number" moved above the table, examples with untaught words replaced (04 einunddreißig, 05 Couch). SW cache v125. Not deployed yet.
 - 12-02: new party avatars: 20 hand-built SVG characters + metal rank frames (iron to gold) in `app/js/avatars.js`; `avatar.sym` now holds an id (old emoji map via `avId`); mockups in `docs/design/avatars/`. Gate emblems unchanged. SW v124.
 - 12-02: party avatar rank syncs from language courses (`syncAvatarRank`); removed the "How you like to learn" styles, gradual unlock and "Show every feature now": every page is always open, one full tour. Quest Mode stays (Settings). SW v123.
 - 12-01: Hunter's Path rebuilt as tiles (H1 home, Q2 Today, gates, record, gate, license, settings); SW v121.
