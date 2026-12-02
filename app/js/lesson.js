@@ -32,6 +32,20 @@ export function colorArticles(root) {
     }));
   }
 }
+// every "formal" / "informal" in a card gets a colour too (feedback 1882, taha). Any course; "informal" is matched before "formal".
+export function colorRegister(root) {
+  if (!root) return;
+  const re = /(?<![\p{L}])(informal|formal)(?![\p{L}])/giu, walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+  while (walk.nextNode()) { re.lastIndex = 0; if (re.test(walk.currentNode.nodeValue)) nodes.push(walk.currentNode); }
+  for (const node of nodes) {
+    if (node.parentElement.closest(".reg, textarea, input")) continue;
+    const parts = node.nodeValue.split(/(?<![\p{L}])(informal|formal)(?![\p{L}])/giu);
+    node.replaceWith(...parts.map((p, i) => {
+      if (i % 2 === 0) return document.createTextNode(p);
+      const s = document.createElement("span"); s.className = "reg " + p.toLowerCase(); s.textContent = p; return s;
+    }));
+  }
+}
 const nounOnly = w => { const m = L.splitArt(w.de); return m ? m[1] : w.de; };
 export const canGender = w => L.canGender ? L.canGender(w) : w.g && /^(der|die|das) [^\s/()]+$/.test(w.de);
 const keysHTML = () => `<div class="uml${L.keys.length > 5 ? " many" : ""}">${L.keys.map(c => `<button data-c="${c}">${c}</button>`).join("")}</div>`;
@@ -461,6 +475,7 @@ function render() {
   if (s.w) R.words.add(s.w.id);
   ({ intro, note, mc, listen, slisten, type, gender, match, gq, gmc, flip, read, recall, build, cloze, say, speak }[s.t])(s, lb);
   lb.querySelectorAll(".gqtext").forEach(wireGloss);
+  colorRegister(lb);
   if (s.ph && !s.retry) lb.insertAdjacentHTML("afterbegin", `<div class="phase">${s.ph}</div>`);
   if (s.retry) lb.insertAdjacentHTML("afterbegin", `<div class="retag">↻ Previous mistake · free</div>`);
   if (s.sub === "listen" && R.noListen && !s.retry) {
@@ -470,7 +485,7 @@ function render() {
   // study helper (docs/design/chatbot/): a hint before you answer, "more about this" on teaching cards
   if (askOn()) {
     if (["mc", "type", "gender", "read", "cloze", "build", "say", "gq", "gmc"].includes(s.t)) mountBefore(lb, () => askContext(s, "before"));
-    else if (s.t === "intro" || s.t === "flip") mountExplain(lb, () => askContext(s, "after", true, ""), s.t === "intro" ? "💬 More about this word" : "💬 More about this");
+    else if (s.t === "intro" || s.t === "flip" || s.t === "note") mountExplain(lb, () => askContext(s, "after", true, ""), s.t === "intro" ? "💬 More about this word" : "💬 More about this");   // feedback 4e87: also on Good to know cards
   }
   // feedback 5028: time on this step (until it is answered); the 💬 / 💡 chip lights up when the learner is stuck
   const it = s.w || s.p, id = (it && it.id) || s.key || s.de || s.sayDe || (s.q && s.q.q) || String(R.i);
@@ -532,7 +547,9 @@ function askContext(s, phase, ok, correctHTML) {
   let correct = plain(correctHTML);
   if (!correct && phase === "before" && w) correct = s.t === "mc" ? (s.dir === "en_de" ? w.de : w.en) : s.t === "type" ? w.de : "";
   const cid = (C.course && C.course.id) || "", card = w && w.id ? `${cid}:w:${w.id}` : p && p.id ? `${cid}:p:${p.id}` : "";
-  return { course: cid, card, target_lang: L.name, ui_lang: "en", lesson: R ? R.title : "", step_type: s.t, phase, item,
+  const noteCard = s.t === "note" && s.c ? { card_text: `${s.c.h}. ${s.c.p} ${(s.c.ex || []).map(e => `${e[0]} = ${e[1]}`).join("; ")}`.slice(0, 1200) } : {};
+  if (noteCard.card_text) { item.text = s.c.h; item.kind = "card"; }
+  return { ...noteCard, course: cid, card, target_lang: L.name, ui_lang: "en", lesson: R ? R.title : "", step_type: s.t, phase, item,
     screen_text: (lb ? lb.innerText : "").replace(/\s+/g, " ").slice(0, 480), correct: correct.slice(0, 140), was_right: phase === "after" ? !!ok : null,
     _options: lb ? [...lb.querySelectorAll(".opt")].map(b => b.textContent.trim()) : [] };
 }

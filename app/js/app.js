@@ -5,7 +5,7 @@ import { C, S, USERS, USER, SYNC, userInfo, loadUsers, switchUser, signOut, COUR
 import { setAskHost, loadQuota, askOn, askCap, askLimited, openAsk, mountReasons } from "./ask.js";
 import { setRemindHost, remindOn, remindersSheet, pushStatus, getList, moveReminders } from "./remind.js";
 import * as ct from "./cardtime.js";
-import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, startPhrases, abortLesson, inLesson, speakAvailable, confirmQuit, setNextHook } from "./lesson.js";
+import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, colorRegister, startPhrases, abortLesson, inLesson, speakAvailable, confirmQuit, setNextHook } from "./lesson.js";
 import { play, stopAudio } from "./audio.js";
 import { mountTranslator } from "./translate.js";
 import { gamesCard, gamesSummary, wireGames, openGame, gameOn, stopGame } from "./games.js";
@@ -598,7 +598,7 @@ function itemSheet(it, refresh = pathView) {
       full.textContent = open ? "‹ Short list" : "📖 Open full cards";
       list.classList.toggle("full", open);
       list.innerHTML = open ? words.map(w => `<div class="card">${wordCard(w)}</div>`).join("") : short;
-      list.scrollTop = 0; wireSpeakers(list);
+      list.scrollTop = 0; wireSpeakers(list); colorRegister(list);
     };
     s.querySelectorAll(".part").forEach(b => (b.onclick = () => startItem(it, +b.dataset.b)));
     const mk = s.querySelector("#mk"); if (mk) mk.onclick = () => { markDone(it); closeSheet(); toast("Marked as done"); refresh(); };
@@ -638,7 +638,7 @@ function grammarView(id) {
   ${S.done[id] ? `<p class="small muted" style="text-align:center">Done ${fmtDate(S.done[id].date)}${S.done[id].score != null ? ` · ${S.done[id].score}%` : ""}</p>` : ""}
   ${nextPart && !questMode() ? `<button class="btn ghost" id="np">Next part · ${esc(gPart(nextPart).t)} ›</button>` : ""}`;
   wireSpeakers(view());
-  colorArticles(view().querySelector(".gram"));
+  colorArticles(view().querySelector(".gram")); colorRegister(view().querySelector(".gram"));
   view().querySelector("#back").onclick = () => (location.hash = "#/path");
   view().querySelector("#prac").onclick = () => {
     if (nq) return startGrammarPractice(g, it);
@@ -743,7 +743,7 @@ function wordSheet(w) {
   const s = S.words[w.id];
   const st = { new: "Not learned yet", learning: "Learning", known: "Known", mastered: "Mastered" }[wordStatus(w.id)];
   sheet(wordCard(w) + `<p class="small muted" style="margin-top:12px">${st}${s ? ` · next review ${fmtDate(s.due)} · ✓${s.r} ✗${s.w}` : ""} · ${esc(w.topic)}</p>`,
-    el => { wireSpeakers(el); play(w.a, w.de); });
+    el => { wireSpeakers(el); colorRegister(el); play(w.a, w.de); });
 }
 
 // ------------------------------------------------------------------ progress

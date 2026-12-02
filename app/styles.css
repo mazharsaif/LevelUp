@@ -145,6 +145,7 @@ input.type:focus{border-color:var(--blue)}
 .wcard{text-align:left}
 .wcard .de{font-size:calc(30px*var(--fs));font-weight:800;line-height:1.15}
 .art{font-weight:800}.art.m{color:var(--m)}.art.f{color:var(--f)}.art.n{color:var(--n)}.art.pl{color:var(--pl)}
+.reg{font-weight:800}.reg.formal{color:var(--pl)}.reg.informal{color:var(--amber)}   /* feedback 1882: the words formal / informal are coloured like der/die/das */
 .gtag{display:inline-block;font-size:calc(11px*var(--fs));font-weight:800;color:#fff;border-radius:5px;padding:1px 6px;margin-right:4px;vertical-align:2px}
 .gtag.m{background:var(--m)}.gtag.f{background:var(--f)}.gtag.n{background:var(--n)}.gtag.pl{background:var(--pl)}
 .wcard .en{font-size:calc(20px*var(--fs));margin:6px 0 10px}
