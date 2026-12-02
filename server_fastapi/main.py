@@ -135,7 +135,7 @@ class User(BaseModel):
     name: str
     color: str
     demo: bool | None = None
-    avatar: dict[str, Any] | None = None   # {"sym": "⚔️", "color": "#rrggbb", "rank": "E".."S"} (party avatars, feedback 11-22)
+    avatar: dict[str, Any] | None = None   # {"sym": "fighter", "color": "#rrggbb", "rank": "E".."S"} (party avatars, feedback 11-22)
 
 
 class StateEnvelope(BaseModel):
@@ -295,7 +295,7 @@ class SignupIn(BaseModel):
 
 
 class AvatarIn(BaseModel):
-    sym: str | None = Field(None, max_length=8)
+    sym: str | None = Field(None, max_length=16)
     color: str | None = Field(None, pattern=r"^#[0-9a-fA-F]{6}$")
     rank: str | None = Field(None, pattern=r"^[EDCBAS]$")
 
