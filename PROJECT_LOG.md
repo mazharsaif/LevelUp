@@ -185,6 +185,7 @@ German content comes from `../German Learning/legacy/Data/Iteration_v3/_source` 
 - **Python 3.13** everywhere (repo `.python-version`, droplet via uv). Server code: `X | None`, typed helpers, was ruff E,F,W,UP,I,B clean (11-26: 39 E501 at 130 and 6 findings with Ruff 0.17's bigger default set) (`uvx ruff check --target-version py313 --line-length 130 server_fastapi/`).
 
 ## Changelog (newest first, one line per session)
+- 12-02: party avatar rank syncs from language courses (`syncAvatarRank`); removed the "How you like to learn" styles, gradual unlock and "Show every feature now": every page is always open, one full tour. Quest Mode stays (Settings). SW v123.
 - 12-01: Hunter's Path rebuilt as tiles (H1 home, Q2 Today, gates, record, gate, license, settings); SW v121.
 - 12-01: Pyrefly type checking added (strict for the server, default for scripts); all existing errors fixed, no behaviour change intended; CI job + deploy step.
 - 12-01: Today page rebuilt in design T2; SW v120; deployed v2026.12.01.08.
