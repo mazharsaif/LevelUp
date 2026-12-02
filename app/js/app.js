@@ -2474,7 +2474,7 @@ async function fillCompare() {
   const cell = (r, k, fmt) => !r.s ? `<td class="muted">–</td>` : `<td class="${r.s[k] === best(k) && best(k) > 0 ? "lead" : ""}"><b>${fmt(r.s[k], r.s)}</b></td>`;
   const pacefmt = (g) => Math.abs(g) < 1 ? "on track" : g > 0 ? `+${Math.round(g)}` : `${Math.round(g)}`;
   box.innerHTML = `<div class="card"><div class="sys-h">Party</div><div style="font-weight:800;margin-bottom:6px">👥 ${people.map(u => esc(u.name)).join(" & ")}</div>
-    <table class="cmp"><tr><th></th>${rows.map(r => `<th>${avatar(r.u.id, true)}<div class="tiny">${esc(r.u.name)}</div></th>`).join("")}</tr>
+    <table class="cmp"><tr><th></th>${rows.map(r => `<th>${avatar(r.u.id, true, r.s ? { ...(userInfo(r.u.id).avatar || {}), rank: r.s.rank } : undefined)}<div class="tiny">${esc(r.u.name)}</div></th>`).join("")}</tr>
     <tr class="sl-only-row"><td>Level · Rank</td>${rows.map(r => !r.s ? `<td class="muted">–</td>` : `<td><b>Lv ${r.s.lv}</b> <span class="rank ${r.s.rank}" style="display:inline-grid;width:24px;height:24px;font-size:calc(14px*var(--fs));border-width:1.5px;vertical-align:middle">${r.s.rank}</span></td>`).join("")}</tr>
     <tr><td>XP today</td>${rows.map(r => cell(r, "xpToday", (v, s) => `${v}<span class="tiny muted">/${s.goal}</span>`)).join("")}</tr>
     <tr><td>Diamonds</td>${rows.map(r => cell(r, "gems", v => `💎 ${v}`)).join("")}</tr>
@@ -2627,6 +2627,11 @@ async function refreshParty() {
   try { localStorage.setItem(key, JSON.stringify(reqs.map(r => r.id + r.at))); } catch { /* ignore */ }
   return PARTY;
 }
+// the avatar frame follows your rank in the open course; Hunter's Path syncs it on its home page, language courses sync it here
+async function syncAvatarRank() {
+  const type = courseInfo(COURSE).type, rk = type === "life" ? hunter().rk : type === "tree" ? "" : (summary(S) || {}).rank;
+  if (rk && (userInfo(USER).avatar || {}).rank !== rk) await saveAvatar({ rank: rk });
+}
 async function partyView() {
   const tree = courseInfo(COURSE).type === "tree";
   if (tree) document.body.classList.add("in-lesson");
@@ -2636,6 +2641,7 @@ async function partyView() {
   let P;
   try { P = await refreshParty(); if (!P) throw new Error(); } catch { view().innerHTML = head + `<div class="card">Couldn't load parties. Check your connection and try again.</div>`; wirePartyTop(); return; }
   partySig = partyNow();
+  await syncAvatarRank();
   const act = async (fn, okMsg) => { try { await fn(); if (okMsg) toast(okMsg); } catch (e) { toast(e.message); } partyView(); };
   if (P.mine) {
     const m = P.mine;
