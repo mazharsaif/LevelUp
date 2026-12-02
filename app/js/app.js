@@ -13,6 +13,7 @@ import { markFrom, goBack } from "./nav.js";
 import { installBugButton } from "./bugreport.js";
 import { rankEmblem, applyAura, aura, auraName, AURA_FULL_LEVEL } from "./hero.js";
 import { RANKS } from "./store.js";
+import { avatarSvg, avId, AV_CLASSES, AV_ANIMALS, AV_SYMBOLS, AV_NAMES } from "./avatars.js";
 import { L } from "./lang.js";
 import { startTour, tourRunning, endTour } from "./tour.js";
 import * as LF from "./life.js";
@@ -1971,14 +1972,12 @@ function lessonsView() {
 }
 
 // ------------------------------------------------------------------ profiles
-// party avatars (feedback 11-22): your own symbol and colour; the frame shows your Hunter rank (E grey … S gold)
-const AV_SYMS = [["⚔️", "Fighter"], ["🔮", "Mage"], ["🗡️", "Assassin"], ["🛡️", "Tank"], ["✨", "Healer"], ["🏹", "Archer"], ["🐉", ""], ["🐺", ""], ["🦅", ""], ["🦊", ""], ["🐯", ""], ["🦁", ""],
-  ["🌙", ""], ["⚡", ""], ["🔥", ""], ["👑", ""], ["💀", ""], ["🌸", ""], ["🍀", ""], ["🎯", ""]];
+// party avatars (feedback 11-22, redrawn 12-02): a character, a colour, and a rank frame (iron at E up to gold at S); art in avatars.js
 const AV_COLORS = ["#1c7cd6", "#ce4fa0", "#2f9e6b", "#e8590c", "#7048e8", "#0c8599", "#d6336c", "#5c940d", "#f08c00", "#495057"];
 function avatar(id, sm, look) {
-  const u = userInfo(id), a = look || u.avatar || {}, rk = /^[EDCBAS]$/.test(a.rank || "") ? a.rank : "";
-  const bg = /^#[0-9a-fA-F]{6}$/.test(a.color || "") ? a.color : u.color;
-  return `<span class="av ${sm ? "sm" : ""} ${a.sym ? "sym" : ""} ${rk ? `fr fr-${rk}` : ""}" style="background:${bg}"${rk ? ` title="${rk}-Rank"` : ""}>${esc(a.sym || u.name[0].toUpperCase())}</span>`;
+  const u = userInfo(id), a = look || u.avatar || {}, rk = /^[EDCBAS]$/.test(a.rank || "") ? a.rank : "E";
+  const color = /^#[0-9a-fA-F]{6}$/.test(a.color || "") ? a.color : u.color;
+  return `<span class="av svg ${sm ? "sm" : ""}" title="${rk}-Rank">${avatarSvg(avId(a.sym), { color, rank: rk, size: sm ? 34 : 52, letter: u.name[0].toUpperCase() })}</span>`;
 }
 async function saveAvatar(patch) {
   const u = userInfo(USER); if (AUTH !== "on" || isGuest()) return false;
@@ -1991,18 +1990,21 @@ async function saveAvatar(patch) {
   } catch { return false; }
 }
 function avatarSheet() {
-  const u = userInfo(USER), cur = { ...(u.avatar || {}) };
+  const u = userInfo(USER), cur = { ...(u.avatar || {}), sym: avId((u.avatar || {}).sym) };
   const draw = el => { el.querySelector("#avp").innerHTML = avatar(USER, false, cur);
     el.querySelectorAll("[data-sym]").forEach(b => b.classList.toggle("on", b.dataset.sym === (cur.sym || "")));
     el.querySelectorAll("[data-col]").forEach(b => b.classList.toggle("on", b.dataset.col === (cur.color || u.color))); };
-  sheet(`<h2 style="margin-top:0">🎭 My avatar</h2><div class="avprev"><div id="avp"></div><div class="small muted">Your party sees this. The frame shows your Hunter rank${cur.rank ? ` (now <b>${esc(cur.rank)}</b>)` : ""}: grey at E, gold at S.</div></div>
-    <div class="sys-h" style="margin-top:12px">Class</div><div class="avgrid">${AV_SYMS.slice(0, 6).map(([e, n]) => `<button class="avopt" data-sym="${e}"><span>${e}</span><span class="tiny">${n}</span></button>`).join("")}</div>
-    <div class="sys-h" style="margin-top:10px">Or a symbol</div><div class="avgrid">${AV_SYMS.slice(6).map(([e]) => `<button class="avopt" data-sym="${e}"><span>${e}</span></button>`).join("")}<button class="avopt" data-sym=""><span>${esc(u.name[0].toUpperCase())}</span><span class="tiny">Initial</span></button></div>
+  const opts = ids => `<div class="avgrid">${ids.map(id => `<button class="avopt" data-sym="${id}" aria-label="${AV_NAMES[id]}"><span class="avpic">${avatarSvg(id, { color: cur.color || u.color, size: 44, bare: true })}</span><span class="tiny">${AV_NAMES[id]}</span></button>`).join("")}</div>`;
+  sheet(`<h2 style="margin-top:0">🎭 My avatar</h2><div class="avprev"><div id="avp"></div><div class="small muted">Your party sees this. The frame shows your rank${cur.rank ? ` (now <b>${esc(cur.rank)}</b>)` : ""}: iron at E, bronze, silver, sapphire, ruby, and gold at S.</div></div>
+    <div class="sys-h" style="margin-top:12px">Class</div>${opts(AV_CLASSES)}
+    <div class="sys-h" style="margin-top:10px">Animal</div>${opts(AV_ANIMALS)}
+    <div class="sys-h" style="margin-top:10px">Symbol</div><div class="avgrid">${AV_SYMBOLS.map(id => `<button class="avopt" data-sym="${id}" aria-label="${AV_NAMES[id]}"><span class="avpic">${avatarSvg(id, { color: cur.color || u.color, size: 44, bare: true })}</span><span class="tiny">${AV_NAMES[id]}</span></button>`).join("")}<button class="avopt" data-sym=""><span class="avpic">${avatarSvg("", { color: cur.color || u.color, size: 44, bare: true, letter: u.name[0].toUpperCase() })}</span><span class="tiny">Initial</span></button></div>
     <div class="sys-h" style="margin-top:10px">Colour</div><div class="avcols">${AV_COLORS.map(c => `<button class="avcol" data-col="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join("")}</div>
     <button class="btn" id="ok" style="margin-top:14px">Save</button><button class="btn ghost" id="cx">Cancel</button>`, el => {
     draw(el);
     el.querySelectorAll("[data-sym]").forEach(b => (b.onclick = () => { cur.sym = b.dataset.sym; draw(el); }));
-    el.querySelectorAll("[data-col]").forEach(b => (b.onclick = () => { cur.color = b.dataset.col; draw(el); }));
+    el.querySelectorAll("[data-col]").forEach(b => (b.onclick = () => { cur.color = b.dataset.col; draw(el);
+      el.querySelectorAll(".avopt").forEach(o => { const id = o.dataset.sym; o.querySelector(".avpic").innerHTML = avatarSvg(id, { color: cur.color, size: 44, bare: true, letter: u.name[0].toUpperCase() }); }); }));
     el.querySelector("#cx").onclick = closeSheet;
     el.querySelector("#ok").onclick = async () => {
       const ok = await saveAvatar({ sym: cur.sym || "", color: cur.color || u.color });
