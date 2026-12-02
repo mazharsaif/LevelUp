@@ -1,0 +1,40 @@
+#!/bin/bash
+# Installed on the droplet as /usr/local/bin/levelup-deploy.
+# It is the only command the GitHub Actions SSH key may run (forced command).
+# You can also run it by hand: levelup-deploy [commit]
+#
+# Keep this file small. "git pull" does not update the installed copy.
+# The real work is in deploy/remote-deploy.sh, which is in the repo.
+set -euo pipefail
+
+# With the forced command, the client's command arrives in SSH_ORIGINAL_COMMAND.
+want="${1:-${SSH_ORIGINAL_COMMAND:-}}"
+if [ -n "$want" ] && ! [[ "$want" =~ ^[0-9a-f]{40}$ ]]; then
+  echo "Argument must be a full 40-character commit hash." >&2
+  exit 2
+fi
+
+cd ~
+if [ ! -d LevelUp/.git ]; then
+  git clone git@github.com:mazharsaif/LevelUp.git LevelUp
+fi
+cd LevelUp
+
+git fetch --tags origin main
+target="${want:-origin/main}"
+git cat-file -e "${target}^{commit}"
+
+if git merge-base --is-ancestor "$target" HEAD && [ "$(git rev-parse "$target")" != "$(git rev-parse HEAD)" ]; then
+  echo "Server already has a newer commit. Nothing to do."
+  exit 0
+fi
+if ! git merge-base --is-ancestor HEAD "$target"; then
+  echo "Not a fast-forward. Refusing." >&2
+  exit 1
+fi
+
+# Run the script from the target commit, so a new version of it runs on its own deploy.
+script="$(mktemp)"
+trap 'rm -f "$script"' EXIT
+git show "${target}:deploy/remote-deploy.sh" > "$script"
+bash "$script" "$target"

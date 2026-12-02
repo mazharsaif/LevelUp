@@ -120,6 +120,7 @@ German content comes from `../German Learning/legacy/Data/Iteration_v3/_source` 
 - Demo deck (Slides artifact): https://claude.ai/artifact/3yvVK1M9tscXwQdgLz1Ewn (13 slides, Hunter style, level-100 version; still shows the OLD hooded hero and the "Deutsch A1" name).
 
 ## Pending / ideas
+- **CD setup (12-02, code written, not live):** do the one-time steps in `deploy/README.md` (Actions key, read-only GitHub deploy key on the droplet, install `levelup-deploy`, authorized_keys line, 3 secrets), then run the Deploy workflow once by hand.
 - **Hunter tiles (12-01):** designs https://claude.ai/artifact/KCJaascLZ7aGqruSpy7VCh. Tested in headless Chrome on the scratch server. Left: check on a phone and in the Android app (widget tap, gate reminder tap), party gate with two real accounts.
 - **App self-update (APK 2026.12.01.06, deployed 12-01):** phones install this APK the old way once; the next APK release is the first one-tap update on a real phone. Emulator (Android 15) passed: download, one-tap install, confirm/cancel, bad checksum / version / host. Not tested: real phone, Play Protect, the 6-hourly check with the app closed, Android 11 and older. Remove before any Google Play release.
 - **Home page and bottom bar (12-01):** designs https://claude.ai/artifact/JArvfwc8gRqNf4Wa9YA7p8 (**C1** chosen and **built** 12-01, SW v117, deployed 12-01 as v2026.12.01.05). Left: test the party tile with a real account, check on a phone and in the Android app; maybe restyle the Today page like the mock-up. Games deployed as v2026.12.01.03.
@@ -185,6 +186,7 @@ German content comes from `../German Learning/legacy/Data/Iteration_v3/_source` 
 - **Python 3.13** everywhere (repo `.python-version`, droplet via uv). Server code: `X | None`, typed helpers, was ruff E,F,W,UP,I,B clean (11-26: 39 E501 at 130 and 6 findings with Ruff 0.17's bigger default set) (`uvx ruff check --target-version py313 --line-length 130 server_fastapi/`).
 
 ## Changelog (newest first, one line per session)
+- 12-02: CD code: `.github/workflows/deploy.yml` (after green CI on main: restricted SSH, health check, rollback), `deploy/levelup-deploy` + `deploy/remote-deploy.sh`, `deploy/README.md`. Needs the one-time server setup.
 - 12-02: new party avatars: 20 hand-built SVG characters + metal rank frames (iron to gold) in `app/js/avatars.js`; `avatar.sym` now holds an id (old emoji map via `avId`); mockups in `docs/design/avatars/`. Gate emblems unchanged. SW v124.
 - 12-02: party avatar rank syncs from language courses (`syncAvatarRank`); removed the "How you like to learn" styles, gradual unlock and "Show every feature now": every page is always open, one full tour. Quest Mode stays (Settings). SW v123.
 - 12-01: Hunter's Path rebuilt as tiles (H1 home, Q2 Today, gates, record, gate, license, settings); SW v121.

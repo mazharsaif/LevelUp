@@ -14,7 +14,15 @@ Two lists. **Mine** = Mazhar's own todos and feedback (accounts `mazhar` / `taha
 ### Todos
 - **Voice translate button (12-01, think about it first):** tap an always-visible 🎤 button, say "how do I say …", get the German. `POST /api/translate` and speech recognition already exist. Plan: (1) a 🎤 button next to 🐞 and a voice sheet that removes "how do I say"; (2) optional Android floating bubble over all apps that opens the same sheet. Other choices: Quick Settings tile or widget; Groq Whisper if phone transcription is poor. Open questions: only inside LevelUp or over all apps? Android or iPhone? German only or the course language?
 - Welcome tour should show up on the first login of a new account (feedback 7f8b, 11-29; the report was deleted with the account).
-- **CI follow-ups (11-29):** Gradle 8.11.1 is out of date (CI warning, not urgent). After CI is green: decide on automatic deploy on tag (CD). Options: A) keep manual, B) a CI-only SSH key with a forced `levelup-deploy` command, and the droplet pulls over HTTPS, C) a droplet timer that pulls new tags. Recommended: B.
+- **CI follow-ups (11-29):** Gradle 8.11.1 is out of date (CI warning, not urgent). CD was decided on 12-02: see the next item.
+- **Finish CD setup (12-02, code is in the repo, not live yet):** a push to `main` deploys after green CI: GitHub Actions sends the commit over SSH with a key that can run only `levelup-deploy`; the server restarts the app, checks `/api/health` for 30 s, and rolls back if it fails. Full steps with commands: `deploy/README.md`. Short list:
+  1. Laptop: `ssh-keygen -t ed25519 -N '' -C levelup-actions-deploy -f ~/.ssh/levelup_actions`
+  2. Droplet: make a read-only GitHub deploy key (`~/.ssh/github_deploy`), add the `.pub` under the repo's Settings > Deploy keys (write access OFF), add `IdentityFile ~/.ssh/github_deploy` to the `Host github.com` block in the droplet's `~/.ssh/config`.
+  3. Droplet: `ssh -A levelup-droplet 'cd LevelUp && git pull --ff-only && sudo install -m 755 deploy/levelup-deploy /usr/local/bin/levelup-deploy'`
+  4. Droplet: add one line to `~/.ssh/authorized_keys`: `restrict,command="/usr/local/bin/levelup-deploy" <contents of levelup_actions.pub>`
+  5. GitHub secrets: `DEPLOY_SSH_KEY` (private key), `DEPLOY_HOST` (206.189.213.12), `DEPLOY_KNOWN_HOSTS` (`ssh-keyscan -t ed25519 206.189.213.12`; compare with the fingerprint in `PROJECT_LOG.md`).
+  6. Run Actions > Deploy > Run workflow once by hand, then `curl https://levelrise.org/api/health`.
+  Notes: the scripts were only syntax-checked, never run end to end; audio is still synced by hand with `rsync`; the CI release check (SW `SHELL` bump) runs only on tag pushes, not on `main` pushes.
 - **Reminders APK (11-29):** build the signed release on the Lenovo (`tools/android/build_native.sh`, key in `~/.levelup-android`), then deploy so `native.json` offers it. The web part is live; the ⏰ Reminders button shows only in the new APK.
 - **Finish the server move (11-26)**: old droplets are powered off; delete 168.144.78.71, 167.71.237.48, 206.189.136.229, 206.189.138.165 once sure; decide sfo2 vs Bangalore. Details: PROJECT_LOG Pending
 - Add a second way into the droplet (second SSH key from another device, or a tested Droplet Console login), so losing one laptop can't lock us out again

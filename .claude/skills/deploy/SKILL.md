@@ -58,6 +58,9 @@ If `ssh-add` says it can't connect to an agent, or asks for a passphrase and fai
 
 ## 4. Deploy
 
+Once CD is set up (`deploy/README.md`), pushing `main` deploys by itself after CI is green: watch it with
+`gh run watch` (workflow *Deploy*) instead of running the command below. The command still works as a manual fallback.
+
 ```bash
 ssh levelup-droplet levelup-deploy
 ```
