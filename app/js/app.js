@@ -1701,7 +1701,7 @@ const themeOptions = cur => THEMES.map(([v, l]) => `<option value="${v}" ${cur =
 // text size (feedback 11-21): one setting on this device scales every font on every page (CSS var --fs);
 // reachable from Settings, the account sheet, the course picker gear and the Aa button on reading / practice screens
 const FONT_SIZES = [[0.9, "Small"], [1, "Normal"], [1.15, "Large"], [1.3, "Larger"], [1.5, "Largest"]];
-const fontScale = () => { try { return +localStorage.getItem("a1.fontScale") || 1; } catch { return 1; } };
+const fontScale = () => { try { return +localStorage.getItem("a1.fontScale") || 1.15; } catch { return 1.15; } };
 const applyFont = () => document.documentElement.style.setProperty("--fs", fontScale());
 const aaBtn = () => `<button class="aa" data-aa aria-label="Text size" title="Text size"><span class="aa-s">A</span><span class="aa-l">A</span></button>`;   // small A + big A = text size (feedback 11-22: plain "Aa" was easy to miss)
 function fontSheet() {
