@@ -30,12 +30,12 @@ const GAMES = {
 const view = () => document.getElementById("view");
 
 // ---------- word pools ----------
-const learned = () => Object.keys(S.words).map(id => C.word[id]).filter(Boolean);
+export const learned = () => Object.keys(S.words).map(id => C.word[id]).filter(Boolean);
 // weak first: forgotten, then faded (overdue), then hard (low ease), then young (short interval)
 // words that were slow or missed in Speed Match come first (S.games.slow = {wordId: day number}, kept 14 days)
 const dayNo = () => Math.floor(Date.now() / 864e5);
 function slowSet() { const m = (S.games || {}).slow || {}, now = dayNo(); return new Set(Object.keys(m).filter(id => now - m[id] <= SLOW_DAYS)); }
-function weakFirst(ws) {
+export function weakFirst(ws) {
   const slow = slowSet();
   const key = w => { const s = S.words[w.id]; return [slow.has(w.id) ? 0 : 1, s.lapsed ? 0 : 1, health(s), s.ef || 2.5, s.ivl || 0]; };
   return shuffle(ws).map(w => [w, key(w)]).sort((a, b) => { for (let i = 0; i < a[1].length; i++) if (a[1][i] !== b[1][i]) return a[1][i] - b[1][i]; return 0; }).map(x => x[0]);

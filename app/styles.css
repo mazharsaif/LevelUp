@@ -1481,3 +1481,30 @@ body.theme-sl{--st-body:#ff6b8a;--st-mind:#5aa9ff;--st-discipline:#b48cff;--st-h
 body .home-cta.lfoot .btn{padding:12px 8px;white-space:normal}.lfoot .btn .tiny{display:block}.lfoot .bigact{margin:0}
 
 body.theme-sl .lq,body.theme-sl .gtile,body.theme-sl .stile,body.theme-sl .lalert,body.theme-sl .ldone,body.theme-sl .lhero{border-radius:6px}
+
+/* Practice page (12-03) */
+.pr-lbl{font-size:calc(12px*var(--fs));font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin:18px 2px 8px}
+.pr-hint{margin:8px 2px 0;line-height:1.4}
+.pr-seg{display:flex;background:var(--line);border-radius:14px;padding:4px;gap:4px}
+.pr-seg button{flex:1;border:0;border-radius:11px;padding:12px 0;font:inherit;font-weight:800;background:none;color:var(--muted);min-height:44px;cursor:pointer}
+.pr-seg button.on{background:var(--card);color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.pr-card{padding:0;overflow:hidden}
+.pr-group{font-size:calc(12.5px*var(--fs));font-weight:800;color:var(--muted);margin:14px 2px 6px;letter-spacing:.03em}
+.pr-row{display:flex;align-items:center;gap:12px;width:100%;padding:8px 14px;min-height:50px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.pr-row:first-child{border-top:0}
+.pr-row.sel{background:var(--blue-l)}
+.pr-row.off{color:var(--muted);cursor:default}
+.pr-t{flex:1;font-weight:600}
+.pr-t small{display:block;font-weight:400;font-size:calc(12.5px*var(--fs));color:var(--muted);margin-top:1px}
+.pr-meta{font-size:calc(13px*var(--fs));color:var(--blue);font-weight:700}
+.pr-box,.pr-radio{width:22px;height:22px;border:2px solid #9aa0a8;flex:none;display:grid;place-items:center;background:var(--card);color:#fff;font-size:14px;font-weight:800}
+.pr-box{border-radius:7px}.pr-radio{border-radius:50%}
+.pr-box.on{background:var(--blue);border-color:var(--blue)}
+.pr-radio.on{border-color:var(--blue)}.pr-radio i{display:none;width:10px;height:10px;border-radius:50%;background:var(--blue)}.pr-radio.on i{display:block}
+.pr-counts{display:flex;gap:10px}
+.pr-counts button{flex:1;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 0;font:inherit;font-size:calc(16px*var(--fs));font-weight:800;color:var(--ink);min-height:44px;cursor:pointer}
+.pr-counts button.on{border-color:var(--blue);background:var(--blue-l);color:var(--blue)}
+.pr-foot{margin:18px 0 8px}
+.pr-sum{margin:0 2px 10px;line-height:1.4}
+.pr-warn{background:var(--amber-l);border:1px solid #f0d28a;border-radius:12px;padding:10px 12px;font-size:calc(14px*var(--fs));line-height:1.4;margin-bottom:12px}
+.pr-bar{display:block;height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px;width:120px}.pr-bar i{display:block;height:100%;background:var(--green)}

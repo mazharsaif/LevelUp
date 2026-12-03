@@ -5,11 +5,12 @@ import { C, S, USERS, USER, SYNC, userInfo, loadUsers, switchUser, signOut, COUR
 import { setAskHost, loadQuota, askOn, askCap, askLimited, openAsk, mountReasons } from "./ask.js";
 import { setRemindHost, remindOn, remindersSheet, pushStatus, getList, moveReminders } from "./remind.js";
 import * as ct from "./cardtime.js";
-import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startMixedPractice, startGrammarPractice, deHTML, colorArticles, colorRegister, startPhrases, abortLesson, inLesson, speakAvailable, confirmQuit, setNextHook } from "./lesson.js";
+import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, colorRegister, startPhrases, abortLesson, inLesson, speakAvailable, confirmQuit, setNextHook } from "./lesson.js";
 import { play, stopAudio } from "./audio.js";
 import { mountTranslator } from "./translate.js";
 import { gamesCard, gamesSummary, wireGames, openGame, gameOn, stopGame, weakWords } from "./games.js";
 import { markFrom, goBack } from "./nav.js";
+import { practiceView } from "./practice.js";
 import { installBugButton } from "./bugreport.js";
 import { rankEmblem, applyAura, aura, auraName, AURA_FULL_LEVEL } from "./hero.js";
 import { RANKS } from "./store.js";
@@ -114,7 +115,7 @@ function route() {
   if (h === "#/guide") return guideView();
   if (!S.setup) return setupView();
   const [, name, arg] = h.split("/");
-  const page = { today: homeView, quests: questsView, games: gamesView, path: pathView, lessons: lessonsView, settings: settingsView, words: wordsView, progress: progressView, ranks: ranksView, grammar: () => grammarView(arg), game: () => openGame(arg),
+  const page = { today: homeView, quests: questsView, games: gamesView, practice: practiceView, path: pathView, lessons: lessonsView, settings: settingsView, words: wordsView, progress: progressView, ranks: ranksView, grammar: () => grammarView(arg), game: () => openGame(arg),
     stories: storiesView, story: () => storyView(arg) }[name] || homeView;
   homeBar(HOMEBAR.includes(name));
   document.body.classList.toggle("home-page", page === homeView || (page === questsView && questMode()));
@@ -122,7 +123,7 @@ function route() {
   window.scrollTo(0, 0);
 }
 // pages that get the "‹ Home" button (the others have their own back link)
-const HOMEBAR = ["quests", "games", "path", "words", "progress", "settings", "stories"];
+const HOMEBAR = ["quests", "games", "practice", "path", "words", "progress", "settings", "stories"];
 function homeBar(show, home = "#/today") { const b = document.getElementById("homebar"); b.hidden = !show; b.firstElementChild.onclick = () => goBack(home); }
 
 function startItem(it, bit) {
@@ -283,7 +284,7 @@ function homeView() {
     ${todayTile(due)}
     ${hubTile("path", quest ? "Path" : "Skills", !quest ? "Pick any skill" : week >= 1 && week <= weekPlan().nWeeks ? `Week ${week}` : "Your lessons", { href: "#/path" })}
     ${hubTile("review", "Review", reviewTileSub(due))}
-    ${hubTile("practice", "Practice", practiceTileSub(), { wide: true })}
+    ${hubTile("practice", "Practice", practiceTileSub(), { wide: true, href: "#/practice" })}
     ${hubTile("words", "Words", `${retention().learned} learned`, { href: "#/words" })}
     ${hubTile("games", "Games", gamesSummary(), { href: "#/games" })}
     ${hubTile("progress", "Progress", `${RANK_TITLE[rank(pr.total).r]}, level ${lv}`, { href: "#/progress" })}
@@ -293,7 +294,6 @@ function homeView() {
   ${it ? lessonCTA(it) : allDoneCard()}`;
   const nb = view().querySelector("#next"); if (nb) nb.onclick = () => startItem(it);
   view().querySelector('[data-tile="review"]').onclick = () => reviewOrPractise(due);
-  view().querySelector('[data-tile="practice"]').onclick = practiseWeak;
   wireGuideCard();
   todayWatch(due);
 }
@@ -301,13 +301,8 @@ const lessonWhat = it => (it.kind === "vocab" ? `${bitsOf(it)[nextBit(it)].lengt
 // the fixed button at the bottom: the next lesson part
 const lessonCTA = it => `<div class="home-cta"><button class="btn" id="next"><span class="cta-t">${bitsDone(it) ? "Continue" : "Start"}: ${esc(it.title)}</span>
   <span class="cta-s">${esc([partLabel(it), lessonWhat(it)].filter(Boolean).join(" · "))}</span></button></div>`;
-// Practice on demand: your 10 weakest words, mixed exercises, no change to review dates, XP or penalties
-const practiceTileSub = () => weakWords(10).length >= 3 ? "Your weak words, mixed exercises" : "Learn a few words first";
-function practiseWeak() {
-  const ids = weakWords(10);
-  if (ids.length < 3) return toast("Learn a few words first. Then you can practise them here.");
-  startMixedPractice(ids);
-}
+// Practice on demand: the Practice page lets you pick the types, the focus and the size. No change to review dates, XP or penalties
+const practiceTileSub = () => weakWords(10).length >= 3 ? "Choose types and focus" : "Learn a few words first";
 function reviewOrPractise(due) {
   if (due.length) startReview(due.slice(0, 20));
   else if (practiceIds().length >= 2) startPractice(practiceIds());
