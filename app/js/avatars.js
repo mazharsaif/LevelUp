@@ -85,6 +85,33 @@ const ART = {
   clover: `<g fill="#2fb36b"><path d="M32 30 C20 28 18 12 29 12 C36 12 34 24 32 30Z"/><path d="M32 30 C34 18 46 16 48 24 C50 32 38 32 32 30Z"/><path d="M32 30 C44 32 46 48 35 48 C28 48 30 36 32 30Z"/><path d="M32 30 C30 42 18 44 16 36 C14 28 26 28 32 30Z"/></g><path d="M32 30 L36 58" stroke="#1f7a4a" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M32 30 L29 14 M32 30 L47 24 M32 30 L35 47 M32 30 L17 36" stroke="#1f7a4a" stroke-width="1.2" opacity=".5"/>`,
 };
 
+// Class masks (feedback 12-03, mazhar): the six classes cover their faces. Fighter, healer and archer show eyes and nose (mouth and chin
+// hidden); mage, assassin and tank show eyes only. Mask designs and the other options: docs/design/avatars/masks.html.
+const nose = y => `<path d="M32 ${y} Q30.4 ${y + 3} 31.2 ${y + 3.6} Q32 ${y + 4.1} 32.8 ${y + 3.6} Q33.6 ${y + 3} 32 ${y}" fill="none" stroke="${SKD}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`;
+const lower = (e, dip = 2.4) => `M20.5 ${e} Q32 ${e + dip} 43.5 ${e} V43 Q43.5 50.5 32 51 Q20.5 50.5 20.5 43Z`;   // mask below the edge line e
+const trim = (e, c, w = 1.1, dip = 2.4) => `<path d="M20.5 ${e} Q32 ${e + dip} 43.5 ${e}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const swap = (art, from, to) => { if (!art.includes(from)) throw new Error("avatar art changed: " + from.slice(0, 30)); return art.replace(from, to); };
+const FACE = (ey) => `${eyes(ey)}${smile}`;
+{
+  const below = 36 + 5.8;   // edge of a "nose visible" mask (eyes at y 36)
+  ART.fighter = swap(ART.fighter, FACE(36), `${nose(37.6)}${eyes(36)}<path d="${lower(below)}" fill="${STEEL}"/>${trim(below, STEELD, 1.3)}
+    <path d="M27 46 H37 M28 48.3 H36" stroke="${STEELD}" stroke-width="1.3" stroke-linecap="round"/><circle cx="22.5" cy="44" r="1" fill="${STEELD}"/><circle cx="41.5" cy="44" r="1" fill="${STEELD}"/>`);
+  const beard = `<path d="M26 41 Q32 56 38 41 Q32 46 26 41Z" fill="#f2f2f6"/>`;   // the mage's veil replaces the beard
+  ART.mage = swap(swap(ART.mage, FACE(37), ""), beard, "");
+  ART.mage = swap(ART.mage, head, `${head}<path d="${lower(39)}" fill="#e9e3ff"/>${trim(39, "#c9962b", 1.2)}<path d="M26 47 Q32 49 38 47" stroke="#b9acf0" stroke-width="1" fill="none"/>
+    <circle cx="27" cy="36.5" r="2.3" fill="#5ee7ff" opacity=".35"/><circle cx="37" cy="36.5" r="2.3" fill="#5ee7ff" opacity=".35"/>${eyes(36.5, "#5ee7ff")}`);
+  const assEyes = `<circle cx="27.5" cy="33.8" r="2" fill="#fff"/><circle cx="36.5" cy="33.8" r="2" fill="#fff"/><circle cx="28" cy="33.8" r="1" fill="#d1383d"/><circle cx="36" cy="33.8" r="1" fill="#d1383d"/><path d="M26 30.8 L30 32.3 M38 30.8 L34 32.3" stroke="${INK}" stroke-width="1.4"/>`;
+  ART.assassin = `${ART.assassin.slice(0, ART.assassin.indexOf(`<path d="M22 31 Q32 27`))}<path d="M19 36 Q32 40.5 45 36 L45 46 Q32 51 19 46Z" fill="#2e3445"/><path d="M24 42 Q32 45 40 42" stroke="#d1383d" stroke-width="1" fill="none" opacity=".8"/>
+    <path d="M22.5 31.2 Q32 28.4 41.5 31.2 L41.5 36.4 Q32 34.6 22.5 36.4Z" fill="${SK}"/>${assEyes}`;
+  ART.tank = swap(ART.tank, FACE(36), `<path d="${lower(28, 0.01)}" fill="${STEEL}"/><path d="M26 45 H29 M26 47.5 H29 M35 45 H38 M35 47.5 H38 M30.5 42 V51" stroke="${STEELD}" stroke-width="1.3" stroke-linecap="round"/>
+    <rect x="22.5" y="33.4" width="19" height="5" rx="2" fill="#10141c"/>${eyes(36, "#ffffff")}`);
+  const loops = e => `<path d="M20.5 ${e} Q17 ${e + 3} 19.8 ${e + 8} M43.5 ${e} Q47 ${e + 3} 44.2 ${e + 8}" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
+  const hb = 35 + 5.8, cap = `<path d="M20 29 Q32 18`;
+  ART.healer = swap(swap(ART.healer, FACE(35), ""), cap, `${nose(36.8)}<path d="${lower(hb)}" fill="#7fd6c2"/>${loops(hb)}${trim(hb, "#4fb7a2", 1.1)}<path d="M32 43.5 v5.6 M29.2 46.3 h5.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>${eyes(35)}${cap}`);
+  const ab = 36 + 5.8, hood = `<path d="M16 38 Q12 12`;
+  ART.archer = swap(swap(ART.archer, FACE(36), ""), hood, `${nose(37.8)}<path d="${lower(ab)}" fill="#2f5f3a"/><path d="M22 ${ab + 7} L42 ${ab + 10.5} M22 ${ab + 11} L40 ${ab + 14}" stroke="#244b2e" stroke-width="1.1" opacity=".8"/>${trim(ab, "#d1383d", 1.5)}${eyes(36)}${hood}`);
+}
+
 const RK = "EDCBAS";
 // avatars saved before 12-02 held an emoji; show the nearest new character
 const LEGACY = { "⚔️": "fighter", "🔮": "mage", "🗡️": "assassin", "🛡️": "tank", "✨": "healer", "🏹": "archer", "🐉": "dragon", "🐺": "wolf", "🦅": "eagle", "🦊": "fox", "🐯": "tiger", "🦁": "lion",
