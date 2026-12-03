@@ -900,7 +900,7 @@ function settingsView() {
     <p class="muted small" style="margin:6px 0 0">⚡ <b>1 XP ≈ one new word learned.</b> Each finished part adds +2 (+1 if perfect) and a whole lesson +5. Reviews give a little (+1 per 5 words recalled) and forgetting costs XP. 20 XP ≈ one new lesson a day.</p>
     <button class="link" id="xph">How is XP measured?</button></div>
   <div class="card"><div class="sys-h">Look & sound</div><div style="font-weight:800">🎨 Look & sound</div>
-    <label class="f">Theme</label><select id="th">${themeOptions(S.settings.theme || "system")}</select>
+    <label class="f">Theme</label><select id="th">${themeOptions(oneHunter(S.settings.theme) || "system")}</select>
     <label class="f">Text size</label><button class="btn ghost sm" data-aa style="margin:0">Aa ${(FONT_SIZES.find(([f]) => f === fontScale()) || [0, "Custom"])[1]} ›</button>
     <label class="toggle">Show Hindi pronunciation hints <input type="checkbox" id="hi" ${S.settings.hindi ? "checked" : ""}></label>
     <label class="toggle">Play audio automatically <input type="checkbox" id="ap" ${S.settings.autoplay ? "checked" : ""}></label>
@@ -1686,18 +1686,18 @@ async function openReader(br, node, partIdx) {
 
 // ------------------------------------------------------------------ Hunter System theme
 function applyTheme() {
-  const t = S ? S.settings.theme : (localStorage.getItem("a1.theme") || "system");
+  const t = oneHunter(S ? S.settings.theme : (localStorage.getItem("a1.theme") || "system"));
   try { localStorage.setItem("a1.theme", t); } catch { /* ignore */ }
-  document.body.classList.toggle("theme-sl", t === "system" || t === "system2" || t === "system3");
-  document.body.classList.toggle("theme-sl2", t === "system2");
-  document.body.classList.toggle("theme-sl3", t === "system3");
+  document.body.classList.toggle("theme-sl", t === "system");
   document.body.classList.toggle("theme-calm", t === "calm" || t === "ez"); // Eurozeit builds on Calm
   document.body.classList.toggle("theme-ez", t === "ez");
   applyAura(S && S.setup && !["tree", "life"].includes(courseInfo(COURSE).type) ? level(progress().total).lv : 1);
   const m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.content = t === "system" || t === "system2" || t === "system3" ? "#0a0f1a" : t === "calm" ? "#f6f3ee" : t === "ez" ? "#ffffff" : "#58a700";
+  if (m) m.content = t === "system" ? "#0a0f1a" : t === "calm" ? "#f6f3ee" : t === "ez" ? "#ffffff" : "#58a700";
 }
-const THEMES = [["system", "⚔️ Hunter System"], ["system3", "🛡️ Hunter Mid"], ["system2", "🗡️ Hunter Simple"], ["calm", "🌿 Calm"], ["ez", "🎓 Eurozeit"], ["classic", "🟢 Classic"]];
+// Hunter Mid and Hunter Simple were removed (12-03): a saved "system2" / "system3" now means Hunter System
+function oneHunter(t) { return t === "system2" || t === "system3" ? "system" : t; }
+const THEMES = [["system", "⚔️ Hunter System"], ["calm", "🌿 Calm"], ["ez", "🎓 Eurozeit"], ["classic", "🟢 Classic"]];
 const themeOptions = cur => THEMES.map(([v, l]) => `<option value="${v}" ${cur === v ? "selected" : ""}>${l}</option>`).join("");
 // text size (feedback 11-21): one setting on this device scales every font on every page (CSS var --fs);
 // reachable from Settings, the account sheet, the course picker gear and the Aa button on reading / practice screens
@@ -1738,7 +1738,7 @@ const deviceTheme = () => { try { return localStorage.getItem("a1.theme") || "sy
 // theme for screens without a learner (login / player picker); a learner's own theme applies after login
 function themeSheet() {
   const mine = !!(S && USER); // logged in (course picker): change the learner's own theme
-  sheet(`<h2 style="margin-top:0">⚙️ Settings</h2><label class="f">Theme</label><select id="dth">${themeOptions(mine ? S.settings.theme : deviceTheme())}</select>
+  sheet(`<h2 style="margin-top:0">⚙️ Settings</h2><label class="f">Theme</label><select id="dth">${themeOptions(oneHunter(mine ? S.settings.theme : deviceTheme()))}</select>
     <button class="btn ghost" data-aa style="margin-top:10px">Aa Text size</button>
     <p class="muted small" style="margin:6px 0 12px">${mine ? "Your theme. You can also change it later in Settings." : "Used on this screen. Inside a course, your own theme from Settings applies."}</p>
     ${verBox()}
@@ -3538,7 +3538,7 @@ function lifeLicense() {
 function lifeSettings() {
   view().innerHTML = `<div class="row"><h1 class="grow">Settings</h1>${userChip()}</div>
   ${lifeSwitches()}
-  <div class="card"><label class="f" style="margin-top:0">Theme</label><select id="th">${themeOptions(S.settings.theme || "system")}</select>
+  <div class="card"><label class="f" style="margin-top:0">Theme</label><select id="th">${themeOptions(oneHunter(S.settings.theme) || "system")}</select>
     <button type="button" class="btn ghost" data-aa style="margin-top:10px">Aa Text size</button></div>
   <div class="card"><button type="button" class="btn ghost" data-guide style="margin-top:0">📘 How Hunter's Path works</button><button type="button" class="btn ghost" data-tour>🧭 Take the tour</button>
     <p class="muted small">Account, password and log out: tap your picture at the top.</p>${verBox()}</div>`;

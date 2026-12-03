@@ -327,6 +327,7 @@ function normalize(st) {
   roadmapReset(st);
   const oldXP = !(st.settings || {}).xp2; // saved before XP scheme 2
   st.settings = { ...b.settings, ...(st.settings || {}) };
+  if (st.settings.theme === "system2" || st.settings.theme === "system3") st.settings.theme = "system";   // Hunter Mid / Simple were removed 12-03
   for (const k of Object.keys(b)) if (st[k] === undefined) st[k] = b[k];
   // XP scheme 2 has ~2.5× smaller numbers: scale an old manual daily goal once
   if (oldXP && st.settings.goalMode === "manual") st.settings.dailyGoal = Math.max(10, Math.round(st.settings.dailyGoal * 0.4));
