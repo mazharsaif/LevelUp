@@ -100,7 +100,7 @@ function route() {
   if (!picked() && !askCourse && lastCourse(USER) === COURSE && (h.startsWith("#/go/") || (/[?&]src=native\b/.test(location.search) && /^#\/(today|ranks|progress|words|home)$/.test(h)))) markPicked();
   if (!picked() && h !== "#/guide") return courseView();   // the guide opens from the course picker's account menu too
   if (h === "#/party") {
-    if (isLife()) homeBar(true, "#/home"); else homeBar(langCourse());
+    homeBar(true, isLife() ? "#/home" : "#/today");   // language courses only get here (tree courses return earlier)
     return partyView();
   }
   if (h.startsWith("#/go/")) {        // widget tap: show the course home, then run the action
