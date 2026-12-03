@@ -1,5 +1,5 @@
 // Exercise engine: vocab lessons, reviews, grammar practice, phrase sections.
-import { C, S, save, today, addXP, xpToday, totalXP, level, progress, learnWord, gradeWord, practiceMiss, nextIvl, addPenalty, GRADES, completeItem, bitsOf, completeBit, goalFor, XPR, nameSpellQuestion } from "./store.js";
+import { C, S, save, today, addXP, xpToday, totalXP, level, progress, learnWord, gradeWord, practiceMiss, nextIvl, recallDue, recogDue, schedOf, addPenalty, GRADES, completeItem, bitsOf, completeBit, goalFor, XPR, nameSpellQuestion } from "./store.js";
 import { play, blip, stopAudio, playSoon } from "./audio.js";
 import { L } from "./lang.js";
 import { askOn, mountBefore, mountExplain, mountAfter } from "./ask.js";
@@ -414,13 +414,22 @@ export function vocabBitSteps(item, bit) {
 }
 export function vocabSteps(item) { return bitsOf(item).flatMap((_, i) => vocabBitSteps(item, i)); }
 // Active recall: retrieve the answer before seeing it, then grade yourself (Again / Hard / Good / Easy).
+// Two schedules per word (feedback taha-79e5): the recall card (English -> target language, or typing) and the
+// recognition card (target language -> English) are due on their own dates. A word with both due gets both cards.
+// The second card of such a word comes in the last part of the session: the first card shows the answer to the other.
 export function reviewSteps(ids) {
-  return shuffle(ids).map((id, i) => {
+  const first = [], second = [];
+  for (const id of ids) {
     const w = C.word[id], st = S.words[id] || {};
-    const r = Math.random();
-    const dir = w.type_ans && (st.reps || 0) >= 1 && r < 0.35 ? "type" : w.a && r > 0.8 ? "de_en" : "en_de";
-    return { t: "recall", w, dir };
-  });
+    const rc = recallDue(st), rg = recogDue(st);
+    const recall = () => ({ t: "recall", w, dir: w.type_ans && (st.reps || 0) >= 1 && Math.random() < 0.35 ? "type" : "en_de", sched: "recall" });
+    const recog = () => ({ t: "recall", w, dir: "de_en", sched: "recog" });
+    if (rc && rg) { first.push(recall()); second.push(recog()); }
+    else if (rc) first.push(recall());
+    else if (rg) first.push(recog());
+    else first.push(w.a && Math.random() > 0.8 ? recog() : recall());   // extra practice: nothing is due
+  }
+  return [...shuffle(first), ...shuffle(second)];
 }
 
 // ---------- runner ----------
@@ -833,7 +842,7 @@ function gq(s, lb) {
 
 const fmtIvl = d => d < 1 ? "<1d" : d < 30 ? `${d}d` : d < 365 ? `${Math.round(d / 30)}mo` : "1y";
 function recall(s, lb) {
-  const w = s.w;
+  const w = s.w, kind = s.sched || (s.dir === "de_en" ? "recog" : "recall");
   const promptHTML = s.dir === "de_en"
     ? `<div class="q-title">What does this ${L.name} word mean? <span class="muted small">(think of it, then check)</span></div>
        <div class="prompt"><button class="spk" data-a="${w.a || ""}" data-t="${esc(w.de)}">🔊</button><div class="big">${deHTML(w)}</div></div>`
@@ -860,18 +869,18 @@ function recall(s, lb) {
     play(w.a, w.de);
     const st = S.words[w.id] || { ivl: 0, ef: 2.5, reps: 0 };
     f.innerHTML = `<div class="small muted" style="text-align:center;margin-bottom:8px">How well did you remember it?</div><div class="grades">${[1, 2, 3, 4].map(g =>
-      `<button class="gr g${g} ${s.dir === "type" && g === suggested ? "sug" : ""}" data-g="${g}"><b>${GRADES[g]}</b><span>${s.relearn ? "" : R.practice ? (g === 1 ? "tomorrow" : "") : fmtIvl(g === 1 ? 0 : nextIvl(st, g))}</span></button>`).join("")}</div>`;
+      `<button class="gr g${g} ${s.dir === "type" && g === suggested ? "sug" : ""}" data-g="${g}"><b>${GRADES[g]}</b><span>${s.relearn ? "" : R.practice ? (g === 1 ? "tomorrow" : "") : fmtIvl(g === 1 ? 0 : nextIvl(schedOf(st, kind), g))}</span></button>`).join("")}</div>`;
     f.querySelectorAll(".gr").forEach(b => (b.onclick = () => grade(+b.dataset.g)));
   };
   const grade = g => {
     if (!s.relearn) {
-      if (!R.practice) gradeWord(w.id, g);
-      else if (g === 1) practiceMiss(w.id);   // extra practice: only a miss touches the schedule
+      if (!R.practice) gradeWord(w.id, g, kind);
+      else if (g === 1) practiceMiss(w.id, kind);   // extra practice: only a miss touches the schedule
       R.grades[g]++; R.answered++; if (g >= 3) R.right++;
       R.combo = g >= 3 ? R.combo + 1 : g === 2 ? R.combo : 0; R.best = Math.max(R.best, R.combo);   // Good/Easy build the combo, Hard keeps it, Again breaks it
       if (g === 1) R.wrongIds.add(w.id);
     }
-    if (g === 1 && !s.relearn) { R.steps.push({ ...s, dir: "en_de", relearn: true }); R.total++; }
+    if (g === 1 && !s.relearn) { R.steps.push({ ...s, dir: s.dir === "de_en" ? "de_en" : "en_de", relearn: true }); R.total++; }
     next();
   };
   const f = foot(`<button class="btn blue" id="show">${s.dir === "type" ? "Check" : "Show answer"}</button>`);

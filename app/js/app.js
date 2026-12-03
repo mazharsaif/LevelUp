@@ -742,7 +742,7 @@ function wordsView() {
 function wordSheet(w) {
   const s = S.words[w.id];
   const st = { new: "Not learned yet", learning: "Learning", known: "Known", mastered: "Mastered" }[wordStatus(w.id)];
-  sheet(wordCard(w) + `<p class="small muted" style="margin-top:12px">${st}${s ? ` · next review ${fmtDate(s.due)} · ✓${s.r} ✗${s.w}` : ""} · ${esc(w.topic)}</p>`,
+  sheet(wordCard(w) + `<p class="small muted" style="margin-top:12px">${st}${s ? ` · next review ${fmtDate(s.due)}${(s.rg || s).due !== s.due ? ` (recognise: ${fmtDate(s.rg.due)})` : ""} · ✓${s.r} ✗${s.w}` : ""} · ${esc(w.topic)}</p>`,
     el => { wireSpeakers(el); colorRegister(el); play(w.a, w.de); });
 }
 
