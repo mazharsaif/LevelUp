@@ -71,6 +71,24 @@ class EngineTest {
         assertEquals(5.0, st.S!!.obj("reviews").num(today), 0.0)
     }
 
+    @Test fun reviewGivesBothCardsWhenBothSchedulesAreDue() {
+        val (cd, st) = fresh()
+        val ids = cd.words.take(3).map { it.id }
+        ids.forEach { st.learnWord(it) }
+        val words = st.S!!.obj("words")
+        val t = today
+        words[ids[0]].asObj()!!["due"] = t; words[ids[0]].asObj()!!.remove("rg")   // old word: recognition = copy of recall, both due
+        words[ids[1]].asObj()!!["due"] = t                                         // recall due, recognition in 3 days
+        words[ids[2]].asObj()!!.obj("rg")["due"] = t                               // recognition due only
+        val steps = Builder(st, cd, Random(2)).reviewSteps(ids).map { it as Step.Recall }
+        assertEquals(4, steps.size)
+        assertEquals("recog", steps.last().sched)                                  // the second card of a word comes last
+        assertEquals(ids[0], steps.last().w.id)
+        assertEquals(2, steps.count { it.sched == "recall" }); assertEquals(2, steps.count { it.sched == "recog" })
+        st.gradeWord(ids[0], 3, "recall")
+        assertEquals(t, words[ids[0]].asObj()!!.obj("rg").str("due"))              // a recall grade does not move the recognition date
+    }
+
     @Test fun phraseAndGrammarSteps() {
         val (cd, st) = fresh("fr-a1")
         val b = Builder(st, cd, Random(3))
