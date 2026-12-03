@@ -2,7 +2,7 @@
 // lost when the website saved first, or overwrote the website's progress). Used when BOTH copies changed since the last
 // sync (see store.js: syncBase). Rules per kind of data:
 //   things done (lessons, parts, check-ins, gate steps, goal days)  → keep both (union)
-//   word memory (spaced repetition)                                 → per word, the copy reviewed last
+//   word memory (spaced repetition)                                 → per word, the copy reviewed last (recall and recognition schedules each)
 //   skill-tree question reviews (S.rev)                             → per question, the copy reviewed last
 //   numbers per day (XP, reviews, time)                             → the higher value per day
 //   games (best score, game XP per day)                             → the higher value
@@ -25,7 +25,12 @@ function mergeWords(a = {}, b = {}) {
     const x = o[id];
     if (!x) { o[id] = w; continue; }
     const la = x.last || x.since || "", lb = w.last || w.since || "";
-    o[id] = lb > la || (lb === la && (w.reps || 0) + (w.r || 0) > (x.reps || 0) + (x.r || 0)) ? w : x;
+    const win = lb > la || (lb === la && (w.reps || 0) + (w.r || 0) > (x.reps || 0) + (x.r || 0)) ? w : x;
+    // the recognition schedule (`rg`) is merged on its own: the copy graded last wins, whichever copy won the recall schedule
+    const ra = x.rg, rb = w.rg;
+    if (!ra && !rb) { o[id] = win; continue; }
+    const pick = !ra ? rb : !rb ? ra : (rb.last || rb.since || "") > (ra.last || ra.since || "") ? rb : ra;
+    o[id] = { ...win, rg: pick };
   }
   return o;
 }

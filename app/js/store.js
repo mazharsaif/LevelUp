@@ -575,9 +575,23 @@ function srs(s) { // migrate old Leitner data
   if (s.ivl === undefined) { s.ivl = [0, 1, 3, 7, 14, 30, 60, 120][s.box || 0] || 0; s.ef = 2.5; s.reps = s.box || 0; s.lapses = s.w || 0; }
   return s;
 }
+// Two schedules per word (feedback taha-79e5, 12-03). RECALL = English -> target language and typing (the word record itself).
+// RECOGNITION = target language -> English (`s.rg`, same fields). Recognition is easier, so it has its own dates.
+// A word with no `rg` yet (learned before 12-03, or made by the native core) uses a copy of its recall schedule until it is graded.
+export const recallDue = (s, d = today()) => s.due <= d;
+export const recogDue = (s, d = today()) => (s.rg || s).due <= d;
+export const schedOf = (s, kind) => (kind === "recog" ? s.rg || s : s);
+const RG_KEYS = ["ivl", "ef", "reps", "lapses", "due", "since", "r", "w", "last", "lapsed"];
+function ensureRg(s) {
+  if (!s.rg) { s.rg = {}; for (const k of RG_KEYS) if (s[k] !== undefined) s.rg[k] = s[k]; }
+  return s.rg;
+}
 export function learnWord(id) {
   if (S.words[id]) return;
-  S.words[id] = { ivl: 0, ef: 2.5, reps: 0, lapses: 0, due: addDays(today(), 1), since: today(), r: 0, w: 0 };
+  const t = today();
+  // recognition starts 3 days after the first recall review, so a new word does not bring two cards on day 1
+  S.words[id] = { ivl: 0, ef: 2.5, reps: 0, lapses: 0, due: addDays(t, 1), since: t, r: 0, w: 0,
+    rg: { ivl: 0, ef: 2.5, reps: 0, lapses: 0, due: addDays(t, 3), since: t, r: 0, w: 0 } };
 }
 export function nextIvl(s, g) {
   s = srs({ ...s });
@@ -588,14 +602,17 @@ export function nextIvl(s, g) {
 }
 /** a miss in extra practice (feedback 12-01): the word comes back for review tomorrow. A right answer changes nothing,
  *  and a miss costs no XP, level or memory health: it only moves the date. */
-export function practiceMiss(id) {
-  const s = S.words[id]; if (!s) return;
+export function practiceMiss(id, kind = "recall") {
+  const w = S.words[id]; if (!w) return;
+  srs(w); const rg = ensureRg(w), s = kind === "recog" ? rg : w;   // ensureRg first: a recall change must not move the recognition date
   const next = addDays(today(), 1); if (s.due <= next) return;
-  srs(s); s.due = next; s.ivl = 1; s.last = today();
+  s.due = next; s.ivl = 1; s.last = today();
   save();
 }
-export function gradeWord(id, g) {
-  const s = srs(S.words[id] || (S.words[id] = { ivl: 0, ef: 2.5, reps: 0, lapses: 0, due: today(), since: today(), r: 0, w: 0 }));
+/** grade one review. kind "recall" changes the word's own schedule (and the memory health). kind "recog" changes only `rg`. */
+export function gradeWord(id, g, kind = "recall") {
+  const w = srs(S.words[id] || (S.words[id] = { ivl: 0, ef: 2.5, reps: 0, lapses: 0, due: today(), since: today(), r: 0, w: 0 }));
+  const rg = ensureRg(w), s = kind === "recog" ? srs(rg) : w;   // ensureRg first: a recall grade must not move the recognition date
   const ivl = Math.min(365, nextIvl(s, g));
   if (g === 1) { s.lapses++; s.reps = 0; s.ef = Math.max(1.3, s.ef - 0.2); s.lapsed = true; s.w++; }
   else {
@@ -608,8 +625,12 @@ export function gradeWord(id, g) {
   save();
   return ivl;
 }
-export const dueWords = (st = S) => Object.entries(st.words).filter(([, s]) => s.due <= today())
-  .sort((a, b) => a[1].due.localeCompare(b[1].due)).map(([id]) => id);
+// a word is due when either schedule is due
+export const dueWords = (st = S) => {
+  const t = today(), first = s => (s.rg && s.rg.due < s.due ? s.rg.due : s.due);
+  return Object.entries(st.words).filter(([, s]) => recallDue(s, t) || recogDue(s, t))
+    .sort((a, b) => first(a[1]).localeCompare(first(b[1]))).map(([id]) => id);
+};
 export const overdueDays = s => Math.max(0, daysBetween(s.due, today()) - 1); // 1 day of grace
 export function wordStatus(id, st = S) {
   const s = st.words[id];
