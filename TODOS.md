@@ -4,6 +4,10 @@ Two lists. **Mine** = Mazhar's own todos and feedback (accounts `mazhar` / `taha
 
 ## Mine (Mazhar)
 
+### Czech A1
+- Ask a native Czech speaker to check `content/cs-a1/` (examples, phrases, cases, aspect pairs)
+- After deploy: `rsync -az app/audio/ levelup-droplet:LevelUp/app/audio/`
+
 ### Feedback, later
 - iOS app next to the download button (11-20)
 - Chatbot for doubts (brainstorm with the user first)

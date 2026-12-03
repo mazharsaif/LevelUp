@@ -58,6 +58,18 @@
    "content": "data/fr-a1.json"
   },
   {
+   "id": "cs-a1",
+   "title": "Czech A1",
+   "subtitle": "806 words · 22 grammar chapters · 27 situation units",
+   "group": "Languages",
+   "icon": "🇨🇿",
+   "color": "#D7263D",
+   "status": "ready",
+   "type": "language",
+   "lang": "cs",
+   "content": "data/cs-a1.json"
+  },
+  {
    "id": "se-path",
    "title": "Software Engineering",
    "short": "Software Eng.",

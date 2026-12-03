@@ -117,6 +117,72 @@ const FR = {
   },
 };
 
+// ---------- Czech ----------
+// Czech has no articles. Every noun has one of four genders, shown by colour (as in the AFS booklet): ma = masculine living
+// (blue), mi = masculine thing (light blue), f = feminine (orange in the booklet, red here), n = neuter (green). The noun is
+// written bare in `de`, so the profile colours the whole word (colorNoun) and asks "which gender?" with four buttons.
+const CS_U = ["nula", "jedna", "dva", "tři", "čtyři", "pět", "šest", "sedm", "osm", "devět", "deset", "jedenáct", "dvanáct", "třináct", "čtrnáct",
+  "patnáct", "šestnáct", "sedmnáct", "osmnáct", "devatenáct"];
+const CS_T = { 2: "dvacet", 3: "třicet", 4: "čtyřicet", 5: "padesát", 6: "šedesát", 7: "sedmdesát", 8: "osmdesát", 9: "devadesát" };
+function csNum(n) {
+  if (n < 20) return CS_U[n];
+  if (n < 100) { const t = CS_T[Math.floor(n / 10)], r = n % 10; return r ? t + " " + CS_U[r] : t; }
+  if (n < 1000) {
+    const h = Math.floor(n / 100), r = n % 100;
+    const c = h === 1 ? "sto" : h === 2 ? "dvě stě" : h < 5 ? CS_U[h] + " sta" : CS_U[h] + " set";
+    return r ? c + " " + csNum(r) : c;
+  }
+  return null;
+}
+const CS_FORMS = { jsem: "am", jsi: "are", je: "is", jsme: "are", jste: "are", jsou: "are", nejsem: "am not", nejsi: "are not", není: "is not",
+  nejsme: "are not", nejste: "are not", nejsou: "are not", mám: "have", máš: "have", má: "has", máme: "have", máte: "have", mají: "have",
+  chci: "want", chceš: "want", chce: "wants", chceme: "want", chcete: "want", chtějí: "want", můžu: "can", můžeš: "can", může: "can",
+  můžeme: "can", můžete: "can", můžou: "can", musím: "must", musíš: "must", musí: "must", musíme: "must", musíte: "must", musí: "must",
+  jdu: "go (on foot)", jdeš: "go", jde: "goes", jdeme: "go", jdete: "go", jdou: "go", jedu: "go (by vehicle)", jede: "goes (by vehicle)",
+  budu: "will (be)", budeš: "will (be)", bude: "will (be)", budeme: "will (be)", budete: "will (be)", budou: "will (be)",
+  byl: "was", byla: "was", bylo: "was", byli: "were", měl: "had", měla: "had", měli: "had",
+  já: "I", ty: "you (friends)", on: "he", ona: "she", ono: "it", my: "we", vy: "you (formal / plural)", oni: "they",
+  ten: "that, the", ta: "that, the", to: "it, that", tohle: "this", tenhle: "this", tahle: "this",
+  v: "in", ve: "in", na: "on, at", s: "with", se: "with; myself", z: "from", ze: "from", do: "to, into", od: "from, since", za: "behind; in",
+  po: "after", pod: "under", před: "before, in front of", nad: "above", bez: "without", mezi: "between", vedle: "next to", u: "at, by",
+  a: "and", ale: "but", nebo: "or", že: "that", protože: "because", když: "when, if", jestli: "if", než: "than", ne: "no; not", ano: "yes",
+  mi: "(to) me", ti: "(to) you", ho: "him", ji: "her", tě: "you", mě: "me", mou: "my", tvou: "your", naši: "our" };
+const CS_FOLD = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").normalize("NFC");
+const CS_GENDERS = { ma: "masculine, living", mi: "masculine, thing", f: "feminine", n: "neuter" };
+const CS = {
+  code: "cs", name: "Czech", bcp: "cs-CZ",
+  splitArt: () => null,                // no articles
+  artStrip: /^(?!)/,                   // never matches
+  artHint: "mind the accents",
+  colorNoun: true,                     // deHTML colours the whole noun by gender
+  gtag: { ma: "MASC. · LIVING", mi: "MASC. · THING", f: "FEM.", n: "NEUT.", pl: "PLURAL" },
+  keys: ["á", "č", "ď", "é", "ě", "í", "ň", "ó", "ř", "š", "ť", "ú", "ů", "ý", "ž"],
+  norm: s => s,                        // accents are kept; a missing accent is accepted with a note (fold)
+  fold: CS_FOLD,
+  letters: /^[A-Za-zÁ-žÀ-ÿ0-9,.!?'’ \-–„“"]+$/,
+  numWord: csNum,
+  speechPre: t => t,
+  praise: ["Super!", "Správně!", "Výborně!", "Přesně!", "Skvělé!"],
+  understood: "Rozumím!",
+  perfLabel: "Past tense",
+  forms: CS_FORMS,
+  formal: () => null,
+  suffixes: ["ách", "ami", "ům", "ou", "em", "ím", "ám", "ě", "y", "u", "í", "ů", "a", "e", "i", "o", "š", "me", "te", "ete"],
+  stemTry: st => [st, st + "t", st + "at", st + "it", st + "et", st + "ět", st + "ovat", st + "ý", st + "í"],
+  bare: low => [low + "t", low + "at", low + "ý", low + "í"],
+  // four buttons: living masculine, masculine thing, feminine, neuter
+  genderQ: w => ({ title: "Which gender?", opts: Object.values(CS_GENDERS), cls: ["ma", "mi", "f", "n"], ans: CS_GENDERS[w.g],
+    note: w.g === "ma" ? "People and animals are masculine living (ma)." : w.g === "mi" ? "A masculine thing: no life in it (mi)." : "" }),
+  canGender: w => ["ma", "mi", "f", "n"].includes(w.g) && !/[\s/()]/.test(w.de),
+  welcome: "Vítejte",
+  cheers: {
+    perfect: [["🧠✨", "Flawless! Your neurons are doing push-ups."], ["🏆", "Perfect run – even the dictionary is impressed."], ["🍺", "Výborně! Somewhere in Prague a pub just raised a glass."],
+      ["🎯", "Bullseye every time. Researchers want to study your memory."]],
+    great: [["🎉", "Skvělé! Those words are sticking."], ["💪", "Strong work – even the ř is giving up."], ["🔥", "Great focus. Keep that momentum going!"]],
+    ok: [["🌱", "Every mistake is a word you'll remember better. Jen do toho!"], ["🧗", "Progress, not perfection. You're climbing!"], ["☕", "Good effort – a quick review tomorrow will lock it in."]],
+  },
+};
+
 // ---------- English: courses that teach no language (SE, Maths, Life). German words only on the German course.
 const EN = { ...DE, code: "en", name: "English", bcp: "en-US", keys: [],
   praise: ["Correct!", "Nice!", "Well done!", "Exactly!", "Great!"], understood: "Got it!", perfLabel: "Perfect", welcome: "Welcome",
@@ -127,7 +193,7 @@ const EN = { ...DE, code: "en", name: "English", bcp: "en-US", keys: [],
     ok: [["🌱", "Every mistake is something you'll remember better."], ["🧗", "Progress, not perfection. You're climbing!"], ["☕", "Good effort – a quick review tomorrow will lock it in."]],
   } };
 
-export const LANGS = { de: DE, fr: FR, en: EN };
+export const LANGS = { de: DE, fr: FR, cs: CS, en: EN };
 export const L = { ...EN };
 export function setLang(code) {
   for (const k of Object.keys(L)) delete L[k];

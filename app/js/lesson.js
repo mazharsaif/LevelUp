@@ -12,6 +12,7 @@ export const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--)
 const pick = (a, n) => shuffle(a).slice(0, n);
 // target-language article handling comes from the course's language profile (lang.js)
 export function deHTML(w) {
+  if (w.g && L.colorNoun) return `<span class="art ${w.g}">${esc(w.de)}</span>`;   // Czech: no article, the whole noun gets its gender colour
   const m = w.g && L.splitArt(w.de);
   return m ? `<span class="art ${w.g}">${esc(m[0])}</span>${m[2]}${esc(m[1])}` : esc(w.de);
 }
@@ -757,7 +758,7 @@ function gender(s, lb) {
   lb.innerHTML = `<div class="q-title">${G.title}</div>
     <div class="prompt"><div class="big">___ ${esc(G.shown || nounOnly(w))}</div></div><p class="muted">${esc(w.en)}</p>`;
   options(lb, G.opts.map((a, i) => `<span class="art ${G.cls[i]}">${a}</span>`), G.opts.indexOf(G.ans),
-    ok => answered(s, ok, { correctHTML: deHTML(w), note: G.note }), G.opts.length === 3 ? "g3" : "g2");
+    ok => answered(s, ok, { correctHTML: deHTML(w), note: G.note }), G.opts.length === 3 ? "g3" : G.opts.length === 4 ? "g2 g4" : "g2");
 }
 
 function type(s, lb) {
@@ -929,7 +930,7 @@ function read(s, lb) {
 // ---------- tap a German word in a question to see what it means (Batul's request) ----------
 // Meanings come from the word list; common forms the list doesn't hold (ist, den, mir, zum… / est, du, au…) come from L.forms.
 let _gIdx = null, _gFor = null;
-const ART_RE = () => (L.code === "fr" ? /^(le|la|les)\s+|^l['’]/i : /^(der|die|das)\s+/i);
+const ART_RE = () => (L.code === "fr" ? /^(le|la|les)\s+|^l['’]/i : L.code === "cs" ? /^(?!)/ : /^(der|die|das)\s+/i);
 function glossIndex() {
   if (_gIdx && _gFor === C.content) return _gIdx;
   _gIdx = new Map(); _gFor = C.content;
