@@ -5,7 +5,7 @@
 //   word memory (spaced repetition)                                 → per word, the copy reviewed last (recall and recognition schedules each)
 //   skill-tree question reviews (S.rev)                             → per question, the copy reviewed last
 //   numbers per day (XP, reviews, time)                             → the higher value per day
-//   games (best score, game XP per day)                             → the higher value
+//   games (best score, game XP per day, slow words by day)          → the higher value
 //   balances with a log (💎)                                        → newer side + the other side's logged changes it lacks
 //   Hunter's Path tracks                                            → union of check-ins, then re-checked by the rules (life.js)
 //   deleted tracks (S.gone: id → date)                              → removed from the result
@@ -121,7 +121,7 @@ export function mergeStates(local, server) {
     for (const [k, r] of Object.entries(n.rev || {})) { const x = out.rev[k]; if (!x || (r.at || "") >= (x.at || "")) out.rev[k] = r; }
   }
   if (local.games || server.games)                                    // best score and the day's game XP: the higher value
-    out.games = { best: maxMap(local.games?.best, server.games?.best), xp: maxMap(local.games?.xp, server.games?.xp) };
+    out.games = { best: maxMap(local.games?.best, server.games?.best), xp: maxMap(local.games?.xp, server.games?.xp), slow: maxMap(local.games?.slow, server.games?.slow) };
   if (local.stories || server.stories) out.stories = bestOf(local.stories, server.stories);
   if (local.read || server.read) out.read = { ...o.read, ...n.read };
   if (local.tracks || server.tracks) out.tracks = mergeTracks(local.tracks, server.tracks, bNewer);
