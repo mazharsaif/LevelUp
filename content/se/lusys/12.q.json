@@ -1,0 +1,68 @@
+[
+ {
+  "t": "mc",
+  "q": "What does the course registry decide?",
+  "o": [
+   "Colours only",
+   "For each course: title, status, type and content file; the type picks which part of the app runs it",
+   "The server port",
+   "The deploy time"
+  ],
+  "a": 1,
+  "why": "Adding a course is data, not code."
+ },
+ {
+  "t": "mc",
+  "q": "Why is audio not in git?",
+  "o": [
+   "It is secret",
+   "It is large, binary and can be rebuilt from text",
+   "Git forbids mp3",
+   "It changes every hour"
+  ],
+  "a": 1,
+  "why": "Big rebuildable binaries make a repository slow."
+ },
+ {
+  "t": "mc",
+  "q": "What does a language profile remove from the exercise code?",
+  "o": [
+   "The router",
+   "Tests like 'is this German?'; the engine asks the profile for the rule",
+   "The audio",
+   "The cache"
+  ],
+  "a": 1,
+  "why": "A new language is a new profile."
+ },
+ {
+  "t": "mc",
+  "q": "What do the build scripts do besides copying?",
+  "o": [
+   "Nothing",
+   "Validate, split long chapters into cards and parts, and build the lists the app needs",
+   "Deploy the server",
+   "Hash passwords"
+  ],
+  "a": 1,
+  "why": "A bad source line fails the build."
+ },
+ {
+  "t": "mc",
+  "q": "Where is a skill-tree chapter fetched from?",
+  "o": [
+   "It is bundled in the first load",
+   "One small file per chapter, downloaded only when the skill is opened",
+   "The AI provider",
+   "GitHub at runtime"
+  ],
+  "a": 1,
+  "why": "Nothing is bundled up front."
+ },
+ {
+  "t": "mf",
+  "q": "If an example sentence changes, its audio keeps the same file name.",
+  "a": false,
+  "why": "Myth. The name is a hash of the text, so a changed text gets a new file."
+ }
+]

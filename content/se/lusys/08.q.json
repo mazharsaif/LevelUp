@@ -1,0 +1,68 @@
+[
+ {
+  "t": "mc",
+  "q": "Which strategy do audio files use?",
+  "o": [
+   "Network first",
+   "Cache first",
+   "Never cached",
+   "Stale while revalidate"
+  ],
+  "a": 1,
+  "why": "A clip's name is a content hash, so it never changes."
+ },
+ {
+  "t": "mc",
+  "q": "Which strategy does the app shell (code) use?",
+  "o": [
+   "Cache first",
+   "Network first, cache as fallback",
+   "Never cached",
+   "Cache only"
+  ],
+  "a": 1,
+  "why": "Updates must arrive. Offline users get the last good copy."
+ },
+ {
+  "t": "mc",
+  "q": "Why are /api/ requests never cached by the service worker?",
+  "o": [
+   "They are too big",
+   "A cached reply could be stale or belong to someone else",
+   "The browser forbids it",
+   "They are encrypted"
+  ],
+  "a": 1,
+  "why": "The app manages its own local state copy."
+ },
+ {
+  "t": "mc",
+  "q": "What must you do when you add a file to the app shell?",
+  "o": [
+   "Nothing",
+   "Add it to the worker's file list and bump the shell cache name",
+   "Restart the phone",
+   "Delete the audio cache"
+  ],
+  "a": 1,
+  "why": "A new cache name replaces the old cache on activate."
+ },
+ {
+  "t": "mc",
+  "q": "What happens to offline writes?",
+  "o": [
+   "They are lost",
+   "They go to local storage, are marked pending and sync later",
+   "They go to the audio cache",
+   "They block the app"
+  ],
+  "a": 1,
+  "why": "The push fails, the pending mark stays, and a later sync uploads or merges."
+ },
+ {
+  "t": "mf",
+  "q": "The very first visit works offline.",
+  "a": false,
+  "why": "Myth. The first visit needs a network to install the worker and fill the cache."
+ }
+]

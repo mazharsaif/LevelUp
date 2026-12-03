@@ -1,0 +1,56 @@
+[
+ {
+  "t": "mc",
+  "q": "Why can the app trust the X-Forwarded-For header?",
+  "o": [
+   "Browsers sign it",
+   "Only Caddy can reach the app, and Caddy sets it itself",
+   "It is encrypted",
+   "It is checked by DNS"
+  ],
+  "a": 1,
+  "why": "If the app were open to the internet, anyone could fake it."
+ },
+ {
+  "t": "mc",
+  "q": "Which two things in LevelUp's memory stop it from running as two copies?",
+  "o": [
+   "Fonts and icons",
+   "Per-learner save locks and rate-limit counters",
+   "Audio and video",
+   "Comments and logs"
+  ],
+  "a": 1,
+  "why": "Both live in one process. A second copy would not share them."
+ },
+ {
+  "t": "mc",
+  "q": "Why is audio a good CDN candidate?",
+  "o": [
+   "It is small",
+   "The files never change and their names are content hashes",
+   "It is secret",
+   "It is generated live"
+  ],
+  "a": 1,
+  "why": "Immutable files can be cached for a year and copied anywhere."
+ },
+ {
+  "t": "mc",
+  "q": "Which tool does LevelUp use today?",
+  "o": [
+   "Reverse proxy only",
+   "Reverse proxy and load balancer",
+   "Load balancer and CDN",
+   "All three"
+  ],
+  "a": 0,
+  "why": "Caddy is the reverse proxy. There is one app copy and no CDN."
+ },
+ {
+  "t": "mf",
+  "q": "A good design adds a load balancer on day one, before it has a problem.",
+  "a": false,
+  "why": "Myth. Add each tool when its problem appears. Each one adds cost, config and failure modes."
+ }
+]

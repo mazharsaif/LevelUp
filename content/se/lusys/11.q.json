@@ -1,0 +1,69 @@
+[
+ {
+  "t": "num",
+  "q": "A word has interval 8 days, ease 2.5 and 2 successful reviews. The learner answers Good. What is the next gap in days?",
+  "a": 20,
+  "why": "The larger of 9 and 8 × 2.5 = 20.",
+  "unit": "days"
+ },
+ {
+  "t": "mc",
+  "q": "What happens on Again?",
+  "o": [
+   "The gap doubles",
+   "The gap becomes 1 day, reps go to 0 and ease drops by 0.2 (never below 1.3)",
+   "Nothing changes",
+   "The word is deleted"
+  ],
+  "a": 1,
+  "why": "A lapse resets the streak of successes."
+ },
+ {
+  "t": "mc",
+  "q": "Why does each word have two schedules?",
+  "o": [
+   "For speed",
+   "Recognising a word and producing it are different skills that fade at different speeds",
+   "For two languages",
+   "For two devices"
+  ],
+  "a": 1,
+  "why": "Recall lives in the word's record, recognition in rg."
+ },
+ {
+  "t": "mc",
+  "q": "Which exercise does a strong word (4 or more reps) get in mixed review?",
+  "o": [
+   "Pick the answer",
+   "A flip card with a self-grade",
+   "Match pairs",
+   "Dictation"
+  ],
+  "a": 1,
+  "why": "Weak: pick. Middle: type or hear. Strong: flip card."
+ },
+ {
+  "t": "mc",
+  "q": "Why does Practice not change review dates?",
+  "o": [
+   "It is not saved",
+   "Cramming would push dates out and the schedule would claim knowledge the learner does not have",
+   "It is free",
+   "It is only for guests"
+  ],
+  "a": 1,
+  "why": "Extra practice must not make the schedule lie."
+ },
+ {
+  "t": "mc",
+  "q": "What does memory health do?",
+  "o": [
+   "Nothing",
+   "An overdue word loses health, which lowers the A1 percentage and can lower the level",
+   "It speeds up reviews",
+   "It changes the audio"
+  ],
+  "a": 1,
+  "why": "The level means how much you still know."
+ }
+]

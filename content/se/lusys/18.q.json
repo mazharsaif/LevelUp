@@ -1,0 +1,68 @@
+[
+ {
+  "t": "mc",
+  "q": "Which is the first thing to strain as load grows?",
+  "o": [
+   "The CDN",
+   "Whole-state saves: each save sends the whole JSON",
+   "DNS",
+   "TLS"
+  ],
+  "a": 1,
+  "why": "Bandwidth and write volume grow with learners and state size."
+ },
+ {
+  "t": "mc",
+  "q": "Which pieces must move out of memory before a second copy can run?",
+  "o": [
+   "CSS and fonts",
+   "Per-learner locks, rate-limit counters and sessions",
+   "Icons",
+   "Comments"
+  ],
+  "a": 1,
+  "why": "Use database transactions, a shared cache and a shared store."
+ },
+ {
+  "t": "mc",
+  "q": "What is a good first fix for save size?",
+  "o": [
+   "Rewrite in Rust",
+   "Send the state less often and gzip it",
+   "Remove sync",
+   "Add a CDN"
+  ],
+  "a": 1,
+  "why": "Deltas plus a database come at much larger scale."
+ },
+ {
+  "t": "mc",
+  "q": "In a 35-minute design answer, what comes right after clarifying the problem?",
+  "o": [
+   "The deep dive",
+   "Requirements, then estimates",
+   "Wrap up",
+   "The deploy plan"
+  ],
+  "a": 1,
+  "why": "Order: clarify, requirements, estimates, API and data, design, deep dive, scale, wrap up."
+ },
+ {
+  "t": "mc",
+  "q": "Which trade-off did LevelUp take by using files over a database?",
+  "o": [
+   "Simple now, a limit later",
+   "Fast queries, slow writes",
+   "More cost, less risk",
+   "No backups"
+  ],
+  "a": 0,
+  "why": "Move to SQLite first when the signs appear."
+ },
+ {
+  "t": "mf",
+  "q": "The best way to scale is to rebuild everything at once.",
+  "a": false,
+  "why": "Myth. Find the first bottleneck, fix it, then look for the next."
+ }
+]

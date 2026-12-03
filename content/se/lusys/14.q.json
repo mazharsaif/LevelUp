@@ -1,0 +1,68 @@
+[
+ {
+  "t": "mc",
+  "q": "Why does the server store a hash of the session token?",
+  "o": [
+   "To save space",
+   "If the sessions file leaks, the hashes cannot be used as cookies",
+   "Cookies need it",
+   "To count logins"
+  ],
+  "a": 1,
+  "why": "Only the SHA-256 of the token is stored."
+ },
+ {
+  "t": "mc",
+  "q": "What is IDOR and how is it prevented here?",
+  "o": [
+   "A hash flaw; stronger hashes",
+   "Using an id from the request to touch someone else's data; every route checks the URL id equals the session id",
+   "A cookie flag; set Secure",
+   "A DNS attack; use HSTS"
+  ],
+  "a": 1,
+  "why": "Wrong id gives a 403."
+ },
+ {
+  "t": "mc",
+  "q": "Why is the PBKDF2 iteration count stored for each learner?",
+  "o": [
+   "For speed",
+   "The system can raise the cost later and re-hash at the next login",
+   "For the audit log",
+   "Browsers need it"
+  ],
+  "a": 1,
+  "why": "200,000 today. Advice is higher."
+ },
+ {
+  "t": "mc",
+  "q": "How many failed logins for one account name in 15 minutes lead to a 429?",
+  "o": [
+   "1",
+   "5",
+   "50",
+   "500"
+  ],
+  "a": 1,
+  "why": "5 per name or 20 per address in 15 minutes."
+ },
+ {
+  "t": "mf",
+  "q": "Developer accounts start with an underscore and cannot be created at sign-up.",
+  "a": true,
+  "why": "Only a script on the server creates them, and the user list hides them."
+ },
+ {
+  "t": "mc",
+  "q": "Which is a known weak point named in this skill?",
+  "o": [
+   "No HTTPS",
+   "Counters are in memory, so a restart clears them",
+   "Passwords stored in plain text",
+   "No sessions"
+  ],
+  "a": 1,
+  "why": "Others: short passwords, no two-factor login, no e-mail recovery."
+ }
+]

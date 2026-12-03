@@ -1,0 +1,68 @@
+[
+ {
+  "t": "mc",
+  "q": "Why is saving progress a PUT?",
+  "o": [
+   "PUT is faster",
+   "It replaces the whole state, so repeating it gives the same result",
+   "POST is not allowed",
+   "PUT is encrypted"
+  ],
+  "a": 1,
+  "why": "A PUT is idempotent. A retry on a bad network cannot do harm."
+ },
+ {
+  "t": "mc",
+  "q": "Which status code means the saved state is older than the server's copy?",
+  "o": [
+   "304",
+   "401",
+   "409",
+   "413"
+  ],
+  "a": 2,
+  "why": "409 Conflict. The reply holds the newer state, so the client can merge."
+ },
+ {
+  "t": "mc",
+  "q": "Which header lets the server answer 304 with no body?",
+  "o": [
+   "ETag (sent back as If-None-Match)",
+   "Set-Cookie",
+   "Content-Length",
+   "Referer"
+  ],
+  "a": 0,
+  "why": "If the fingerprint matches, the browser keeps its copy."
+ },
+ {
+  "t": "mc",
+  "q": "What does the HttpOnly flag on the session cookie protect against?",
+  "o": [
+   "A script on the page reading the cookie",
+   "Sending the cookie over HTTP",
+   "Cross-site posts",
+   "Cookie expiry"
+  ],
+  "a": 0,
+  "why": "HttpOnly hides the cookie from JavaScript, which limits what XSS can steal."
+ },
+ {
+  "t": "mf",
+  "q": "`Cache-Control: no-cache` means the browser must not store the file at all.",
+  "a": false,
+  "why": "Myth. It means: store it, but ask the server before you reuse it."
+ },
+ {
+  "t": "mc",
+  "q": "What does HTTP/3 change compared with HTTP/2?",
+  "o": [
+   "It adds encryption",
+   "It runs on QUIC over UDP, so a lost packet blocks only its own stream",
+   "It removes headers",
+   "It needs no handshake at all"
+  ],
+  "a": 1,
+  "why": "HTTP/2 on TCP can stall all streams after one loss. QUIC avoids that."
+ }
+]

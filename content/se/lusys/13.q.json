@@ -1,0 +1,68 @@
+[
+ {
+  "t": "mc",
+  "q": "Why does the server write to a temp file and rename it?",
+  "o": [
+   "To save space",
+   "A crash during the write cannot leave a half-written progress file",
+   "To lock the file",
+   "To compress it"
+  ],
+  "a": 1,
+  "why": "The rename is one step, so the old file stays whole."
+ },
+ {
+  "t": "mc",
+  "q": "What does the per-learner lock protect?",
+  "o": [
+   "The audio folder",
+   "The stale check and the write happen together, so two saves cannot interleave",
+   "The login page",
+   "The logs"
+  ],
+  "a": 1,
+  "why": "Both phones cannot pass the check at once."
+ },
+ {
+  "t": "mc",
+  "q": "Which two things stop the server from running as two processes?",
+  "o": [
+   "Fonts and CSS",
+   "In-memory locks and in-memory rate-limit counters",
+   "Audio and video",
+   "Tags and branches"
+  ],
+  "a": 1,
+  "why": "Files on one disk also assume one machine."
+ },
+ {
+  "t": "mc",
+  "q": "What would be the first step away from files?",
+  "o": [
+   "Postgres on three servers",
+   "SQLite: transactions and queries, still no extra server",
+   "A graph database",
+   "A message queue"
+  ],
+  "a": 1,
+  "why": "Move to Postgres only when more than one server needs it."
+ },
+ {
+  "t": "mc",
+  "q": "What does the server answer for an unknown /api/ path?",
+  "o": [
+   "The app page",
+   "A JSON 404",
+   "A redirect",
+   "Nothing"
+  ],
+  "a": 1,
+  "why": "A typo never returns the app page by mistake."
+ },
+ {
+  "t": "mf",
+  "q": "The server checks every field of the saved state.",
+  "a": false,
+  "why": "Myth. It checks that the body is an object with settings and words, and trusts the content."
+ }
+]
