@@ -121,7 +121,7 @@ German content comes from `../German Learning/legacy/Data/Iteration_v3/_source` 
 
 ## Pending / ideas
 - **Czech A1 (12-03, v1 live, 36-chapter update not deployed):** deploy the update (audio rsync too), test in a browser, get a native speaker to check the text (see `docs/czech/a1-plan.md`).
-- **CD setup (12-02, code written, not live):** do the one-time steps in `deploy/README.md` (Actions key, read-only GitHub deploy key on the droplet, install `levelup-deploy`, authorized_keys line, 3 secrets), then run the Deploy workflow once by hand.
+- **CD (12-03, live):** push to `main` → CI green → Deploy workflow → droplet. Setup done and tested by hand (run 47036013919, healthy). Left: watch the first automatic deploy after a real push. Audio still needs `rsync` by hand. Droplet `~/.ssh/github_asus.pub` has mode 644 (ssh prints a harmless warning).
 - **Hunter tiles (12-01):** designs https://claude.ai/artifact/KCJaascLZ7aGqruSpy7VCh. Tested in headless Chrome on the scratch server. Left: check on a phone and in the Android app (widget tap, gate reminder tap), party gate with two real accounts.
 - **App self-update (APK 2026.12.01.06, deployed 12-01):** phones install this APK the old way once; the next APK release is the first one-tap update on a real phone. Emulator (Android 15) passed: download, one-tap install, confirm/cancel, bad checksum / version / host. Not tested: real phone, Play Protect, the 6-hourly check with the app closed, Android 11 and older. Remove before any Google Play release.
 - **Home page and bottom bar (12-01):** designs https://claude.ai/artifact/JArvfwc8gRqNf4Wa9YA7p8 (**C1** chosen and **built** 12-01, SW v117, deployed 12-01 as v2026.12.01.05). Left: test the party tile with a real account, check on a phone and in the Android app; maybe restyle the Today page like the mock-up. Games deployed as v2026.12.01.03.
@@ -187,6 +187,7 @@ German content comes from `../German Learning/legacy/Data/Iteration_v3/_source` 
 - **Python 3.13** everywhere (repo `.python-version`, droplet via uv). Server code: `X | None`, typed helpers, was ruff E,F,W,UP,I,B clean (11-26: 39 E501 at 130 and 6 findings with Ruff 0.17's bigger default set) (`uvx ruff check --target-version py313 --line-length 130 server_fastapi/`).
 
 ## Changelog (newest first, one line per session)
+- 12-03: CD set up: read-only deploy key `levelup-droplet-pull`, restricted Actions key in `authorized_keys`, 3 repo secrets, `levelup-deploy` reinstalled. Full backups (with auth.json) go in `~/levelup-backups/full-*.tar.gz`, mode 600.
 - 12-03: class avatars wear masks (`avatars.js`): fighter, healer, archer show eyes + nose; mage, assassin, tank eyes only. Other options (bandana, plague beak, respirator, bone jaw, oni guard, neon visor) in `docs/design/avatars/masks.html`.
 - 12-03: Czech A1 grew to 36 chapters: new instrumental, reflexive, imperative, dative and 10 dialogue/reading chapters; all chapters renumbered in teaching order (cases moved to unit 18). SW v127. Not deployed yet.
 - 12-03: Czech A1 course (`cs-a1`, not deployed): 27 situation units, 806 words, 296 phrases, 22 grammar chapters; source `content/cs-a1/`, builder `tools/build_cs_content.py`, plan `docs/czech/a1-plan.md`; engine: `cs` profile (no articles, 4-colour noun genders, 4-button gender question). SW v126. Needs a native check and the audio rsync.
