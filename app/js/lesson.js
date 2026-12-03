@@ -538,10 +538,10 @@ export function mixedReviewSteps(ids, { practice = false } = {}) {
 // 1-3 sentence cards in the middle of a review or practice: dictation, German to English, put the words in order (D2),
 // find the mistake (D5), English to German typed. The kinds rotate in a random order; a kind that cannot be built for a word is skipped.
 // They are not graded for the schedule: a sentence tests more than one word. They count for accuracy and combo only.
-function sentenceCards(ids, { max, practice }) {
+function sentenceCards(ids, { max, practice, only }) {
   const ctx = { known: knownList([]), gt: gramTokens(null) };
   const cand = shuffle(ids.map(id => C.word[id]).filter(w => w && (practice || repsOf(S.words[w.id] || {}, "recall") >= 2)));
-  const kinds = shuffle(["dictate", "trans", "scramble", "errspot", "say"]), out = [], used = new Set();
+  const kinds = shuffle(only || ["dictate", "trans", "scramble", "errspot", "say"]), out = [], used = new Set();
   const hear = !(S.settings && (S.settings.noListen || S.settings.sound === false));
   const fair = (w, ex) => fairSentence({ ...w, ex }, [w], { min: 3, max: 9 }, ctx);
   for (const w of cand) {
@@ -615,10 +615,19 @@ function artMistake(de) {
 // ---- D4 odd one out, D7 regular verb drill (12-03) ----
 // Cards about a group of words, not one word. Not graded for the schedule. They use learned words only.
 // 1 card in a review, up to 2 in Practice (one odd-one-out, one verb drill when both can be built).
-function groupCards(ids, { max }) {
+function groupCards(ids, { max, only }) {
   const anchors = ids.map(id => C.word[id]).filter(Boolean);
-  const makers = shuffle([() => oddStep(anchors), () => conjStep(anchors)]), out = [];
-  for (const mk of makers) { if (out.length >= max) break; const st = mk(); if (st) out.push(st); }
+  const all = { odd: () => oddStep(anchors), conj: () => conjStep(anchors) };
+  const makers = shuffle((only || ["odd", "conj"]).map(k => all[k])), out = [];
+  if (!only) { for (const mk of makers) { if (out.length >= max) break; const st = mk(); if (st) out.push(st); } return out; }
+  // a chosen type: several cards of it, never the same card twice (tries a few times, then stops)
+  for (let i = 0, miss = 0; out.length < max && miss < 6; i++) {
+    let st = makers[i % makers.length]();
+    // the card must use a word of the chosen focus (the odd words and the other three may come from anywhere)
+    if (st && !(st.words ? st.words.some(w => anchors.includes(w)) : anchors.includes(st.w))) st = null;
+    const fresh = st && !out.some(o => o.key === st.key);
+    if (fresh) { out.push(st); miss = 0; } else miss++;
+  }
   return out;
 }
 // Meaning groups. A word of another group is only the odd one when its group is far from the three, so "Bahnhof" is never
@@ -1641,6 +1650,49 @@ export function startPractice(ids, onDone) {
  *  Changes nothing in the schedule: no dates, no XP, no penalty (like the games). */
 export function startMixedPractice(ids, onDone) {
   runLesson({ title: `${ids.length} words practised`, kind: "review", practice: true, noSched: true, steps: mixedReviewSteps(ids, { practice: true }),
+    onFinish: r => { const [, again, hard, good, easy] = r.grades, n = again + hard + good + easy || 1; r.recallRate = Math.round(100 * (hard + good + easy) / n); if (onDone) onDone(r); return 0; } });
+}
+// ---- Practice page: the learner picks the exercise types (12-03) ----
+// Groups of types for the Practice page: [group id, group name, [[type id, name], ...]]
+export const PRACTICE_TYPES = [
+  ["words", "Words", [["mc", "Pick the meaning"], ["type", "Type the word"], ["listen", "Listen and pick"], ["match", "Match pairs"]]],
+  ["sentences", "Sentences", [["dictate", "Dictation"], ["trans", "Translate to English"], ["scramble", "Put the words in order"], ["errspot", "Find the mistake"], ["say", "Type it in German"]]],
+  ["groups", "Groups", [["odd", "Odd one out"], ["conj", "Verb drill"]]],
+];
+/** Steps for chosen exercise types only. `pool`: word ids, weakest first. `n`: how many words to practise.
+ *  The cards are split evenly between the groups that were chosen. Words with no fitting card are skipped. */
+export function typedSteps(pool, types, n) {
+  const set = new Set(types), group = g => PRACTICE_TYPES.find(x => x[0] === g)[2].map(t => t[0]).filter(k => set.has(k));
+  const wordKinds = group("words"), sentKinds = group("sentences"), grpKinds = group("groups");
+  const cats = [wordKinds, sentKinds, grpKinds].filter(k => k.length).length;
+  if (!cats) return [];
+  const budget = Math.ceil(n / cats), out = [];
+  const ws = pool.map(id => C.word[id]).filter(Boolean);
+  if (wordKinds.length) {
+    const hear = !(S.settings && (S.settings.noListen || S.settings.sound === false));
+    const kinds = wordKinds.filter(k => k !== "match");
+    let rest = ws.slice(0, budget);
+    if (wordKinds.includes("match")) {            // one pairs round of up to 5 words; the other types get the rest
+      const take = kinds.length ? rest.slice(0, Math.min(5, Math.ceil(rest.length / 2))) : rest;
+      for (let i = 0; i < take.length; i += 5) { const ms = matchStep(take.slice(i, i + 5)); if (ms) out.push({ ...ms, rv: "recog" }); }
+      if (kinds.length) rest = rest.slice(take.length);
+    }
+    let k = Math.floor(Math.random() * 3);
+    for (const w of rest) {
+      const ok = kinds.filter(x => x === "mc" || (x === "type" && w.type_ans) || (x === "listen" && w.a && hear));
+      if (!ok.length) continue;
+      const kind = ok[k++ % ok.length], key = `${w.id}:p${k}`;
+      out.push(kind === "mc" ? (Math.random() < 0.5 ? { t: "mc", w, dir: "en_de", rv: "recall", key } : { t: "mc", w, dir: "de_en", rv: "recog", key })
+        : kind === "type" ? { t: "type", w, rv: "recall", key } : { t: "listen", w, rv: "recog", key });
+    }
+  }
+  if (sentKinds.length) out.push(...sentenceCards(pool, { max: budget, practice: true, only: sentKinds }));
+  if (grpKinds.length) out.push(...groupCards(pool, { max: Math.min(budget, 8), only: grpKinds }));
+  return shuffle(out);
+}
+/** run a Practice session from ready steps (the types page and the quick mix share this). No dates, XP or penalties change. */
+export function startPracticeSteps(steps, words, onDone) {
+  runLesson({ title: `${words} words practised`, kind: "review", practice: true, noSched: true, steps,
     onFinish: r => { const [, again, hard, good, easy] = r.grades, n = again + hard + good + easy || 1; r.recallRate = Math.round(100 * (hard + good + easy) / n); if (onDone) onDone(r); return 0; } });
 }
 export function startReview(ids) {
