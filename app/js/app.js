@@ -98,7 +98,7 @@ function route() {
   if (!S) return whoView();
   // a home-screen widget tap opens a route straight away: use the last course instead of asking first
   if (!picked() && !askCourse && lastCourse(USER) === COURSE && (h.startsWith("#/go/") || (/[?&]src=native\b/.test(location.search) && /^#\/(today|ranks|progress|words|home)$/.test(h)))) markPicked();
-  if (!picked()) return courseView();
+  if (!picked() && h !== "#/guide") return courseView();   // the guide opens from the course picker's account menu too
   if (h === "#/party") {
     if (isLife()) homeBar(true, "#/home"); else homeBar(langCourse());
     return partyView();
