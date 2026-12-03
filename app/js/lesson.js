@@ -533,28 +533,151 @@ export function mixedReviewSteps(ids, { practice = false } = {}) {
     (x.late ? second : first).push(mixedCard(x.w, x.st, x.kind));
   }
   const f1 = shuffle(first), mid = Math.ceil(f1.length / 2);
-  return [...f1.slice(0, mid), ...sentenceCards(ids, { max: practice ? (ids.length >= 8 ? 3 : 1) : ids.length >= 6 ? 2 : 1, practice }), ...f1.slice(mid), ...shuffle(second)];
+  return [...f1.slice(0, mid), ...sentenceCards(ids, { max: practice ? (ids.length >= 8 ? 3 : 1) : ids.length >= 6 ? 2 : 1, practice }), ...f1.slice(mid), ...groupCards(ids, { max: practice ? 2 : 1 }), ...shuffle(second)];
 }
-// 1-3 sentence cards (dictation, German to English, English to German typed) in the middle of a review or practice.
+// 1-3 sentence cards in the middle of a review or practice: dictation, German to English, put the words in order (D2),
+// find the mistake (D5), English to German typed. The kinds rotate in a random order; a kind that cannot be built for a word is skipped.
 // They are not graded for the schedule: a sentence tests more than one word. They count for accuracy and combo only.
 function sentenceCards(ids, { max, practice }) {
   const ctx = { known: knownList([]), gt: gramTokens(null) };
   const cand = shuffle(ids.map(id => C.word[id]).filter(w => w && (practice || repsOf(S.words[w.id] || {}, "recall") >= 2)));
-  const kinds = ["dictate", "trans", "say"], out = [], used = new Set();
+  const kinds = shuffle(["dictate", "trans", "scramble", "errspot", "say"]), out = [], used = new Set();
   const hear = !(S.settings && (S.settings.noListen || S.settings.sound === false));
+  const fair = (w, ex) => fairSentence({ ...w, ex }, [w], { min: 3, max: 9 }, ctx);
   for (const w of cand) {
     if (out.length >= max) break;
     const ex = (w.ex || []).filter(x => x.de && x.en && !used.has(x.de) && !/\s[–—-]\s/.test(x.de) && !/[()]/.test(x.en));   // no side notes in the English
-    const e = fairSentence({ ...w, ex }, [w], { min: 3, max: 9 }, ctx);
-    if (!e) continue;
-    let kind = kinds[out.length % kinds.length];
-    if (kind === "dictate" && !(hear && e.a)) kind = "trans";
-    const step = kind === "dictate" ? { t: "dictate", w, ex: e, key: "d:" + e.de }
-      : kind === "trans" ? { t: "trans", w, ex: e, key: "t:" + e.de }
-      : (() => { const sy = sayStep({ de: e.de, en: e.en, a: e.a }, ex, { forceType: true }); return sy && { ...sy, w }; })();
-    if (step) { used.add(e.de); out.push(step); }
+    if (!ex.length) continue;
+    for (let j = 0; j < kinds.length; j++) {
+      const kind = kinds[(out.length + j) % kinds.length];
+      let step = null, e = null;
+      if (kind === "errspot") {
+        for (const x of shuffle(ex)) { const m = fair(w, [x]) && artMistake(x.de); if (m) { e = x; step = { t: "errspot", w, ex: x, key: "x:" + x.de, ...m }; break; } }
+      } else if ((e = fair(w, ex))) {
+        step = kind === "dictate" ? (hear && e.a ? { t: "dictate", w, ex: e, key: "d:" + e.de } : null)
+          : kind === "trans" ? { t: "trans", w, ex: e, key: "t:" + e.de }
+          : kind === "scramble" ? scrambleStep(w, e, ex)
+          : (() => { const sy = sayStep({ de: e.de, en: e.en, a: e.a }, ex, { forceType: true }); return sy && { ...sy, w }; })();
+      }
+      if (step) { used.add(e.de); out.push(step); break; }
+    }
   }
   return out;
+}
+// D2 Put the words in order: the whole sentence as tiles plus up to two wrong tiles (a wrong-gender article when there is one).
+function scrambleStep(w, e, pool) {
+  const toks = tokens(e.de), have = new Set(toks.map(norm)), extra = [];
+  const m = artMistake(e.de); if (m) extra.push(m.wrong);
+  for (const q of shuffle(pool)) for (const t of shuffle(tokens(q.de))) {
+    if (extra.length < 2 && t.length > 1 && !have.has(norm(t)) && !extra.some(x => norm(x) === norm(t))) extra.push(t);
+  }
+  return toks.length >= 3 ? { t: "scramble", w, ex: e, toks, tiles: shuffle([...toks, ...extra]), key: "u:" + e.de } : null;
+}
+// D5 Find the mistake. German only. The one mistake is an article that cannot go with the noun after it, whatever the case:
+// "eine" before a masculine noun, "ein" before a feminine one, "die" before a neuter one. The sentence stays correct otherwise.
+const GENDER_NAME = { m: "masculine", f: "feminine", n: "neuter" };
+const DEF_OK = { m: ["der", "den", "dem"], f: ["die", "der"], n: ["das", "dem"] }, DEF_BAD = { m: ["die", "das"], f: ["das", "den", "dem"], n: ["die", "der", "den"] };
+const IND_OK = { m: ["", "en", "em"], f: ["e", "er"], n: ["", "em"] }, IND_BAD = { m: ["e", "er"], f: ["", "en", "em"], n: ["e", "er", "en"] };
+let nounMap = null;
+function nounGenders() {
+  if (nounMap) return nounMap;
+  nounMap = new Map();
+  for (const w of C.content.words) {
+    const m = w.g && /^(der|die|das) ([^\s/()]+)$/.exec(w.de); if (!m) continue;
+    const pl = String(w.pl || "").replace(/^(die)\s+/, "").trim();
+    const key = m[2], prev = nounMap.get(key);
+    nounMap.set(key, prev && prev.g !== w.g ? null : (pl === key ? null : { g: w.g, art: m[1] }));   // two genders, or plural = singular ("die Lehrer"): not safe
+  }
+  return nounMap;
+}
+function artMistake(de) {
+  if (L.code !== "de") return null;
+  const toks = de.split(/\s+/), nm = nounGenders(), cands = [];
+  for (let i = 0; i < toks.length - 1; i++) {
+    const bare = toks[i].replace(/[.,!?]/g, ""), noun = toks[i + 1].replace(/[.,!?]/g, ""), n = nm.get(noun);
+    if (!n || !TOKEN_OK.test(bare)) continue;
+    const low = bare.toLowerCase(), cap = bare[0] !== low[0], fix = x => (cap ? x[0].toUpperCase() + x.slice(1) : x);
+    let right = null, bad = [];
+    if (DEF_OK[n.g].includes(low)) { right = low; bad = DEF_BAD[n.g]; }
+    else {
+      const m = /^(k|m|d|s)?ein(e|en|em|er)?$/.exec(low);
+      if (m && IND_OK[n.g].includes(m[2] || "")) { const stem = (m[1] || "") + "ein"; right = low; bad = IND_BAD[n.g].map(x => stem + x); }
+    }
+    if (right) cands.push({ i, right: bare, bad: bad.map(fix), noun, n });
+  }
+  if (!cands.length) return null;
+  const c = shuffle(cands)[0], wrong = shuffle(c.bad)[0];
+  const opts = shuffle([c.right, ...shuffle(c.bad).slice(0, 2)]);
+  const tip = `${esc(c.noun)} is ${GENDER_NAME[c.n.g]} (${c.n.art} ${esc(c.noun)}), so the article is <b>${esc(c.right.toLowerCase())}</b>.`;
+  return { i: c.i, wrong, right: c.right, opts, tip, toks: toks.map((t, k) => k === c.i ? t.replace(c.right, wrong) : t) };
+}
+
+// ---- D4 odd one out, D7 regular verb drill (12-03) ----
+// Cards about a group of words, not one word. Not graded for the schedule. They use learned words only.
+// 1 card in a review, up to 2 in Practice (one odd-one-out, one verb drill when both can be built).
+function groupCards(ids, { max }) {
+  const anchors = ids.map(id => C.word[id]).filter(Boolean);
+  const makers = shuffle([() => oddStep(anchors), () => conjStep(anchors)]), out = [];
+  for (const mk of makers) { if (out.length >= max) break; const st = mk(); if (st) out.push(st); }
+  return out;
+}
+// Meaning groups. A word of another group is only the odd one when its group is far from the three, so "Bahnhof" is never
+// the odd one among food words but a food word never hides among places. Related topics share one group.
+const ODD_GROUP = { "Food, drink & eating out": ["food", "food and drink"], "Family, people & relationships": ["family", "family and people"], "Home & living": ["home", "the home"],
+  "Body, health & the doctor": ["body", "the body and health"], "Town, places & directions": ["places", "town, places and travel"], "Travel & transport": ["places", "town, places and travel"],
+  "Shopping, money & services (post, bank, phone)": ["places", "town, places and travel"], "Work, school & learning": ["school", "work and school"], "Exam & classroom words": ["school", "work and school"],
+  "Weather, nature & the world": ["nature", "weather and nature"] };
+const nounName = w => (L.splitArt(w.de) || [0, w.de])[1];
+const distinctPick = (list, n, avoid) => { const out = []; for (const x of shuffle(list)) { if (out.length >= n) break; if ([...avoid, ...out].some(o => o.id === x.id || o.de === x.de || overlaps(o.en, x.en))) continue; out.push(x); } return out; };
+/** three words that share key(w) and one that does not. The anchor (a word of this review) is in the card when it fits. */
+function oddPick(pool, key, anchors) {
+  const by = new Map(); for (const w of pool) { const k = key(w); if (k) (by.get(k) || by.set(k, []).get(k)).push(w); }
+  const big = [...by.keys()].filter(k => by.get(k).length >= 3);
+  if (!big.length || by.size < 2) return null;
+  const anchor = shuffle(anchors.filter(w => key(w) && pool.includes(w)))[0];
+  const modes = anchor ? shuffle(["odd", "group"]) : ["none"];
+  for (const mode of modes) {
+    let gk, same, odd;
+    if (mode === "odd") { const ks = big.filter(k => k !== key(anchor)); if (!ks.length) continue; gk = shuffle(ks)[0]; same = distinctPick(by.get(gk), 3, [anchor]); odd = anchor; }
+    else if (mode === "group") { if (!big.includes(key(anchor))) continue; gk = key(anchor); same = [anchor, ...distinctPick(by.get(gk).filter(x => x !== anchor), 2, [anchor])]; }
+    else { gk = shuffle(big)[0]; same = distinctPick(by.get(gk), 3, []); }
+    if (same.length < 3) continue;
+    if (!odd) odd = distinctPick([...by.keys()].filter(k => k !== gk).flatMap(k => by.get(k)), 1, same)[0];
+    if (odd) return { same, odd, gk };
+  }
+  return null;
+}
+function oddStep(anchors) {
+  const known = knownList([]), variants = shuffle(["gender", "meaning"]);
+  for (const v of variants) {
+    if (v === "gender") {
+      const pool = known.filter(w => canGender(w) && w.g !== "pl");
+      const r = oddPick(pool, w => w.g, anchors); if (!r) continue;
+      const q = w => L.genderQ(w), art = w => ({ a: q(w).ans, c: q(w).cls[q(w).opts.indexOf(q(w).ans)] });
+      const A = art(r.same[0]), B = art(r.odd);
+      return { t: "odd", mode: "gender", w: r.odd, words: shuffle([...r.same, r.odd]), odd: r.odd.id, key: "o:" + [...r.same, r.odd].map(x => x.id).join(),
+        tip: `<span class="art ${A.c}">${esc(A.a)}</span> ${r.same.map(x => esc(nounName(x))).join(", ")} go together.<br><span class="art ${B.c}">${esc(B.a)}</span> ${esc(nounName(r.odd))} is the odd one.` };
+    }
+    const grp = w => w.type === "noun" && ODD_GROUP[w.topic] && !/[()/]/.test(w.en) && w.en.length <= 26 ? ODD_GROUP[w.topic][0] : null;
+    const r = oddPick(known.filter(w => grp(w)), grp, anchors); if (!r) continue;
+    const name = Object.values(ODD_GROUP).find(x => x[0] === r.gk)[1];
+    return { t: "odd", mode: "meaning", w: r.odd, words: shuffle([...r.same, r.odd]), odd: r.odd.id, key: "o:" + [...r.same, r.odd].map(x => x.id).join(),
+      tip: `<b>${deHTML(r.odd)}</b> is the odd one. ${r.same.map(x => esc(nounName(x))).join(", ")} are all about ${name}.` };
+  }
+  return null;
+}
+// D7 Regular verbs, present tense: the ending for each person. Only verbs that follow the pattern with no change:
+// an infinitive in -en, labelled "regular" only, whose stem does not end in t, d, s, ß, x, z or a consonant + m/n (arbeiten, öffnen).
+const CONJ = [["ich", "e"], ["du", "st"], ["er, sie, es", "t"], ["wir", "en"], ["ihr", "t"], ["sie, Sie", "en"]];
+const CONJ_ENDS = ["e", "st", "t", "en"];
+const CONJ_TIP = { ich: "<b>ich</b> always ends in <b>-e</b>.", du: "<b>du</b> always ends in <b>-st</b>.", "er, sie, es": "<b>er, sie, es</b> end in <b>-t</b>.",
+  wir: "<b>wir</b> ends in <b>-en</b>, like the infinitive.", ihr: "<b>ihr</b> always ends in <b>-t</b>. Only <b>wir</b> and <b>sie, Sie</b> end in -en.", "sie, Sie": "<b>sie, Sie</b> (they, you formal) end in <b>-en</b>, like the infinitive." };
+const regularVerb = w => w.type === "verb" && /^[a-zäöüß]{3,}en$/.test(w.de) && (w.labels || []).join() === "regular" && !/([tdsßxz]|[bcdfgkmnpqvw][mn])$/.test(w.de.slice(0, -2));
+export const isRegularVerb = regularVerb;
+function conjStep(anchors) {
+  if (L.code !== "de") return null;
+  const known = knownList([]).filter(regularVerb), w = shuffle(anchors.filter(regularVerb))[0] || shuffle(known)[0];
+  return w ? { t: "conj", w, key: "v:" + w.id } : null;
 }
 
 // ---------- runner ----------
@@ -608,7 +731,7 @@ function render() {
   // can't listen (Settings switch, or "Can't listen now" for this lesson): the same word is asked as text instead, nothing is dropped
   if ((s.t === "listen" || s.t === "slisten") && ((S.settings && S.settings.noListen) || R.noListen)) { R.steps[R.i] = { t: "mc", w: s.w, dir: s.rv === "recog" ? "de_en" : "en_de", sub: "listen", ph: s.ph, rv: s.rv, key: s.key }; return render(); }
   if (s.w) R.words.add(s.w.id);
-  ({ intro, note, mc, listen, slisten, type, gender, match, gq, gmc, flip, read, recall, build, cloze, say, speak, dictate, trans }[s.t])(s, lb);
+  ({ intro, note, mc, listen, slisten, type, gender, match, gq, gmc, flip, read, recall, build, cloze, say, speak, dictate, trans, scramble, errspot, odd, conj }[s.t])(s, lb);
   lb.querySelectorAll(".gqtext").forEach(wireGloss);
   colorRegister(lb);
   if (s.ph && !s.retry) lb.insertAdjacentHTML("afterbegin", `<div class="phase">${s.ph}</div>`);
@@ -1264,6 +1387,108 @@ function trans(s, lb) {
   btn.onclick = go;
   inp.onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); go(); } };
   setTimeout(() => inp.focus(), 50);
+}
+// D2 Put the words in order: tap the tiles to build the German sentence from the English. Tap a placed tile to take it back.
+function scramble(s, lb) {
+  lb.innerHTML = `<div class="q-title">Put the words in order</div>
+    ${enPrompt(s.ex.en)}
+    <div class="answer-line" id="ans"></div>
+    <div class="tiles-bank" id="bank">${s.tiles.map((t, i) => `<button class="tile-w" data-i="${i}">${esc(t)}</button>`).join("")}</div>
+    <p class="muted small" style="margin-top:10px">Some tiles are wrong on purpose.</p>`;
+  const f = foot(`<button class="btn" id="chk" disabled>Check</button>`), btn = f.querySelector("#chk"), ans = lb.querySelector("#ans"), placed = [];
+  const draw = () => {
+    ans.innerHTML = placed.map((i, k) => `<button class="tile-w" data-k="${k}">${esc(s.tiles[i])}</button>`).join("");
+    ans.querySelectorAll(".tile-w").forEach(b => (b.onclick = () => {
+      if (btn.dataset.done) return;
+      const i = placed.splice(+b.dataset.k, 1)[0];
+      lb.querySelector(`#bank .tile-w[data-i="${i}"]`).classList.remove("used"); draw();
+    }));
+    btn.disabled = !placed.length;
+  };
+  lb.querySelectorAll("#bank .tile-w").forEach(b => (b.onclick = () => {
+    if (b.classList.contains("used") || btn.dataset.done) return;
+    b.classList.add("used"); placed.push(+b.dataset.i); draw();
+  }));
+  btn.onclick = () => {
+    if (btn.dataset.done) return; btn.dataset.done = 1;
+    const got = placed.map(i => s.tiles[i]), ok = got.length === s.toks.length && got.every((g, k) => norm(g) === norm(s.toks[k]));
+    play(s.ex.a, s.ex.de);
+    const mine = got.map((g, k) => (norm(g) === norm(s.toks[k]) ? esc(g) : `<mark class="dk">${esc(g)}</mark>`)).join(" ");
+    answered(s, ok, { correctHTML: esc(s.ex.de), allowOverride: true, html: ok ? "" : `Yours: ${mine}`,
+      note: ok ? "" : `${L.name} word order can vary – if yours is also correct, tap “I was right”.` });
+  };
+}
+// D5 Find the mistake. Step 1: tap the wrong word. Step 2: pick the fix. One answer for the card; a wrong tap skips step 2.
+function errspot(s, lb) {
+  const fixed = s.toks.map((t, k) => (k === s.i ? t.replace(s.wrong, s.right) : t)).join(" ");
+  const fail = (why) => answered(s, false, { correctHTML: esc(fixed), html: `${why} <b>${esc(s.wrong)}</b> should be <b>${esc(s.right)}</b>.`, note: "", });
+  const finishOk = () => answered(s, true, { html: s.tip });
+  let sel = -1;
+  lb.innerHTML = `<div class="q-title">Find the mistake</div>
+    <p class="muted" style="margin:8px 0 0">One word in this sentence is wrong. Tap it.</p>
+    <div class="fx-sent" id="sent">${s.toks.map((t, k) => `<button class="fx-w" data-k="${k}">${esc(t)}</button>`).join("")}</div>
+    <div class="muted small" style="margin-top:10px">${esc(s.ex.en)}</div>`;
+  const f = foot(`<button class="btn" id="chk" disabled>Check</button>`), btn = f.querySelector("#chk");
+  lb.querySelectorAll("#sent .fx-w").forEach(b => (b.onclick = () => {
+    if (btn.dataset.done) return;
+    lb.querySelectorAll("#sent .fx-w").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); sel = +b.dataset.k; btn.disabled = false;
+  }));
+  btn.onclick = () => {
+    if (btn.dataset.done) return; btn.dataset.done = 1;
+    if (sel !== s.i) return fail(`That word is fine. The mistake was`);
+    // step 2: the fix
+    document.querySelectorAll(".lesson-foot").forEach(x => x.remove());
+    lb.innerHTML = `<div class="q-title">Now fix it</div>
+      <p class="muted" style="margin:8px 0 0">Pick the word that replaces <b>${esc(s.wrong)}</b>.</p>
+      <div class="fx-sent">${s.toks.map((t, k) => (k === s.i ? `<span class="fx-w gone">${esc(t)}</span>` : `<span class="fx-w">${esc(t)}</span>`)).join("")}</div>
+      <div class="fx-opts">${s.opts.map(o => `<button class="fx-opt" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+    lb.querySelectorAll(".fx-opt").forEach(p => (p.onclick = () => {
+      if (lb.dataset.done) return; lb.dataset.done = 1;
+      const ok = norm(p.dataset.o) === norm(s.right);
+      p.classList.add(ok ? "right" : "bad");
+      if (!ok) lb.querySelectorAll(".fx-opt").forEach(x => { if (norm(x.dataset.o) === norm(s.right)) x.classList.add("right"); });
+      play(s.ex.a, s.ex.de);
+      if (ok) finishOk(); else answered(s, false, { correctHTML: esc(fixed), html: s.tip });
+    }));
+  };
+}
+// D4 Odd one out: four words, tap the one that does not belong (a different article, or a different group of meaning).
+function odd(s, lb) {
+  const gen = s.mode === "gender";
+  lb.innerHTML = `<div class="q-title">${gen ? "Which noun has a different article?" : "Which word does not belong?"}</div>
+    <p class="muted" style="margin:6px 0 0">${gen ? "Look at der, die, das." : "Three words are in one group. Find the one that is not."}</p>`;
+  const ow = s.words, oi = ow.findIndex(x => x.id === s.odd);
+  options(lb, ow.map(x => `<span>${deHTML(x)}</span><small>${esc(x.en)}</small>`), oi, ok => { play(s.w.a, s.w.de); answered(s, ok, { html: s.tip, allowOverride: !gen }); }, "g2 odd");
+}
+// D7 Regular verb drill: tap the ending for each person. Each person counts on its own; the wrong ones come back once.
+function conj(s, lb) {
+  const stem = s.w.de.slice(0, -2), todo = s.only || CONJ.map((_, i) => i), res = {};
+  let at = 0;
+  const strip = `<div class="fx-pat"><b>Pattern:</b> ${CONJ.map(([p, e]) => `${p} <b>-${e}</b>`).join(" · ")}</div>`;
+  const draw = () => {
+    lb.innerHTML = `<div class="q-title">Complete the verb: ${esc(s.w.de)}</div><p class="muted" style="margin:4px 0 0">${esc(s.w.en)}</p>${strip}
+      <div class="fx-tab">${CONJ.map(([p, e], i) => {
+        const cell = !todo.includes(i) ? `${esc(stem)}<span class="end ok">${e}</span>`
+          : i in res ? `${esc(stem)}${res[i] === e ? `<span class="end ok">${e}</span>` : `<span class="end no">${res[i]}</span> <span class="end ok">${e}</span>`}`
+          : todo[at] === i ? `${esc(stem)}<span class="blank"></span>` : `<span class="muted">${esc(stem)}</span>`;
+        return `<div class="fx-r${todo[at] === i && !(i in res) ? " cur" : ""}"><span class="pr">${p}</span><span>${cell}</span></div>`;
+      }).join("")}</div>
+      <div class="fx-opts" id="ends">${CONJ_ENDS.map(e => `<button class="fx-opt" data-e="${e}">-${e}</button>`).join("")}</div>`;
+    lb.querySelectorAll("#ends .fx-opt").forEach(b => (b.onclick = () => pick(b.dataset.e)));
+  };
+  const pick = e => {
+    if (at >= todo.length) return;                    // a second tap after the last person
+    const i = todo[at]; res[i] = e; at++;
+    const ok = e === CONJ[i][1]; blip(ok);
+    if (at < todo.length) return draw();
+    const wrong = todo.filter(k => res[k] !== CONJ[k][1]);
+    draw(); lb.querySelectorAll("#ends .fx-opt").forEach(b => (b.disabled = true));
+    s.only = wrong.length ? wrong : undefined;        // the retry asks only for these
+    play(s.w.a, s.w.de);
+    answered(s, !wrong.length, { title: wrong.length ? `${todo.length - wrong.length} of ${todo.length} right` : "", html: wrong.map(k => CONJ_TIP[CONJ[k][0]]).join("<br>"),
+    });
+  };
+  draw();
 }
 // Fill the gap: choose the missing word (English translation shown as a hint)
 function cloze(s, lb) {
