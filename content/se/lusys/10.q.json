@@ -1,0 +1,81 @@
+[
+ {
+  "t": "mc",
+  "q": "A phone has pending changes and the server did not move. What happens?",
+  "o": [
+   "A merge",
+   "The phone uploads its copy",
+   "The server copy wins",
+   "The learner chooses"
+  ],
+  "a": 1,
+  "why": "Pending yes, server moved no: upload mine."
+ },
+ {
+  "t": "mc",
+  "q": "When is a merge needed?",
+  "o": [
+   "Always",
+   "When both the local copy and the server copy changed since the last sync",
+   "Only on login",
+   "Only after a 401"
+  ],
+  "a": 1,
+  "why": "updated greater than syncBase, and the server's updated greater than syncBase."
+ },
+ {
+  "t": "mc",
+  "q": "Which rule fits word schedules?",
+  "o": [
+   "Union",
+   "Per word, take the copy reviewed last",
+   "Always the server copy",
+   "Average the dates"
+  ],
+  "a": 1,
+  "why": "Each word keeps the more recent review."
+ },
+ {
+  "t": "mc",
+  "q": "Why is max per day safe for XP, even if it undercounts?",
+  "o": [
+   "It is fast",
+   "It never counts XP twice, and merging twice gives the same result",
+   "XP does not matter",
+   "The server recomputes it"
+  ],
+  "a": 1,
+  "why": "A slightly low total is safer than a double count."
+ },
+ {
+  "t": "mc",
+  "q": "Why does the server not do the merge?",
+  "o": [
+   "It cannot read JSON",
+   "The client holds both copies at the moment of conflict and the rules need app knowledge",
+   "Merging is illegal",
+   "It is too slow"
+  ],
+  "a": 1,
+  "why": "The server only rejects stale writes with a 409."
+ },
+ {
+  "t": "mc",
+  "q": "What is the known clock weakness?",
+  "o": [
+   "The server clock drifts",
+   "updated comes from the client clock, so a clock far in the future would win every conflict",
+   "TLS needs a clock",
+   "Cookies expire early"
+  ],
+  "a": 1,
+  "why": "A server-issued version number would fix it."
+ },
+ {
+  "t": "num",
+  "q": "The last sync set syncBase to 1000. The phone's updated is 1500 and the server's is 1400. For today the phone has 20 XP and the other copy 30 XP. What XP does the merge keep for that day?",
+  "a": 30,
+  "why": "Both changed, so merge. XP per day is the higher value: max(20, 30) = 30.",
+  "unit": "XP"
+ }
+]

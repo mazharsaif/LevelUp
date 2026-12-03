@@ -1,0 +1,68 @@
+[
+ {
+  "t": "mc",
+  "q": "What does the release check job protect against?",
+  "o": [
+   "Slow tests",
+   "Phones keeping old code because the service worker version was not bumped",
+   "Large audio files",
+   "Weak passwords"
+  ],
+  "a": 1,
+  "why": "If app files changed, the SHELL version must change too."
+ },
+ {
+  "t": "mc",
+  "q": "Why must a deploy be a fast-forward?",
+  "o": [
+   "To save time",
+   "So it never rewrites history or deploys an older commit by accident",
+   "To use fewer tags",
+   "Because Caddy needs it"
+  ],
+  "a": 1,
+  "why": "The script refuses anything else."
+ },
+ {
+  "t": "mc",
+  "q": "What can the deploy SSH key do on the server?",
+  "o": [
+   "Open any shell",
+   "Run only the levelup-deploy command",
+   "Read the data folder",
+   "Edit the firewall"
+  ],
+  "a": 1,
+  "why": "Least privilege: a leaked key can only trigger a deploy of main."
+ },
+ {
+  "t": "mc",
+  "q": "What happens when the health check fails after a restart?",
+  "o": [
+   "Nothing",
+   "The script rolls back to the old commit, restarts and reports failure",
+   "It waits one hour",
+   "It deletes the data"
+  ],
+  "a": 1,
+  "why": "It polls the health endpoint for up to 30 seconds first."
+ },
+ {
+  "t": "mc",
+  "q": "What is the weakest part of the recovery plan?",
+  "o": [
+   "The rollback",
+   "No copy of the data folder exists off the machine",
+   "The tags",
+   "CI"
+  ],
+  "a": 1,
+  "why": "A lost server would lose progress and accounts."
+ },
+ {
+  "t": "mf",
+  "q": "Releases use calendar version tags such as 2026.12.03.08.",
+  "a": true,
+  "why": "Date plus a number for that day. The health endpoint reports it."
+ }
+]

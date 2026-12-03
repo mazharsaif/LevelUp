@@ -1,0 +1,62 @@
+[
+ {
+  "t": "mc",
+  "q": "Which component keeps the app usable with no network?",
+  "o": [
+   "Caddy",
+   "The service worker and the state copy in localStorage",
+   "The AI provider",
+   "GitHub"
+  ],
+  "a": 1,
+  "why": "Shell from cache, state from the device."
+ },
+ {
+  "t": "mc",
+  "q": "Why does the AI key live only on the server?",
+  "o": [
+   "The server is faster",
+   "Any key in the client can be read by any user",
+   "The model needs it",
+   "Caddy requires it"
+  ],
+  "a": 1,
+  "why": "The server calls the provider and never sends the key out."
+ },
+ {
+  "t": "mc",
+  "q": "Where does the spaced-repetition logic run?",
+  "o": [
+   "On the server",
+   "In the client",
+   "In Caddy",
+   "At the provider"
+  ],
+  "a": 1,
+  "why": "It works offline and needs no server call per answer."
+ },
+ {
+  "t": "mc",
+  "q": "What is the risk of a fat client?",
+  "o": [
+   "Slow start",
+   "A learner could edit their own state",
+   "No offline mode",
+   "No HTTPS"
+  ],
+  "a": 1,
+  "why": "Accepted here: it harms only themselves. A prize or public ranking would need server checks."
+ },
+ {
+  "t": "mc",
+  "q": "What does the server do with a state save?",
+  "o": [
+   "Merges it",
+   "Checks session, owner and staleness, then writes the file",
+   "Runs the lesson",
+   "Forwards it to GitHub"
+  ],
+  "a": 1,
+  "why": "Authenticate, authorise, check stale, write."
+ }
+]

@@ -1,0 +1,68 @@
+[
+ {
+  "t": "mc",
+  "q": "Where is a learner's progress stored?",
+  "o": [
+   "Only on the server",
+   "localStorage on the device and a <id>@<course>.json file on the server",
+   "Only in the browser cache",
+   "In the audio folder"
+  ],
+  "a": 1,
+  "why": "Two copies, kept in step by sync."
+ },
+ {
+  "t": "mc",
+  "q": "Which of these does LevelUp deliberately not store?",
+  "o": [
+   "XP by date",
+   "E-mail addresses",
+   "Word schedules",
+   "Settings"
+  ],
+  "a": 1,
+  "why": "No e-mail field, no plain passwords, no IPs in the activity file."
+ },
+ {
+  "t": "mc",
+  "q": "Why is audio named by content hash?",
+  "o": [
+   "To hide it",
+   "A hash name never changes meaning, so caches can keep a clip for a year",
+   "To save disk",
+   "Because git needs it"
+  ],
+  "a": 1,
+  "why": "Same text gives the same file. A changed text gives a new file."
+ },
+ {
+  "t": "mc",
+  "q": "What is the maximum size of a state body the server accepts?",
+  "o": [
+   "50 KB",
+   "5 MB",
+   "500 MB",
+   "No limit"
+  ],
+  "a": 1,
+  "why": "Larger bodies get a 413."
+ },
+ {
+  "t": "mc",
+  "q": "What is the main cost of one JSON document per learner?",
+  "o": [
+   "It is slow to read one learner",
+   "No queries across learners without reading every file",
+   "It cannot be backed up",
+   "It needs a schema"
+  ],
+  "a": 1,
+  "why": "A database would add queries, at the price of more to run."
+ },
+ {
+  "t": "mf",
+  "q": "The sessions file stores the session tokens themselves.",
+  "a": false,
+  "why": "Myth. It stores only the SHA-256 hash of each token, with an expiry."
+ }
+]

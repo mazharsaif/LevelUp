@@ -1,0 +1,68 @@
+[
+ {
+  "t": "mc",
+  "q": "Which three things does TLS give?",
+  "o": [
+   "Speed, size and caching",
+   "Privacy, integrity and identity",
+   "Login, logout and recovery",
+   "Compression, routing and logging"
+  ],
+  "a": 1,
+  "why": "Nobody can read it, nobody can change it unseen, and you know who you reached."
+ },
+ {
+  "t": "mc",
+  "q": "Why does the handshake use public-key maths only at the start?",
+  "o": [
+   "It is cheap",
+   "It is slow, so it only agrees on a key and fast symmetric encryption then protects the data",
+   "Browsers forbid more",
+   "Certificates need it every time"
+  ],
+  "a": 1,
+  "why": "Key agreement first, then fast encryption."
+ },
+ {
+  "t": "mc",
+  "q": "What does Caddy do for LevelUp's certificate?",
+  "o": [
+   "Nothing, a person installs it",
+   "It asks Let's Encrypt, installs it and renews it automatically",
+   "It uses a self-signed certificate",
+   "It buys one each year"
+  ],
+  "a": 1,
+  "why": "Write the site name in the config and Caddy does the rest."
+ },
+ {
+  "t": "mf",
+  "q": "A self-signed certificate is fine for a public site because browsers trust it.",
+  "a": false,
+  "why": "Myth. No browser trusts it, so every visitor sees a warning."
+ },
+ {
+  "t": "mc",
+  "q": "Name a browser feature that needs HTTPS.",
+  "o": [
+   "Service workers",
+   "Plain forms",
+   "Images",
+   "Links"
+  ],
+  "a": 0,
+  "why": "Service workers, app install and the microphone need a secure context."
+ },
+ {
+  "t": "mc",
+  "q": "What does HSTS do?",
+  "o": [
+   "Hides the server name",
+   "Tells the browser to use only HTTPS for the site for a set time",
+   "Compresses replies",
+   "Renews certificates"
+  ],
+  "a": 1,
+  "why": "LevelUp sends it for one year."
+ }
+]

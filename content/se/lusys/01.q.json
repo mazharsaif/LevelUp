@@ -1,0 +1,51 @@
+[
+ {
+  "t": "mc",
+  "q": "In a first visit, what comes right after DNS gives the address?",
+  "o": [
+   "The HTTP reply",
+   "A TCP connection to port 443",
+   "The TLS certificate check",
+   "The browser cache check"
+  ],
+  "a": 1,
+  "why": "Order: cache check, DNS, TCP, TLS, HTTP request, server reply."
+ },
+ {
+  "t": "mc",
+  "q": "Why can nobody on the internet reach port 8000 on the LevelUp server?",
+  "o": [
+   "The port is encrypted",
+   "The app listens only on the loopback address and the firewall allows only SSH, 80 and 443",
+   "Port 8000 is reserved by DNS",
+   "Caddy blocks every port"
+  ],
+  "a": 1,
+  "why": "Only Caddy is reachable. The app is bound to 127.0.0.1."
+ },
+ {
+  "t": "num",
+  "q": "A learner is 150 ms from the server. A new connection needs 3 round trips before the answer starts. How many milliseconds is the wait, at least?",
+  "a": 450,
+  "why": "3 × 150 ms = 450 ms, before server work and data transfer.",
+  "unit": "ms"
+ },
+ {
+  "t": "mf",
+  "q": "A low DNS TTL lets a change spread quickly, at the price of more lookups.",
+  "a": true,
+  "why": "TTL is how long resolvers keep the answer. Short TTL means faster change and more lookups."
+ },
+ {
+  "t": "mc",
+  "q": "Which design habit does LevelUp use to cut round trips?",
+  "o": [
+   "Open a new connection for every file",
+   "Save progress after a short delay as one request and cache the app",
+   "Ask the server before every answer",
+   "Store audio only on the server"
+  ],
+  "a": 1,
+  "why": "Fewer, bigger requests, plus a cached app, mean fewer round trips."
+ }
+]

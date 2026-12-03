@@ -1,0 +1,68 @@
+[
+ {
+  "t": "mc",
+  "q": "Why is a hybrid shell cheaper than a native rewrite?",
+  "o": [
+   "It is faster",
+   "There is one UI to build and keep, not two",
+   "It needs no signing",
+   "It has no bugs"
+  ],
+  "a": 1,
+  "why": "Only a small native layer is extra."
+ },
+ {
+  "t": "mc",
+  "q": "What does the bridge give the web code?",
+  "o": [
+   "More CSS",
+   "Access to native features: alarms, sharing, files, speech, updates and device info",
+   "A database",
+   "HTTPS"
+  ],
+  "a": 1,
+  "why": "The page calls window.LevelUpNative."
+ },
+ {
+  "t": "mc",
+  "q": "Why do golden tests exist?",
+  "o": [
+   "To make the app faster",
+   "To prove the Kotlin port gives the same results as the JavaScript for the same inputs",
+   "To test the server",
+   "To test audio"
+  ],
+  "a": 1,
+  "why": "Goldens come from the real JavaScript and CI runs the Kotlin tests."
+ },
+ {
+  "t": "mc",
+  "q": "Which pattern makes the bridge look like standard browser APIs?",
+  "o": [
+   "Singleton",
+   "Adapter",
+   "Observer",
+   "Factory"
+  ],
+  "a": 1,
+  "why": "A start-up script defines navigator.share and webkitSpeechRecognition on top of it."
+ },
+ {
+  "t": "mc",
+  "q": "Why must the signing key never be lost?",
+  "o": [
+   "Google asks for it weekly",
+   "Android accepts an update only if it is signed with the same key",
+   "It encrypts progress",
+   "It signs the tags"
+  ],
+  "a": 1,
+  "why": "A new key means users must reinstall."
+ },
+ {
+  "t": "mf",
+  "q": "Self-update by downloading an APK is allowed on Google Play.",
+  "a": false,
+  "why": "Myth. It is not allowed there, so a store release would remove that part."
+ }
+]

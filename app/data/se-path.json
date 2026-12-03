@@ -202,6 +202,16 @@
       "reading": "data/se/ruff/",
       "intro": 0,
       "order": 17
+    },
+    {
+      "id": "lusys",
+      "title": "LevelUp Design",
+      "icon": "🏗️",
+      "color": "#E8B931",
+      "status": "open",
+      "reading": "data/se/lusys/",
+      "intro": 0,
+      "order": 18
     }
   ],
   "nodes": [
@@ -6782,6 +6792,1131 @@
           ],
           "a": 6,
           "b": 7
+        }
+      ],
+      "quiz": 6
+    },
+    {
+      "id": "lusys.request",
+      "branch": "lusys",
+      "n": 1,
+      "level": 0,
+      "col": 1,
+      "icon": "🛰️",
+      "req": [],
+      "mins": 5,
+      "chapter": 1,
+      "title": "One request end to end",
+      "short": "DNS, TCP and the first byte",
+      "learn": [
+        "Follow one request from phone to server",
+        "Explain DNS, TCP ports and the handshake",
+        "Use latency numbers in a design",
+        "Spot where LevelUp avoids round trips"
+      ],
+      "concepts": [
+        "DNS and TTL",
+        "TCP handshake",
+        "Port",
+        "Round trip",
+        "Loopback"
+      ],
+      "exercises": [
+        "Concept check",
+        "Order the flow",
+        "Scenario"
+      ],
+      "parts": [
+        {
+          "t": [
+            "The journey in six steps",
+            "DNS: name to address"
+          ],
+          "a": 0,
+          "b": 2
+        },
+        {
+          "t": [
+            "TCP: a reliable pipe",
+            "Latency: the numbers to remember"
+          ],
+          "a": 3,
+          "b": 6
+        },
+        {
+          "t": [
+            "Trade-off: one region, no CDN",
+            "How to say it",
+            "Self-check"
+          ],
+          "a": 7,
+          "b": 9
+        }
+      ],
+      "quiz": 5
+    },
+    {
+      "id": "lusys.http",
+      "branch": "lusys",
+      "n": 2,
+      "level": 1,
+      "col": 1,
+      "icon": "📨",
+      "req": [
+        "lusys.request"
+      ],
+      "mins": 5,
+      "chapter": 2,
+      "title": "HTTP in practice",
+      "short": "Methods, status codes, caching",
+      "learn": [
+        "Read a request and a reply",
+        "Pick the right status code for the client",
+        "Use ETag and Cache-Control",
+        "Compare HTTP/1.1, 2 and 3"
+      ],
+      "concepts": [
+        "Idempotent",
+        "Status codes",
+        "ETag and 304",
+        "HttpOnly cookie",
+        "QUIC"
+      ],
+      "exercises": [
+        "Concept check",
+        "Match the terms",
+        "Scenario"
+      ],
+      "parts": [
+        {
+          "t": [
+            "Anatomy of a request and a reply"
+          ],
+          "a": 0,
+          "b": 2
+        },
+        {
+          "t": [
+            "Status codes LevelUp uses",
+            "Headers, cookies and caching"
+          ],
+          "a": 3,
+          "b": 6
+        },
+        {
+          "t": [
+            "HTTP/1.1, HTTP/2 and HTTP/3",
+            "Trade-off: a plain JSON API, not GraphQL or gRPC",
+            "How to say it",
+            "Self-check"
+          ],
+          "a": 7,
+          "b": 10
+        }
+      ],
+      "quiz": 6
+    },
+    {
+      "id": "lusys.tls",
+      "branch": "lusys",
+      "n": 3,
+      "level": 2,
+      "col": 0,
+      "icon": "🔒",
+      "req": [
+        "lusys.http"
+      ],
+      "mins": 5,
+      "chapter": 3,
+      "title": "HTTPS & TLS",
+      "short": "Handshake, certificates, HSTS",
+      "learn": [
+        "Name the three things TLS gives",
+        "Describe the handshake in plain words",
+        "Explain certificates and Let's Encrypt",
+        "Say why PWAs need HTTPS"
+      ],
+      "concepts": [
+        "Certificate",
+        "CA and ACME",
+        "HSTS",
+        "Secure context",
+        "Key exchange"
+      ],
+      "exercises": [
+        "Concept check",
+        "Myth or fact",
+        "Scenario"
+      ],
+      "parts": [
+        {
+          "t": [
+            "What TLS gives you",
+            "The handshake in plain words"
+          ],
+          "a": 0,
+          "b": 2
+        },
+        {
+          "t": [
+            "Certificates and trust",
+            "HSTS and secure cookies"
+          ],
+          "a": 3,
+          "b": 4
+        },
+        {
+          "t": [
+            "Why the browser requires HTTPS",
+            "Trade-off: TLS ends at the proxy",
+            "How to say it",
+            "Self-check"
+          ],
+          "a": 5,
+          "b": 8
+        }
+      ],
+      "quiz": 6
+    },
+    {
+      "id": "lusys.proxy",
+      "branch": "lusys",
+      "n": 4,
+      "level": 2,
+      "col": 2,
+      "icon": "🚦",
+      "req": [
+        "lusys.http"
+      ],
+      "mins": 5,
+      "chapter": 4,
+      "title": "Proxies, LBs, CDNs",
+      "short": "What each one solves, and when",
+      "learn": [
+        "Say what a reverse proxy does for us",
+        "Know when a load balancer is needed",
+        "Know when a CDN pays off",
+        "Find what blocks a second app copy"
+      ],
+      "concepts": [
+        "Reverse proxy",
+        "Load balancer",
+        "CDN",
+        "X-Forwarded-For",
+        "Single point of failure"
+      ],
+      "exercises": [
+        "Concept check",
+        "Design decision",
+        "Scenario"
+      ],
+      "parts": [
+        {
+          "t": [
+            "The reverse proxy"
+          ],
+          "a": 0,
+          "b": 2
+        },
+        {
+          "t": [
+            "The load balancer",
+            "The CDN"
+          ],
+          "a": 3,
+          "b": 4
+        },
+        {
+          "t": [
+            "Choosing",
+            "How to say it",
+            "Self-check"
+          ],
+          "a": 5,
+          "b": 7
+        }
+      ],
+      "quiz": 5
+    },
+    {
+      "id": "lusys.reqs",
+      "branch": "lusys",
+      "n": 5,
+      "level": 3,
+      "col": 1,
+      "icon": "📋",
+      "req": [
+        "lusys.tls",
+        "lusys.proxy"
+      ],
+      "mins": 5,
+      "chapter": 5,
+      "title": "Requirements & numbers",
+      "short": "What it must do, how well, how big",
+      "learn": [
+        "Split functional and non-functional needs",
+        "Do a back-of-envelope estimate",
+        "See why load is small but correctness is hard",
+        "Defend the one-environment decision"
+      ],
+      "concepts": [
+        "Non-functional requirement",
+        "Estimate",
+        "Assumption",
+        "Test data isolation",
+        "Trade-off"
+      ],
+      "exercises": [
+        "Concept check",
+        "Design decision",
+        "Scenario"
+      ],
+      "parts": [
+        {
+          "t": [
+            "What LevelUp must do",
+            "How well: the non-functional requirements"
+          ],
+          "a": 0,
+          "b": 3
+        },
+        {
+          "t": [
+            "Back-of-envelope numbers"
+          ],
+          "a": 4,
+          "b": 5
+        },
+        {
+          "t": [
+            "The one-environment decision",
+            "How to say it",
+            "Self-check"
+          ],
+          "a": 6,
+          "b": 8
+        }
+      ],
+      "quiz": 6
+    },
+    {
+      "id": "lusys.picture",
+      "branch": "lusys",
+      "n": 6,
+      "level": 4,
+      "col": 1,
+      "icon": "🗺️",
+      "req": [
+        "lusys.reqs"
+      ],
+      "mins": 5,
+      "chapter": 6,
+      "title": "The big picture",
+      "short": "All parts and arrows on one page",
+      "learn": [
+        "Name every component",
+        "Draw the system in one picture",
+        "Trace one lesson and one review",
+        "Decide what logic lives where"
+      ],
+      "concepts": [
+        "Client and server",
+        "Fat client",
+        "Static files",
+        "Data folder",
+        "Trust boundary"
+      ],
+      "exercises": [
+        "Order the flow",
+        "Design decision",
+        "Scenario"
+      ],
+      "parts": [
+        {
+          "t": [
+            "The components",
+            "One picture"
+          ],
+          "a": 0,
+          "b": 3
+        },
+        {
+          "t": [
+            "Two requests to trace",
+            "Where the logic lives"
+          ],
+          "a": 4,
+          "b": 6
+        },
+        {
+          "t": [
+            "Trade-off: a fat client",
+            "How to say it",
+            "Self-check"
+          ],
+          "a": 7,
+          "b": 9
+        }
+      ],
+      "quiz": 5
+    },
+    {
+      "id": "lusys.client",
+      "branch": "lusys",
+      "n": 7,
+      "level": 5,
+      "col": 0,
+      "icon": "📱",
+      "req": [
+        "lusys.picture"
+      ],
+      "mins": 5,
+      "chapter": 7,
+      "title": "The client",
+      "short": "Plain JS PWA, router, step engine",
+      "learn": [
+        "Explain the hash router",
+        "See how steps and renderers work",
+        "Know the cost of no build step",
+        "Say when a framework would pay off"
+      ],
+      "concepts": [
+        "Hash route",
+        "Step engine",
+        "State object",
+        "ES modules",
+        "Strategy pattern"
+      ],
+      "exercises": [
+        "Concept check",
+        "Design decision",
+        "Scenario"
+      ],
+      "parts": [
+        {
+          "t": [
+            "The shape of the code",
+            "The router"
+          ],
+          "a": 0,
+          "b": 3
+        },
+        {
+          "t": [
+            "The lesson engine",
+            "The state object",
+            "No build step: the trade-off"
+          ],
+          "a": 4,
+          "b": 7
+        },
+        {
+          "t": [
+            "How to say it",
+            "Self-check"
+          ],
+          "a": 8,
+          "b": 9
+        }
+      ],
+      "quiz": 5
+    },
+    {
+      "id": "lusys.store",
+      "branch": "lusys",
+      "n": 8,
+      "level": 5,
+      "col": 2,
+      "icon": "🗄️",
+      "req": [
+        "lusys.picture"
+      ],
+      "mins": 5,
+      "chapter": 9,
+      "title": "What we store",
+      "short": "State, accounts, content, audio",
+      "learn": [
+        "List every kind of data LevelUp keeps",
+        "Say where each lives and who reads it",
+        "Name what is never stored",
+        "Explain documents versus tables"
+      ],
+      "concepts": [
+        "State document",
+        "Data folder",
+        "Content hash",
+        "Retention",
+        "Data minimisation"
+      ],
+      "exercises": [
+        "Concept check",
+        "Match the terms",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "The learner's state",
+            "Account data on the server"
+          ],
+          "a": 0,
+          "b": 4
+        },
+        {
+          "t": [
+            "Content and audio",
+            "On the device",
+            "What we never store",
+            "Retention and backups"
+          ],
+          "a": 5,
+          "b": 8
+        },
+        {
+          "t": [
+            "Trade-off: documents, not tables",
+            "How to say it",
+            "Self-check"
+          ],
+          "a": 9,
+          "b": 11
+        }
+      ],
+      "quiz": 6
+    },
+    {
+      "id": "lusys.offline",
+      "branch": "lusys",
+      "n": 9,
+      "level": 6,
+      "col": 0,
+      "icon": "📴",
+      "req": [
+        "lusys.client"
+      ],
+      "mins": 5,
+      "chapter": 8,
+      "title": "Offline & caching",
+      "short": "Service worker and three strategies",
+      "learn": [
+        "Explain install, activate and fetch",
+        "Match a strategy to each file type",
+        "Ship an update with a cache name bump",
+        "Trace an offline session"
+      ],
+      "concepts": [
+        "Service worker",
+        "Network first",
+        "Cache first",
+        "Stale while revalidate",
+        "Cache version"
+      ],
+      "exercises": [
+        "Concept check",
+        "Match the terms",
+        "Scenario"
+      ],
+      "parts": [
+        {
+          "t": [
+            "What a service worker is",
+            "Strategy 1: network first, cache as fallback (the app shell)",
+            "Strategy 2: cache first (audio)"
+          ],
+          "a": 0,
+          "b": 3
+        },
+        {
+          "t": [
+            "Strategy 3: stale while revalidate (reading content)",
+            "What is not cached: the API",
+            "Updates and the cache name",
+            "Offline flow, step by step"
+          ],
+          "a": 4,
+          "b": 7
+        },
+        {
+          "t": [
+            "Trade-off: what to precache",
+            "How to say it",
+            "Self-check"
+          ],
+          "a": 8,
+          "b": 10
+        }
+      ],
+      "quiz": 6
+    },
+    {
+      "id": "lusys.sync",
+      "branch": "lusys",
+      "n": 10,
+      "level": 6,
+      "col": 2,
+      "icon": "🔄",
+      "req": [
+        "lusys.store"
+      ],
+      "mins": 6,
+      "chapter": 10,
+      "title": "Sync & conflicts",
+      "short": "updated, syncBase, 409, merge",
+      "learn": [
+        "Detect a conflict with two numbers",
+        "Apply the merge rules by data kind",
+        "Work through an example merge",
+        "Name the clock-skew weakness"
+      ],
+      "concepts": [
+        "syncBase",
+        "409 Conflict",
+        "CRDT-like merge",
+        "Union and max",
+        "Clock skew"
+      ],
+      "exercises": [
+        "Order the flow",
+        "Scenario",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "The problem",
+            "Two numbers: updated and syncBase",
+            "When it runs"
+          ],
+          "a": 0,
+          "b": 3
+        },
+        {
+          "t": [
+            "The server's part",
+            "The merge rules",
+            "Worked example"
+          ],
+          "a": 4,
+          "b": 7
+        },
+        {
+          "t": [
+            "Failure cases to know",
+            "Trade-off",
+            "How to say it",
+            "Self-check"
+          ],
+          "a": 8,
+          "b": 11
+        }
+      ],
+      "quiz": 7
+    },
+    {
+      "id": "lusys.engine",
+      "branch": "lusys",
+      "n": 11,
+      "level": 7,
+      "col": 0,
+      "icon": "🧠",
+      "req": [
+        "lusys.offline"
+      ],
+      "mins": 5,
+      "chapter": 11,
+      "title": "Learning engine",
+      "short": "SM-2, two schedules, mixed review",
+      "learn": [
+        "Compute the next review gap",
+        "Explain recall and recognition schedules",
+        "Say how strength picks the exercise",
+        "Explain why Practice never moves dates"
+      ],
+      "concepts": [
+        "Interval and ease",
+        "Grade",
+        "Lapse",
+        "Memory health",
+        "Two schedules"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "Why spaced repetition",
+            "The scheduler"
+          ],
+          "a": 0,
+          "b": 4
+        },
+        {
+          "t": [
+            "Two schedules for every word",
+            "Mixed review: the exercise follows the strength",
+            "Practice and games never touch the dates",
+            "Memory health and the level"
+          ],
+          "a": 5,
+          "b": 9
+        },
+        {
+          "t": [
+            "Where the logic runs",
+            "Trade-off",
+            "How to say it",
+            "Self-check"
+          ],
+          "a": 10,
+          "b": 13
+        }
+      ],
+      "quiz": 6
+    },
+    {
+      "id": "lusys.content",
+      "branch": "lusys",
+      "n": 12,
+      "level": 7,
+      "col": 2,
+      "icon": "🏭",
+      "req": [
+        "lusys.sync"
+      ],
+      "mins": 5,
+      "chapter": 12,
+      "title": "Content pipeline",
+      "short": "Sources, build scripts, registry, audio",
+      "learn": [
+        "Follow content from source to screen",
+        "Explain the course registry",
+        "Say why audio is addressed by hash",
+        "Say why audio is not in git"
+      ],
+      "concepts": [
+        "Build script",
+        "Course registry",
+        "Data-driven design",
+        "Language profile",
+        "Content hash"
+      ],
+      "exercises": [
+        "Concept check",
+        "Order the flow",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "From source to screen",
+            "Sources and build scripts",
+            "The course registry"
+          ],
+          "a": 0,
+          "b": 3
+        },
+        {
+          "t": [
+            "Language profiles",
+            "Audio",
+            "Reading content for skill trees"
+          ],
+          "a": 4,
+          "b": 7
+        },
+        {
+          "t": [
+            "Trade-off: generated files in the repo",
+            "How to say it",
+            "Self-check"
+          ],
+          "a": 8,
+          "b": 10
+        }
+      ],
+      "quiz": 6
+    },
+    {
+      "id": "lusys.server",
+      "branch": "lusys",
+      "n": 13,
+      "level": 8,
+      "col": 1,
+      "icon": "🖥️",
+      "req": [
+        "lusys.engine",
+        "lusys.content"
+      ],
+      "mins": 5,
+      "chapter": 13,
+      "title": "Server & API",
+      "short": "FastAPI, locks, atomic writes, files",
+      "learn": [
+        "Group the routes and say what each does",
+        "Explain lock, atomic write and backup",
+        "Compare files and a database",
+        "Name the signs to move to SQLite"
+      ],
+      "concepts": [
+        "Validation",
+        "Per-learner lock",
+        "Atomic write",
+        "Daily backup",
+        "Single process"
+      ],
+      "exercises": [
+        "Concept check",
+        "Design decision",
+        "Scenario"
+      ],
+      "parts": [
+        {
+          "t": [
+            "What the server does",
+            "The API at a glance",
+            "Safe validation"
+          ],
+          "a": 0,
+          "b": 3
+        },
+        {
+          "t": [
+            "Safe saves: lock, atomic write, backup",
+            "Request logging and caching headers",
+            "One process, one machine",
+            "Why files and not a database"
+          ],
+          "a": 4,
+          "b": 8
+        },
+        {
+          "t": [
+            "Trade-off: sync handlers and the event loop",
+            "How to say it",
+            "Self-check"
+          ],
+          "a": 9,
+          "b": 11
+        }
+      ],
+      "quiz": 6
+    },
+    {
+      "id": "lusys.security",
+      "branch": "lusys",
+      "n": 14,
+      "level": 9,
+      "col": 0,
+      "icon": "🛡️",
+      "req": [
+        "lusys.server"
+      ],
+      "mins": 5,
+      "chapter": 14,
+      "title": "Accounts & security",
+      "short": "PBKDF2, sessions, IDOR, limits",
+      "learn": [
+        "Say how passwords and sessions are stored",
+        "Explain the check on every call (IDOR)",
+        "Describe the login limits",
+        "List the known weak points"
+      ],
+      "concepts": [
+        "PBKDF2 and salt",
+        "Session token hash",
+        "IDOR",
+        "Rate limit",
+        "Dev accounts"
+      ],
+      "exercises": [
+        "Concept check",
+        "Attack ↔ defence",
+        "Threat-model it"
+      ],
+      "parts": [
+        {
+          "t": [
+            "Sign-up and login",
+            "Passwords",
+            "Sessions"
+          ],
+          "a": 0,
+          "b": 3
+        },
+        {
+          "t": [
+            "Authorisation: the check on every call",
+            "Developer accounts",
+            "Other protections"
+          ],
+          "a": 4,
+          "b": 6
+        },
+        {
+          "t": [
+            "Known weak points",
+            "How to say it",
+            "Self-check"
+          ],
+          "a": 7,
+          "b": 9
+        }
+      ],
+      "quiz": 6
+    },
+    {
+      "id": "lusys.ai",
+      "branch": "lusys",
+      "n": 15,
+      "level": 9,
+      "col": 2,
+      "icon": "🤖",
+      "req": [
+        "lusys.server"
+      ],
+      "mins": 5,
+      "chapter": 15,
+      "title": "The AI helper",
+      "short": "Key, limits, cache, safe prompts",
+      "learn": [
+        "Keep the key on the server",
+        "Layer limits and a cache to control cost",
+        "Reduce prompt injection risk",
+        "Handle a provider failure"
+      ],
+      "concepts": [
+        "Endpoint proxy",
+        "Rate limit and cap",
+        "Answer cache",
+        "Prompt injection",
+        "Kill switch"
+      ],
+      "exercises": [
+        "Concept check",
+        "Threat-model it",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "The shape",
+            "Four modes",
+            "Keeping the key safe"
+          ],
+          "a": 0,
+          "b": 3
+        },
+        {
+          "t": [
+            "Cost and abuse control",
+            "Guardrails for the prompt",
+            "When the model fails"
+          ],
+          "a": 4,
+          "b": 7
+        },
+        {
+          "t": [
+            "Logs and cost visibility",
+            "Trade-off: hosted model, not self-hosted",
+            "How to say it",
+            "Self-check"
+          ],
+          "a": 8,
+          "b": 11
+        }
+      ],
+      "quiz": 6
+    },
+    {
+      "id": "lusys.deploy",
+      "branch": "lusys",
+      "n": 16,
+      "level": 10,
+      "col": 1,
+      "icon": "🚀",
+      "req": [
+        "lusys.security",
+        "lusys.ai"
+      ],
+      "mins": 5,
+      "chapter": 16,
+      "title": "Deploy & operations",
+      "short": "CI, CD, health check, rollback",
+      "learn": [
+        "Follow a push to a live release",
+        "Explain the restricted deploy key",
+        "Explain health check and rollback",
+        "Name the gaps: alerts and backups"
+      ],
+      "concepts": [
+        "CI and CD",
+        "Fast-forward",
+        "Health endpoint",
+        "Rollback",
+        "Least privilege"
+      ],
+      "exercises": [
+        "Order the flow",
+        "Scenario",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "The pipeline",
+            "CI: what is checked"
+          ],
+          "a": 0,
+          "b": 3
+        },
+        {
+          "t": [
+            "CD: the deploy",
+            "Versions and health",
+            "The machine"
+          ],
+          "a": 4,
+          "b": 7
+        },
+        {
+          "t": [
+            "Watching it",
+            "Rollback options",
+            "Trade-off: no staging, no blue-green",
+            "How to say it",
+            "Self-check"
+          ],
+          "a": 8,
+          "b": 12
+        }
+      ],
+      "quiz": 6
+    },
+    {
+      "id": "lusys.native",
+      "branch": "lusys",
+      "n": 17,
+      "level": 11,
+      "col": 1,
+      "icon": "🤝",
+      "req": [
+        "lusys.deploy"
+      ],
+      "mins": 5,
+      "chapter": 17,
+      "title": "Native Android app",
+      "short": "WebView shell, bridge, golden tests",
+      "learn": [
+        "Compare web, native and hybrid",
+        "Explain the JavaScript bridge",
+        "Explain reminders and self-update",
+        "Say why golden tests keep the port honest"
+      ],
+      "concepts": [
+        "WebView",
+        "Bridge",
+        "Adapter pattern",
+        "Golden test",
+        "Signing key"
+      ],
+      "exercises": [
+        "Concept check",
+        "Match the terms",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "The options",
+            "How the shell works",
+            "The bridge"
+          ],
+          "a": 0,
+          "b": 3
+        },
+        {
+          "t": [
+            "Widgets, reminders and updates",
+            "The Kotlin core and golden tests"
+          ],
+          "a": 4,
+          "b": 6
+        },
+        {
+          "t": [
+            "Trade-offs",
+            "How to say it",
+            "Self-check"
+          ],
+          "a": 7,
+          "b": 9
+        }
+      ],
+      "quiz": 6
+    },
+    {
+      "id": "lusys.boss",
+      "branch": "lusys",
+      "n": 18,
+      "level": 12,
+      "col": 1,
+      "icon": "👑",
+      "req": [
+        "lusys.native"
+      ],
+      "mins": 6,
+      "chapter": 18,
+      "title": "Boss: scale & explain",
+      "short": "Grow 100x, then give the answer",
+      "learn": [
+        "Order what breaks first as load grows",
+        "Compare whole-state, delta and event saves",
+        "Give a 35-minute design answer",
+        "Name the trade-offs you accepted"
+      ],
+      "concepts": [
+        "Bottleneck",
+        "Delta sync",
+        "Shared state",
+        "Failure mode",
+        "Trade-off"
+      ],
+      "exercises": [
+        "Capstone review",
+        "Design decision",
+        "Practice exam"
+      ],
+      "boss": true,
+      "parts": [
+        {
+          "t": [
+            "Step 1: what breaks first",
+            "Step 2: three designs for the saves"
+          ],
+          "a": 0,
+          "b": 3
+        },
+        {
+          "t": [
+            "Step 3: the shared pieces to move out of memory",
+            "Step 4: the interview answer, in 35 minutes",
+            "The answer in one minute"
+          ],
+          "a": 4,
+          "b": 6
+        },
+        {
+          "t": [
+            "Trade-offs to name",
+            "Likely questions and short answers",
+            "Final review"
+          ],
+          "a": 7,
+          "b": 10
         }
       ],
       "quiz": 6

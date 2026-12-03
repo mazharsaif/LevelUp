@@ -1,0 +1,56 @@
+[
+ {
+  "t": "mc",
+  "q": "How does the router choose a screen?",
+  "o": [
+   "By server route",
+   "By reading the part of the URL after # and looking up a view function",
+   "By cookie",
+   "By file name"
+  ],
+  "a": 1,
+  "why": "The server never sees the hash."
+ },
+ {
+  "t": "mc",
+  "q": "What do you write to add a new exercise type?",
+  "o": [
+   "A new server route",
+   "A builder that makes the step objects and a renderer for the type",
+   "A new database table",
+   "A new service worker"
+  ],
+  "a": 1,
+  "why": "The runner stays the same."
+ },
+ {
+  "t": "mc",
+  "q": "What does save() do?",
+  "o": [
+   "Only writes to the server",
+   "Stamps updated, writes to localStorage and schedules a sync",
+   "Clears the cache",
+   "Starts a lesson"
+  ],
+  "a": 1,
+  "why": "One call keeps the device copy current and queues the upload."
+ },
+ {
+  "t": "mf",
+  "q": "Having no build step means the browser code has no type checking.",
+  "a": true,
+  "why": "That is one cost. The gain is a simple deploy and no toolchain."
+ },
+ {
+  "t": "mc",
+  "q": "Which sign says it is time for a framework with types?",
+  "o": [
+   "The app has a router",
+   "Many bugs from state changing in unexpected places, and new developers lost in big files",
+   "The app uses CSS",
+   "The app is installed on phones"
+  ],
+  "a": 1,
+  "why": "Those are the pains a framework and types solve."
+ }
+]

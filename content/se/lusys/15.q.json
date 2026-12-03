@@ -1,0 +1,68 @@
+[
+ {
+  "t": "mc",
+  "q": "Why does the browser not call the model directly?",
+  "o": [
+   "It is slower",
+   "The API key would be public and there would be no limits or cache",
+   "Models forbid it",
+   "CORS only"
+  ],
+  "a": 1,
+  "why": "The server holds the key and applies the limits."
+ },
+ {
+  "t": "mc",
+  "q": "Which is NOT a cost control in the helper?",
+  "o": [
+   "Cache",
+   "Token limit",
+   "Rate limit per learner",
+   "Letting every learner call the model without login"
+  ],
+  "a": 3,
+  "why": "Login is required. The rest limit cost."
+ },
+ {
+  "t": "mc",
+  "q": "What does the server do after a 429 from the provider?",
+  "o": [
+   "Retries at once forever",
+   "Pauses calls for everyone for a short time, using the retry hint (5 to 120 seconds)",
+   "Deletes the cache",
+   "Logs the learner out"
+  ],
+  "a": 1,
+  "why": "A pause gives the provider time and stops a flood of failing calls."
+ },
+ {
+  "t": "mc",
+  "q": "How is prompt injection risk reduced?",
+  "o": [
+   "It is not",
+   "A strict system prompt, learner text marked as data, and the reply cleaned and shown as plain text",
+   "A longer prompt",
+   "A bigger model"
+  ],
+  "a": 1,
+  "why": "The helper has no tools and no other data, so the worst case is a silly answer."
+ },
+ {
+  "t": "mc",
+  "q": "What is the cache key made from?",
+  "o": [
+   "The learner id",
+   "A hash of the question, the card and the language",
+   "The time",
+   "The IP address"
+  ],
+  "a": 1,
+  "why": "A repeat question costs nothing."
+ },
+ {
+  "t": "mf",
+  "q": "The helper is a dependency of the lessons: without it a lesson cannot continue.",
+  "a": false,
+  "why": "Myth. It is an extra. A failure shows a friendly message and the lesson goes on."
+ }
+]

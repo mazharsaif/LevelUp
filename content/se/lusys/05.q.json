@@ -1,0 +1,63 @@
+[
+ {
+  "t": "mc",
+  "q": "Which is a non-functional requirement of LevelUp?",
+  "o": [
+   "XP and levels",
+   "Works offline and never loses progress",
+   "A party screen",
+   "An AI helper"
+  ],
+  "a": 1,
+  "why": "Non-functional means how well, not what. Offline use and durability shape the design most."
+ },
+ {
+  "t": "num",
+  "q": "A session has 30 saves of 100 KB each. How many MB does it upload?",
+  "a": 3,
+  "why": "30 × 100 KB = 3,000 KB, about 3 MB.",
+  "unit": "MB"
+ },
+ {
+  "t": "mc",
+  "q": "What does the estimate show about load?",
+  "o": [
+   "It is huge",
+   "Requests per second are tiny, so correctness and simplicity matter more than throughput",
+   "Audio is the main cost",
+   "The CPU is the limit"
+  ],
+  "a": 1,
+  "why": "A few thousand saves a day is about one every 30 seconds."
+ },
+ {
+  "t": "mc",
+  "q": "Why does LevelUp isolate test data and not test servers?",
+  "o": [
+   "Servers are free",
+   "A second server costs more than it protects, and the real risk is touching real learners' data",
+   "Tests are not needed",
+   "Browsers need it"
+  ],
+  "a": 1,
+  "why": "The _ accounts remove the risk without a second environment."
+ },
+ {
+  "t": "mf",
+  "q": "Estimates must be exact to be useful.",
+  "a": false,
+  "why": "Myth. An estimate only needs to show which parts matter. State the assumptions."
+ },
+ {
+  "t": "mc",
+  "q": "When would you add a staging environment?",
+  "o": [
+   "Never",
+   "With paying users, several developers, or changes that cannot be undone",
+   "When the logo changes",
+   "Every month"
+  ],
+  "a": 1,
+  "why": "Match the process to the risk."
+ }
+]
