@@ -66,7 +66,7 @@ Details of the `server` job:
 - The server runs in the background (`&`). The script waits up to 30 s for `/api/health`. On failure it prints the server log.
 - `A1_DATA` points to a temp folder, so the test never touches real data.
 
-Pinned versions: `setup-uv@v10.4.0` has no `v10` tag, so a commit pinned it (commit `e3fa47e`).
+Pinned versions: `setup-uv@v10.4.0` has no `v10` tag, so a commit pinned it (commit `4a55774`).
 
 ---
 
@@ -193,7 +193,7 @@ gh run watch <id> --exit-status
 curl https://levelrise.org/api/health
 ```
 - We ran it by hand, because `workflow_dispatch` is enabled. It deployed the head of `main`, which the server already ran. So it was a safe no-op restart.
-- The log showed: `Deploying 2dee121 -> 2dee121`, `uv sync` finished at once, then `Healthy. Version: {…}`. The job took about 5 seconds.
+- The log showed: `Deploying 052d019 -> 052d019`, `uv sync` finished at once, then `Healthy. Version: {…}`. The job took about 5 seconds.
 - A harmless warning appeared: `github_asus.pub` has mode 644. ssh treats a `.pub` listed as `IdentityFile` like a private key and complains.
 - **We did not test rollback on live.** To test rollback, use the local scratch server.
 
