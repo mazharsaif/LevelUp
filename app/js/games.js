@@ -29,6 +29,8 @@ function weakFirst(ws) {
   const key = w => { const s = S.words[w.id]; return [s.lapsed ? 0 : 1, health(s), s.ef || 2.5, s.ivl || 0]; };
   return shuffle(ws).map(w => [w, key(w)]).sort((a, b) => { for (let i = 0; i < a[1].length; i++) if (a[1][i] !== b[1][i]) return a[1][i] - b[1][i]; return 0; }).map(x => x[0]);
 }
+/** ids of the n weakest learned words (for Practice on the home page) */
+export const weakWords = (n = 10) => weakFirst(learned()).slice(0, n).map(w => w.id);
 const pools = {
   rush: () => learned().filter(w => w.g !== "pl" && canGender(w)),
   // one card per meaning, so two cards are never both right

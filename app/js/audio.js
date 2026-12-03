@@ -13,11 +13,11 @@ function pickVoice() {
 }
 if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => (voice = pickVoice());
 
-function tts(text) {
+function tts(text, slow = false) {
   if (!("speechSynthesis" in window) || !text) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = L.bcp; u.rate = 0.9;
+  u.lang = L.bcp; u.rate = slow ? 0.6 : 0.9;
   if (voice && !voice.lang.toLowerCase().startsWith(L.code)) voice = null; // course switched language
   voice = voice || pickVoice();
   if (voice) u.voice = voice;
@@ -27,19 +27,20 @@ function tts(text) {
 // Every call gets a token; a clip that was interrupted by a newer word is ignored instead of
 // falling back to speech (that fallback used to read out the *previous* word – the "one word behind" lag).
 let token = 0;
-export function play(aid, fallbackText) {
+export function play(aid, fallbackText, slow = false) {
   if (S && S.settings.sound === false) return;
   const my = ++token;
   if ("speechSynthesis" in window) speechSynthesis.cancel();
-  if (!aid) return tts(fallbackText);
+  if (!aid) return tts(fallbackText, slow);
   player.pause();
-  player.onerror = () => { if (my === token) tts(fallbackText); };
+  player.playbackRate = slow ? 0.65 : 1;   // the turtle button of the dictation exercise
+  player.onerror = () => { if (my === token) tts(fallbackText, slow); };
   player.src = `audio/${aid}.mp3`;
   const p = player.play();
   if (p && p.catch) p.catch(err => {
     if (my !== token || (err && err.name === "AbortError")) return; // superseded by a newer clip
     if (err && err.name === "NotAllowedError") return;             // browser blocked autoplay – the 🔊 button still works
-    tts(fallbackText);
+    tts(fallbackText, slow);
   });
 }
 

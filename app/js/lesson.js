@@ -346,6 +346,61 @@ function checkSay(input, answers) {
   }
   return { ok: false };
 }
+// ---- dictation and sentence translation (12-03, designs D1 and D3) ----
+// edit distance where swapping two neighbouring letters costs 1 ("Indai" for "India"). Only used here: the old lev() above is
+// also ported to Kotlin, so it stays as it is.
+function osa(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+// Dictation is strict: one wrong letter is a typo (right, amber), two or more are wrong.
+function checkDict(input, answer) {
+  const x = norm(input); if (!x) return { ok: false };
+  const y = norm(answer);
+  if (x === y) return { ok: true };
+  if (L.fold && L.fold(x) === L.fold(y)) return { ok: true, warn: true };
+  if (y.length >= 5 && osa(x, y) <= 1) return { ok: true, warn: true };
+  return { ok: false };
+}
+// the correct sentence with the letters you missed or changed marked (punctuation is not marked)
+function diffHTML(correct, got) {
+  const a = [...String(correct).normalize("NFC")], b = [...String(got).normalize("NFC")];
+  const la = a.map(c => c.toLowerCase()), lb2 = b.map(c => c.toLowerCase()), n = a.length, m = b.length;
+  const d = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) d[i][j] = la[i] === lb2[j] ? d[i + 1][j + 1] + 1 : Math.max(d[i + 1][j], d[i][j + 1]);
+  let i = 0, j = 0, out = "";
+  while (i < n) {
+    if (j < m && la[i] === lb2[j]) { out += esc(a[i]); i++; j++; }
+    else if (j < m && d[i][j + 1] > d[i + 1][j]) j++;
+    else { out += /[\s.,!?;:]/.test(a[i]) ? esc(a[i]) : `<mark class="dk">${esc(a[i])}</mark>`; i++; }
+  }
+  return out;
+}
+// English answers: contractions are expanded, punctuation and case ignored, a / an / the may be missing, a small typo is allowed
+const CONTR = [[/\bi'm\b/g, "i am"], [/\bit's\b/g, "it is"], [/\bhe's\b/g, "he is"], [/\bshe's\b/g, "she is"], [/\bthat's\b/g, "that is"], [/\bthere's\b/g, "there is"],
+  [/\bwhat's\b/g, "what is"], [/\bwhere's\b/g, "where is"], [/\bwho's\b/g, "who is"], [/\bwe're\b/g, "we are"], [/\byou're\b/g, "you are"], [/\bthey're\b/g, "they are"],
+  [/\bdon't\b/g, "do not"], [/\bdoesn't\b/g, "does not"], [/\bisn't\b/g, "is not"], [/\bcan't\b/g, "cannot"], [/\bcan not\b/g, "cannot"], [/\bi'd\b/g, "i would"], [/\bi'll\b/g, "i will"], [/\blet's\b/g, "let us"]];
+export function normEn(s) {
+  let t = String(s).toLowerCase().replace(/[’‘]/g, "'");
+  for (const [r, v] of CONTR) t = t.replace(r, v);
+  return t.replace(/[…‑–—.,!?;:"“”()]/g, " ").replace(/'/g, "").replace(/\s+/g, " ").trim();
+}
+const dropArt = t => t.replace(/\b(a|an|the)\b/g, " ").replace(/\s+/g, " ").trim();
+export const enAnswers = en => [...new Set(String(en).replace(/\s*\([^)]*\)/g, "").split(/\s+\/\s+/).map(x => x.trim()).filter(Boolean))];
+export function checkEn(input, answers) {
+  const x = normEn(input); if (!x) return { ok: false };
+  for (const a of answers) {
+    const y = normEn(a);
+    if (x === y || dropArt(x) === dropArt(y)) return { ok: true };
+    if (y.length >= 5 && osa(x, y) <= Math.max(1, Math.floor(y.length / 12))) return { ok: true, warn: true, note: "Small typo – correct: " + a };
+  }
+  return { ok: false };
+}
 function matchStep(ws) {
   const mws = [];
   for (const x of shuffle(ws)) if (mws.length < 5 && !mws.some(o => overlaps(o.en, x.en) || baseDe(o.de) === baseDe(x.de))) mws.push(x);
@@ -432,15 +487,85 @@ export function reviewSteps(ids) {
   return [...shuffle(first), ...shuffle(second)];
 }
 
+// ---- mixed review (12-03, "more rigorous, more varied practice") ----
+// The exercise depends on how well the word sits in the schedule being reviewed (reps; a lapsed word counts as 0):
+//   weak (reps 0-1)  recall: pick the target word (mc)    recognition: pick the meaning (mc), or a pairs round for 3+ words
+//   mid  (reps 2-3)  recall: type it                       recognition: hear it, pick the word
+//   strong (reps 4+) the flip card with a self-grade, as before
+// The app grades what it can see: clean = Good, typo / wrong article / pair mix-up = Hard, wrong = Again. "Easy" only comes from a flip card.
+// Rule of thumb for the Kotlin core: reviewSteps() above is the old builder and stays as the golden-test reference.
+const repsOf = (st, kind) => { const s = schedOf(st, kind); return s.lapsed ? 0 : (s.reps || 0); };
+const levelOfReps = r => (r < 2 ? "weak" : r < 4 ? "mid" : "strong");
+function gradeReview(id, g, kind) {
+  if (!R.practice) gradeWord(id, g, kind);
+  else if (g === 1 && !R.noSched) practiceMiss(id, kind);   // extra practice (nothing due): only a miss touches the schedule
+  R.grades[g]++;
+}
+function mixedCard(w, st, kind) {
+  const lv = levelOfReps(repsOf(st, kind)), key = `${w.id}:${kind}`;
+  if (lv === "weak") return kind === "recall" ? { t: "mc", w, dir: "en_de", rv: kind, key } : { t: "mc", w, dir: "de_en", rv: kind, key };
+  if (lv === "mid") {
+    if (kind === "recall" && w.type_ans) return { t: "type", w, rv: kind, key };
+    if (kind === "recog" && w.a) return { t: "listen", w, rv: kind, key };
+  }
+  return { t: "recall", w, dir: kind === "recog" ? "de_en" : w.type_ans && (st.reps || 0) >= 1 && Math.random() < 0.35 ? "type" : "en_de", sched: kind };
+}
+/** Review steps with varied types. `practice`: every word gets one card, the schedule that is weaker first. */
+export function mixedReviewSteps(ids, { practice = false } = {}) {
+  const items = [];                                        // { w, st, kind, late }: late = the second card of a word
+  for (const id of ids) {
+    const w = C.word[id], st = S.words[id] || {};
+    if (!w) continue;
+    const rc = recallDue(st), rg = recogDue(st);
+    if (practice) items.push({ w, st, kind: st.rg && (st.rg.reps || 0) < (st.reps || 0) ? "recog" : "recall" });
+    else if (rc && rg) items.push({ w, st, kind: "recall" }, { w, st, kind: "recog", late: true });
+    else if (rc || rg) items.push({ w, st, kind: rc ? "recall" : "recog" });
+    else items.push({ w, st, kind: w.a && Math.random() > 0.8 ? "recog" : "recall" });
+  }
+  // weak recognition cards of 3+ words become one pairs round (every word is graded by its own pair)
+  const pairs = items.filter(x => x.kind === "recog" && !x.late && levelOfReps(repsOf(x.st, "recog")) === "weak").slice(0, 5);
+  const ms = pairs.length >= 3 ? matchStep(pairs.map(x => x.w)) : null;
+  const inMatch = ms ? new Set(ms.ws.map(x => x.id)) : new Set();
+  const first = [], second = [];
+  if (ms) first.push({ ...ms, rv: "recog" });
+  for (const x of items) {
+    if (ms && x.kind === "recog" && !x.late && inMatch.has(x.w.id)) continue;
+    (x.late ? second : first).push(mixedCard(x.w, x.st, x.kind));
+  }
+  const f1 = shuffle(first), mid = Math.ceil(f1.length / 2);
+  return [...f1.slice(0, mid), ...sentenceCards(ids, { max: practice ? (ids.length >= 8 ? 3 : 1) : ids.length >= 6 ? 2 : 1, practice }), ...f1.slice(mid), ...shuffle(second)];
+}
+// 1-3 sentence cards (dictation, German to English, English to German typed) in the middle of a review or practice.
+// They are not graded for the schedule: a sentence tests more than one word. They count for accuracy and combo only.
+function sentenceCards(ids, { max, practice }) {
+  const ctx = { known: knownList([]), gt: gramTokens(null) };
+  const cand = shuffle(ids.map(id => C.word[id]).filter(w => w && (practice || repsOf(S.words[w.id] || {}, "recall") >= 2)));
+  const kinds = ["dictate", "trans", "say"], out = [], used = new Set();
+  const hear = !(S.settings && (S.settings.noListen || S.settings.sound === false));
+  for (const w of cand) {
+    if (out.length >= max) break;
+    const ex = (w.ex || []).filter(x => x.de && x.en && !used.has(x.de) && !/\s[–—-]\s/.test(x.de) && !/[()]/.test(x.en));   // no side notes in the English
+    const e = fairSentence({ ...w, ex }, [w], { min: 3, max: 9 }, ctx);
+    if (!e) continue;
+    let kind = kinds[out.length % kinds.length];
+    if (kind === "dictate" && !(hear && e.a)) kind = "trans";
+    const step = kind === "dictate" ? { t: "dictate", w, ex: e, key: "d:" + e.de }
+      : kind === "trans" ? { t: "trans", w, ex: e, key: "t:" + e.de }
+      : (() => { const sy = sayStep({ de: e.de, en: e.en, a: e.a }, ex, { forceType: true }); return sy && { ...sy, w }; })();
+    if (step) { used.add(e.de); out.push(step); }
+  }
+  return out;
+}
+
 // ---------- runner ----------
 let R = null; // current run
 const view = () => document.getElementById("view");
 
-export function runLesson({ title, steps, kind, onFinish, practice }) {
+export function runLesson({ title, steps, kind, onFinish, practice, noSched }) {
   document.body.classList.add("in-lesson");
   if (location.hash !== "#/lesson") history.pushState(null, "", "#/lesson");
   R = { title, steps: [...steps], i: 0, done: 0, total: steps.length, right: 0, answered: 0, wrongIds: new Set(),
-        retried: new Set(), firstTry: {}, grades: [0, 0, 0, 0, 0], combo: 0, best: 0, words: new Set(), kind, onFinish, practice: !!practice, t0: Date.now() };
+        retried: new Set(), firstTry: {}, grades: [0, 0, 0, 0, 0], combo: 0, best: 0, words: new Set(), kind, onFinish, practice: !!practice, noSched: !!noSched, t0: Date.now() };
   render();
 }
 export function abortLesson() { ct.stop(); stopAudio(); R = null; document.body.classList.remove("in-lesson"); }
@@ -481,9 +606,9 @@ function render() {
   window.scrollTo(0, 0);
   // feedback 11-23: no hearing exercises when you can't listen (Settings switch, or "Can't listen now" for this lesson)
   // can't listen (Settings switch, or "Can't listen now" for this lesson): the same word is asked as text instead, nothing is dropped
-  if ((s.t === "listen" || s.t === "slisten") && ((S.settings && S.settings.noListen) || R.noListen)) { R.steps[R.i] = { t: "mc", w: s.w, dir: "en_de", sub: "listen", ph: s.ph }; return render(); }
+  if ((s.t === "listen" || s.t === "slisten") && ((S.settings && S.settings.noListen) || R.noListen)) { R.steps[R.i] = { t: "mc", w: s.w, dir: s.rv === "recog" ? "de_en" : "en_de", sub: "listen", ph: s.ph, rv: s.rv, key: s.key }; return render(); }
   if (s.w) R.words.add(s.w.id);
-  ({ intro, note, mc, listen, slisten, type, gender, match, gq, gmc, flip, read, recall, build, cloze, say, speak }[s.t])(s, lb);
+  ({ intro, note, mc, listen, slisten, type, gender, match, gq, gmc, flip, read, recall, build, cloze, say, speak, dictate, trans }[s.t])(s, lb);
   lb.querySelectorAll(".gqtext").forEach(wireGloss);
   colorRegister(lb);
   if (s.ph && !s.retry) lb.insertAdjacentHTML("afterbegin", `<div class="phase">${s.ph}</div>`);
@@ -565,12 +690,13 @@ function askContext(s, phase, ok, correctHTML) {
 }
 
 // record an answer, show feedback, requeue on miss
-function answered(s, ok, { correctHTML = "", note = "", allowOverride = false } = {}) {
+function answered(s, ok, { correctHTML = "", note = "", allowOverride = false, g = 0, warn = false, title = "", html = "" } = {}) {
   ct.stop();     // time to answer; the feedback screen isn't counted
   const key = s.key || (s.w ? s.w.id : s.q ? s.q.q : String(R.i));
   const first = !(key in R.firstTry);
   if (first) R.firstTry[key] = ok;
   if (!s.retry) { R.answered++; if (ok) R.right++; }
+  if (s.rv && s.w && !s.retry) gradeReview(s.w.id, g || (ok ? 3 : 1), s.rv);   // mixed review: the app grades the answer
   R.combo = ok ? R.combo + 1 : 0; R.best = Math.max(R.best, R.combo);
   const comboMsg = ok && COMBO[R.combo] ? COMBO[R.combo].replace("{lang}", L.name) : "";
   if (!ok && s.w) R.wrongIds.add(s.w.id);
@@ -582,15 +708,16 @@ function answered(s, ok, { correctHTML = "", note = "", allowOverride = false } 
     R.total++;
   }
   blip(ok);
-  if (s.w && s.t !== "listen" && s.t !== "slisten" && (s.t !== "mc" || s.dir === "en_de" || !ok)) play(s.w.a, s.w.de);
+  if (s.w && s.t !== "listen" && s.t !== "slisten" && s.t !== "dictate" && s.t !== "trans" && (s.t !== "mc" || s.dir === "en_de" || !ok)) play(s.w.a, s.w.de);
   const f = document.createElement("div");
-  f.className = "feedback " + (ok ? "ok" : "bad");
-  f.innerHTML = `<h3>${ok ? pick(L.praise, 1)[0] : "Not quite"}</h3>
+  f.className = "feedback " + (ok ? (warn ? "warn" : "ok") : "bad");
+  f.innerHTML = `<h3>${esc(title) || (ok ? pick(L.praise, 1)[0] : "Not quite")}</h3>
     ${correctHTML && !ok ? `<p>Correct answer: <b>${correctHTML}</b></p>` : ""}
+    ${html ? `<p>${html}</p>` : ""}
     ${note ? `<p>${esc(note)}</p>` : ""}
     ${comboMsg ? `<p class="combo">${comboMsg}</p>` : ""}
     ${allowOverride && !ok ? `<button class="link" id="ov">I was right – count it</button>` : ""}
-    <button class="btn ${ok ? "" : "red"}" id="go">Continue</button>`;
+    <button class="btn ${ok ? (warn ? "amber" : "") : "red"}" id="go">Continue</button>`;
   document.querySelectorAll(".lesson-foot").forEach(x => x.remove());
   view().appendChild(f);
   document.querySelectorAll(".askrow.before").forEach(x => x.remove());
@@ -759,7 +886,7 @@ function listen(s, lb) {
   playSoon(w.a, w.de);
   options(lb, opts.map(o => esc(o.de)), opts.indexOf(w), ok => answered(s, ok, { correctHTML: `${esc(w.de)} = ${esc(w.en)}`, note: ok ? w.en : "" }));
   lb.insertAdjacentHTML("beforeend", `<button class="link nolisten" id="nolisten" style="display:block;margin:14px auto 0">🔇 Can't listen now? Skip hearing exercises</button>`);
-  lb.querySelector("#nolisten").onclick = () => { stopAudio(); R.noListen = true; R.steps[R.i] = { t: "mc", w: s.w, dir: "en_de", sub: "listen" }; render(); };
+  lb.querySelector("#nolisten").onclick = () => { stopAudio(); R.noListen = true; R.steps[R.i] = { t: "mc", w: s.w, dir: s.rv === "recog" ? "de_en" : "en_de", sub: "listen", rv: s.rv, key: s.key }; render(); };
 }
 
 function gender(s, lb) {
@@ -785,7 +912,8 @@ function type(s, lb) {
     if (btn.disabled) return;
     inp.disabled = true;
     const r = checkTyped(inp.value, [w.type_ans || w.de, ...sameMeaningDe(w)]);
-    answered(s, r.ok, { correctHTML: deHTML(w), note: r.note });
+    // same rule as the flip card's suggestion: a clean answer = Good, a typo or a wrong article = Hard, else Again
+    answered(s, r.ok, { correctHTML: deHTML(w), note: r.note, g: r.ok ? (r.note ? 2 : 3) : (r.note && /article/i.test(r.note) ? 2 : 1) });
   };
   btn.onclick = go;
   inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
@@ -801,6 +929,7 @@ function match(s, lb) {
     m.insertAdjacentHTML("beforeend", `<button class="opt" data-s="L" data-id="${L[i].id}">${esc(L[i].de)}</button><button class="opt" data-s="R" data-id="${Rr[i].id}">${esc(Rr[i].en)}</button>`);
   }
   let sel = null, left = ws.length, misses = 0;
+  const missed = new Set();   // words that were part of a wrong pair (mixed review grades each word)
   m.querySelectorAll(".opt").forEach(b => (b.onclick = () => {
     if (b.classList.contains("right")) return;
     if (b.dataset.s === "L") play(C.word[b.dataset.id].a, C.word[b.dataset.id].de);
@@ -813,9 +942,13 @@ function match(s, lb) {
     if (ok) {
       [a, b].forEach(x => x.classList.add("right"));
       setTimeout(() => [a, b].forEach(x => x.classList.add("gone")), 350);
-      if (--left === 0) { blip(true); setTimeout(() => answered({ t: "match", key: "match" + Math.random() }, misses === 0), 450); }
+      if (--left === 0) {
+        blip(true);
+        if (s.rv) ws.forEach(x => { if (missed.has(x.id)) R.wrongIds.add(x.id); gradeReview(x.id, missed.has(x.id) ? 2 : 3, s.rv); });
+        setTimeout(() => answered({ t: "match", key: "match" + Math.random() }, misses === 0), 450);
+      }
     } else {
-      misses++; blip(false);
+      misses++; blip(false); missed.add(a.dataset.id); missed.add(b.dataset.id);
       [a, b].forEach(x => x.classList.add("wrong"));
       setTimeout(() => [a, b].forEach(x => x.classList.remove("wrong")), 500);
     }
@@ -874,9 +1007,8 @@ function recall(s, lb) {
   };
   const grade = g => {
     if (!s.relearn) {
-      if (!R.practice) gradeWord(w.id, g, kind);
-      else if (g === 1) practiceMiss(w.id, kind);   // extra practice: only a miss touches the schedule
-      R.grades[g]++; R.answered++; if (g >= 3) R.right++;
+      gradeReview(w.id, g, kind);
+      R.answered++; if (g >= 3) R.right++;
       R.combo = g >= 3 ? R.combo + 1 : g === 2 ? R.combo : 0; R.best = Math.max(R.best, R.combo);   // Good/Easy build the combo, Hard keeps it, Again breaks it
       if (g === 1) R.wrongIds.add(w.id);
     }
@@ -1047,7 +1179,8 @@ function say(s, lb) {
     const sib = !ok && (s.sibs || []).find(x => norm(x.de) === norm(got));
     if (sib) note = `“${esc(sib.de)}” is right too, but it's the ${esc(sib.note || "other")} form. This one asks for: ${esc(s.note || s.ctx || "the form shown")}.`;
     play(s.a, s.de);
-    answered(s, ok, { correctHTML: esc(s.answers.join("  /  ")), note: note || (ok ? "" : "If yours means the same with a different word order, tap “I was right”."), allowOverride: true });
+    const typo = ok && /typo|accents/i.test(note);
+    answered(s, ok, { correctHTML: esc(s.answers.join("  /  ")), note: note || (ok ? "" : "If yours means the same with a different word order, tap “I was right”."), allowOverride: true, warn: typo, title: typo ? "Right. Watch the spelling." : "" });
   };
   if (s.mode === "tiles") {
     const ans = lb.querySelector("#ans"), placed = [];
@@ -1080,6 +1213,57 @@ function say(s, lb) {
     inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
     setTimeout(() => inp.focus(), 50);
   }
+}
+// D1 Dictation: hear a whole sentence, type it. "I can't listen now" removes the card without a penalty.
+function dictate(s, lb) {
+  const e = s.ex, n = tokens(e.de).length;
+  lb.innerHTML = `<div class="q-title">Type what you hear</div>
+    <div class="dk-play"><button class="spk xl" id="dkp" aria-label="Play the sentence">🔊</button><button class="spk sm dk-slow" id="dks" aria-label="Play slowly" title="Slowly">🐢</button></div>
+    <input class="type" id="inp" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Type what you hear">
+    ${keysHTML()}
+    <p class="muted small" style="margin-top:10px">${n} words. Capital letters and punctuation do not matter.</p>
+    <button class="link nolisten" id="skip" style="display:block;margin:14px auto 0">🔇 I can't listen now</button>`;
+  lb.querySelector("#dkp").onclick = () => play(e.a, e.de);
+  lb.querySelector("#dks").onclick = () => play(e.a, e.de, true);
+  playSoon(e.a, e.de);
+  lb.querySelector("#skip").onclick = () => { stopAudio(); R.steps.splice(R.i, 1); R.total--; render(); };
+  const inp = lb.querySelector("#inp"), f = foot(`<button class="btn" id="chk" disabled>Check</button>`), btn = f.querySelector("#chk");
+  const upd = () => (btn.disabled = !inp.value.trim());
+  lb.querySelectorAll(".uml button").forEach(b => (b.onclick = () => { inp.value += b.dataset.c; inp.focus(); upd(); }));
+  inp.oninput = upd;
+  const go = () => {
+    if (btn.disabled || btn.dataset.done) return; btn.dataset.done = 1; inp.disabled = true;
+    const r = checkDict(inp.value, e.de);
+    if (r.ok && r.warn) answered(s, true, { warn: true, title: "Right. Watch the spelling.", html: `Correct spelling<br><b>${diffHTML(e.de, inp.value)}</b><br><span class="muted">${esc(e.en)}</span>` });
+    else if (r.ok) answered(s, true, { note: e.en });
+    else answered(s, false, { correctHTML: diffHTML(e.de, inp.value), note: e.en });
+  };
+  btn.onclick = go;
+  inp.onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); go(); } };
+  setTimeout(() => inp.focus(), 50);
+}
+// D3 Translate a sentence, German to English (English to German is the typed "say" step). Tap a word for its meaning.
+function trans(s, lb) {
+  const e = s.ex, answers = enAnswers(e.en);
+  const de = e.de.split(/(\s+)/).map((t, k) => (/^\s+$/.test(t) ? t : glossTok(t, k === 0))).join("");
+  lb.innerHTML = `<div class="q-title">Translate into English</div>
+    <div class="prompt"><button class="spk" data-a="${e.a || ""}" data-t="${esc(e.de)}">🔊</button><div class="big gqtext">${de}</div></div>
+    <p class="muted small">Tap an underlined word to see its meaning.</p>
+    <input class="type" id="inp" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Type in English">`;
+  wireSpeakers(lb);
+  if (S.settings.autoplay) playSoon(e.a, e.de);
+  const inp = lb.querySelector("#inp"), f = foot(`<button class="btn" id="chk" disabled>Check</button>`), btn = f.querySelector("#chk");
+  inp.oninput = () => (btn.disabled = !inp.value.trim());
+  const go = () => {
+    if (btn.disabled || btn.dataset.done) return; btn.dataset.done = 1; inp.disabled = true;
+    const r = checkEn(inp.value, answers), other = answers.filter(a => normEn(a) !== normEn(inp.value));
+    if (r.ok && r.warn) answered(s, true, { warn: true, title: "Right. Watch the spelling.", note: r.note });
+    else if (r.ok) answered(s, true, { note: other.length ? "Also accepted: " + other.join("  /  ") : "" });
+    else answered(s, false, { correctHTML: esc(answers.join("  /  ")), note: "If yours means the same, tap “I was right”.", allowOverride: true });
+  };
+  btn.onclick = go;
+  inp.onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); go(); } };
+  setTimeout(() => inp.focus(), 50);
 }
 // Fill the gap: choose the missing word (English translation shown as a hint)
 function cloze(s, lb) {
@@ -1228,9 +1412,15 @@ export function startPractice(ids, onDone) {
   runLesson({ title: `${ids.length} words practised`, kind: "review", practice: true, steps: reviewSteps(ids),
     onFinish: r => { const [, again, hard, good, easy] = r.grades, n = again + hard + good + easy || 1; r.recallRate = Math.round(100 * (hard + good + easy) / n); if (onDone) onDone(r); return 0; } });
 }
+/** Practice on demand (12-03): any learned words, weak ones first, varied exercises, same grades on screen.
+ *  Changes nothing in the schedule: no dates, no XP, no penalty (like the games). */
+export function startMixedPractice(ids, onDone) {
+  runLesson({ title: `${ids.length} words practised`, kind: "review", practice: true, noSched: true, steps: mixedReviewSteps(ids, { practice: true }),
+    onFinish: r => { const [, again, hard, good, easy] = r.grades, n = again + hard + good + easy || 1; r.recallRate = Math.round(100 * (hard + good + easy) / n); if (onDone) onDone(r); return 0; } });
+}
 export function startReview(ids) {
   runLesson({
-    title: `${ids.length} words reviewed`, kind: "review", steps: reviewSteps(ids),
+    title: `${ids.length} words reviewed`, kind: "review", steps: mixedReviewSteps(ids),
     onFinish: (r) => {
       const [, again, hard, good, easy] = r.grades, n = again + hard + good + easy || 1;
       const rate = (hard + good + easy) / n;
