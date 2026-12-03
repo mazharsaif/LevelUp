@@ -152,11 +152,11 @@ function result(g) {
 // ---------- Article Rush ----------
 const paused = () => document.hidden || !!document.querySelector("#sheet-root > *, #bug-root > *");
 function rushRound(g) {
-  const w = g.words[g.i], q = L.genderQ(w), noun = L.splitArt(w.de)[1];
+  const w = g.words[g.i], q = L.genderQ(w), noun = (L.splitArt(w.de) || [0, w.de])[1];
   const fall = Math.max(FALL_TO, FALL_FROM - g.i * FALL_STEP);
   hud(g);
   g.root.innerHTML = `<div class="rush-sky"><div class="rush-noun card"><b>${esc(noun)}</b><div class="muted small">${esc(w.en)}</div></div></div>
-    <div class="opts rush-opts ${q.opts.length === 3 ? "g3" : "g2"}">${q.opts.map((o, i) => `<button class="opt" data-o="${o}"><span class="art ${q.cls[i]}">${o}</span></button>`).join("")}</div>`;
+    <div class="opts rush-opts ${q.opts.length === 3 ? "g3" : q.opts.length === 4 ? "g2 g4" : "g2"}">${q.opts.map((o, i) => `<button class="opt" data-o="${o}"><span class="art ${q.cls[i]}">${o}</span></button>`).join("")}</div>`;
   const sky = g.root.querySelector(".rush-sky"), card = g.root.querySelector(".rush-noun"), btns = [...g.root.querySelectorAll(".opt")];
   let done = false, spent = 0, last = null, x0 = null, y0 = 0;
   const answer = pick => {

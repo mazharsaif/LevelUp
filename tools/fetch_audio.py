@@ -19,9 +19,10 @@ def arg(name: str, default: str) -> str:
 OUT = os.path.abspath(arg("--out", os.path.join(ROOT, "app", "audio")))
 LANG = arg("--lang", "de")
 LANGS = {"de": ("audio_manifest.json", "de-DE-KatjaNeural"), "fr": ("audio_manifest_fr.json", "fr-FR-DeniseNeural"),
+         "cs": ("audio_manifest_cs.json", "cs-CZ-VlastaNeural"),
          "los": ("audio_manifest_los.json", "de-DE-KatjaNeural")}
 if LANG not in LANGS:
-    sys.exit("--lang must be de, fr or los")
+    sys.exit("--lang must be de, fr, cs or los")
 MANIFEST, DEFAULT_VOICE = LANGS[LANG]
 VOICE = arg("--voice", DEFAULT_VOICE)
 ENGINE = arg("--engine", "edge")

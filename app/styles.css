@@ -145,9 +145,10 @@ input.type:focus{border-color:var(--blue)}
 .wcard{text-align:left}
 .wcard .de{font-size:calc(30px*var(--fs));font-weight:800;line-height:1.15}
 .art{font-weight:800}.art.m{color:var(--m)}.art.f{color:var(--f)}.art.n{color:var(--n)}.art.pl{color:var(--pl)}
+.art.ma{color:var(--m)}.art.mi{color:#2a9df4}
 .reg{font-weight:800}.reg.formal{color:var(--pl)}.reg.informal{color:var(--amber)}   /* feedback 1882: the words formal / informal are coloured like der/die/das */
 .gtag{display:inline-block;font-size:calc(11px*var(--fs));font-weight:800;color:#fff;border-radius:5px;padding:1px 6px;margin-right:4px;vertical-align:2px}
-.gtag.m{background:var(--m)}.gtag.f{background:var(--f)}.gtag.n{background:var(--n)}.gtag.pl{background:var(--pl)}
+.gtag.m{background:var(--m)}.gtag.f{background:var(--f)}.gtag.n{background:var(--n)}.gtag.pl{background:var(--pl)}.gtag.ma{background:var(--m)}.gtag.mi{background:#2a9df4}
 .wcard .en{font-size:calc(20px*var(--fs));margin:6px 0 10px}
 /* a word with two meanings (feedback 12-01): one block per meaning with its example */
 .wcard .sense{border:2px solid var(--blue);border-radius:12px;padding:2px 12px 8px;margin:10px 0}.wcard .sense .en{margin-bottom:6px}
@@ -203,7 +204,7 @@ input[type=date],input[type=number],select,.authform input,#pf input{width:100%;
 .gram .box{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:10px 0;font-size:calc(14px*var(--fs))}
 .gram .box.tip{background:var(--blue-l)}.gram .box.warn{background:var(--amber-l)}.gram .box.new{background:var(--green-l)}
 .gram .wrong{color:var(--red)}.gram .right{color:var(--green)}
-.gram .am{color:var(--m)}.gram .af{color:var(--f)}.gram .an{color:var(--n)}.gram .apl{color:var(--pl)}
+.gram .ama{color:var(--m)}.gram .ami{color:#2a9df4}.gram .am{color:var(--m)}.gram .af{color:var(--f)}.gram .an{color:var(--n)}.gram .apl{color:var(--pl)}
 .gram .badge{display:inline-block;font-size:calc(11px*var(--fs));font-weight:700;color:#fff;border-radius:4px;padding:0 4px}
 .gram .bm{background:var(--m)}.gram .bf{background:var(--f)}.gram .bn{background:var(--n)}.gram .bpl{background:var(--pl)}
 .mist{display:grid;gap:8px}.mist>div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:calc(14px*var(--fs))}
@@ -211,6 +212,7 @@ input[type=date],input[type=number],select,.authform input,#pf input{width:100%;
 .flip .de{font-size:calc(24px*var(--fs));font-weight:800}.flip .en{font-size:calc(18px*var(--fs));color:var(--muted);margin-top:12px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;z-index:99;font-size:calc(14px*var(--fs))}
 .opts.g2{grid-template-columns:1fr 1fr}.opts.g2 .opt{text-align:center;font-size:calc(28px*var(--fs));font-weight:800}
+.opts.g4 .opt{font-size:calc(17px*var(--fs))}
 /* profiles */
 .who{display:grid;gap:14px;margin-top:20px}
 .who button{display:flex;align-items:center;gap:14px;border:2px solid var(--line);background:var(--card);border-radius:18px;padding:16px;cursor:pointer;box-shadow:0 4px 0 var(--line);text-align:left}
