@@ -3,6 +3,7 @@
 #   tools/feedback.sh            short list of open reports (used by the SessionStart hook)
 #   tools/feedback.sh --full ID  one report's full JSON
 #   tools/feedback.sh --fix ID…  set "status": "fixed" on those reports
+#   tools/feedback.sh --hold ID… set "status": "hold" (on hold: hidden from the list)
 # Read-only unless --fix. Never fails loudly: an unreachable droplet prints one line.
 set -u
 SSH=(ssh -o ConnectTimeout=6 -o BatchMode=yes levelup-droplet)
@@ -10,16 +11,18 @@ SSH=(ssh -o ConnectTimeout=6 -o BatchMode=yes levelup-droplet)
 case "${1:-}" in
   --full)
     shift; "${SSH[@]}" "cat ~/levelup-data/bugs/$1.json"; exit ;;
-  --fix)
+  --fix|--hold)
+    new=fixed; [ "$1" = "--hold" ] && new=hold
     shift
-    "${SSH[@]}" "cd ~/levelup-data/bugs && python3 - $*" <<'PY'
+    "${SSH[@]}" "cd ~/levelup-data/bugs && python3 - $new $*" <<'PY'
 import json, sys
-for i in sys.argv[1:]:
+new = sys.argv[1]
+for i in sys.argv[2:]:
     p = f"{i}.json"
     d = json.load(open(p))
-    d["status"] = "fixed"
+    d["status"] = new
     json.dump(d, open(p, "w"), indent=1, ensure_ascii=False)
-    print("fixed", i)
+    print(new, i)
 PY
     exit ;;
 esac
@@ -33,7 +36,7 @@ for f in sorted(glob.glob("*.json")):
         d = json.load(open(f))
     except Exception:
         continue
-    if d.get("status") == "fixed":
+    if d.get("status") in ("fixed", "hold"):
         continue
     ctx = d.get("ctx") or {}
     user = ctx.get("user") or "?"
