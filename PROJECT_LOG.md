@@ -120,7 +120,7 @@ German content comes from `../German Learning/legacy/Data/Iteration_v3/_source` 
 - Demo deck (Slides artifact): https://claude.ai/artifact/3yvVK1M9tscXwQdgLz1Ewn (13 slides, Hunter style, level-100 version; still shows the OLD hooded hero and the "Deutsch A1" name).
 
 ## Pending / ideas
-- **Czech A1 (12-03, built, not deployed):** run audio fetch + rsync, test on the scratch server, get a native speaker to check the text (see `docs/czech/a1-plan.md`).
+- **Czech A1 (12-03, v1 live, 36-chapter update not deployed):** deploy the update (audio rsync too), test in a browser, get a native speaker to check the text (see `docs/czech/a1-plan.md`).
 - **CD setup (12-02, code written, not live):** do the one-time steps in `deploy/README.md` (Actions key, read-only GitHub deploy key on the droplet, install `levelup-deploy`, authorized_keys line, 3 secrets), then run the Deploy workflow once by hand.
 - **Hunter tiles (12-01):** designs https://claude.ai/artifact/KCJaascLZ7aGqruSpy7VCh. Tested in headless Chrome on the scratch server. Left: check on a phone and in the Android app (widget tap, gate reminder tap), party gate with two real accounts.
 - **App self-update (APK 2026.12.01.06, deployed 12-01):** phones install this APK the old way once; the next APK release is the first one-tap update on a real phone. Emulator (Android 15) passed: download, one-tap install, confirm/cancel, bad checksum / version / host. Not tested: real phone, Play Protect, the 6-hourly check with the app closed, Android 11 and older. Remove before any Google Play release.
@@ -188,6 +188,7 @@ German content comes from `../German Learning/legacy/Data/Iteration_v3/_source` 
 
 ## Changelog (newest first, one line per session)
 - 12-03: class avatars wear masks (`avatars.js`): fighter, healer, archer show eyes + nose; mage, assassin, tank eyes only. Other options (bandana, plague beak, respirator, bone jaw, oni guard, neon visor) in `docs/design/avatars/masks.html`.
+- 12-03: Czech A1 grew to 36 chapters: new instrumental, reflexive, imperative, dative and 10 dialogue/reading chapters; all chapters renumbered in teaching order (cases moved to unit 18). SW v127. Not deployed yet.
 - 12-03: Czech A1 course (`cs-a1`, not deployed): 27 situation units, 806 words, 296 phrases, 22 grammar chapters; source `content/cs-a1/`, builder `tools/build_cs_content.py`, plan `docs/czech/a1-plan.md`; engine: `cs` profile (no articles, 4-colour noun genders, 4-button gender question). SW v126. Needs a native check and the audio rsync.
 - 12-02: CD code: `.github/workflows/deploy.yml` (after green CI on main: restricted SSH, health check, rollback), `deploy/levelup-deploy` + `deploy/remote-deploy.sh`, `deploy/README.md`. Needs the one-time server setup.
 - 12-02: feedback (taha, batul): 💬 "More about this" on Good to know cards; the words formal / informal are coloured (`colorRegister`, purple / amber) in lessons, grammar and word sheets; study-helper hints no longer guess the answer (server prompt rule + cache key v2; batul 3076); German lessons: tips added (3 mobile numbers, 6 Kinder, 7 kennenzulernen, 8 sehr and toll vs super), lesson 3 "Your number" moved above the table, examples with untaught words replaced (04 einunddreißig, 05 Couch). SW cache v125. Not deployed yet.
