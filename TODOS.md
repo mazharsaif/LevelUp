@@ -9,7 +9,7 @@ Two lists. **Mine** = Mazhar's own todos and feedback (accounts `mazhar` / `taha
 - After deploy: `rsync -az app/audio/ levelup-droplet:LevelUp/app/audio/`
 
 ### Feedback, later
-- iOS app next to the download button (11-20)
+- iOS app next to the download button (11-20) — ON HOLD indefinitely (12-03, feedback 94e9)
 - Chatbot for doubts (brainstorm with the user first)
 - Typo / alternate-answer grading
 - Story listening exercises (optional, zero reward; design in `docs/reviews/alpha2-2026-11-19.md`)
