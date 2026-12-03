@@ -612,116 +612,9 @@ body.theme-calm .kdone{background:var(--amber);color:#fff}
 .node.vocab.avail .nglyph{--kbg:var(--green)}
 body.theme-sl .node .nglyph{width:26px;height:26px}
 
-/* =====================================================================
-   HUNTER 2 (body.theme-sl.theme-sl2) – same world, far less intensity
-   ===================================================================== */
-body.theme-sl2{
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;font-size:calc(16px*var(--fs));
-  --card:#111a2b;--line:rgba(120,160,220,.18);--muted:#8597b0;--ink:#dfe8f5;
-  --glow:0 0 0 1px color-mix(in srgb,rgba(110,160,230,.28),rgba(170,130,255,.45) calc(var(--a)*100%));
-  background:radial-gradient(900px 420px at 50% -10%,rgba(47,110,255,.12),transparent 60%),#0a0f1a !important;
-}
-body.theme-sl2::before{opacity:calc(var(--a)*.35);animation:none}
-body.theme-sl2::after{display:none}
-body.theme-sl2 .card,body.theme-sl2 .wl,body.theme-sl2 .week-h,body.theme-sl2 .tile,body.theme-sl2 .who button,body.theme-sl2 .sheet{
-  backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:12px;background:var(--card)}
-body.theme-sl2 .card::before,body.theme-sl2 .card::after{display:none}
-body.theme-sl2 h1,body.theme-sl2 h2,body.theme-sl2 h3{font-family:"Rajdhani",system-ui,sans-serif;text-shadow:none;letter-spacing:1px;color:#eaf1fb}
-body.theme-sl2 .sys-h{border:0;background:none;justify-content:flex-start;padding:0;margin:0 0 8px;font-size:calc(12px*var(--fs));letter-spacing:2px;
-  color:color-mix(in srgb,#7cc4ff,#c6a8ff calc(var(--a)*100%));text-shadow:none}
-body.theme-sl2 .sys-h .ex{display:none}
-body.theme-sl2 .btn,body.theme-sl2 .btn:not(.red):not(.ghost):not([disabled]){
-  background:color-mix(in srgb,#2f6fd6,#7a4ee0 calc(var(--a)*100%));border:0;border-radius:10px;box-shadow:none;text-shadow:none;letter-spacing:1px;font-family:inherit}
-body.theme-sl2 .btn.ghost{border:1px solid var(--line)}
-body.theme-sl2 .btn.red{box-shadow:none;text-shadow:none;border:0}
-body.theme-sl2 .next-card{box-shadow:0 0 0 1px color-mix(in srgb,#3f7fe0,#8a5cff calc(var(--a)*100%))}
-body.theme-sl2 .next-card .btn{box-shadow:none}
-body.theme-sl2 .opt{border-radius:10px;font-family:inherit;font-size:calc(17px*var(--fs))}
-body.theme-sl2 .opt.sel,body.theme-sl2 .opt.right,body.theme-sl2 .opt.wrong{box-shadow:none}
-body.theme-sl2 .feedback{box-shadow:none}
-body.theme-sl2 .feedback h3{text-shadow:none !important;letter-spacing:.5px}
-body.theme-sl2 .bar>div,body.theme-sl2 .hbar>div{box-shadow:none}
-body.theme-sl2 .ring{filter:none}
-body.theme-sl2 .pill.green,body.theme-sl2 .pill.amber{box-shadow:none}
-body.theme-sl2 .node::before{box-shadow:0 0 0 1.5px rgba(120,150,190,.35) !important}
-body.theme-sl2 .node.avail::before{box-shadow:0 0 0 1.5px #5aa9ff !important}
-body.theme-sl2 .node.grammar.avail::before{box-shadow:0 0 0 1.5px #b39bff !important}
-body.theme-sl2 .node.phrases.avail::before{box-shadow:0 0 0 1.5px #57e3a0 !important}
-body.theme-sl2 .node.done::before{box-shadow:0 0 0 1.5px #8a5cff !important}
-body.theme-sl2 .node.cur::before{animation:none;box-shadow:0 0 0 2.5px #9fd6ff !important}
-body.theme-sl2 .node.done{text-shadow:none}
-body.theme-sl2 .start-tip{box-shadow:none}
-body.theme-sl2 .rank{box-shadow:none;text-shadow:none;border-radius:10px}
-body.theme-sl2 .lv b{text-shadow:none}
-body.theme-sl2 .quest .box{border-radius:5px}
-body.theme-sl2 .quest.ok .box{box-shadow:none}
-body.theme-sl2 .sysbanner{box-shadow:none;animation:none;letter-spacing:2px;font-size:calc(13px*var(--fs));padding:4px 12px}
-body.theme-sl2 .levelup{text-shadow:none;font-size:calc(32px*var(--fs));letter-spacing:3px;color:color-mix(in srgb,#7cc4ff,#c6a8ff calc(var(--a)*100%))}
-body.theme-sl2 .gemchip,body.theme-sl2 .userchip{box-shadow:none;border-radius:999px}
-body.theme-sl2 .av{box-shadow:none}
-body.theme-sl2 .kicon{box-shadow:0 0 0 1.5px var(--c)}
-body.theme-sl2 .tile-w,body.theme-sl2 .slot{box-shadow:none}
-body.theme-sl2 .toast{box-shadow:none;border-radius:10px}
-body.theme-sl2 .wcard .de,body.theme-sl2 .done-wrap .tile b,body.theme-sl2 .lead{text-shadow:none}
-body.theme-sl2 .done-wrap h1{letter-spacing:2px}
-/* keep the theme background behind long, scrolling pages */
-html:has(body.theme-sl){background:#04060c}
-html:has(body.theme-sl2){background:#0a0f1a}
-html:has(body.theme-calm){background:#f6f3ee}
-@media (prefers-color-scheme: dark){html:has(body.theme-calm){background:#1b2026}}
-body.theme-sl2{background-attachment:fixed !important;min-height:100%}
-
-/* =====================================================================
-   HUNTER MID (body.theme-sl.theme-sl3) – between Hunter and Hunter Simple
-   ===================================================================== */
-html:has(body.theme-sl3){background:#060a14}
-body.theme-sl3{
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;font-size:calc(16px*var(--fs));
-  --card:rgba(12,22,42,.82);
-  --glow:0 0 0 1px color-mix(in srgb,rgba(90,170,255,.42),rgba(175,120,255,.6) calc(var(--a)*100%)),
-         0 0 calc(7px + var(--a)*8px) color-mix(in srgb,rgba(47,140,255,.18),rgba(150,90,255,.32) calc(var(--a)*100%)),
-         inset 0 0 10px color-mix(in srgb,rgba(47,140,255,.06),rgba(138,92,255,.1) calc(var(--a)*100%));
-  background:
-    radial-gradient(1000px 460px at 50% -10%,rgba(47,110,255,.16),transparent 60%),
-    linear-gradient(rgba(80,160,255,.025) 1px,transparent 1px) 0 0/100% 28px,
-    linear-gradient(90deg,rgba(80,160,255,.025) 1px,transparent 1px) 0 0/28px 100%,
-    #060a14 !important;
-  background-attachment:fixed !important;
-}
-body.theme-sl3::before{opacity:calc(var(--a)*.55);animation:auraPulse 8s ease-in-out infinite}
-body.theme-sl3::after{opacity:clamp(0,calc((var(--a) - .6)*1.2),.5)}
-/* game font for headings, buttons, labels; normal font for reading */
-body.theme-sl3 h1,body.theme-sl3 h2,body.theme-sl3 h3,body.theme-sl3 .btn,body.theme-sl3 .sys-h,body.theme-sl3 .lv,body.theme-sl3 .q-title,body.theme-sl3 .done-wrap h1{font-family:"Rajdhani",system-ui,sans-serif}
-body.theme-sl3 h1,body.theme-sl3 h2,body.theme-sl3 h3,body.theme-sl3 .lv b{text-shadow:0 0 calc(5px + var(--a)*5px) var(--accent)}
-body.theme-sl3 .sys-h{text-shadow:0 0 6px var(--accent);border-color:color-mix(in srgb,rgba(120,190,255,.4),rgba(190,140,255,.55) calc(var(--a)*100%));padding:4px 8px;font-size:calc(13px*var(--fs))}
-body.theme-sl3 .card::before,body.theme-sl3 .card::after{width:10px;height:10px;border-width:1.5px;filter:drop-shadow(0 0 2px var(--accent))}
-body.theme-sl3 .btn:not(.red):not(.ghost):not([disabled]){box-shadow:0 0 calc(6px + var(--a)*5px) var(--accent-soft),inset 0 0 6px var(--accent-soft);text-shadow:0 0 4px var(--accent);letter-spacing:2px}
-body.theme-sl3 .next-card{box-shadow:0 0 0 1px color-mix(in srgb,#6fb8ff,#c09bff calc(var(--a)*100%)),0 0 12px var(--accent-soft),inset 0 0 16px rgba(47,140,255,.08)}
-body.theme-sl3 .bar>div,body.theme-sl3 .hbar>div{box-shadow:0 0 5px var(--accent)}
-body.theme-sl3 .ring{filter:drop-shadow(0 0 4px var(--accent))}
-body.theme-sl3 .opt.sel{box-shadow:0 0 7px var(--accent-soft)}
-body.theme-sl3 .opt.right{box-shadow:0 0 7px rgba(87,227,160,.35)}
-body.theme-sl3 .opt.wrong{box-shadow:0 0 7px rgba(255,77,109,.35)}
-body.theme-sl3 .opt{font-family:inherit;font-size:calc(17px*var(--fs))}
-body.theme-sl3 .feedback{box-shadow:0 -6px 18px rgba(47,140,255,.12)}
-body.theme-sl3 .node.avail::before{box-shadow:0 0 0 1.5px #5aa9ff,0 0 8px rgba(47,140,255,.35)}
-body.theme-sl3 .node.grammar.avail::before{box-shadow:0 0 0 1.5px #b39bff,0 0 8px rgba(138,92,255,.35)}
-body.theme-sl3 .node.phrases.avail::before{box-shadow:0 0 0 1.5px #57e3a0,0 0 8px rgba(87,227,160,.3)}
-body.theme-sl3 .node.done::before{box-shadow:0 0 0 1.5px #8a5cff,0 0 9px rgba(138,92,255,.45)}
-body.theme-sl3 .node.cur::before{animation:gateMid 3s ease-in-out infinite}
-@keyframes gateMid{50%{box-shadow:0 0 0 2px #9fd6ff,0 0 16px rgba(47,140,255,.6)}}
-body.theme-sl3 .rank{box-shadow:0 0 6px currentColor,inset 0 0 5px currentColor;text-shadow:0 0 5px currentColor}
-body.theme-sl3 .sysbanner{box-shadow:0 0 8px rgba(47,140,255,.4),inset 0 0 6px rgba(47,140,255,.2);letter-spacing:3px}
-body.theme-sl3 .levelup{text-shadow:0 0 8px var(--accent),0 0 18px var(--accent)}
-body.theme-sl3 .kicon{box-shadow:0 0 0 1.5px var(--c),0 0 5px color-mix(in srgb,var(--c),transparent 65%)}
-body.theme-sl3 .wcard .de{text-shadow:0 0 6px rgba(47,140,255,.35)}
-body.theme-sl3 .toast{box-shadow:0 0 8px rgba(47,140,255,.4)}
-
 /* ---------- visible aura particles (Hunter themes) ---------- */
 #aura-fx{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden;display:none}
 body.theme-sl #aura-fx{display:block}
-body.theme-sl2 #aura-fx{display:none}
-body.theme-sl3 #aura-fx{opacity:.55}
 body.in-lesson #aura-fx{opacity:.35}
 body.theme-sl::after{display:none} /* old background dots replaced by #aura-fx */
 #aura-fx::before{content:"";position:absolute;inset:0;
@@ -752,7 +645,6 @@ body.theme-sl .evolve{text-shadow:0 0 10px var(--accent)}
 body.theme-sl .course{border:0;border-radius:6px;box-shadow:var(--glow)}
 body.theme-sl .course.cur{box-shadow:0 0 0 1.5px var(--c),0 0 16px color-mix(in srgb,var(--c),transparent 55%)}
 body.theme-sl .coursechip{border-radius:3px;border:1px solid rgba(120,190,255,.5);background:rgba(10,20,40,.85)}
-body.theme-sl2 .coursechip{border-radius:999px}
 body.theme-calm .coursechip{border-width:1.5px}
 /* top row: name and course chips shrink with "…" so the ⚡/💎 chip always fits on a phone */
 .userchip,.coursechip{white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden}
@@ -844,9 +736,9 @@ body.theme-calm .coursechip{border-width:1.5px}
 .chipx{padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:calc(13px*var(--fs));font-weight:600}
 .chipx.dim{opacity:.7;border-style:dashed}
 .planned{margin:6px 0 0;padding-left:20px;font-size:calc(14px*var(--fs));line-height:1.7}
-body.theme-sl .bcard,body.theme-sl3 .bcard,body.theme-sl .pgb,body.theme-sl3 .pgb{background:rgba(10,20,40,.85);border-color:rgba(100,160,230,.35)}
-body.theme-sl .tnode .tc,body.theme-sl3 .tnode .tc,body.theme-sl .tcore-c,body.theme-sl3 .tcore-c{fill:#0b1430}
-body.theme-sl .tnode.done .tc,body.theme-sl3 .tnode.done .tc{fill:color-mix(in srgb,var(--c) 35%,#0b1430)}
+body.theme-sl .bcard,body.theme-sl .pgb{background:rgba(10,20,40,.85);border-color:rgba(100,160,230,.35)}
+body.theme-sl .tnode .tc,body.theme-sl .tcore-c{fill:#0b1430}
+body.theme-sl .tnode.done .tc{fill:color-mix(in srgb,var(--c) 35%,#0b1430)}
 /* bug report button + box (alpha testing) */
 #bugbtn{position:fixed;right:0;top:58%;z-index:900;width:34px;height:40px;border:1px solid var(--line);border-right:none;border-radius:12px 0 0 12px;background:var(--card);font-size:calc(18px*var(--fs));line-height:1;opacity:.6;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);padding:0}
 #bugbtn:hover,#bugbtn:focus-visible{opacity:1}
@@ -863,8 +755,8 @@ body.theme-sl .tnode.done .tc,body.theme-sl3 .tnode.done .tc{fill:color-mix(in s
 #bug-root .bug-cancel{background:transparent;border:1px solid var(--line);color:var(--ink)}
 #bug-root .bug-send{background:var(--blue);border:none;color:#fff}
 #bug-root .bug-send:disabled{opacity:.5}
-body.theme-sl #bugbtn,body.theme-sl3 #bugbtn,body.theme-sl2 #bugbtn{background:rgba(10,20,40,.9);border-color:rgba(100,160,230,.45)}
-body.theme-sl #bug-root .bug-box,body.theme-sl3 #bug-root .bug-box,body.theme-sl2 #bug-root .bug-box{background:#0b1430;border-top:1px solid rgba(100,160,230,.45)}
+body.theme-sl #bugbtn{background:rgba(10,20,40,.9);border-color:rgba(100,160,230,.45)}
+body.theme-sl #bug-root .bug-box{background:#0b1430;border-top:1px solid rgba(100,160,230,.45)}
 /* in-app reader (skill-tree courses): one bite-sized card at a time */
 .reader{padding:6px 2px 110px}
 .r-eyebrow{font-size:calc(12px*var(--fs));letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
@@ -895,9 +787,9 @@ body.theme-sl #bug-root .bug-box,body.theme-sl3 #bug-root .bug-box,body.theme-sl
 /* recall: the answer, clearly labelled, above the full word card */
 .answer-box{margin-top:14px;padding:12px 14px;border:2px solid var(--green);border-radius:14px;text-align:center}
 .answer-box div{font-size:calc(24px*var(--fs));font-weight:800;margin-top:2px}
-body.theme-sl .answer-box,body.theme-sl3 .answer-box{border-color:var(--accent);box-shadow:0 0 14px var(--accent-soft)}
+body.theme-sl .answer-box{border-color:var(--accent);box-shadow:0 0 14px var(--accent-soft)}
 /* brighter, inviting primary CTA in the Hunter themes (was easy to mistake for disabled) */
-body.theme-sl .next-card .btn,body.theme-sl3 .next-card .btn{background:linear-gradient(180deg,#4aa6ff,#2f7fe6);color:#fff;border:1px solid #9fd0ff;box-shadow:0 0 18px rgba(79,179,255,.7);text-shadow:0 1px 2px rgba(0,30,80,.5);animation:ctapulse 2.6s ease-in-out infinite}
+body.theme-sl .next-card .btn{background:linear-gradient(180deg,#4aa6ff,#2f7fe6);color:#fff;border:1px solid #9fd0ff;box-shadow:0 0 18px rgba(79,179,255,.7);text-shadow:0 1px 2px rgba(0,30,80,.5);animation:ctapulse 2.6s ease-in-out infinite}
 @keyframes ctapulse{0%,100%{box-shadow:0 0 13px rgba(79,179,255,.55)}50%{box-shadow:0 0 26px rgba(79,179,255,.95)}}
 /* let "Key ideas" chips wrap instead of clipping */
 .chips{flex-wrap:wrap}
@@ -1358,7 +1250,6 @@ body.theme-sl .tr-ti:focus{border-color:#9fd6ff;box-shadow:0 0 12px rgba(47,140,
 body.theme-sl .tr-det{color:#7cc4ff}
 body.theme-sl .tr-chip.sel{background:rgba(47,140,255,.5)}
 body.theme-sl .tr-big{text-shadow:0 0 12px rgba(47,140,255,.4)}
-body.theme-sl2 .tr-swap,body.theme-sl2 .tr-big{box-shadow:none;text-shadow:none}
 /* Calm */
 body.theme-calm .tr-lang.on{color:var(--green-d)}
 body.theme-calm .tr-big{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif}
@@ -1377,7 +1268,7 @@ body .lesson-top .bar.c5>div{background:#ff9600 !important;box-shadow:0 0 10px #
 .gs-body{--gc:#e8590c;--gn:#ff6b8a}.gs-mind{--gc:#1c7cd6;--gn:#5aa9ff}.gs-discipline{--gc:#7b3fa0;--gn:#b48cff}.gs-health{--gc:#2e9e5b;--gn:#57e3a0}
 .gemb .gv6{display:none}
 body.theme-sl .gemb .gv3{display:none}body.theme-sl .gemb .gv6{display:inline}
-body.theme-sl .gemb{filter:drop-shadow(0 0 6px var(--gn))}body.theme-sl3 .gemb{filter:drop-shadow(0 0 3px var(--gn))}body.theme-sl2 .gemb{filter:none}
+body.theme-sl .gemb{filter:drop-shadow(0 0 6px var(--gn))}
 .gnew .gemb{margin:0 4px}
 
 .phase{font-size:calc(11px*var(--fs));font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#888);margin:0 0 6px}
