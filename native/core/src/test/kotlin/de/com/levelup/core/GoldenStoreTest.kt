@@ -102,6 +102,7 @@ class GoldenStoreTest {
         st.learnWord(w0); assertJson(next()["s"], S.obj("words")[w0], "learn")
         for (gr in listOf(3, 3, 4, 2, 1, 3, 4, 4, 2, 3)) { val ivl = st.gradeWord(w0, gr); val o = next(); assertJson(o["ivl"], ivl, "grade $gr ivl"); assertJson(o["s"], S.obj("words")[w0], "grade $gr") }
         for (gr in listOf(1, 2, 4)) { val ivl = st.gradeWord(w1, gr); val o = next(); assertJson(o["ivl"], ivl, "grade1 $gr ivl"); assertJson(o["s"], S.obj("words")[w1], "grade1 $gr") }
+        for (gr in listOf(3, 1, 4)) { val ivl = st.gradeWord(w1, gr, "recog"); val o = next(); assertJson(o["ivl"], ivl, "recog $gr ivl"); assertJson(o["s"], S.obj("words")[w1], "recog $gr") }
         for (i in 0 until st.bitCount(v)) { val done = st.completeBit(v, i, 90.0, 0.0); val o = next(); assertJson(o["done"], done, "bit $i"); assertJson(o["bits"], S.obj("bits")[v.id], "bits $i"); assertJson(o["d"], S.obj("done")[v.id], "done $i") }
         val gi = cd.path.first { it.kind == "grammar" }
         next().let { o -> assertJson(o["first"], st.completeItem(gi.id, 75.0, 3.0), "item1"); assertJson(o["d"], S.obj("done")[gi.id], "item1 d") }

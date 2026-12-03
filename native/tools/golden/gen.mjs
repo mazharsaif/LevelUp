@@ -65,6 +65,7 @@ const docText = html => { const d = document.createElement("div"); d.innerHTML =
 // ---------- fixture states (built from the course's real path) ----------
 function fixtures(course) {
   const C = SJ.C, P = C.content.path, out = [];
+  let rgN = 0;
   const T = TODAY;
   const srsWord = (r, since) => {
     const ivl = [0, 1, 3, 7, 14, 30, 60][Math.floor(r() * 7)];
@@ -101,7 +102,11 @@ function fixtures(course) {
         B.slice(0, nb).forEach((ids, k) => st.log.push({ d, id: it.id, bit: k, xp: 3 + ids.length }));
       } else st.log.push({ d, id: it.id, xp: 3 });
       if (full || it.kind === "grammar") st.done[it.id] = { date: d, score: 60 + Math.floor(r() * 41), last: d };
-      if (it.kind === "vocab") B.slice(0, nb).flat().forEach(id => (st.words[id] = srsWord(r, d)));
+      if (it.kind === "vocab") B.slice(0, nb).flat().forEach(id => {
+        const w = (st.words[id] = srsWord(r, d));
+        // every 4th word has its own recognition schedule (12-03); the others use a copy of the recall schedule. No r() call: the other numbers stay the same.
+        if (rgN++ % 4 === 0) w.rg = { ...w, ivl: Math.max(0, w.ivl - 1), due: add(w.due, 6 - (rgN % 11)) };
+      });
     }
     for (let k = 0; k < 30; k++) {
       const d = add(T, -k);
@@ -197,6 +202,8 @@ function mutationScript() {
   SJ.learnWord(w0); out.push({ op: "learn", id: w0, s: clone(S.words[w0]) });
   for (const g of [3, 3, 4, 2, 1, 3, 4, 4, 2, 3]) { const ivl = SJ.gradeWord(w0, g); out.push({ op: "grade", id: w0, g, ivl, s: clone(S.words[w0]) }); }
   for (const g of [1, 2, 4]) { const ivl = SJ.gradeWord(w1, g); out.push({ op: "grade", id: w1, g, ivl, s: clone(S.words[w1]) }); }
+  // recognition schedule (`rg`): graded on its own, the recall schedule stays as it was
+  for (const g of [3, 1, 4]) { const ivl = SJ.gradeWord(w1, g, "recog"); out.push({ op: "grade-recog", id: w1, g, ivl, s: clone(S.words[w1]) }); }
   const B = SJ.bitsOf(v);
   for (let i = 0; i < B.length; i++) { const done = SJ.completeBit(v, i, 90, 0); out.push({ op: "bit", id: v.id, i, done, bits: clone(S.bits[v.id]), d: clone(S.done[v.id] || null) }); }
   const g = P.find(i => i.kind === "grammar");

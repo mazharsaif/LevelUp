@@ -24,7 +24,7 @@ sealed class Step {
                      override val retry: Boolean = false, override val key: String? = null) : Step()
     data class Cloze(override val w: Word, val ex: Ex, val ans: String, val opts: List<String>, override val retry: Boolean = false, override val key: String? = null) : Step()
     /** review: dir = "de_en" | "en_de" | "type" */
-    data class Recall(override val w: Word, val dir: String, val relearn: Boolean = false, override val retry: Boolean = false, override val key: String? = null) : Step()
+    data class Recall(override val w: Word, val dir: String, val relearn: Boolean = false, val sched: String = "", override val retry: Boolean = false, override val key: String? = null) : Step()
     data class Gq(val q: GQ, val n: Int, val of: Int, override val retry: Boolean = false, override val key: String? = null) : Step()
     data class Gmc(val q: GQ, val n: Int, val of: Int, override val retry: Boolean = false, override val key: String? = null) : Step()
     data class Flip(val p: Phrase, val sec: String, override val retry: Boolean = false, override val key: String? = null) : Step()
@@ -187,12 +187,21 @@ class Builder(val store: Store, val cd: CourseData, val rnd: Random = Random) {
         val sb2 = shuffle(ws).filter { sb == null || it.id != sb.w?.id }.map { buildFor(it, ws) }.firstOrNull { it != null }; if (sb2 != null) steps.add(sb2)
         return steps
     }
-    fun reviewSteps(ids: List<String>): List<Step> = shuffle(ids).mapNotNull { id ->
-        val w = cd.word[id] ?: return@mapNotNull null
-        val st = S.obj("words")[id].asObj() ?: jobj()
-        val r = rnd.nextDouble()
-        val dir = if (w.typeAns != null && st.num("reps") >= 1 && r < 0.35) "type" else if (w.a != null && r > 0.8) "de_en" else "en_de"
-        Step.Recall(w, dir)
+    /** Two schedules per word (web lesson.js): a word with both due gets a recall card and a recognition card; the recognition card comes last. */
+    fun reviewSteps(ids: List<String>): List<Step> {
+        val first = mutableListOf<Step>(); val second = mutableListOf<Step>()
+        for (id in ids) {
+            val w = cd.word[id] ?: continue
+            val st = S.obj("words")[id].asObj() ?: jobj()
+            val rc = store.recallDue(st); val rg = store.recogDue(st)
+            fun recall(): Step = Step.Recall(w, if (w.typeAns != null && st.num("reps") >= 1 && rnd.nextDouble() < 0.35) "type" else "en_de", sched = "recall")
+            fun recog(): Step = Step.Recall(w, "de_en", sched = "recog")
+            if (rc && rg) { first.add(recall()); second.add(recog()) }
+            else if (rc) first.add(recall())
+            else if (rg) first.add(recog())
+            else first.add(if (w.a != null && rnd.nextDouble() > 0.8) recog() else recall())   // extra practice: nothing is due
+        }
+        return shuffle(first) + shuffle(second)
     }
     fun grammarSteps(g: Grammar, item: PathItem?, displayName: String?): List<Step> {
         val P = if (item?.gid != null) GrammarSplit.split(g).getOrNull(item.part ?: 0) else null
@@ -279,11 +288,11 @@ class LessonRun(val title: String, steps: List<Step>, val kind: String, private 
     /** review self-grade */
     fun recallGraded(s: Step.Recall, g: Int, store: Store) {
         if (!s.relearn) {
-            store.gradeWord(s.w.id, g)
+            store.gradeWord(s.w.id, g, s.sched.ifEmpty { if (s.dir == "de_en") "recog" else "recall" })
             grades[g]++; answered++; if (g >= 3) right++
             if (g == 1) wrongIds.add(s.w.id)
         }
-        if (g == 1 && !s.relearn) { steps.add(s.copy(dir = "en_de", relearn = true)); total++ }
+        if (g == 1 && !s.relearn) { steps.add(s.copy(dir = if (s.dir == "de_en") "de_en" else "en_de", relearn = true)); total++ }
     }
     fun accuracy(): Int = if (answered > 0) jsRound(100.0 * right / answered).toInt() else 100
 

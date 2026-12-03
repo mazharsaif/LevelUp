@@ -224,10 +224,24 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
         }
         return w
     }
+    // Two schedules per word (web store.js, 12-03): RECALL = the word record, RECOGNITION = `rg` (same fields).
+    // A word with no `rg` uses a copy of its recall schedule until it is graded.
+    fun recallDue(w: Map<String, Any?>, d: String = today()): Boolean = (w["due"] as? String)?.let { it <= d } ?: false
+    fun recogDue(w: Map<String, Any?>, d: String = today()): Boolean =
+        (((w["rg"] as? Map<*, *>)?.get("due") as? String) ?: (w["due"] as? String))?.let { it <= d } ?: false
+    fun schedOf(w: JObj, kind: String): JObj = if (kind == "recog") (w["rg"].asObj() ?: w) else w
+    private val RG_KEYS = listOf("ivl", "ef", "reps", "lapses", "due", "since", "r", "w", "last", "lapsed")
+    private fun ensureRg(w: JObj): JObj {
+        if (w["rg"].asObj() == null) { val rg = jobj(); for (k in RG_KEYS) if (w.containsKey(k)) rg[k] = w[k]; w["rg"] = rg }
+        return w["rg"].asObj()!!
+    }
     fun learnWord(id: String) {
         val words = s.obj("words")
         if (truthy(words[id])) return
-        words[id] = jobj("ivl" to 0.0, "ef" to 2.5, "reps" to 0.0, "lapses" to 0.0, "due" to Dates.addDays(today(), 1), "since" to today(), "r" to 0.0, "w" to 0.0)
+        val t = today()
+        // recognition starts 3 days after the first recall review
+        words[id] = jobj("ivl" to 0.0, "ef" to 2.5, "reps" to 0.0, "lapses" to 0.0, "due" to Dates.addDays(t, 1), "since" to t, "r" to 0.0, "w" to 0.0,
+            "rg" to jobj("ivl" to 0.0, "ef" to 2.5, "reps" to 0.0, "lapses" to 0.0, "due" to Dates.addDays(t, 3), "since" to t, "r" to 0.0, "w" to 0.0))
     }
     fun nextIvl(card: Map<String, Any?>, g: Int): Int {
         val w = srs(LinkedHashMap(card))
@@ -239,9 +253,12 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
             else -> if (reps == 0.0) 6 else max(ivl + 2, jsRound(ivl * ef * 1.3)).toInt()
         }
     }
-    fun gradeWord(id: String, g: Int): Int {
+    /** kind "recall" changes the word's own schedule; "recog" changes only `rg`. `rg` is saved first, so a recall grade cannot move the recognition date. */
+    fun gradeWord(id: String, g: Int, kind: String = "recall"): Int {
         val words = s.obj("words")
-        val w = srs(words[id].asObj() ?: jobj("ivl" to 0.0, "ef" to 2.5, "reps" to 0.0, "lapses" to 0.0, "due" to today(), "since" to today(), "r" to 0.0, "w" to 0.0).also { words[id] = it })
+        val word = srs(words[id].asObj() ?: jobj("ivl" to 0.0, "ef" to 2.5, "reps" to 0.0, "lapses" to 0.0, "due" to today(), "since" to today(), "r" to 0.0, "w" to 0.0).also { words[id] = it })
+        val rg = ensureRg(word)
+        val w = if (kind == "recog") srs(rg) else word
         val ivl = min(365, nextIvl(w, g))
         if (g == 1) { w["lapses"] = w.num("lapses") + 1; w["reps"] = 0.0; w["ef"] = max(1.3, w.num("ef") - 0.2); w["lapsed"] = true; w["w"] = w.num("w") + 1 }
         else {
@@ -254,10 +271,12 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
         save()
         return ivl
     }
+    /** a word is due when either schedule is due */
     fun dueWords(st: JObj = s): List<String> {
         val t = today()
-        return st.obj("words").entries.mapNotNull { (id, v) -> v.asObj()?.str("due")?.let { id to it } }
-            .filter { it.second <= t }.sortedBy { it.second }.map { it.first }
+        return st.obj("words").entries.mapNotNull { (id, v) -> v.asObj()?.let { w -> w.str("due")?.let { due -> Triple(id, w, due) } } }
+            .filter { recallDue(it.second, t) || recogDue(it.second, t) }
+            .sortedBy { (_, w, due) -> (w["rg"].asObj()?.str("due")?.takeIf { it < due }) ?: due }.map { it.first }
     }
     fun overdueDays(w: Map<String, Any?>): Int = (w["due"] as? String)?.let { max(0, Dates.daysBetween(it, today()) - 1) } ?: 0
     fun wordStatus(id: String, st: JObj = s): String {
