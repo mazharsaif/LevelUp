@@ -82,15 +82,15 @@ function draw() {
     return `<button class="pr-row ${on ? "sel" : ""} ${off ? "off" : ""}" data-type="${k}" role="checkbox" aria-checked="${on}" ${off ? "disabled" : ""}><span class="pr-box ${on ? "on" : ""}">${on ? "✓" : ""}</span><span class="pr-t">${name}${off ? `<small>${off}</small>` : ""}</span></button>`;
   }).join("")}</div>`).join("");
   view().innerHTML = `<h1>Practice</h1>
-    <div class="pr-lbl">What to practise</div>
-    <div class="pr-seg" role="tablist"><button data-mode="mixed" class="${p.mode === "mixed" ? "on" : ""}">Mixed</button><button data-mode="types" class="${p.mode === "types" ? "on" : ""}">One type</button></div>
-    ${p.mode === "mixed" ? `<p class="muted small pr-hint">A random mix of all exercise types. Each word gets the type that fits how well you know it.</p>` : typeList}
     <div class="pr-lbl">Focus</div>
     <div class="card pr-card" role="radiogroup">
       ${radio("weak", "Weak words", "Slow, missed and forgotten words first")}
       ${radio("recent", "Recently learned", "Words from the last 7 days")}
       ${radio("lessons", "Chosen lessons", "Pick one or more lessons", p.focus === "lessons" ? (p.lessons.length ? `${p.lessons.length} chosen ›` : "Choose ›") : "Choose ›")}
     </div>
+    <div class="pr-lbl">What to practise</div>
+    <div class="pr-seg" role="tablist"><button data-mode="mixed" class="${p.mode === "mixed" ? "on" : ""}">Mixed</button><button data-mode="types" class="${p.mode === "types" ? "on" : ""}">One type</button></div>
+    ${p.mode === "mixed" ? `<p class="muted small pr-hint">A random mix of all exercise types. Each word gets the type that fits how well you know it.</p>` : typeList}
     <div class="pr-lbl">How many words</div>
     <div class="pr-counts">${COUNTS.map(c => `<button data-count="${c}" class="${p.count === c ? "on" : ""}">${c}</button>`).join("")}</div>
     <div class="pr-foot">

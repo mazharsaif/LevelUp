@@ -1,6 +1,6 @@
 import { C, S, USERS, USER, SYNC, userInfo, loadUsers, switchUser, signOut, COURSES, COURSE, loadCourses, courseInfo, canOpen, RENAMED, renameLocal, lastCourse, startedLocal, startedRemote, setCourse, switchCourse, fetchAllStates, summary, refreshFromServer,
   save, loadContent, addXP, today, addDays, daysBetween, fmtDate, parse, streak, xpToday, totalXP,
-  dueWords, wordStatus, progress, retention, pace, history, nextItem, learnWord, resetAll, exportState,
+  dueWords, memoryIds, masterEta, wordStatus, progress, retention, pace, history, nextItem, learnWord, resetAll, exportState,
   importState, lockedBy, chapterKind, WEIGHTS, level, rank, A1_LEVEL, POST_A1_XP, memory, weekPlan, weekOf, thisWeek, goalFor, autoGoal, remainingXP, bitsOf, bitCount, bitsDone, nextBit, phraseTopics, mondayOf, overdueDays, checkRewards, openGift, nextMilestone, tierFor, TIERS, QUEST_GEMS, grammarOf, gPart, questMode, completeItem, health, AUTH, checkAuth, login, signup, changePassword, logout, isGuest, hasGuestData, startGuest, leaveGuest, claimGuest, forgetLocal, personalize, partsGoal, partsToday, nextPick, planParts, startTimeTracking, dayCounts , unitOf } from "./store.js";
 import { setAskHost, loadQuota, askOn, askCap, askLimited, openAsk, mountReasons } from "./ask.js";
 import { setRemindHost, remindOn, remindersSheet, pushStatus, getList, moveReminders } from "./remind.js";
@@ -95,7 +95,8 @@ function route() {
   homeBar(false);
   applyTheme();
   if (!USER) return whoView();
-  if (!COURSE) return courseView();
+  if (!COURSE && h !== "#/guide") return courseView();
+  if (!COURSE) { document.body.classList.add("in-lesson"); return guideView(); }   // the guide from the picker before any course was opened
   if (!S) return whoView();
   // a home-screen widget tap opens a route straight away: use the last course instead of asking first
   if (!picked() && !askCourse && lastCourse(USER) === COURSE && (h.startsWith("#/go/") || (/[?&]src=native\b/.test(location.search) && /^#\/(today|ranks|progress|words|home)$/.test(h)))) markPicked();
@@ -116,14 +117,14 @@ function route() {
   if (!S.setup) return setupView();
   const [, name, arg] = h.split("/");
   const page = { today: homeView, quests: questsView, games: gamesView, practice: practiceView, path: pathView, lessons: lessonsView, settings: settingsView, words: wordsView, progress: progressView, ranks: ranksView, grammar: () => grammarView(arg), game: () => openGame(arg),
-    stories: storiesView, story: () => storyView(arg) }[name] || homeView;
+    stories: storiesView, story: () => storyView(arg), notes: notesView }[name] || homeView;
   homeBar(HOMEBAR.includes(name));
   document.body.classList.toggle("home-page", page === homeView || (page === questsView && questMode()));
   page();
   window.scrollTo(0, 0);
 }
 // pages that get the "‹ Home" button (the others have their own back link)
-const HOMEBAR = ["quests", "games", "practice", "path", "words", "progress", "settings", "stories"];
+const HOMEBAR = ["quests", "games", "practice", "path", "words", "progress", "settings", "stories", "notes"];
 function homeBar(show, home = "#/today") { const b = document.getElementById("homebar"); b.hidden = !show; b.firstElementChild.onclick = () => goBack(home); }
 
 function startItem(it, bit) {
@@ -232,6 +233,7 @@ const HUB_IC = {
   path: svg(`<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>`),
   review: svg(`<path d="M4 12a8 8 0 0114-5l2 2M20 4v5h-5M20 12a8 8 0 01-14 5l-2-2M4 20v-5h5"/>`),
   practice: svg(`<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>`),
+  notes: svg(`<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/>`),
   words: svg(`<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>`),
   games: svg(`<path d="M13 2L5 14h6l-1 8 9-12h-6z"/>`),
   progress: svg(`<path d="M3 20h18M4 16l5-6 4 4 7-9"/>`),
@@ -287,6 +289,7 @@ function homeView() {
     ${hubTile("practice", "Practice", practiceTileSub(), { wide: true, href: "#/practice" })}
     ${hubTile("words", "Words", `${retention().learned} learned`, { href: "#/words" })}
     ${hubTile("games", "Games", gamesSummary(), { href: "#/games" })}
+    ${noteCards().length ? hubTile("notes", "Good to know", `${noteCards().length} tip${noteCards().length === 1 ? "" : "s"} from your lessons`, { href: "#/notes", wide: true }) : ""}
     ${hubTile("progress", "Progress", `${RANK_TITLE[rank(pr.total).r]}, level ${lv}`, { href: "#/progress" })}
     ${hubTile("party", "Party", partySub(), { href: "#/party", badge: partyRequests() })}
     ${hubTile("settings", "Settings", "Daily goal, theme, sound", { href: "#/settings", wide: true })}
@@ -355,6 +358,28 @@ function questState(all, st, hit) {
 }
 // one of the three quests as a small tile
 const questTile = (id, value, label, done) => `<button type="button" class="qt qt-${id}${done ? " done" : ""}" data-q="${id}"><b>${value}</b><span>${label}${done && value !== "✓" ? " ✓" : ""}</span></button>`;
+// 💡 Good to know (feedback taha-a185): every teaching card from the lessons you have started, in one place
+function noteCards() {
+  const out = [];
+  for (const it of (C.content.path || [])) {
+    if (!it.notes || !bitsDone(it)) continue;
+    const full = bitsDone(it) >= bitCount(it);
+    for (const g of it.notes) {
+      const seen = g.at === "start" || full || !!S.words[g.at];   // a tip after a word shows once that word was learned
+      if (seen) for (const c of g.cards) out.push({ c, lesson: it.title });
+    }
+  }
+  return out;
+}
+function notesView() {
+  const all = noteCards(), by = new Map();
+  all.forEach(x => by.set(x.lesson, [...(by.get(x.lesson) || []), x.c]));
+  view().innerHTML = `<h1>Good to know</h1><p class="muted small">Tips from the lessons you started. Tap 🔊 to hear the examples.</p>
+    ${all.length ? [...by].map(([lesson, cs]) => `<div class="tiny muted" style="margin:14px 2px 4px">${esc(String(lesson).toUpperCase())}</div>${cs.map(c => `<div class="card note-card"><h3 style="margin-top:0">${esc(c.h)}</h3><p>${esc(c.p)}</p>
+      ${(c.ex || []).map(([de, en, a]) => `<div class="ex"><button class="spk sm" data-a="${a || ""}" data-t="${esc(de)}">🔊</button><div class="t"><b>${esc(de)}</b><div class="muted small">${esc(en)}</div></div></div>`).join("")}</div>`).join("")}`).join("")
+      : `<div class="card"><p class="muted">No tips yet. They appear as you start lessons.</p></div>`}`;
+  colorArticles(view()); wireSpeakers(view());
+}
 // 📋 Today's plan: what the rest of today's parts will teach (feedback 11-20); opens the unit's guidebook when there is one
 function planTile(it, due) {
   const need = Math.max(0, partsGoal() - partsToday()), plan = planParts(need || 1);
@@ -869,6 +894,7 @@ function progressView() {
       <div class="tile"><span>Overdue · Forgotten</span><b>${memory().overdue} · ${memory().lapsed}</b></div>
     </div>
     ${memWarn()}
+    ${masterNote()}
     <p class="muted small" style="margin-bottom:0">🔥 ${streak()} day streak · ⚡ ${totalXP()} XP total</p></div>
   <div class="card"><div class="row"><div class="grow" style="font-weight:800">⚡ XP</div><button class="link" id="xph">How is XP measured?</button></div>
     <div class="stat-grid"><div class="tile"><span>Today</span><b>${xpToday()}<span class="tiny muted">/${goalFor()}</span></b></div>
@@ -1832,12 +1858,35 @@ function statusWindow(pr, pc, r) {
     </div></div>`;
 }
 
+// feedback taha-1706: when do my learning words become mastered?
+function masterNote() {
+  const e = masterEta(); if (!e.length) return "";
+  const fmt = d => d <= 0 ? "today" : d === 1 ? "tomorrow" : d < 60 ? `in about ${d} days` : `in about ${Math.round(d / 30)} months`;
+  const soon = e.slice(0, 5).map(x => C.word[x.id] ? `<div class="ex"><div class="t"><div>${deHTML(C.word[x.id])}</div><div class="muted small">${fmt(x.days)}</div></div></div>` : "").join("");
+  return `<details class="master-eta" style="margin-top:10px"><summary class="small" style="cursor:pointer"><b>When will my ${e.length} learning words be mastered?</b></summary>
+    <p class="muted small" style="margin:6px 0">A word is <b>Mastered</b> when its review gap reaches 30 days. If you answer every review right on its date, your first word gets there ${fmt(e[0].days)} and the last one ${fmt(e[e.length - 1].days)}. A miss moves a word back. This is an estimate.</p>
+    <div class="tiny muted">CLOSEST TO MASTERED</div>${soon}</details>`;
+}
 function memWarn() {
   const m = memory(), pr = progress();
   const loss = level(pr.coverage).lv - level(pr.total).lv;
   if (!m.overdue && !m.lapsed) return "";
-  return `<div class="warn-line">⚠ ${m.overdue ? `${m.overdue} overdue` : ""}${m.overdue && m.lapsed ? " · " : ""}${m.lapsed ? `${m.lapsed} forgotten` : ""} – ${loss > 0 ? `costing you ${loss} level${loss > 1 ? "s" : ""}` : "they start fading from your level"}. Review to win it back.</div>`;
+  return `<div class="warn-line tap" data-weak="1" role="button" tabindex="0">⚠ ${m.overdue ? `${m.overdue} overdue` : ""}${m.overdue && m.lapsed ? " · " : ""}${m.lapsed ? `${m.lapsed} forgotten` : ""} – ${loss > 0 ? `costing you ${loss} level${loss > 1 ? "s" : ""}` : "they start fading from your level"}. Tap to see the words ›</div>`;
 }
+// feedback taha-2b9f, 56ea: the overdue / forgotten words, with a button that reviews exactly these
+function weakSheet() {
+  const m = memoryIds(), rows = (ids, tag) => ids.map(id => C.word[id]).filter(Boolean).map(w => `<div class="ex"><div class="t"><div>${deHTML(w)}</div><div class="muted small">${esc(w.en)} · ${tag}</div></div></div>`).join("");
+  const lapsed = m.lapsed, overdue = m.overdue.filter(id => !lapsed.includes(id)), all = [...lapsed, ...overdue].filter(id => C.word[id]);
+  if (!all.length) return toast("Nothing to review ✓");
+  sheet(`<h2 style="margin-top:0">Words to win back</h2>
+    <p class="muted small">Forgotten = you missed them in a review and have not got them right since. They may not be due yet. Overdue = past the review date.</p>
+    ${lapsed.length ? `<div class="tiny muted" style="margin-top:8px">FORGOTTEN (${lapsed.length})</div>${rows(lapsed, "forgotten")}` : ""}
+    ${overdue.length ? `<div class="tiny muted" style="margin-top:8px">OVERDUE (${overdue.length})</div>${rows(overdue, "overdue")}` : ""}
+    <button class="btn" id="wk" style="margin-top:12px">Review ${Math.min(20, all.length)} of these</button>`, el => {
+    el.querySelector("#wk").onclick = () => { closeSheet(); startReview(all.slice(0, 20)); };
+  });
+}
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest(".warn-line[data-weak]")) weakSheet(); });
 function levelWatch() {
   // levels were re-scaled (level 100 = A1): adopt the current level once, without a false "level down"
   if (S.lvScale !== 100) { S.lvScale = 100; S.lastLv = level(progress().total).lv; save(); }
@@ -2989,7 +3038,13 @@ function guideView() {
     location.hash = "#/today";
   };
 }
-document.addEventListener("click", e => { if (e.target.closest("[data-guide]")) { endTourIfAny(); location.hash = "#/guide"; } });
+// feedback taha-4f67: from the course picker's account sheet the button did nothing. Close the sheet first (its history entry sits
+// between the pages), and draw the guide ourselves when the hash is already #/guide.
+document.addEventListener("click", e => {
+  if (!e.target.closest("[data-guide]")) return;
+  endTourIfAny(); closeSheet();
+  if (location.hash === "#/guide") route(); else location.hash = "#/guide";
+});
 const endTourIfAny = () => { if (tourRunning()) endTour(true); };
 
 // ------------------------------------------------------------------ Hunter's Path (personal tracks; engine in js/life.js)

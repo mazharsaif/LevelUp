@@ -166,6 +166,7 @@ button.fx-w{cursor:pointer}
 .spd-row{justify-content:space-between;gap:10px}.spd-t{font-size:calc(13px*var(--fs));font-weight:800;border-radius:6px;padding:2px 8px;white-space:nowrap}
 .spd-t.good{background:var(--green-l);color:var(--green-d)}.spd-t.mid{background:var(--amber-l);color:#6b4300}.spd-t.bad{background:var(--red-l);color:var(--red)}
 .dk-play{display:flex;justify-content:center;align-items:center;gap:16px;margin:10px 0 20px}.dk-play .spk.xl{margin:0}.dk-slow{background:var(--card);color:var(--blue);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.dk-gap{text-align:center;margin:0 0 14px;line-height:1.7}.dk-blank{display:inline-block;border-bottom:3px solid var(--blue);margin:0 3px;height:1em}
 .feedback h3{margin:0 0 4px;font-size:calc(20px*var(--fs))}.feedback.ok h3{color:var(--green-d)}.feedback.bad h3{color:var(--red)}
 @media (prefers-color-scheme: dark){.feedback.ok h3{color:var(--green-b)}}
 .feedback p{margin:0 0 12px}
@@ -399,7 +400,7 @@ body.theme-sl .sl-only.row,body.theme-sl .sl-only.player{display:flex !important
 .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:calc(16px*var(--fs))}
 .statgrid div{display:flex;justify-content:space-between;border-bottom:1px solid rgba(80,160,255,.15);padding:4px 0}
 .statgrid b{color:#eaf4ff}
-.warn-line{color:#ff8ea3;font-size:calc(14px*var(--fs));margin-top:8px}
+.warn-line{color:#ff8ea3;font-size:calc(14px*var(--fs));margin-top:8px}.warn-line.tap{cursor:pointer;text-decoration:underline}
 
 /* quest cleared / level up */
 body.theme-sl .done-wrap .trophy{font-size:0}

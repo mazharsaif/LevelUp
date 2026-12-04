@@ -49,7 +49,10 @@ const pools = {
   speed: () => pools.sound(),
 };
 // the weakest words of the pool in random order; a small pool is repeated, never the same word twice in a row
+// feedback taha-6939: every learned word comes, weakest first, until the lives are gone (a pool under 20 words repeats up to 20 rounds)
 function queue(pool) {
+  const all = weakFirst(pool);
+  if (all.length >= ROUNDS) return all;
   const weak = weakFirst(pool).slice(0, ROUNDS), out = [];
   while (out.length < ROUNDS) {
     const next = shuffle(weak);
@@ -62,7 +65,7 @@ function queue(pool) {
 // ---------- score and XP (in the course's progress: S.games = {xp: {date: n}, best: {id: n}}) ----------
 const best = id => ((S.games || {}).best || {})[id] || 0;
 // Speed Match keeps its best as "tenths of a second saved", so a bigger number is better (the sync keeps the higher value)
-const bestLabel = id => (id === "speed" ? `${Math.round((SPEED_MS / 100 - best(id)) / 10)} s` : `${best(id)}/${ROUNDS}`);
+const bestLabel = id => (id === "speed" ? `${Math.round((SPEED_MS / 100 - best(id)) / 10)} s` : `${best(id)}`);
 const xpUsed = () => ((S.games || {}).xp || {})[today()] || 0;
 const xpLeft = () => Math.max(0, XP_CAP - xpUsed());
 function record(id, score) {
@@ -119,7 +122,7 @@ export function openGame(id) {
     <div class="done-wrap game-intro"><div style="font-size:56px">${info.icon}</div><h1>${info.name}</h1>
     <p>${how}</p>
     <p class="muted small">${id === "speed" ? `${SPEED_PAIRS} pairs · ${SPEED_MS / 1000} seconds · your weak words come first<br>
-      Up to 2 XP a round · ${xpLeft()} XP left today<br>` : `${ROUNDS} rounds · ${LIVES} lives · your weak words come first<br>
+      Up to 2 XP a round · ${xpLeft()} XP left today<br>` : `All your words · ${LIVES} lives · your weak words come first<br>
       1 XP for each ${PER_XP} right answers · ${xpLeft()} XP left today<br>`}Games do not change your review dates.</p>
     ${noSound ? `<p class="warn-line">Sound is off. Turn it on in Settings to play.</p>` : ""}
     <button class="btn" id="go" ${noSound ? "disabled" : ""}>Start</button></div>`;
