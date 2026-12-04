@@ -83,7 +83,8 @@ export function mountAfter(f, ctxFn) {
   chips.push(["custom", "✏️ Ask my own"]);
   const r = row("after", chips, ctxFn);
   r.querySelectorAll(".askchip").forEach(b => { if (b.dataset.c === "compare") b.dataset.q = `What is the difference between "${shown}" and "${plain(other)}"?`; });
-  f.insertBefore(r, f.querySelector("#go"));
+  const go = f.querySelector("#go");
+  if (go) f.insertBefore(r, go); else f.appendChild(r);      // review cards (feedback taha-02eb, bcb5) have no Continue button here
 }
 
 // ---- earlier chats on the same card (feedback 3946) ----
