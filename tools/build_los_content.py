@@ -169,6 +169,11 @@ def parse_lesson(path: Path) -> tuple[int, str, list[dict[str, Any]], list[dict[
         elif mode == "questions" and chapter is not None:
             if line.startswith("? "):
                 chapter["q"].append({"q": line[2:], "a": "", "opts": []})
+            elif line.startswith("= ") and chapter["q"]:       # a matching question: "= left | right" (feedback taha-6a8a)
+                left, _, right = line[2:].partition("|")
+                if not right.strip():
+                    ERRORS.append(f"{where}: a match line needs 'left | right'")
+                chapter["q"][-1].setdefault("pairs", []).append([left.strip(), right.strip()])
             elif line[:2] in ("+ ", "- ") and chapter["q"]:
                 chapter["q"][-1]["opts"].append(line[2:])
                 if line[0] == "+":
@@ -194,6 +199,13 @@ def parse_lesson(path: Path) -> tuple[int, str, list[dict[str, Any]], list[dict[
             ERRORS.append(f"{path.name}: {w['de']} needs 2 examples")
     if chapter is not None:
         for q in chapter["q"]:
+            if q.get("pairs"):
+                if len(q["pairs"]) < 3 or q["opts"]:
+                    ERRORS.append(f"{path.name}: a matching question needs 3 or more '=' lines and no +/- lines: {q['q']}")
+                # the app places a question in a part by the words of 'a' and 'opts', so give it the pair texts
+                q["a"] = q["pairs"][0][0]
+                q["opts"] = [x for pair in q["pairs"] for x in pair]
+                continue
             if not q["a"] or len(q["opts"]) < 2:
                 ERRORS.append(f"{path.name}: question needs one + answer and a wrong option: {q['q']}")
         chapter["body"] = "".join(blocks) + table(rows)
