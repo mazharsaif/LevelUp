@@ -681,6 +681,28 @@ export function progress(st = S) {
   }
   return out;
 }
+// the words behind the "overdue" and "forgotten" numbers (feedback taha-2b9f, 56ea: the numbers said 12 forgotten but showed no words)
+export function memoryIds(st = S) {
+  const es = Object.entries(st.words);
+  return { overdue: es.filter(([, s]) => overdueDays(s) > 0).map(([id]) => id), lapsed: es.filter(([, s]) => s.lapsed).map(([id]) => id) };
+}
+// feedback taha-1706 "when will my learning words be mastered": a word is mastered when its review gap reaches 30 days. This
+// replays "Good" answers on each due date from the word's schedule and counts the days. An estimate, not a promise.
+export function masterEta(st = S) {
+  const t = today(), out = [];
+  for (const [id, w] of Object.entries(st.words)) {
+    const s0 = srs({ ...w }), ivl0 = s0.ivl !== undefined ? s0.ivl : 0;
+    if (ivl0 >= 30) continue;
+    let s = { ...s0 }, days = Math.max(0, daysBetween(t, s.due || t)), guard = 0;
+    while ((s.ivl || 0) < 30 && guard++ < 12) {
+      const n = nextIvl(s, 3);
+      s = { ...s, ivl: n, reps: (s.reps || 0) + 1 };
+      days += n;
+    }
+    out.push({ id, days });
+  }
+  return out.sort((a, b) => a.days - b.days);
+}
 export function memory(st = S) {
   const ws = Object.values(st.words);
   const overdue = ws.filter(s => overdueDays(s) > 0).length, lapsed = ws.filter(s => s.lapsed).length;
