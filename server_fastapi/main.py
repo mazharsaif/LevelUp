@@ -842,6 +842,7 @@ class AskIn(BaseModel):
     screen_text: Annotated[str, clip(500)] = ""
     card_text: Annotated[str, clip(1500)] = ""
     correct: Annotated[str, clip(140)] = ""
+    given: Annotated[str, clip(200)] = ""        # what the learner answered (feedback taha-35c0: the helper could not see it)
     was_right: bool | None = None
     question: Annotated[str, clip(140)]
     chip_id: Annotated[str, clip(20)] = "custom"
