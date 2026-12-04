@@ -33,9 +33,13 @@ export function play(aid, fallbackText, slow = false) {
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   if (!aid) return tts(fallbackText, slow);
   player.pause();
-  player.playbackRate = slow ? 0.65 : 1;   // the turtle button of the dictation exercise
+  // the turtle button of the dictation exercise. Setting src reloads the element and resets playbackRate to the
+  // default, so the default is set too (feedback taha-5fe4: the turtle played at normal speed)
+  const rate = slow ? 0.65 : 1;
+  player.defaultPlaybackRate = rate;
   player.onerror = () => { if (my === token) tts(fallbackText, slow); };
   player.src = `audio/${aid}.mp3`;
+  player.playbackRate = rate;
   const p = player.play();
   if (p && p.catch) p.catch(err => {
     if (my !== token || (err && err.name === "AbortError")) return; // superseded by a newer clip
