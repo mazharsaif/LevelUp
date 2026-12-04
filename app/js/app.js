@@ -2430,7 +2430,7 @@ function apkSheet() {
   });
 }
 // sent with every invite (WhatsApp etc. put it above the link; the link preview comes from the og: tags in index.html)
-const SHARE_TEXT = "LevelUp was made to learn German faster, because the usual apps felt too slow. It uses active recall: each word comes back for a quick test right before you'd forget it, timed by spaced-repetition research. And it's fast: no slow animations, no ads, no complicated reward system. Just short lessons that stick. Join me!";
+const SHARE_TEXT = "LevelUp helps you learn faster, because the usual apps felt too slow. Learn German, French or Czech (A1), software engineering, maths and data science, or build habits with personal quests. It uses active recall: each word or idea comes back for a quick test right before you'd forget it, timed by spaced-repetition research. And it's fast: no slow animations, no ads, no complicated reward system. Just short lessons that stick. Join me!";
 async function shareApp() {
   const url = location.origin + location.pathname.replace(/index\.html$/, "");
   // all links sit inside the text (no separate url field, so apps don't add it twice); the first link gives WhatsApp's preview
