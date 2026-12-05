@@ -3536,10 +3536,19 @@ function lifeTrack(id) {
       tpg.querySelectorAll("[data-nudge]").forEach(b => (b.onclick = () => { const [gid, uid] = b.dataset.nudge.split(":"), gg = PG.gates.find(x => x.id === gid); sendNudge(gg, gg.members.find(m => m.id === uid), b); })); };
     drawParty(); if (pgOk()) syncPartyGates(true).then(drawParty);
   }
-  on("gu", () => sheet(`<h2 style="margin-top:0">Give up this gate?</h2><p class="small">It moves to your record as ended. You keep the XP you earned.</p>
+  // a party gate: giving up tells the server (before the start you just leave; after the start the whole team falls)
+  on("gu", () => { const g = gateOf(tr), live = !!g && g.status === "active", started = live && g.start <= today();
+    sheet(`<h2 style="margin-top:0">Give up this gate?</h2><p class="small">It moves to your record as ended. You keep the XP you earned.</p>
+    ${live ? `<div class="warnbox"><b>👥 This is a party gate.</b><div class="small muted">${started ? "It has started. If you give up, the gate fails for the whole party." : "It has not started. You leave it, and the others carry on."}</div></div>` : ""}
     <button class="btn" id="y" style="background:var(--red)">Give up</button><button class="btn ghost" id="n">Keep going</button>`, el => {
-    el.querySelector("#y").onclick = () => { tr.status = "archived"; tr.ended = t; tr.seen = true; save(); closeSheet(); location.hash = "#/home"; };
-    el.querySelector("#n").onclick = closeSheet; }));
+    el.querySelector("#y").onclick = async () => {
+      if (live) {   // tell the server first, so the gate does not stay in the party list (feedback taha-b935)
+        const r = await fetch(`api/party-gates/${tr.pgate}/leave`, { method: "POST", headers: JSONH }).catch(() => null);
+        if (!r || !r.ok) return toast("Couldn't reach the server. Connect, then give up this party gate.");
+        PG = { ...(await r.json()), at: Date.now() };
+      }
+      tr.status = "archived"; tr.ended = t; tr.seen = true; save(); closeSheet(); location.hash = "#/home"; };
+    el.querySelector("#n").onclick = closeSheet; }); });
   on("re", () => { const nt = LF.reenter(tr); tr.seen = true; save(); toast("Gate re-entered. Day 1."); location.hash = "#/track/" + nt.id; });
 }
 // raise a new gate's rank above what its length gives (for a truly harder challenge, e.g. 150 push-ups a day for a week)
