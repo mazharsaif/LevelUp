@@ -82,6 +82,8 @@ const pushRecent = (q, dir, a) => {
 let netCb = null;
 const GCLS = { der: "m", die: "f", das: "n", le: "m", la: "f" };
 
+/** feedback taha-7c2f: the card starts closed again when you come back to Words from another page */
+export function closeTranslator() { st.open = false; lsSet("a1.trOpen", "0"); }
 /** mount the card in `host` (an empty div above the search box); `openWord(w)` opens a word's card sheet; `toast(msg)` */
 export function mountTranslator(host, { openWord, toast, onChange }) {
   const tgt = L.name;

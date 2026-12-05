@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Level-up animation: 4 designs</title>
+<style>
+:root{--bg:#0a0f1a;--blue:#55b4ff;--glow:#2f8cff;--pur:#b48cff;--txt:#eaf4ff;--mut:#8aa0bd}
+*{box-sizing:border-box}
+body{margin:0;background:#05080f;color:var(--txt);font:15px/1.45 system-ui,sans-serif;padding:20px}
+h1{font-size:22px;margin:0 0 4px}
+.lead{color:var(--mut);max-width:760px;margin:0 0 20px}
+.grid{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.col{width:300px}
+.col h2{font-size:16px;margin:0 0 2px}
+.col p{color:var(--mut);font-size:13px;margin:0 0 8px;min-height:58px}
+.phone{position:relative;width:300px;height:440px;background:var(--bg);border:1px solid #20304a;border-radius:18px;overflow:hidden;text-align:center;padding-top:34px}
+.btn{margin-top:8px;width:100%;padding:9px;border-radius:4px;border:1px solid #6fb8ff;background:rgba(47,140,255,.2);color:var(--txt);font-weight:700;letter-spacing:1px;cursor:pointer}
+.small{font-size:12px;color:var(--mut)}
+.banner{display:inline-block;padding:3px 14px;border:1px solid #6fb8ff;letter-spacing:3px;font-size:12px;color:#9fd6ff;text-shadow:0 0 8px var(--glow)}
+.tiles{display:flex;gap:8px;justify-content:center;margin-top:210px;padding:0 14px}
+.tiles div{flex:1;border:1px solid #20304a;padding:8px 0;border-radius:4px}
+.tiles b{display:block;font-size:20px}
+.stage{position:absolute;left:0;right:0;top:70px;height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.lvl{font-size:30px;font-weight:900;letter-spacing:6px;color:#9fd6ff;text-shadow:0 0 14px var(--glow),0 0 34px var(--glow)}
+.sub{letter-spacing:2px;color:var(--mut);font-size:13px;margin-top:4px}
+.sub b{color:#9fd6ff}
+.run *{animation-play-state:running}
+
+/* ---------- A: number roll ---------- */
+.A .roll{height:84px;overflow:hidden;font-size:76px;font-weight:900;line-height:84px;color:#fff}
+.A .roll div{animation:roll .7s cubic-bezier(.2,.9,.2,1) .15s both}
+@keyframes roll{from{transform:translateY(0)}to{transform:translateY(-84px)}}
+.A .ring{position:absolute;top:50%;left:50%;width:120px;height:120px;margin:-60px;border:3px solid var(--blue);border-radius:50%;opacity:0;animation:ringA .7s ease-out .75s both}
+@keyframes ringA{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.2);opacity:0}}
+.A .lvl{animation:fadeUp .35s ease-out both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}}
+
+/* ---------- B: bar fill + sparks ---------- */
+.B .barw{width:220px;height:14px;border:1px solid #6fb8ff;border-radius:2px;margin:6px 0 14px;position:relative;overflow:visible}
+.B .barw i{display:block;height:100%;background:linear-gradient(90deg,#1d5fd1,#55b4ff);box-shadow:0 0 10px var(--glow);animation:fill .55s ease-in .05s both}
+@keyframes fill{from{width:62%}to{width:100%}}
+.B .flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(160,210,255,.65),transparent 60%);opacity:0;animation:flash .45s ease-out .6s both}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+.B .num{font-size:64px;font-weight:900;color:#fff;text-shadow:0 0 18px var(--glow);animation:popB .45s cubic-bezier(.2,1.6,.4,1) .6s both}
+@keyframes popB{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.B .sp{position:absolute;left:50%;top:44%;width:6px;height:6px;border-radius:50%;background:#bfe3ff;box-shadow:0 0 8px var(--glow);opacity:0;animation:spark .7s ease-out .6s both}
+@keyframes spark{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),var(--y))}}
+
+/* ---------- C: aura shockwave ---------- */
+.C .emb{position:relative;width:96px;height:96px;display:grid;place-items:center;font-size:54px;font-weight:900;color:#fff;border:2px solid #b39bff;border-radius:18px;background:rgba(60,30,140,.35);box-shadow:0 0 22px rgba(138,92,255,.7);animation:embC .9s ease-out both}
+@keyframes embC{0%{transform:scale(.7);box-shadow:0 0 0 rgba(138,92,255,0)}35%{transform:scale(1.18);box-shadow:0 0 50px rgba(180,140,255,1)}100%{transform:scale(1)}}
+.C .w{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px;border:2px solid var(--pur);border-radius:22px;opacity:0;animation:wave 1s ease-out both}
+.C .w:nth-child(2){animation-delay:.18s}.C .w:nth-child(3){animation-delay:.36s}
+@keyframes wave{0%{transform:scale(.8);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+.C .lvl{margin-top:20px;animation:slam .35s cubic-bezier(.2,1.5,.4,1) .45s both}
+@keyframes slam{from{transform:scale(2.2);opacity:0}to{transform:scale(1);opacity:1}}
+.C .sub{animation:fadeUp .3s ease-out .8s both}
+.C .stagew{position:relative}
+
+/* ---------- D: System window ---------- */
+.D .win{width:236px;border:1px solid #6fb8ff;background:rgba(10,30,70,.7);box-shadow:0 0 22px rgba(47,140,255,.55),inset 0 0 24px rgba(47,140,255,.18);padding:12px 10px 14px;position:relative;overflow:hidden;animation:winD .35s ease-out both}
+@keyframes winD{from{clip-path:inset(48% 0 48% 0);opacity:.2}to{clip-path:inset(0);opacity:1}}
+.D .win::after{content:"";position:absolute;left:0;right:0;height:40px;top:-40px;background:linear-gradient(transparent,rgba(120,200,255,.35),transparent);animation:scan 1s linear .3s both}
+@keyframes scan{to{top:230px}}
+.D .win .t{font-size:11px;letter-spacing:3px;color:#9fd6ff;margin-bottom:6px}
+.D .win .big{font-size:34px;font-weight:900;letter-spacing:5px;color:#fff;text-shadow:0 0 12px var(--glow);animation:glitch .5s steps(2) .35s both}
+@keyframes glitch{0%{transform:translateX(-5px);opacity:.3}30%{transform:translateX(4px);opacity:1}60%{transform:translateX(-2px)}100%{transform:none}}
+.D .cnt{font-size:15px;letter-spacing:2px;color:var(--mut);margin-top:6px}
+.D .cnt b{color:#9fd6ff;font-size:20px}
+.D .rows{margin-top:8px;font-size:12px;color:var(--mut);text-align:left;padding:0 12px}
+.D .rows div{animation:fadeUp .25s ease-out both}
+.D .rows div:nth-child(1){animation-delay:.7s}.D .rows div:nth-child(2){animation-delay:.85s}
+
+@media (prefers-reduced-motion:reduce){.phone *{animation-duration:.01s !important;animation-delay:0s !important}}
+</style></head><body>
+<h1>Level-up animation: 4 designs</h1>
+<p class="lead">Feedback taha-9b54: the "Part done" screen should have a short level-up animation. Today the Hunter look only fades in the words "LEVEL UP!" (1.2 s), and Calm shows them still.
+All four designs below run about 1 s, play once on the "Part done" or "Lesson complete" screen, and use no sound. Reduced-motion phones get the final frame at once.
+They change no XP, level or rank rule. Tap Replay under each phone. Rank letter D → C is shown in design C because a rank-up is the biggest moment.</p>
+<div class="grid" id="g"></div>
+
+<script>
+const sparks = Array.from({length:14},(_,i)=>{const a=i/14*Math.PI*2, r=70+Math.random()*40;return `<span class="sp" style="--x:${Math.cos(a)*r|0}px;--y:${Math.sin(a)*r|0}px"></span>`}).join("");
+const designs = [
+ {k:"A",name:"A · Number roll",desc:"The level number rolls from 16 to 17 like an odometer, then one ring pulses out. Calm and quiet. 0.9 s.",
+  html:()=>`<div class="stage"><div class="small">LEVEL UP!</div><div style="position:relative"><div class="ring"></div><div class="roll"><div>16<br>17</div></div></div><div class="lvl" style="font-size:16px;animation-delay:.8s">LEVEL 16 → <b style="color:#fff">17</b></div></div>`},
+ {k:"B",name:"B · Bar fills, sparks burst",desc:"The level bar fills to the end, the screen flashes, the new number pops in with a ring of sparks. Feels like a game. 1.1 s.",
+  html:()=>`<div class="flash"></div><div class="stage"><div class="small">LEVEL 16</div><div class="barw"><i></i></div><div class="num">17</div>${sparks}<div class="sub" style="animation:fadeUp .3s ease-out .9s both">LEVEL UP!</div></div>`},
+ {k:"C",name:"C · Aura shockwave (with rank-up)",desc:"The rank emblem swells and three purple rings expand. “LEVEL 17” slams in. For a rank-up only, or for every level. 1.2 s.",
+  html:()=>`<div class="stage"><div class="stagew"><span class="w"></span><span class="w"></span><span class="w"></span><div class="emb">C</div></div><div class="lvl">LEVEL UP!</div><div class="sub">LEVEL 16 → <b>17</b> · RANK UP: D → C</div></div>`},
+ {k:"D",name:"D · System window",desc:"A Hunter System window opens from a line, a scan sweeps over it, the title glitches in. Fits the Hunter look best. 1 s.",
+  html:()=>`<div class="stage"><div class="win"><div class="t">⚠ SYSTEM</div><div class="big">LEVEL UP</div><div class="cnt">16 → <b>17</b></div><div class="rows"><div>▸ Aura grows stronger</div><div>▸ Rank D · 9 levels to C</div></div></div></div>`}
+];
+const g = document.getElementById("g");
+designs.forEach(d=>{
+  const col = document.createElement("div"); col.className="col";
+  col.innerHTML = `<h2>${d.name}</h2><p>${d.desc}</p><div class="phone ${d.k}"><span class="banner">QUEST CLEARED</span><div class="mount"></div>
+    <div class="tiles"><div><b style="color:#ffc800">+6</b><span class="small">XP</span></div><div><b style="color:#58cc02">88%</b><span class="small">Accuracy</span></div><div><b style="color:#ff9f43">9</b><span class="small">Combo</span></div></div></div>
+    <button class="btn">▶ Replay</button>`;
+  g.appendChild(col);
+  const mount = col.querySelector(".mount"), play = () => { mount.innerHTML = ""; void mount.offsetWidth; mount.innerHTML = d.html(); };
+  col.querySelector(".btn").onclick = play; play();
+});
+</script></body></html>

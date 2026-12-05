@@ -48,6 +48,7 @@ export function mountReasons(box, field, gate, toast) {
 const CHIP_Q = {
   hint: "Give me a hint, but do not tell me the answer.",
   why: "Why is this the answer?",
+  wrong: "Why was my answer wrong? What did I mix up?",
   example: "Give me one example sentence.",
   register: "Is this formal or informal, and when do I use it?",
   explain: "Explain this simply.",
@@ -74,7 +75,9 @@ export function mountExplain(lb, ctxFn, label = "💬 More about this") {
 export function mountAfter(f, ctxFn) {
   if (!askOn()) return;
   const c = ctxFn(), chips = [];
-  if (c.correct) chips.push(["why", "Why is this the answer?"]);
+  // feedback taha-e5ed: after a wrong answer the first chip asks why it was wrong (the helper already sees what the learner gave)
+  if (c.was_right === false) chips.push(["wrong", "❓ Why was my answer wrong?"]);
+  else if (c.correct) chips.push(["why", "Why is this the answer?"]);
   const other = (c._options || []).find(o => o && c.correct && plain(o).toLowerCase() !== c.correct.toLowerCase());
   const shown = c.correct || (c.item && c.item.text);
   if (other && shown) chips.push(["compare", `${shown} vs ${plain(other)}?`]);
@@ -105,7 +108,7 @@ export function openAsk(ctx, firstChip, firstQuestion) {
   markAsked();
   const before = ctx.phase === "before";
   const item = ctx.item || {};
-  const chips = before ? [["hint", "💡 Give me a hint"]] : [["why", "Why this answer?"], ["example", "Example"], ["explain", "Explain simply"]].filter(([id]) => id !== "why" || ctx.correct);
+  const chips = before ? [["hint", "💡 Give me a hint"]] : [[ctx.was_right === false ? "wrong" : "why", ctx.was_right === false ? "Why was I wrong?" : "Why this answer?"], ["example", "Example"], ["explain", "Explain simply"]].filter(([id]) => id !== "why" || ctx.correct);
   host.sheet(`<div class="asksheet">
     <div class="ask-head"><div class="grow"><div class="ask-item">${esc(before ? "Need a hint?" : item.text || ctx.lesson || "Ask about this card")}</div>
       ${!before && item.meaning ? `<div class="tiny muted">${esc(item.meaning)}</div>` : before ? `<div class="tiny muted">I won't give the answer away. Answer first, then ask more.</div>` : ""}</div>

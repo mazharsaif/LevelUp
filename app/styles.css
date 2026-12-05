@@ -120,6 +120,7 @@ h3{font-size:calc(16px*var(--fs));margin:16px 0 6px}
 .spk.sm{width:36px;height:36px;font-size:calc(17px*var(--fs));border-radius:10px;box-shadow:0 3px 0 #125ca3}
 .spk.xl{width:110px;height:110px;font-size:calc(52px*var(--fs));border-radius:24px;margin:10px auto 22px;display:block}
 .spk:active{transform:translateY(2px)}
+.spk.nudge{animation:spknudge 1s ease-in-out infinite}@keyframes spknudge{0%,100%{transform:scale(1)}50%{transform:scale(1.08);box-shadow:0 0 0 8px rgba(28,176,246,.25)}}
 .opts{display:grid;gap:10px}
 .opt{border:2px solid var(--line);border-radius:14px;background:var(--card);padding:14px;font-size:calc(17px*var(--fs));font-weight:600;text-align:left;cursor:pointer;box-shadow:0 3px 0 var(--line)}
 .opt.sel{border-color:var(--blue);background:var(--blue-l);box-shadow:0 3px 0 var(--blue)}

@@ -16,6 +16,8 @@ Two lists. **Mine** = Mazhar's own todos and feedback (accounts `mazhar` / `taha
 - Party join system: list parties, request to join, any member accepts, max 10, party tab
 
 ### Todos
+- **Level-up animation (taha 9b54, 12-05):** pick one of 4 designs in `docs/design/levelup-anim/mockup.html` (A number roll, B bar + sparks, C aura shockwave, D System window), then build it in `lesson.js` `finish()`.
+- **Push notifications when the app is closed (taha 8f9e):** needs the Web Push / native reminder work below; not a quick fix.
 - **Exercise variety (12-03):** mixed review + Practice tile are built (try on live). Designs for C (word mastery levels) and D1-D7 (new exercise types) are at https://claude.ai/artifact/7ZnXmWJJp4LYbTTFBN2Scq. D1-D7 are all built (12-03; D2, D4, D5, D6, D7 not deployed yet). The Practice page (types, focus, size; design A) is built, not deployed. Left: D3 "Show a hint" link, irregular verbs for D7, Settings switches for D4/D7 (hide English, hide pattern), then C. Each new type also needs a Kotlin port + golden tests.
 - **Voice translate button (12-01, think about it first):** tap an always-visible 🎤 button, say "how do I say …", get the German. `POST /api/translate` and speech recognition already exist. Plan: (1) a 🎤 button next to 🐞 and a voice sheet that removes "how do I say"; (2) optional Android floating bubble over all apps that opens the same sheet. Other choices: Quick Settings tile or widget; Groq Whisper if phone transcription is poor. Open questions: only inside LevelUp or over all apps? Android or iPhone? German only or the course language?
 - Welcome tour should show up on the first login of a new account (feedback 7f8b, 11-29; the report was deleted with the account).

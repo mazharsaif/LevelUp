@@ -43,7 +43,7 @@ export function play(aid, fallbackText, slow = false) {
   const p = player.play();
   if (p && p.catch) p.catch(err => {
     if (my !== token || (err && err.name === "AbortError")) return; // superseded by a newer clip
-    if (err && err.name === "NotAllowedError") return;             // browser blocked autoplay – the 🔊 button still works
+    if (err && err.name === "NotAllowedError") { window.dispatchEvent(new Event("a1:audio-blocked")); return; }  // autoplay blocked: the 🔊 button still works
     tts(fallbackText, slow);
   });
 }
