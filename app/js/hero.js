@@ -26,7 +26,7 @@ let fxCount = -1;
 function particles(a) {
   let fx = document.getElementById("aura-fx");
   if (!fx) { fx = document.createElement("div"); fx.id = "aura-fx"; fx.setAttribute("aria-hidden", "true"); document.body.appendChild(fx); }
-  const n = a < 0.05 ? 0 : 2 + Math.round(a * 22);
+  const n = a < 0.05 ? 0 : 2 + Math.round(a * 10);
   fx.style.setProperty("--a", a.toFixed(3));
   if (n === fxCount) return;
   fxCount = n;

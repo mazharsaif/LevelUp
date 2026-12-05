@@ -453,8 +453,9 @@ body.theme-sl .ring{background:conic-gradient(var(--accent) calc(var(--p)*1%),rg
 .emblem .rank{position:relative;z-index:1;background:var(--card,#0a1020);
   box-shadow:0 0 10px currentColor,0 0 calc(var(--a,0)*16px) calc(var(--a,0)*2px) color-mix(in srgb,currentColor calc(var(--a,0)*70%),transparent)}
 .emblem .halo{position:absolute;inset:-60%;border-radius:50%;z-index:0;filter:blur(8px);pointer-events:none;
-  background:radial-gradient(circle,color-mix(in srgb,var(--rc,#a066ff) 95%,transparent) 0%,color-mix(in srgb,var(--rc,#a066ff) 45%,transparent) 38%,transparent 68%);
-  opacity:calc(.3 + var(--a,0)*.65);transform:scale(calc(.55 + var(--a,0)*.6));animation:auraPulse 3s ease-in-out infinite}
+  background:radial-gradient(circle,transparent 0%,transparent 30%,color-mix(in srgb,var(--rc,#a066ff) 55%,transparent) 44%,color-mix(in srgb,var(--rc,#a066ff) 22%,transparent) 58%,transparent 76%);
+  opacity:calc(.25 + var(--a,0)*.5);transform:scale(calc(.6 + var(--a,0)*.45));animation:auraPulse 3s ease-in-out infinite}
+body.theme-sl .emblem .rank{background:#0a1020}
 .emblem.big{margin:14px auto 4px;width:120px;height:120px}
 .emblem.big .rank{width:96px;height:96px;font-size:calc(58px*var(--fs));border-width:3px}
 .emblem.big .halo{inset:-35%}
@@ -648,13 +649,14 @@ body.theme-sl .node .nglyph{width:26px;height:26px}
 
 /* ---------- visible aura particles (Hunter themes) ---------- */
 #aura-fx{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden;display:none}
-body.theme-sl #aura-fx{display:block}
-body.in-lesson #aura-fx{opacity:.35}
-body.theme-sl::after{display:none} /* old background dots replaced by #aura-fx */
+/* feedback taha-35df: moving particles and the edge glow are for the home page only; exercises and reading pages stay calm */
+body.theme-sl.home-page #aura-fx{display:block}
+body.theme-sl:not(.home-page)::before{animation:none;opacity:calc(var(--a)*.5)}
+/* trace of the previous rank: a faint colour at the bottom, BEHIND the content (it sat on top of it and covered the Settings tile, feedback taha-2f86) */
+body.theme-sl::after{background-image:linear-gradient(0deg,color-mix(in srgb,var(--rkp,transparent) 14%,transparent),transparent 22%);animation:none;opacity:1}
 #aura-fx::before{content:"";position:absolute;inset:0;
-  box-shadow:inset 0 0 calc(var(--a,0) * 90px) calc(var(--a,0) * 12px) color-mix(in srgb,var(--rk,#8a9bb5) calc(var(--a,0) * 38%),transparent);
+  box-shadow:inset 0 0 calc(var(--a,0) * 50px) calc(var(--a,0) * 6px) color-mix(in srgb,var(--rk,#8a9bb5) calc(var(--a,0) * 22%),transparent);
   animation:auraPulse 6s ease-in-out infinite}
-#aura-fx::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,color-mix(in srgb,var(--rkp,transparent) 16%,transparent),transparent 22%)} /* trace of the previous rank */
 #aura-fx .pt{position:absolute;bottom:-12px;border-radius:50%;opacity:0;
   background:radial-gradient(circle,#fff 0%,var(--rk,#b48cff) 40%,transparent 72%);
   box-shadow:0 0 8px var(--rk,#b48cff);
