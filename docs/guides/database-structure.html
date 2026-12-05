@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LevelUp: database structure</title>
+<style>
+  :root { --bg:#fff; --fg:#1d2330; --mut:#5c6578; --line:#dde2ec; --acc:#5b3fd0; --code:#f3f4f9; --warn:#fff4e0; --warnb:#e6a23c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12151d; --fg:#e6e9f2; --mut:#9aa3b8; --line:#2b3142; --acc:#a28cff; --code:#1b2030; --warn:#2a2417; --warnb:#b07d2a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  .wrap { display:grid; grid-template-columns:240px 1fr; max-width:1150px; margin:0 auto; }
+  nav { position:sticky; top:0; align-self:start; height:100vh; overflow:auto; padding:24px 16px; border-right:1px solid var(--line); font-size:14px; }
+  nav b { display:block; margin:14px 0 4px; color:var(--mut); font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+  nav a { display:block; padding:2px 0; color:var(--fg); text-decoration:none; }
+  nav a:hover { color:var(--acc); }
+  main { padding:32px 36px 80px; min-width:0; }
+  h1 { margin:0 0 6px; font-size:30px; }
+  h2 { margin:48px 0 8px; padding-top:12px; border-top:1px solid var(--line); font-size:23px; }
+  h3 { margin:28px 0 6px; font-size:18px; }
+  p, li { max-width:75ch; }
+  .lead { color:var(--mut); font-size:17px; }
+  code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13.5px; }
+  code { background:var(--code); padding:1px 5px; border-radius:4px; }
+  pre { background:var(--code); padding:14px 16px; border-radius:8px; overflow:auto; border:1px solid var(--line); }
+  pre code { background:none; padding:0; }
+  table { border-collapse:collapse; width:100%; margin:10px 0 18px; font-size:14.5px; display:block; overflow-x:auto; }
+  th, td { border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--code); white-space:nowrap; }
+  td:first-child { white-space:nowrap; }
+  .note { background:var(--warn); border-left:4px solid var(--warnb); padding:10px 14px; border-radius:4px; margin:14px 0; max-width:80ch; }
+  .tag { display:inline-block; font-size:12px; padding:0 7px; border-radius:99px; border:1px solid var(--line); color:var(--mut); margin-left:6px; vertical-align:middle; }
+  .tag.sec { color:#b3261e; border-color:#b3261e; }
+  .box { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:12px 0; }
+  @media (max-width:800px) { .wrap { display:block; } nav { position:static; height:auto; border:0; } main { padding:20px 16px 60px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <b>Overview</b>
+  <a href="#big">The big picture</a>
+  <a href="#layout">Folder layout</a>
+  <a href="#flow">How data moves</a>
+  <b>Learner data</b>
+  <a href="#users">users.json</a>
+  <a href="#progress">Progress file</a>
+  <a href="#words">· words (SRS)</a>
+  <a href="#tracks">· Hunter's Path</a>
+  <a href="#tree">· Skill-tree courses</a>
+  <a href="#backups">backups/</a>
+  <b>Accounts</b>
+  <a href="#auth">auth.json</a>
+  <a href="#sessions">sessions.json</a>
+  <a href="#activity">activity.json</a>
+  <b>Social</b>
+  <a href="#parties">parties.json</a>
+  <a href="#pgates">party_gates.json</a>
+  <b>Logs</b>
+  <a href="#bugs">bugs/</a>
+  <a href="#ask">ask/</a>
+  <a href="#cardtime">cardtime/</a>
+  <b>Reference</b>
+  <a href="#merge">Merge rules</a>
+  <a href="#limits">Limits and risks</a>
+</nav>
+<main>
+
+<h1>LevelUp: database structure</h1>
+<p class="lead">LevelUp has no SQL database. The server stores everything as JSON files in one folder. Each phone also keeps a copy in the browser. This page lists every file and what each key means.</p>
+<p>Checked against the live data on 2026-12-05 and the code in <code>server_fastapi/main.py</code>, <code>auth.py</code>, <code>ask.py</code>, <code>cardtime.py</code> and <code>app/js/store.js</code>, <code>merge.js</code>, <code>life.js</code>.</p>
+
+<h2 id="big">The big picture</h2>
+<ul>
+  <li><b>Backend:</b> FastAPI (Python 3.13), one process, run by systemd on the droplet behind Caddy.</li>
+  <li><b>Storage:</b> plain JSON (and JSON Lines) files. The folder is the environment variable <code>A1_DATA</code>. On the droplet it is <code>~/levelup-data</code>. Without the variable, the server uses <code>progress/</code> in the repo.</li>
+  <li><b>One progress file per learner per course.</b> The client sends the <em>whole</em> state on every save. The server does not understand most of it. It checks only that the object has <code>settings</code> and <code>words</code>, and it compares <code>updated</code>.</li>
+  <li><b>The phone is the source of truth for logic.</b> XP, level, streak and the review schedule are computed in JavaScript (<code>store.js</code>). The server stores the result.</li>
+  <li><b>Course content is not in this database.</b> Words, lessons and chapters are static JSON in <code>app/data/</code>, built from source files in the repo. Progress files only refer to content by id (for example <code>l3w22</code>).</li>
+</ul>
+
+<h2 id="layout">Folder layout</h2>
+<pre><code>levelup-data/
+├── users.json                  list of learners
+├── auth.json                   password hashes            (secret)
+├── sessions.json               login sessions             (secret)
+├── activity.json               last login / last seen
+├── parties.json                parties (groups of learners)
+├── party_gates.json            shared gates and nudges
+├── &lt;user&gt;@&lt;course&gt;.json       PROGRESS: one per learner per course
+├── backups/
+│   └── &lt;user&gt;@&lt;course&gt;-YYYY-MM-DD.json   daily copies of progress
+├── bugs/
+│   └── YYYYMMDD-HHMMSS-&lt;user&gt;-&lt;4hex&gt;.json  feedback reports
+├── ask/
+│   ├── YYYY-MM.jsonl           study-helper log (one line per call)
+│   ├── cache.json              cached answers
+│   ├── quota.json, reasons.json  per-learner daily counters
+│   └── groq.key                API key for the helper     (secret)
+└── cardtime/
+    └── YYYY-MM.jsonl           time spent on each card</code></pre>
+
+<div class="note"><b>Old-style files.</b> A file like <code>mufaddal.json</code> (no <code>@course</code>) is old German progress from before 11-30. The server renames it to <code>&lt;user&gt;@de-a1-classic.json</code> the first time that learner needs it. It never overwrites an existing file. Old files that were never opened still have the old name.</div>
+
+<p><b>Course ids</b> (the part after <code>@</code>) come from <code>app/data/courses.json</code>: <code>de-a1-core</code> (German A1), <code>de-a1-classic</code> (hidden first German course), <code>fr-a1</code>, <code>hunter</code> (Hunter's Path), <code>se-path</code>, <code>math-core</code>, <code>ds-basics</code>, <code>cs-a1</code>. The server accepts ids that match <code>^[a-z0-9_-]{1,40}$</code>. The retired ids <code>de-a1</code> and <code>de-los</code> get HTTP 403.</p>
+
+<h2 id="flow">How data moves</h2>
+<ol>
+  <li>Any change in the app calls <code>save()</code>. It sets <code>S.updated = Date.now()</code> and writes the state to <code>localStorage</code>.</li>
+  <li>600 ms later the client sends <code>PUT /api/state/&lt;uid&gt;?c=&lt;course&gt;</code> with the whole state (max 5 MB).</li>
+  <li>The server takes a lock for that learner and course. It reads the current file.
+    <ul>
+      <li>If the file's <code>updated</code> is newer than the incoming one, it answers <b>409</b> and returns its copy.</li>
+      <li>Otherwise it copies the old file to <code>backups/</code> (only if no backup exists for today), then writes <code>file.tmp</code> and renames it over the real file.</li>
+    </ul>
+  </li>
+  <li>On a 409, the client merges both copies (see <a href="#merge">Merge rules</a>) and uploads the result once.</li>
+  <li>When the app comes back to the foreground, <code>refreshFromServer()</code> downloads a newer copy if one exists.</li>
+  <li>Guests are never uploaded. Offline changes stay in <code>localStorage</code> and upload later.</li>
+</ol>
+<p>Every write in the server uses the pattern <em>write to <code>.tmp</code>, then <code>os.replace</code></em>. A crash cannot leave a half-written file.</p>
+
+<h2 id="users">users.json</h2>
+<p>A JSON array. One object per learner. Written at sign-up and when the avatar changes.</p>
+<pre><code>[ { "id": "alex", "name": "Alex", "color": "#1c7cd6",
+    "avatar": { "sym": "mage", "color": "#1c7cd6", "rank": "D" } } ]</code></pre>
+<table>
+<tr><th>Key</th><th>Meaning</th></tr>
+<tr><td>id</td><td>Login name and file prefix. Pattern <code>^[a-z0-9_-]{1,32}$</code>. An id that starts with <code>_</code> is a developer test account (<code>devaccounts.py</code>); sign-up refuses it and <code>/api/users</code> hides it.</td></tr>
+<tr><td>name</td><td>Display name.</td></tr>
+<tr><td>color</td><td>Learner colour, used in the Party comparison.</td></tr>
+<tr><td>avatar</td><td>Optional. Party avatar: <code>sym</code> (symbol name), <code>color</code>, <code>rank</code> (E to S at the time it was set).</td></tr>
+<tr><td>demo</td><td>Optional flag from the early days (<code>demo1..5</code> profiles). Hidden from comparisons.</td></tr>
+</table>
+
+<h2 id="progress">Progress file: <code>&lt;user&gt;@&lt;course&gt;.json</code></h2>
+<p>This is the main data. One JSON object. The shape comes from <code>blank()</code> in <code>store.js</code>. Every course uses the same object. A course ignores keys that it does not use, so a <code>hunter</code> file also has an empty <code>words</code>, and a language file has no <code>tracks</code>. Dates are strings <code>YYYY-MM-DD</code> in the learner's local time. Timestamps are milliseconds since 1970.</p>
+
+<h3>Core keys (all courses)</h3>
+<table>
+<tr><th>Key</th><th>Type</th><th>Meaning</th></tr>
+<tr><td>v</td><td>number</td><td>Schema version of the file (now 2).</td></tr>
+<tr><td>created</td><td>date</td><td>Day the learner first opened this course.</td></tr>
+<tr><td>updated</td><td>ms</td><td>Time of the last change. The server uses it to detect stale writes. The merge uses it to pick a winner.</td></tr>
+<tr><td>syncBase</td><td>ms</td><td>The <code>updated</code> value at the last successful sync. If both sides changed after it, the client must merge.</td></tr>
+<tr><td>resetAt</td><td>ms</td><td>Set by "Reset" or "Restore backup". A copy with a newer <code>resetAt</code> wins over the other copy.</td></tr>
+<tr><td>merged</td><td>number</td><td>How many times two copies were merged. Debug counter.</td></tr>
+<tr><td>setup</td><td>bool</td><td><code>true</code> after the learner finished the first-run setup (dates and daily goal).</td></tr>
+<tr><td>settings</td><td>object</td><td>Learner choices, see below.</td></tr>
+</table>
+
+<h3>settings</h3>
+<table>
+<tr><th>Key</th><th>Meaning</th></tr>
+<tr><td>startDate, targetDate</td><td>Study window. Weeks, pace and the auto daily goal come from these.</td></tr>
+<tr><td>dailyGoal</td><td>XP goal per day (20 to 300).</td></tr>
+<tr><td>goalMode</td><td><code>auto</code> (computed once per day) or manual.</td></tr>
+<tr><td>hindi</td><td>Show the Hindi helper text.</td></tr>
+<tr><td>autoplay, sound, speak</td><td>Auto-play audio, sound on, 🎤 "Speak it" exercises on.</td></tr>
+<tr><td>theme</td><td><code>system</code> (Hunter), <code>calm</code>, <code>classic</code>…</td></tr>
+<tr><td>quest</td><td>Quest Mode (daily quest, streak by goal).</td></tr>
+<tr><td>xp2</td><td>XP scheme 2 marker. Older files without it are migrated.</td></tr>
+<tr><td>pb3</td><td>Phrase parts are 3 phrases. Migration flag.</td></tr>
+<tr><td>streakFrom</td><td>First day the streak counts goal days (before it, any XP counts).</td></tr>
+<tr><td>roadmapV</td><td>German roadmap version the learner was reset to (the 11-24 restart).</td></tr>
+<tr><td>mode, modeStart</td><td>Hunter "System mode" and the day it began.</td></tr>
+<tr><td>showAll, noListen</td><td>Show all path items; the learner cannot listen now.</td></tr>
+</table>
+
+<h3>Language courses: learning data</h3>
+<table>
+<tr><th>Key</th><th>Shape</th><th>Meaning</th></tr>
+<tr><td>words</td><td>{wordId: record}</td><td>Spaced-repetition state of each learned word. See <a href="#words">below</a>.</td></tr>
+<tr><td>done</td><td>{pathItemId: {date, score, last}}</td><td>Finished path items. <code>date</code> = first completion, <code>score</code> = percent right, <code>last</code> = latest run.</td></tr>
+<tr><td>bits</td><td>{pathItemId: [date, …]}</td><td>One date per finished <em>part</em> ("bit") of an item. The array length = parts done.</td></tr>
+<tr><td>log</td><td>[{d, id, bit, xp}]</td><td>XP history: one row per finished part. <code>id</code> = path item, <code>bit</code> = part index.</td></tr>
+<tr><td>say</td><td>{phrase: count}</td><td>How often the learner produced this phrase correctly in "Say it in …". At 1+ the exercise mixes bubbles and typing.</td></tr>
+<tr><td>checks</td><td>{n: date}</td><td>German A1 checkpoints finished.</td></tr>
+<tr><td>games</td><td>{best, xp, slow}</td><td><code>best</code>: best score per game (<code>rush</code>, <code>sound</code>, <code>speed</code>; Speed Match in tenths of a second saved). <code>xp</code>: game XP per day (max 5). <code>slow</code>: {wordId: day number}, words to practise for 14 days.</td></tr>
+</table>
+
+<h3>XP, level, streak</h3>
+<table>
+<tr><th>Key</th><th>Shape</th><th>Meaning</th></tr>
+<tr><td>xp</td><td>{date: n}</td><td>XP earned per day (can be reduced by penalties).</td></tr>
+<tr><td>reviews</td><td>{date: n}</td><td>Cards reviewed per day.</td></tr>
+<tr><td>pen</td><td>{date: n}</td><td>XP lost per day (missed review day, very low review score).</td></tr>
+<tr><td>penLog</td><td>[{d, xp, why}]</td><td>Reason for each penalty.</td></tr>
+<tr><td>penChecked</td><td>date</td><td>Last day checked for missed reviews.</td></tr>
+<tr><td>hit</td><td>{date: n}</td><td>Days the daily goal was reached; the value is the goal that day. Counts for the streak.</td></tr>
+<tr><td>time</td><td>{date: [active s, lesson s]}</td><td>Seconds in the app and, of those, in lessons. Counted in 15 s ticks, idle after 90 s.</td></tr>
+<tr><td>goalDay</td><td>{d, v, target, s, p}</td><td>The frozen goal of today. <code>d</code> date, <code>v</code> XP goal, <code>target</code> target date used, <code>s</code> and <code>p</code> = review XP allowance and the lesson-parts goal (1 to 8).</td></tr>
+<tr><td>lastLv, lastRank</td><td>number, letter</td><td>Last level and rank the learner saw. Used to show the level-up or level-down sheet.</td></tr>
+<tr><td>lvScale</td><td>number</td><td>Level scale (100 = level 100 is A1 reached).</td></tr>
+</table>
+
+<h3>Diamonds</h3>
+<table>
+<tr><th>Key</th><th>Shape</th><th>Meaning</th></tr>
+<tr><td>gems</td><td>number</td><td>💎 balance.</td></tr>
+<tr><td>gemLog</td><td>[{d, n, why}]</td><td>Every change to the balance. The merge uses it to avoid losing a payment.</td></tr>
+<tr><td>questDays</td><td>{date: true}</td><td>Days the daily-quest diamonds (+5) were paid.</td></tr>
+<tr><td>gifts</td><td>[{id, m, tier, earned, opened, amount}]</td><td>Streak gift boxes. <code>m</code> = streak milestone (7, 14, 21, 30 …).</td></tr>
+</table>
+
+<h2 id="words">The <code>words</code> record (spaced repetition)</h2>
+<p>Key = word id (German core: <code>l&lt;lesson&gt;w&lt;position&gt;</code>, for example <code>l3w22</code>). The method is SM-2 with four grades: Again, Hard, Good, Easy.</p>
+<pre><code>"l3w22": {
+  "ivl": 6, "ef": 2.65, "reps": 1, "lapses": 0,
+  "due": "2026-12-07", "since": "2026-11-30", "last": "2026-12-01",
+  "r": 1, "w": 0, "lapsed": false,
+  "rg": { …same fields… }
+}</code></pre>
+<table>
+<tr><th>Key</th><th>Meaning</th></tr>
+<tr><td>ivl</td><td>Current interval in days.</td></tr>
+<tr><td>ef</td><td>Ease factor. Starts at 2.5. Minimum 1.3. "Again" lowers it by 0.2.</td></tr>
+<tr><td>reps</td><td>Number of correct reviews in a row. "Again" sets it to 0. It also chooses the card type in mixed review (0-1 pick the answer, 2-3 type or hear it, 4+ flip card).</td></tr>
+<tr><td>lapses</td><td>How many times the word was forgotten (graded Again).</td></tr>
+<tr><td>due</td><td>Next review date.</td></tr>
+<tr><td>since</td><td>Date the word was learned.</td></tr>
+<tr><td>last</td><td>Date of the last review. The merge uses it to pick the winning copy.</td></tr>
+<tr><td>r, w</td><td>Total right and wrong answers.</td></tr>
+<tr><td>lapsed</td><td><code>true</code> after an "Again" until a later Good or Easy. A lapsed word counts half in memory health ("Forgotten" list).</td></tr>
+<tr><td>rg</td><td>A second, independent schedule for <em>recognition</em> (target language → English). The main fields are the <em>recall</em> schedule (English → target, typed). <code>rg</code> starts 3 days after the first recall. A word with no <code>rg</code> uses a copy of the recall schedule until it is graded. Health, level and penalties use the recall schedule only.</td></tr>
+<tr><td>box</td><td>Legacy field from the Leitner version. If <code>ivl</code> is missing, the app converts <code>box</code> to <code>ivl</code>, <code>ef</code>, <code>reps</code>.</td></tr>
+</table>
+
+<h2 id="tracks">Hunter's Path (<code>@hunter</code> file)</h2>
+<p>The <code>hunter</code> course adds three keys to the progress object.</p>
+<table>
+<tr><th>Key</th><th>Meaning</th></tr>
+<tr><td>tracks</td><td>{trackId: track}. The learner's personal goals. A track with a length (<code>days</code>) is a <b>gate</b> ranked E to S.</td></tr>
+<tr><td>hunter</td><td>Totals: <code>stats</code> ({body, mind, discipline, health: points}), <code>cleared</code> (gates cleared), <code>titles</code>, <code>log</code> ([{d, why, n}] stat gains), <code>system</code> (System mode on), <code>allDone</code> ({date: true} bonus paid).</td></tr>
+<tr><td>gone</td><td>{trackId: date}. Deleted tracks. Kept so the merge cannot bring a deleted track back.</td></tr>
+</table>
+<h3>A track</h3>
+<pre><code>{ "id": "tmx9cqi8h0", "kind": "daily", "title": "Drink 2 litres of water", "icon": "💧",
+  "stat": "health", "private": false, "alias": "", "start": "2026-12-06", "days": 7,
+  "schedule": [1,1,1,1,1,1,1], "amount": 8, "unit": "glasses", "period": "week",
+  "steps": [], "why": "", "penalty": "Ten glasses tomorrow", "hard": false,
+  "template": "water30", "auto": null, "rank": "E", "v": 2,
+  "log": {}, "urges": {}, "pen": {}, "status": "active",
+  "st": { "settled": "2026-12-05", "run": 0, "best": 0, "good": 0, "bad": 0,
+          "lost": 0, "healRun": 0, "pendingPen": null, "events": [] },
+  "party": true, "pgate": "g1a24270bff9", "pgRep": "{…json string…}" }</code></pre>
+<table>
+<tr><th>Key</th><th>Meaning</th></tr>
+<tr><td>kind</td><td><code>daily</code> (do it on scheduled days), <code>abstain</code> (a clean run), <code>target</code> (an amount per week or in total), <code>milestone</code> (steps by a date).</td></tr>
+<tr><td>stat</td><td>Which stat it raises: <code>body</code>, <code>mind</code>, <code>discipline</code>, <code>health</code>.</td></tr>
+<tr><td>private</td><td>Hidden from the party.</td></tr>
+<tr><td>alias</td><td>Optional name shown to others instead of the title.</td></tr>
+<tr><td>start, days</td><td>First day and length in days. No <code>days</code> = open-ended track.</td></tr>
+<tr><td>schedule</td><td>7 numbers, Monday to Sunday. 1 = the track is due that day.</td></tr>
+<tr><td>amount, unit, period</td><td>Target amount (for example 8 glasses), its unit, and <code>week</code> or <code>total</code>.</td></tr>
+<tr><td>steps</td><td>Milestone steps (list).</td></tr>
+<tr><td>why, penalty</td><td>The learner's reason, and the penalty they chose for a miss.</td></tr>
+<tr><td>hard</td><td>Hard mode: no lives, the first miss fails the gate.</td></tr>
+<tr><td>template</td><td>Id of the preset it was made from.</td></tr>
+<tr><td>auto</td><td>Rule that checks in by itself (null = manual).</td></tr>
+<tr><td>rank</td><td>Gate rank fixed at creation by length: E 7, D 14, C 30, B 45, A 60, S 90 days. Gates made before 11-24 have no <code>rank</code> and use the legacy lengths.</td></tr>
+<tr><td>v</td><td>Rule-set version (2 = hard mode fails on the first miss).</td></tr>
+<tr><td>log</td><td>{date: check-in}. Daily check-ins, including <code>"slip"</code> for "I missed this".</td></tr>
+<tr><td>urges</td><td>{date: n}. "I felt the urge" counts (abstain tracks).</td></tr>
+<tr><td>pen</td><td>{date: …}. Penalty quests (System mode).</td></tr>
+<tr><td>status</td><td><code>active</code>, <code>cleared</code>, <code>failed</code>.</td></tr>
+<tr><td>st</td><td>Settled state. <code>settled</code> = last day processed. <code>run</code> = good slots in a row, <code>best</code> = longest run. <code>good</code>, <code>bad</code> = totals. <code>lost</code> = lives lost. <code>healRun</code> = good slots since the last loss (7 days, or 2 weeks for weekly targets, gives a life back). <code>pendingPen</code> = penalty quest waiting. <code>events</code> = history.</td></tr>
+<tr><td>party, pgate, pgRep</td><td>Set when the track belongs to a party gate. <code>pgate</code> = the gate id in <code>party_gates.json</code>. <code>pgRep</code> = the last report sent to the server (a JSON string).</td></tr>
+</table>
+<p>Lives per gate rank: E and D 1, C and B 2, A and S 3, open-ended 2, hard mode 0. A miss costs one life. A miss with none left fails the gate. Rules live in <code>app/js/life.js</code>.</p>
+
+<h2 id="tree">Skill-tree courses (<code>se-path</code>, <code>math-core</code>, <code>ds-basics</code>)</h2>
+<p>These courses use the same file. They fill other keys and leave <code>words</code> empty. Node ids look like <code>lint.what</code> (branch.skill).</p>
+<table>
+<tr><th>Key</th><th>Shape</th><th>Meaning</th></tr>
+<tr><td>tree</td><td>{nodeId: date}</td><td>Skills learned (all parts done, or "Mark as learned"). +15 XP each.</td></tr>
+<tr><td>parts</td><td>{nodeId: {partIndex: date}}</td><td>Finished parts of a skill. A skill is learned when all parts are done.</td></tr>
+<tr><td>read</td><td>{nodeId: n}</td><td>Reader position (card index) to resume at.</td></tr>
+<tr><td>lastRead</td><td>{id, at}</td><td>Last skill opened and when (ms). Feeds the Continue card.</td></tr>
+<tr><td>quiz</td><td>{nodeId: {best, of, xp, at}}</td><td>Practice quiz result. <code>xp: true</code> = the one-time XP was paid (first run at 80% or more).</td></tr>
+<tr><td>cc</td><td>same as <code>quiz</code></td><td>Concept-check result.</td></tr>
+<tr><td>rev</td><td>{"skill|q|cc|hash": {s, due, at}}</td><td>Spaced review of questions (only courses with <code>"review": true</code>). <code>s</code> = step, <code>due</code> = date, <code>at</code> = last answered. A miss gives due tomorrow, then 3, 7, 21, 60 days.</td></tr>
+</table>
+
+<h2 id="backups">backups/</h2>
+<p>File name: <code>&lt;user&gt;@&lt;course&gt;-YYYY-MM-DD.json</code>. The content is a full copy of the progress file, in the same format. The server makes one when it is about to overwrite a file and no backup exists for today. So the backup holds the state <em>before the first save of that day</em>. Backups are never deleted by the server. They are on the same disk as the live data. The API lists them (<code>GET /api/backups/&lt;uid&gt;?c=</code>) and returns one (<code>/api/backups/&lt;uid&gt;/&lt;day&gt;?c=</code>). The app uses it for "Restore".</p>
+
+<h2 id="auth">auth.json <span class="tag sec">secret · chmod 600</span></h2>
+<pre><code>{ "alex": { "salt": "&lt;32 hex&gt;", "hash": "&lt;64 hex&gt;", "iter": 200000, "changed": "2026-11-22" } }</code></pre>
+<table>
+<tr><th>Key</th><th>Meaning</th></tr>
+<tr><td>salt</td><td>Random 16 bytes (hex), new for each password.</td></tr>
+<tr><td>hash</td><td>PBKDF2-HMAC-SHA256 of the password with the salt.</td></tr>
+<tr><td>iter</td><td>PBKDF2 iterations (200,000). Stored so the number can change later.</td></tr>
+<tr><td>changed</td><td>Date the password was set.</td></tr>
+</table>
+<p>Minimum password length is 6. Failed logins are throttled per IP and per name (HTTP 429, "wait 15 minutes"). The environment variable <code>LU_MASTER_PASSWORD</code> logs in as any user. It is for scratch servers only. Never set it on the droplet.</p>
+
+<h2 id="sessions">sessions.json <span class="tag sec">secret · chmod 600</span></h2>
+<pre><code>{ "&lt;sha256 of cookie token&gt;": { "uid": "alex", "exp": 1804000000 } }</code></pre>
+<p>The browser holds a random token in the HttpOnly cookie <code>lu_session</code>. The server stores only its SHA-256, so a leaked file cannot be replayed. <code>uid</code> = the learner. <code>exp</code> = expiry in Unix seconds (90 days after login).</p>
+
+<h2 id="activity">activity.json</h2>
+<pre><code>{ "alex": { "last_login": 1795995533, "logins": 4, "last_seen": 1796467822 } }</code></pre>
+<table>
+<tr><th>Key</th><th>Meaning</th></tr>
+<tr><td>last_login</td><td>Unix seconds of the last password login.</td></tr>
+<tr><td>logins</td><td>Number of logins.</td></tr>
+<tr><td>last_seen</td><td>Last request by this learner. Written at most once per hour. No IP addresses are stored.</td></tr>
+</table>
+
+<h2 id="parties">parties.json</h2>
+<p>A learner is in at most one party (max 10 members). Joining = a request, then any member accepts.</p>
+<pre><code>{ "family": { "name": "Family", "members": ["alex", "sam"],
+              "requests": [ { "uid": "kim", "at": 1796000000 } ], "created": "2026-11-22" } }</code></pre>
+<table>
+<tr><th>Key</th><th>Meaning</th></tr>
+<tr><td>(object key)</td><td>Party id.</td></tr>
+<tr><td>name</td><td>Party name. It must be unique.</td></tr>
+<tr><td>members</td><td>Learner ids.</td></tr>
+<tr><td>requests</td><td>Pending join requests: learner id and time.</td></tr>
+<tr><td>created</td><td>Creation date.</td></tr>
+</table>
+<p>Party members can read each other's progress through <code>GET /api/states?c=&lt;course&gt;</code>. That is the Party comparison.</p>
+
+<h2 id="pgates">party_gates.json</h2>
+<p>Shared gates. Each member also has an own track in their <code>@hunter</code> file (<code>tr.pgate</code> points back here).</p>
+<pre><code>{ "gates": { "g1a24270bff9": {
+      "id": "g1a24270bff9", "party": "family", "owner": "alex",
+      "title": "Drink 2 litres of water", "icon": "💧", "kind": "daily",
+      "days": 7, "start": "2026-12-06", "created": "2026-12-04",
+      "spec": { "stat": "health", "schedule": [1,1,1,1,1,1,1], "amount": 8,
+                "unit": "glasses", "period": "week", "steps": [], "penalty": "…" },
+      "status": "active",
+      "members": { "alex": { "track": "tmx9cqi8h0", "status": "active", "run": 0,
+                             "day": 0, "checked": "2026-12-05", "cracked": false } } } },
+  "nudges": [] }</code></pre>
+<table>
+<tr><th>Key</th><th>Meaning</th></tr>
+<tr><td>gates.&lt;id&gt;.party</td><td>Party id.</td></tr>
+<tr><td>owner</td><td>Learner who created the gate.</td></tr>
+<tr><td>title, icon, kind, days, start, created</td><td>Same meaning as in a track.</td></tr>
+<tr><td>spec</td><td>The rules copied into each member's own track: <code>stat</code>, <code>schedule</code>, <code>amount</code>, <code>unit</code>, <code>period</code>, <code>steps</code>, <code>penalty</code>.</td></tr>
+<tr><td>status</td><td><code>active</code>, <code>failed</code> or <code>cleared</code>. One failed member fails the gate for everyone. The gate clears when every member has cleared.</td></tr>
+<tr><td>members.&lt;uid&gt;</td><td>Last report from that member: <code>track</code> (their track id), <code>status</code>, <code>run</code> (good days in a row), <code>day</code> (days done), <code>checked</code> (date of the report), <code>cracked</code> (legacy: a life was lost).</td></tr>
+<tr><td>failedBy, failedAt, why</td><td>Only on a failed gate: who failed it, the date, and the reason (for example "A miss with no lives left").</td></tr>
+<tr><td>nudges</td><td>List of nudges between members. Only the newest 500 are kept. Read with <code>GET /api/nudges</code>, marked read with <code>POST /api/nudges/seen</code>.</td></tr>
+</table>
+<p>Joining is allowed only until one day after the gate start.</p>
+
+<h2 id="bugs">bugs/&lt;id&gt;.json</h2>
+<p>Made by the 🐞 tab. File name: <code>YYYYMMDD-HHMMSS-&lt;user&gt;-&lt;4hex&gt;.json</code>. Limit: 30 reports per hour per IP address. The <code>feedback</code> skill and <code>tools/feedback.sh</code> read these.</p>
+<table>
+<tr><th>Key</th><th>Meaning</th></tr>
+<tr><td>id</td><td>Same as the file name.</td></tr>
+<tr><td>received</td><td>Server time of the report.</td></tr>
+<tr><td>ip</td><td>Sender's IP address.</td></tr>
+<tr><td>status</td><td>Workflow state. Values in the live data: <code>new</code>, <code>hold</code>, <code>fixed</code>.</td></tr>
+<tr><td>category</td><td><code>bug</code>, <code>idea</code>, <code>content</code>.</td></tr>
+<tr><td>text</td><td>The learner's message.</td></tr>
+<tr><td>resolution, fix</td><td>Written by the developer when the report is closed.</td></tr>
+<tr><td>ctx</td><td>Snapshot taken in the app: <code>capturedAt</code>, <code>page</code> (for example "Lesson: … · step 11/16 (recall)"), <code>url</code>, <code>user</code>, <code>course</code>, <code>lesson</code> (current step, from <code>lessonDebug()</code>), <code>settings</code>, <code>viewport</code>, <code>scrollY</code>, <code>online</code>, <code>userAgent</code>, <code>screenText</code>, <code>sheetText</code>, <code>screenHtml</code> (render it with the app CSS), <code>bodyClass</code>, <code>errors</code> (recent JS errors). Newer reports add <code>env</code>: app type, web version, device, language, time zone and more.</td></tr>
+</table>
+
+<h2 id="ask">ask/ (study helper and translator)</h2>
+<p>The helper calls GroqCloud (<code>openai/gpt-oss-120b</code>). Nothing that identifies the learner goes to Groq.</p>
+<h3>YYYY-MM.jsonl</h3>
+<p>JSON Lines: one object per line, one file per month. The keys depend on <code>mode</code>.</p>
+<table>
+<tr><th>Key</th><th>Meaning</th></tr>
+<tr><td>id</td><td>Call id, for example <code>q_7439ef35</code>. The 🚩 and 👍 buttons refer to it.</td></tr>
+<tr><td>t</td><td>Time (ISO, server local).</td></tr>
+<tr><td>user, course</td><td>Who asked, and in which course.</td></tr>
+<tr><td>mode</td><td><code>translate</code>, <code>grade</code> or absent (an ordinary question).</td></tr>
+<tr><td>item</td><td>The card text the question is about.</td></tr>
+<tr><td>chip</td><td>Which button was used: <code>explain</code>, a hint chip, or a free question.</td></tr>
+<tr><td>q, a</td><td>Question and answer text.</td></tr>
+<tr><td>card</td><td>Card id: reader <code>&lt;course&gt;:&lt;skill&gt;/&lt;card index&gt;</code>, lesson word <code>&lt;course&gt;:w:&lt;word id&gt;</code>, phrase <code>&lt;course&gt;:p:&lt;phrase id&gt;</code>. Used for "Earlier on this card". Older lines have none.</td></tr>
+<tr><td>sess</td><td>One id per opened chat sheet.</td></tr>
+<tr><td>phase</td><td><code>before</code> or <code>after</code> the learner answered. Before = hint only.</td></tr>
+<tr><td>tokens, ms</td><td>Cost and latency of the call.</td></tr>
+<tr><td>cached</td><td><code>true</code> if the answer came from <code>cache.json</code> (free, no rate limit).</td></tr>
+<tr><td>feedback</td><td>🚩 or 👍 given by the learner.</td></tr>
+<tr><td>lang, dir, answer</td><td>Translator lines: language (<code>de</code>/<code>fr</code>), direction (<code>to_en</code>/<code>from_en</code>), result.</td></tr>
+<tr><td>met, of, n</td><td>Grade lines (Write-it questions): rubric checks met, total checks, and a count.</td></tr>
+</table>
+<h3>cache.json</h3>
+<pre><code>{ "&lt;sha256 key, 32 hex&gt;": { "a": "answer text", "at": 1795449824.3, "id": "q_3c17c70e" } }</code></pre>
+<p>The key is a hash of item, question and mode. 🚩 removes the entry. Translator entries use a <code>tr</code> key. Grade answers are not cached.</p>
+<h3>quota.json and reasons.json</h3>
+<pre><code>{ "alex": { "day": "2026-11-23", "n": 1 } }</code></pre>
+<p>Calls used by this learner on that day. <code>quota.json</code> is the helper (daily cap exists but is OFF). <code>reasons.json</code> is the "why was my answer wrong" gate chips.</p>
+<h3>groq.key <span class="tag sec">secret</span></h3>
+<p>One line with the API key. It is outside git. The server reads it again on every call, so a restart is not needed.</p>
+
+<h2 id="cardtime">cardtime/YYYY-MM.jsonl</h2>
+<p>One line per card visit. The client sends visits in batches (20 visits, 30 s, or when the app is hidden). Limit: 2000 visits per hour per learner. Guests are not recorded. <code>cardtime.py</code> prints the slowest cards and skips <code>_</code> accounts.</p>
+<pre><code>{"t":"2026-12-01T01:32:09","user":"alex","course":"de-a1-core",
+ "card":"intro:l2w19","title":"Einen Moment, bitte","kind":"intro","s":3,"asked":false}</code></pre>
+<table>
+<tr><th>Key</th><th>Meaning</th></tr>
+<tr><td>t</td><td>Time the visit was stored.</td></tr>
+<tr><td>user, course</td><td>Who and where.</td></tr>
+<tr><td>card</td><td>Card id. Reader: <code>&lt;skill id&gt;/&lt;card index&gt;</code>. Lessons: <code>&lt;step type&gt;:&lt;item id&gt;</code>.</td></tr>
+<tr><td>title</td><td>Short card title.</td></tr>
+<tr><td>kind</td><td>Step type (<code>intro</code>, <code>mc</code>, <code>recall</code>, <code>say</code>, <code>dictate</code> …) or reader card.</td></tr>
+<tr><td>s</td><td>Seconds on the card. Max 600 per visit. Time in the background is not counted.</td></tr>
+<tr><td>asked</td><td><code>true</code> if the learner opened the helper on this card.</td></tr>
+</table>
+
+<h2 id="merge">Merge rules (two copies of one progress file)</h2>
+<p>The client merges when <em>both</em> copies changed since <code>syncBase</code> (<code>app/js/merge.js</code>).</p>
+<table>
+<tr><th>Data</th><th>Rule</th></tr>
+<tr><td>Things done: <code>done</code>, <code>bits</code>, <code>parts</code>, check-ins, goal days</td><td>Union. Keep both.</td></tr>
+<tr><td><code>words</code> (and <code>rg</code>)</td><td>Per word, the copy reviewed last wins. Recall and recognition schedules are decided separately.</td></tr>
+<tr><td><code>rev</code></td><td>Per question, the copy answered last.</td></tr>
+<tr><td><code>xp</code>, <code>reviews</code>, <code>time</code></td><td>Higher value per day.</td></tr>
+<tr><td><code>games</code></td><td>Higher value. <code>slow</code> by the higher day number.</td></tr>
+<tr><td><code>gems</code> with <code>gemLog</code></td><td>The newer side, plus the other side's logged changes that it lacks.</td></tr>
+<tr><td><code>tracks</code></td><td>Union of check-ins, then the rules in <code>life.js</code> run again.</td></tr>
+<tr><td><code>gone</code></td><td>Deleted tracks are removed from the result.</td></tr>
+<tr><td>Everything else, including <code>settings</code></td><td>The copy saved last.</td></tr>
+<tr><td><code>resetAt</code></td><td>A reset or restored backup that is newer than the other copy wins outright.</td></tr>
+</table>
+
+<h2 id="limits">Limits and risks</h2>
+<ul>
+  <li><b>No queries, no transactions.</b> Every save rewrites a whole file. A statistic over all learners needs a scan of every file.</li>
+  <li><b>One process only.</b> The locks live in memory. Two server processes could overwrite each other.</li>
+  <li><b>Backups are on the same disk.</b> If the droplet is lost, the backups are lost too. Only the manual tarballs in <code>~/levelup-backups/</code> and on the laptop are separate. In the 11-26 move, data saved after the snapshot was lost.</li>
+  <li><b>The server trusts the client.</b> It checks the shape and the <code>updated</code> value, and it checks that you are signed in as that learner. It does not check XP, levels or dates.</li>
+  <li><b>Secrets are in the data folder</b> (<code>auth.json</code>, <code>sessions.json</code>, <code>ask/groq.key</code>). Never commit or share a copy of the folder.</li>
+  <li><b>Growth:</b> the biggest file is a progress file with many days of <code>log</code>, <code>time</code> and <code>words</code>. At 14 learners it is fine. SQLite is the natural next step if you need queries.</li>
+</ul>
+
+</main>
+</div>
+</body>
+</html>
