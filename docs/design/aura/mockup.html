@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aura: how the next rank creeps in</title>
+<style>
+:root{--bg:#0a0f1a;--txt:#eaf4ff;--mut:#8aa0bd}
+*{box-sizing:border-box}
+body{margin:0;background:#05080f;color:var(--txt);font:15px/1.45 system-ui,sans-serif;padding:20px}
+h1{font-size:22px;margin:0 0 4px}
+h3{margin:0 0 2px;font-size:17px}
+.lead{color:var(--mut);max-width:880px;margin:0 0 10px}
+.small{font-size:12px;color:var(--mut)}
+.sec{margin:30px 0 0;padding-top:18px;border-top:1px solid #16223a}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.snap{width:190px}.snap .cap{font-size:12px;color:var(--mut);margin:4px 0 0;text-align:center}
+.live{width:300px}
+.ctl{margin-top:8px;display:flex;gap:8px;align-items:center}
+.ctl input{flex:1}
+.btn{padding:8px 12px;border-radius:4px;border:1px solid #6fb8ff;background:rgba(47,140,255,.2);color:var(--txt);font-weight:700;cursor:pointer;white-space:nowrap}
+.ladder{display:flex;gap:6px;align-items:center;margin:8px 0 14px;flex-wrap:wrap}
+.ladder b{display:grid;place-items:center;width:34px;height:34px;border:2px solid;border-radius:8px;font-size:18px}
+.ladder span{color:var(--mut);font-size:12px;margin-right:8px}
+
+/* ---- the mock screen ---- */
+.ph{--cur:#57e3a0;--nxt:#ff9f43;--p:0;position:relative;overflow:hidden;background:#0a0f1a;border:1px solid #20304a;border-radius:16px;height:380px;text-align:center;isolation:isolate}
+.snap .ph{height:300px}
+.ph .bg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.ph .in{position:relative;z-index:2;padding:16px 14px}
+.ph .top{display:flex;justify-content:space-between;font-size:11px;letter-spacing:2px;color:var(--mut)}
+.emw{position:relative;display:grid;place-items:center;height:118px;margin:6px 0 4px}
+.snap .emw{height:96px}
+.em{position:relative;z-index:2;width:76px;height:76px;display:grid;place-items:center;font-size:44px;font-weight:900;border:2px solid var(--ec);color:var(--ec);border-radius:16px;background:color-mix(in srgb,var(--ec) 16%,#0a0f1a);box-shadow:0 0 20px color-mix(in srgb,var(--ec) 70%,transparent)}
+.snap .em{width:60px;height:60px;font-size:34px;border-radius:13px}
+.halo{position:absolute;z-index:1;width:150px;height:150px;border-radius:50%;filter:blur(10px)}
+.lv{font-size:12px;letter-spacing:2px;color:var(--mut);margin-top:2px}
+.lv b{color:#fff}
+.nbar{height:8px;border:1px solid #2a3b5a;margin:10px 6px 4px;position:relative}
+.nbar i{display:block;height:100%}
+.nl{font-size:11px;color:var(--mut);letter-spacing:1px}
+.card{margin:12px 4px 0;padding:10px;border:1px solid var(--bc);border-radius:6px;background:rgba(10,20,40,.7);font-size:13px;color:#cfe0f5;box-shadow:0 0 var(--bg2) var(--bs)}
+.mbtn{margin:10px 4px 0;padding:8px;border:1px solid var(--bc);border-radius:4px;font-weight:700;letter-spacing:2px;font-size:12px;color:#fff;box-shadow:0 0 var(--bg2) var(--bs)}
+.pt{position:absolute;bottom:-8px;border-radius:50%;opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:var(--o)}100%{transform:translateY(-330px) translateX(var(--dx));opacity:0}}
+
+/* the colour of every glow comes from --acc (set in JS per design) */
+.ph{--acc:var(--cur);--ec:var(--cur);--bc:color-mix(in srgb,var(--acc) 70%,#6fb8ff 30%);--bs:color-mix(in srgb,var(--acc) 45%,transparent);--bg2:14px}
+.top b{color:var(--acc)}
+.nbar i{background:linear-gradient(90deg,var(--cur),var(--nxt));box-shadow:0 0 8px var(--acc)}
+</style></head><body>
+<h1>Aura: how the next rank creeps in</h1>
+<p class="lead">Today the purple aura grows slowly and evenly over levels 1 to 100, so between two ranks you barely see it change. Here the aura is tied to <b>the rank you are in</b>:
+inside each rank, the colour of the <b>next</b> rank slowly creeps in, and it is complete when you reach it (then the rank-up animation plays). The five designs show the same time-lapse of one rank:
+<b>D → C</b> (level 10 to 25), green to orange. Each live phone has a slider (all 100 levels) and a <b>Time-lapse</b> button that runs the whole rank in about 12 seconds. The three small pictures show the start, the middle and the end.</p>
+<div class="ladder" id="lad"></div>
+<div id="root"></div>
+
+<script>
+const COL={E:"#8a9bb5",D:"#57e3a0",C:"#ff9f43",B:"#b48cff",A:"#ff6b8a",S:"#ffe066"};
+const BANDS=[["E",1,10],["D",10,25],["C",25,45],["B",45,70],["A",70,95],["S",95,100]];
+document.getElementById("lad").innerHTML=BANDS.map(([r,a,b])=>`<b style="color:${COL[r]}">${r}</b><span>lv ${a}${r==="S"?"+":"–"+(b-1)}</span>`).join("");
+const band=lv=>{let i=0;BANDS.forEach((x,k)=>{if(lv>=x[1])i=k});const [r,a,b]=BANDS[i];const nx=BANDS[i+1];return {r,next:nx?nx[0]:null,p:nx?Math.min(1,(lv-a)/(b-a)):1}};
+const mix=(a,b,t)=>`color-mix(in srgb,${b} ${(t*100).toFixed(1)}%,${a})`;
+const rnd=(i,k)=>{const x=Math.sin((i+1)*12.9898*(k+1))*43758.5453;return x-Math.floor(x)};
+const parts=(n,col,size=5)=>Array.from({length:n},(_,i)=>`<span class="pt" style="left:${(rnd(i,0)*100).toFixed(0)}%;width:${(2+rnd(i,1)*size).toFixed(1)}px;height:${(2+rnd(i,1)*size).toFixed(1)}px;background:${col};box-shadow:0 0 8px ${col};--o:${(.4+rnd(i,3)*.5).toFixed(2)};--dx:${((rnd(i,4)-.5)*60).toFixed(0)}px;animation-duration:${(7+rnd(i,2)*8).toFixed(1)}s;animation-delay:-${(rnd(i,5)*12).toFixed(1)}s"></span>`).join("");
+
+/* each design turns (level) into: accent colour, emblem glow, background layers, particles */
+const DESIGNS=[
+ {id:"now",name:"Now (for comparison): one purple for all ranks",note:"The aura is the same purple for every rank and grows evenly over all 100 levels. Inside one rank the change is tiny.",
+  draw(lv,b){const a=(lv-1)/99, acc=`color-mix(in srgb,#2f8cff,#a066ff ${(a*100).toFixed(0)}%)`;
+    return {acc,ec:COL[b.r],halo:`radial-gradient(circle,rgba(160,102,255,${(a*.9).toFixed(2)}),transparent 68%)`,bg:`radial-gradient(circle at 50% 0%,rgba(138,92,255,${(a*.25).toFixed(2)}),transparent 70%)`,parts:a<.15?0:Math.round(a*14),pc:"#b48cff",g:10+a*14}}},
+ {id:"a",name:"A · Colour drift",note:"The whole glow (emblem, cards, buttons, bar, particles) slowly turns from this rank's colour to the next rank's colour. Reaching the next rank finishes the change. The easiest to read, and the closest to what exists.",
+  draw(lv,b){const cur=COL[b.r],nx=COL[b.next||b.r],acc=mix(cur,nx,b.p);
+    return {acc,ec:cur,halo:`radial-gradient(circle,color-mix(in srgb,${acc} 80%,transparent),transparent 68%)`,bg:`radial-gradient(circle at 50% 0%,color-mix(in srgb,${acc} ${(10+b.p*22).toFixed(0)}%,transparent),transparent 70%)`,parts:Math.round(2+b.p*10),pc:acc,g:10+b.p*14}}},
+ {id:"b",name:"B · Next-rank ring",note:"This rank's colour stays. A second ring in the NEXT rank's colour grows around the emblem and gets brighter, with a few sparks of the next colour. At the end the ring is full and the emblem takes its colour.",
+  draw(lv,b){const cur=COL[b.r],nx=COL[b.next||b.r],p=b.p;
+    return {acc:cur,ec:p>=1?nx:cur,halo:`radial-gradient(circle,color-mix(in srgb,${cur} 55%,transparent),transparent 60%)`,bg:`radial-gradient(circle at 50% 22%,color-mix(in srgb,${cur} 16%,transparent),transparent 65%)`,
+      ring:{col:nx,p},parts:Math.round(p*12),pc:nx,g:10+p*6}}},
+ {id:"c",name:"C · Edge glow creeps in",note:"This rank's colour stays on the emblem and cards. The next rank's colour appears at the screen edges (like a vignette) and moves slowly toward the middle. It is felt on every page, not only on the emblem.",
+  draw(lv,b){const cur=COL[b.r],nx=COL[b.next||b.r],p=b.p, w=(4+p*46).toFixed(0);
+    return {acc:cur,ec:cur,halo:`radial-gradient(circle,color-mix(in srgb,${cur} 55%,transparent),transparent 62%)`,bg:`radial-gradient(ellipse at 50% 50%,transparent ${(100-p*35).toFixed(0)}%,color-mix(in srgb,${nx} ${(p*40).toFixed(0)}%,transparent) 118%)`,
+      edge:{col:nx,p},parts:Math.round(p*8),pc:nx,g:10}}},
+ {id:"d",name:"D · Fill the rank (aura restarts each rank)",note:"Each rank has its own aura that fills from nothing to full inside the rank, in the rank's own colour, so progress is easy to see. At the next rank it starts again in the new colour. A faint trace of the old colour stays at the bottom.",
+  draw(lv,b){const cur=COL[b.r],prev=COL[BANDS[Math.max(0,BANDS.findIndex(x=>x[0]===b.r)-1)][0]],p=b.p;
+    return {acc:cur,ec:cur,halo:`radial-gradient(circle,color-mix(in srgb,${cur} ${(15+p*70).toFixed(0)}%,transparent),transparent ${(40+p*28).toFixed(0)}%)`,bg:`radial-gradient(circle at 50% 0%,color-mix(in srgb,${cur} ${(p*30).toFixed(0)}%,transparent),transparent 70%),linear-gradient(0deg,color-mix(in srgb,${prev} 14%,transparent),transparent 25%)`,
+      parts:Math.round(p*16),pc:cur,g:8+p*18}}},
+ {id:"e",name:"E · Two-colour aura",note:"The emblem keeps the current colour in the centre. A wide aura around it is a gradient from the current colour to the next one, and the next colour takes more of it as you progress. Like a sunrise behind the emblem.",
+  draw(lv,b){const cur=COL[b.r],nx=COL[b.next||b.r],p=b.p;
+    return {acc:mix(cur,nx,p*.6),ec:cur,halo:`conic-gradient(from 200deg,${cur},${mix(cur,nx,p*.5)},${mix(cur,nx,p)},${mix(cur,nx,p*.5)},${cur})`,haloOpacity:.35+p*.5,haloBig:true,bg:`radial-gradient(circle at 50% 20%,color-mix(in srgb,${nx} ${(p*28).toFixed(0)}%,transparent),transparent 65%)`,
+      parts:Math.round(2+p*8),pc:mix(cur,nx,p),g:10+p*10}}}
+];
+
+function screen(lv,d,snap){
+  const b=band(lv),o=d.draw(lv,b),cur=COL[b.r],nx=COL[b.next||b.r];
+  const next=b.next?`Next: ${b.next}-Rank at level ${BANDS.find(x=>x[0]===b.next)[1]}`:"Highest rank";
+  const ring=o.ring?`<div style="position:absolute;z-index:3;width:${(86+o.ring.p*26).toFixed(0)}px;height:${(86+o.ring.p*26).toFixed(0)}px;border-radius:22px;border:${(1+o.ring.p*3).toFixed(1)}px solid ${o.ring.col};opacity:${(.15+o.ring.p*.85).toFixed(2)};box-shadow:0 0 ${(4+o.ring.p*20).toFixed(0)}px ${o.ring.col}"></div>`:"";
+  const edge=o.edge?`<div style="position:absolute;inset:0;z-index:1;box-shadow:inset 0 0 ${(8+o.edge.p*34).toFixed(0)}px ${(o.edge.p*6).toFixed(0)}px color-mix(in srgb,${o.edge.col} ${(o.edge.p*70).toFixed(0)}%,transparent);pointer-events:none"></div>`:"";
+  const hs=o.haloBig?190:150;
+  return `<div class="ph" style="--cur:${cur};--nxt:${nx};--acc:${o.acc};--ec:${o.ec};--bg2:${(o.g||10).toFixed(0)}px">
+    <div class="bg" style="background:${o.bg}"></div>${edge}<div style="position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none">${parts(o.parts,o.pc)}</div>
+    <div class="in"><div class="top"><span>TODAY</span><b>${b.r}-RANK</b></div>
+      <div class="emw"><div class="halo" style="width:${hs}px;height:${hs}px;background:${o.halo};opacity:${o.haloOpacity??(.4+b.p*.55)}"></div>${ring}<div class="em">${b.r}</div></div>
+      <div class="lv">LEVEL <b>${lv}</b> · ${b.next?Math.round(b.p*100)+"% of this rank":"S"}</div>
+      <div class="nbar"><i style="width:${(b.p*100).toFixed(0)}%"></i></div><div class="nl">${next}</div>
+      ${snap?"":`<div class="card">Lesson 13 · What is a verb?<br><span class="small">Part 2 of 3</span></div><div class="mbtn">NEXT PART ›</div>`}
+    </div></div>`;
+}
+
+const root=document.getElementById("root");
+DESIGNS.forEach(d=>{
+  const sec=document.createElement("div");sec.className="sec";
+  sec.innerHTML=`<h3>${d.name}</h3><p class="lead" style="margin:0 0 10px">${d.note}</p>
+   <div class="row"><div class="live"><div class="scr"></div><div class="ctl"><input type="range" min="1" max="100" value="10"><span class="small lvl">lv 10</span></div>
+     <div class="ctl"><button class="btn tl">▶ Time-lapse D → C</button><button class="btn rs">Reset</button></div></div>
+   ${[["start",10],["middle",17],["end",24]].map(([t,l])=>`<div class="snap"><div class="sn" data-l="${l}"></div><div class="cap">${t} of D · level ${l}</div></div>`).join("")}</div>`;
+  root.appendChild(sec);
+  const scr=sec.querySelector(".scr"),inp=sec.querySelector("input"),lab=sec.querySelector(".lvl");
+  const draw=lv=>{scr.innerHTML=screen(lv,d,false);lab.textContent="lv "+lv};
+  inp.oninput=()=>draw(+inp.value);
+  sec.querySelectorAll(".sn").forEach(e=>e.innerHTML=screen(+e.dataset.l,d,true));
+  let t=0;
+  sec.querySelector(".tl").onclick=()=>{clearInterval(t);const a=10,z=25,t0=performance.now(),T=12000;
+    t=setInterval(()=>{const f=Math.min(1,(performance.now()-t0)/T),lv=a+(z-a)*f;inp.value=Math.round(lv);scr.innerHTML=screen(Math.floor(lv*10)/10,d,false).replace(/LEVEL <b>[\d.]+<\/b>/,`LEVEL <b>${Math.round(lv)}</b>`);lab.textContent="lv "+lv.toFixed(1);if(f>=1)clearInterval(t)},120)};
+  sec.querySelector(".rs").onclick=()=>{clearInterval(t);inp.value=10;draw(10)};
+  draw(10);
+});
+</script></body></html>
