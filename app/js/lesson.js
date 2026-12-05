@@ -162,6 +162,11 @@ export function wordCard(w, { examples = 3 } = {}) {
     ${(w.notes || []).map(n => `<div class="note">💡 ${esc(n)}</div>`).join("")}
   </div>`;
 }
+// feedback taha-4ac0 "no audio plays": when the phone blocks autoplay, make the 🔊 button pulse and say so (it used to fail silently)
+window.addEventListener("a1:audio-blocked", () => {
+  const b = document.querySelector(".lesson-body .spk.xl"); if (!b || b.classList.contains("nudge")) return;
+  b.classList.add("nudge"); b.insertAdjacentHTML("afterend", `<div class="muted small nudge-t" style="text-align:center;margin-top:6px">Tap 🔊 to hear it</div>`);
+});
 export function wireSpeakers(root) {
   root.querySelectorAll("[data-a],[data-t]").forEach(b => {
     if (b.tagName !== "BUTTON") return;
@@ -345,9 +350,15 @@ function checkSay(input, answers) {
     if (x === y) return { ok: true };
     if (L.fold && L.fold(x) === L.fold(y)) return { ok: true, note: "Watch the accents: " + a };
     // typo: swapped neighbour letters count as one edit; a long sentence may have 2 (feedback taha-2717)
-    if (y.length >= 5 && osa(x, y) <= Math.max(1, Math.floor(y.length / 9))) return { ok: true, note: "Small typo – correct: " + a };
+    if (y.length >= 5 && osa(x, y) <= Math.max(1, Math.floor(y.length / 9)) && !endingOnly(x, y)) return { ok: true, note: "Small typo – correct: " + a };
   }
   return { ok: false };
+}
+// feedback taha-2c23: "spreche" for "sprechen" is a wrong ending (grammar), not a typo. A word that only lost or gained letters at its end is wrong.
+function endingOnly(x, y) {
+  const a = x.split(" "), b = y.split(" ");
+  if (a.length !== b.length) return false;
+  return a.some((t, i) => t !== b[i] && t.length >= 3 && b[i].length >= 3 && (b[i].startsWith(t) || t.startsWith(b[i])));
 }
 // ---- dictation and sentence translation (12-03, designs D1 and D3) ----
 // edit distance where swapping two neighbouring letters costs 1 ("Indai" for "India"). Only used here: the old lev() above is

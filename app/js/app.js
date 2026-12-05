@@ -7,7 +7,7 @@ import { setRemindHost, remindOn, remindersSheet, pushStatus, getList, moveRemin
 import * as ct from "./cardtime.js";
 import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, colorRegister, startPhrases, abortLesson, inLesson, speakAvailable, confirmQuit, setNextHook } from "./lesson.js";
 import { play, stopAudio } from "./audio.js";
-import { mountTranslator } from "./translate.js";
+import { mountTranslator, closeTranslator } from "./translate.js";
 import { gamesCard, gamesSummary, wireGames, openGame, gameOn, stopGame, weakWords } from "./games.js";
 import { markFrom, goBack } from "./nav.js";
 import { practiceView } from "./practice.js";
@@ -89,6 +89,7 @@ function route() {
   closeSheet();
   stopAudio();
   const h = location.hash || "#/today";
+  if (h !== "#/words") closeTranslator();
   if (h === "#/lesson") { if (inLesson()) return; location.replace("#/today"); return; }
   if (inLesson()) abortLesson();
   document.body.classList.remove("in-lesson", "home-page");
@@ -1875,7 +1876,7 @@ function memWarn() {
 }
 // feedback taha-2b9f, 56ea: the overdue / forgotten words, with a button that reviews exactly these
 function weakSheet() {
-  const m = memoryIds(), rows = (ids, tag) => ids.map(id => C.word[id]).filter(Boolean).map(w => `<div class="ex"><div class="t"><div>${deHTML(w)}</div><div class="muted small">${esc(w.en)} · ${tag}</div></div></div>`).join("");
+  const m = memoryIds(), rows = (ids, tag) => ids.map(id => C.word[id]).filter(Boolean).map(w => `<div class="ex wb-row" role="button" tabindex="0"><div class="t"><div>${deHTML(w)}</div><div class="muted small">${tag} · <span class="wb-en" hidden>${esc(w.en)}</span><span class="wb-hint">tap for meaning</span></div></div></div>`).join("");
   const lapsed = m.lapsed, overdue = m.overdue.filter(id => !lapsed.includes(id)), all = [...lapsed, ...overdue].filter(id => C.word[id]);
   if (!all.length) return toast("Nothing to review ✓");
   sheet(`<h2 style="margin-top:0">Words to win back</h2>
@@ -1884,6 +1885,8 @@ function weakSheet() {
     ${overdue.length ? `<div class="tiny muted" style="margin-top:8px">OVERDUE (${overdue.length})</div>${rows(overdue, "overdue")}` : ""}
     <button class="btn" id="wk" style="margin-top:12px">Review ${Math.min(20, all.length)} of these</button>`, el => {
     el.querySelector("#wk").onclick = () => { closeSheet(); startReview(all.slice(0, 20)); };
+    // feedback taha-3765: the list showed German and English together, so it gave the answer away. German first; the meaning is one tap away.
+    el.querySelectorAll(".wb-row").forEach(r => (r.onclick = () => { const en = r.querySelector(".wb-en"), hint = r.querySelector(".wb-hint"); en.hidden = !en.hidden; hint.hidden = !en.hidden; }));
   });
 }
 document.addEventListener("click", e => { if (e.target.closest && e.target.closest(".warn-line[data-weak]")) weakSheet(); });
@@ -3226,11 +3229,17 @@ function wireNotices(rerender) {
 const penaltyList = () => { const t = today(); return LF.active().filter(tr => tr.st.pendingPen && tr.st.pendingPen <= t && !tr.pen[t]); };
 const yesterdayList = () => { const y = addDays(today(), -1);
   return LF.active().filter(tr => (tr.kind === "daily" || tr.kind === "abstain") && !tr.auto && y >= tr.start && LF.scheduled(tr, y) && tr.st.settled < y && LF.dayValue(tr, y) === null); };
+// feedback taha-3337: "1 gate open" but "No quests today". Say why: it starts later, or today is a rest day.
+function noQuestLine() {
+  const soon = LF.upcoming().sort((a, b) => (a.start < b.start ? -1 : 1))[0];
+  if (soon) return `No quests today · ${esc(LF.shown(soon))} starts ${soon.start === addDays(today(), 1) ? "tomorrow" : fmtDate(soon.start)}`;
+  return LF.active().length ? "Rest day · no quests today" : "No quests today";
+}
 function lifeTodayTile(list) {
   const doneN = list.filter(tr => LF.doneToday(tr)).length, open = list.filter(isOpen), pens = penaltyList().length, back = yesterdayList().length;
   const names = open.slice(0, 3).map(tr => esc(LF.shown(tr))).join(", ") + (open.length > 3 ? ` +${open.length - 3}` : "");
   const ring = list.length ? `<span class="hub-ring" style="--p:${Math.round(100 * doneN / list.length)}"><span><b>${doneN}/${list.length}</b><small>quests</small></span></span>` : `<span class="hub-ic">${HUB_IC.today}</span>`;
-  const state = !list.length ? "No quests today" : doneN === list.length ? "All quests complete ✓" : open.length ? `Open: ${names}` : "Nothing left to answer";
+  const state = !list.length ? noQuestLine() : doneN === list.length ? "All quests complete ✓" : open.length ? `Open: ${names}` : "Nothing left to answer";
   return `<a class="hub-t t-today t-life wide" href="#/quests" data-tile="today">${ring}<span class="hub-tx"><b>Today</b>
     <span class="hub-line">${state}</span>
     ${back ? `<span class="hub-alert">❓ ${back} question${back > 1 ? "s" : ""} about yesterday</span>` : ""}${pens ? `<span class="hub-alert bad">⚡ ${pens} penalty quest${pens > 1 ? "s" : ""}</span>` : ""}
@@ -3289,7 +3298,7 @@ function lifeToday() {
   ${list.filter(tr => !LF.doneToday(tr)).map(questTileL).join("")}
   ${done.length ? `<button type="button" class="ldone" id="ldone" aria-expanded="${showDone}"><span class="grow"><b>✓ ${done.length} done</b><small>${done.map(tr => esc(LF.shown(tr))).join(", ")}</small></span><span>${showDone ? "Hide ▴" : "Show ▾"}</span></button>
     ${showDone ? done.map(questTileL).join("") : ""}` : ""}
-  ${list.length ? "" : `<div class="card lempty"><div style="font-size:calc(40px*var(--fs))">🌀</div><b>${LF.active().length ? "No quests today" : "No gates open yet"}</b><p class="muted small">Pick a challenge from the gate board, or make your own: a habit to build, something to quit, a target or a big goal.</p></div>`}
+  ${list.length ? "" : `<div class="card lempty"><div style="font-size:calc(40px*var(--fs))">🌀</div><b>${LF.active().length || soon.length ? (soon.length && !LF.active().length ? "Your gate has not started yet" : "Rest day: no quests today") : "No gates open yet"}</b><p class="muted small">Pick a challenge from the gate board, or make your own: a habit to build, something to quit, a target or a big goal.</p></div>`}
   <div class="hub lpair">${quit ? `<button type="button" class="hub-t sos-t2" data-sos="${quit.id}"><b>🆘 Urge SOS</b></button>` : ""}<a class="hub-t t-new${quit ? "" : " wide"}" href="#/gates"><b>＋ Enter a gate</b></a></div>
   ${rest.length ? `<h2 class="lh">Rest day</h2>${rest.map(questTileL).join("")}` : ""}
   ${soon.length ? `<h2 class="lh">Starting soon</h2>${soon.map(tr => `<div class="lq gs-${tr.stat}"><div class="lq-top"><a class="lq-main" href="#/track/${tr.id}">${gateEmb(tr.days, tr, tr.stat, 44)}<span class="lq-tx"><b>${tr.icon} ${esc(LF.shown(tr))}</b>
@@ -3773,7 +3782,9 @@ async function fillPartyGates(box) {
   if (!box) return;
   if (!pgOk()) { box.innerHTML = ""; return; }
   await syncPartyGates(true);
-  const active = PG.gates.filter(g => g.status === "active"), ended = PG.gates.filter(g => g.status !== "active").slice(-5);
+  // feedback taha-b935: a gate you left (or never joined) and cannot join any more stays out of your list
+  const mineOrOpen = g => g.members.some(m => m.id === USER) || (g.status === "active" && daysBetween(g.start, today()) <= 1);
+  const active = PG.gates.filter(g => g.status === "active" && mineOrOpen(g)), ended = PG.gates.filter(g => g.status !== "active" && mineOrOpen(g)).slice(-5);
   box.innerHTML = `<div class="sys-h" style="margin:4px 2px 6px">👥 Party gates</div>
     ${nudgeBanner()}
     ${active.map(pgateCard).join("") || `<p class="muted small" style="margin:0 2px 8px">No party gates yet. Start one: everyone runs the same gate, and the whole team must survive.</p>`}
