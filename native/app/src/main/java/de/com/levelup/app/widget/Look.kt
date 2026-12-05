@@ -43,8 +43,8 @@ data class Look(
             else -> 0
         }
         fun rankColor(r: String): Int = when (r) {
-            "D" -> 0xFF3DDC84.toInt(); "C" -> 0xFF4D96FF.toInt(); "B" -> 0xFF9A6DFF.toInt()
-            "A" -> 0xFFFF6FB5.toInt(); "S" -> 0xFFFFC53D.toInt(); else -> 0xFF9AA4B2.toInt()
+            "D" -> 0xFF3DDC84.toInt(); "C" -> 0xFFFF9F43.toInt(); "B" -> 0xFF9A6DFF.toInt()
+            "A" -> 0xFFFF6FB5.toInt(); "S" -> 0xFFFFE066.toInt(); else -> 0xFF9AA4B2.toInt()
         }
 
         fun of(ctx: Context, theme: String): Look {
