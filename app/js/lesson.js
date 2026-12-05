@@ -626,13 +626,13 @@ function artMistake(de) {
   return { i: c.i, wrong, right: c.right, opts, tip, toks: toks.map((t, k) => k === c.i ? t.replace(c.right, wrong) : t) };
 }
 
-// ---- D4 odd one out, D7 regular verb drill (12-03) ----
+// ---- D7 regular verb drill (12-03) ----
 // Cards about a group of words, not one word. Not graded for the schedule. They use learned words only.
-// 1 card in a review, up to 2 in Practice (one odd-one-out, one verb drill when both can be built).
+// (The odd-one-out card was removed 12-05, feedback taha-091c and a92e.)
 function groupCards(ids, { max, only }) {
   const anchors = ids.map(id => C.word[id]).filter(Boolean);
-  const all = { odd: () => oddStep(anchors), conj: () => conjStep(anchors) };
-  const makers = shuffle((only || ["odd", "conj"]).map(k => all[k])), out = [];
+  const all = { conj: () => conjStep(anchors) };
+  const makers = shuffle((only || ["conj"]).map(k => all[k])), out = [];
   if (!only) { for (const mk of makers) { if (out.length >= max) break; const st = mk(); if (st) out.push(st); } return out; }
   // a chosen type: several cards of it, never the same card twice (tries a few times, then stops)
   for (let i = 0, miss = 0; out.length < max && miss < 6; i++) {
@@ -643,51 +643,6 @@ function groupCards(ids, { max, only }) {
     if (fresh) { out.push(st); miss = 0; } else miss++;
   }
   return out;
-}
-// Meaning groups. A word of another group is only the odd one when its group is far from the three, so "Bahnhof" is never
-// the odd one among food words but a food word never hides among places. Related topics share one group.
-const ODD_GROUP = { "Food, drink & eating out": ["food", "food and drink"], "Family, people & relationships": ["family", "family and people"], "Home & living": ["home", "the home"],
-  "Body, health & the doctor": ["body", "the body and health"], "Town, places & directions": ["places", "town, places and travel"], "Travel & transport": ["places", "town, places and travel"],
-  "Shopping, money & services (post, bank, phone)": ["places", "town, places and travel"], "Work, school & learning": ["school", "work and school"], "Exam & classroom words": ["school", "work and school"],
-  "Weather, nature & the world": ["nature", "weather and nature"] };
-const nounName = w => (L.splitArt(w.de) || [0, w.de])[1];
-const distinctPick = (list, n, avoid) => { const out = []; for (const x of shuffle(list)) { if (out.length >= n) break; if ([...avoid, ...out].some(o => o.id === x.id || o.de === x.de || overlaps(o.en, x.en))) continue; out.push(x); } return out; };
-/** three words that share key(w) and one that does not. The anchor (a word of this review) is in the card when it fits. */
-function oddPick(pool, key, anchors) {
-  const by = new Map(); for (const w of pool) { const k = key(w); if (k) (by.get(k) || by.set(k, []).get(k)).push(w); }
-  const big = [...by.keys()].filter(k => by.get(k).length >= 3);
-  if (!big.length || by.size < 2) return null;
-  const anchor = shuffle(anchors.filter(w => key(w) && pool.includes(w)))[0];
-  const modes = anchor ? shuffle(["odd", "group"]) : ["none"];
-  for (const mode of modes) {
-    let gk, same, odd;
-    if (mode === "odd") { const ks = big.filter(k => k !== key(anchor)); if (!ks.length) continue; gk = shuffle(ks)[0]; same = distinctPick(by.get(gk), 3, [anchor]); odd = anchor; }
-    else if (mode === "group") { if (!big.includes(key(anchor))) continue; gk = key(anchor); same = [anchor, ...distinctPick(by.get(gk).filter(x => x !== anchor), 2, [anchor])]; }
-    else { gk = shuffle(big)[0]; same = distinctPick(by.get(gk), 3, []); }
-    if (same.length < 3) continue;
-    if (!odd) odd = distinctPick([...by.keys()].filter(k => k !== gk).flatMap(k => by.get(k)), 1, same)[0];
-    if (odd) return { same, odd, gk };
-  }
-  return null;
-}
-function oddStep(anchors) {
-  const known = knownList([]), variants = shuffle(["gender", "meaning"]);
-  for (const v of variants) {
-    if (v === "gender") {
-      const pool = known.filter(w => canGender(w) && w.g !== "pl");
-      const r = oddPick(pool, w => w.g, anchors); if (!r) continue;
-      const q = w => L.genderQ(w), art = w => ({ a: q(w).ans, c: q(w).cls[q(w).opts.indexOf(q(w).ans)] });
-      const A = art(r.same[0]), B = art(r.odd);
-      return { t: "odd", mode: "gender", w: r.odd, words: shuffle([...r.same, r.odd]), odd: r.odd.id, key: "o:" + [...r.same, r.odd].map(x => x.id).join(),
-        tip: `<span class="art ${A.c}">${esc(A.a)}</span> ${r.same.map(x => esc(nounName(x))).join(", ")} go together.<br><span class="art ${B.c}">${esc(B.a)}</span> ${esc(nounName(r.odd))} is the odd one.` };
-    }
-    const grp = w => w.type === "noun" && ODD_GROUP[w.topic] && !/[()/]/.test(w.en) && w.en.length <= 26 ? ODD_GROUP[w.topic][0] : null;
-    const r = oddPick(known.filter(w => grp(w)), grp, anchors); if (!r) continue;
-    const name = Object.values(ODD_GROUP).find(x => x[0] === r.gk)[1];
-    return { t: "odd", mode: "meaning", w: r.odd, words: shuffle([...r.same, r.odd]), odd: r.odd.id, key: "o:" + [...r.same, r.odd].map(x => x.id).join(),
-      tip: `<b>${deHTML(r.odd)}</b> is the odd one. ${r.same.map(x => esc(nounName(x))).join(", ")} are all about ${name}.` };
-  }
-  return null;
 }
 // D7 Regular verbs, present tense: the ending for each person. Only verbs that follow the pattern with no change:
 // an infinitive in -en, labelled "regular" only, whose stem does not end in t, d, s, ß, x, z or a consonant + m/n (arbeiten, öffnen).
@@ -754,7 +709,7 @@ function render() {
   // can't listen (Settings switch, or "Can't listen now" for this lesson): the same word is asked as text instead, nothing is dropped
   if ((s.t === "listen" || s.t === "slisten") && ((S.settings && S.settings.noListen) || R.noListen)) { R.steps[R.i] = { t: "mc", w: s.w, dir: s.rv === "recog" ? "de_en" : "en_de", sub: "listen", ph: s.ph, rv: s.rv, key: s.key }; return render(); }
   if (s.w) R.words.add(s.w.id);
-  ({ intro, note, mc, listen, slisten, type, gender, match, gq, gmc, flip, read, recall, build, cloze, say, speak, dictate, trans, scramble, errspot, odd, conj, gpair }[s.t])(s, lb);
+  ({ intro, note, mc, listen, slisten, type, gender, match, gq, gmc, flip, read, recall, build, cloze, say, speak, dictate, trans, scramble, errspot, conj, gpair }[s.t])(s, lb);
   lb.querySelectorAll(".gqtext").forEach(wireGloss);
   colorRegister(lb);
   if (s.ph && !s.retry) lb.insertAdjacentHTML("afterbegin", `<div class="phase">${s.ph}</div>`);
@@ -1507,14 +1462,6 @@ function errspot(s, lb) {
     }));
   };
 }
-// D4 Odd one out: four words, tap the one that does not belong (a different article, or a different group of meaning).
-function odd(s, lb) {
-  const gen = s.mode === "gender";
-  lb.innerHTML = `<div class="q-title">${gen ? "Which noun has a different article?" : "Which word does not belong?"}</div>
-    <p class="muted" style="margin:6px 0 0">${gen ? "The articles are hidden. Think of der, die, das." : "Three words are in one group. Find the one that is not."}</p>`;
-  const ow = s.words, oi = ow.findIndex(x => x.id === s.odd);
-  options(lb, ow.map(x => `<span>${gen ? esc(nounName(x)) : deHTML(x)}</span><small>${esc(x.en)}</small>`), oi, ok => { play(s.w.a, s.w.de); answered(s, ok, { html: s.tip, allowOverride: !gen }); }, "g2 odd");
-}
 // D7 Regular verb drill: tap the ending for each person. Each person counts on its own; the wrong ones come back once.
 function conj(s, lb) {
   const stem = s.w.de.slice(0, -2), todo = s.only || CONJ.map((_, i) => i), res = {};
@@ -1704,7 +1651,7 @@ export function startMixedPractice(ids, onDone) {
 export const PRACTICE_TYPES = [
   ["words", "Words", [["mc", "Pick the meaning"], ["type", "Type the word"], ["listen", "Listen and pick"], ["match", "Match pairs"]]],
   ["sentences", "Sentences", [["dictate", "Dictation"], ["trans", "Translate to English"], ["scramble", "Put the words in order"], ["errspot", "Find the mistake"], ["say", "Type it in German"]]],
-  ["groups", "Groups", [["odd", "Odd one out"], ["conj", "Verb drill"]]],
+  ["groups", "Groups", [["conj", "Verb drill"]]],
 ];
 /** Steps for chosen exercise types only. `pool`: word ids, weakest first. `n`: how many words to practise.
  *  The cards are split evenly between the groups that were chosen. Words with no fitting card are skipped. */
