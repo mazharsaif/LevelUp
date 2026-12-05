@@ -449,8 +449,9 @@ body.theme-sl .ring{background:conic-gradient(var(--accent) calc(var(--p)*1%),rg
 
 /* rank emblem: the rank letter with a purple aura that creeps in as the level rises (--a 0 → 1, set per emblem) */
 .emblem{position:relative;flex:none;display:grid;place-items:center}
-.emblem .rank{position:relative;z-index:1;
-  box-shadow:0 0 12px currentColor,inset 0 0 10px currentColor,0 0 calc(var(--a,0)*26px) calc(var(--a,0)*5px) color-mix(in srgb,currentColor calc(var(--a,0)*90%),transparent)}
+/* feedback taha-9486: the aura frames the letter, it does not sit behind it. Dark plate under the letter, glow is a ring that is clear in the middle. */
+.emblem .rank{position:relative;z-index:1;background:var(--card,#0a1020);
+  box-shadow:0 0 10px currentColor,0 0 calc(var(--a,0)*16px) calc(var(--a,0)*2px) color-mix(in srgb,currentColor calc(var(--a,0)*70%),transparent)}
 .emblem .halo{position:absolute;inset:-60%;border-radius:50%;z-index:0;filter:blur(8px);pointer-events:none;
   background:radial-gradient(circle,color-mix(in srgb,var(--rc,#a066ff) 95%,transparent) 0%,color-mix(in srgb,var(--rc,#a066ff) 45%,transparent) 38%,transparent 68%);
   opacity:calc(.3 + var(--a,0)*.65);transform:scale(calc(.55 + var(--a,0)*.6));animation:auraPulse 3s ease-in-out infinite}
