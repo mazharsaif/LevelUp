@@ -514,11 +514,14 @@ export function level(pct, st = S) {
   const frac = x - lv;
   return { lv, a1: false, frac, toNext: ((1 - frac) * 100) / (A1_LEVEL - 1) };
 }
-export const RANKS = [["E", 0], ["D", 10], ["C", 25], ["B", 45], ["A", 70], ["S", 95]];
+// Ranks start at a level (not at a %): E 1, D 10, C 25, B 45, A 70, S 95. pct = A1 %.
+export const RANKS = [["E", 1], ["D", 10], ["C", 25], ["B", 45], ["A", 70], ["S", 95]];
+export const pctOfLevel = lv => ((lv - 1) * 100) / (A1_LEVEL - 1); // A1 % where a level starts
 export function rank(pct) {
+  const lv = level(pct, null).lv;
   let r = RANKS[0], nx = RANKS[1];
-  RANKS.forEach((x, i) => { if (pct >= x[1]) { r = x; nx = RANKS[i + 1]; } });
-  return { r: r[0], next: nx ? nx[0] : null, nextAt: nx ? nx[1] : null };
+  RANKS.forEach((x, i) => { if (lv >= x[1]) { r = x; nx = RANKS[i + 1]; } });
+  return { r: r[0], next: nx ? nx[0] : null, nextAt: nx ? nx[1] : null, nextPct: nx ? pctOfLevel(nx[1]) : null };
 }
 
 // ---------- diamonds & gift boxes ----------

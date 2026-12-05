@@ -1,10 +1,10 @@
 // Exercise engine: vocab lessons, reviews, grammar practice, phrase sections.
-import { C, S, save, today, addXP, xpToday, totalXP, level, progress, learnWord, gradeWord, practiceMiss, nextIvl, recallDue, recogDue, schedOf, addPenalty, GRADES, completeItem, bitsOf, completeBit, goalFor, XPR, nameSpellQuestion } from "./store.js";
+import { C, S, save, today, addXP, xpToday, totalXP, level, rank, progress, learnWord, gradeWord, practiceMiss, nextIvl, recallDue, recogDue, schedOf, addPenalty, GRADES, completeItem, bitsOf, completeBit, goalFor, XPR, nameSpellQuestion } from "./store.js";
 import { play, blip, stopAudio, playSoon } from "./audio.js";
 import { L } from "./lang.js";
 import { askOn, mountBefore, mountExplain, mountAfter } from "./ask.js";
 import * as ct from "./cardtime.js";
-import { rankEmblem, applyAura, auraName, STAGES, stageFor } from "./hero.js";
+import { rankEmblem, applyAura, auraName } from "./hero.js";
 
 // ---------- tiny helpers ----------
 export const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -1562,10 +1562,11 @@ function finish() {
   ct.stop();
   const r = R; R = null;
   const acc = r.answered ? Math.round(100 * r.right / r.answered) : 100;
-  const before = xpToday(), lvBefore = level(progress().total).lv;
+  const before = xpToday(), lvBefore = level(progress().total).lv, rkBefore = rank(progress().total).r;
   const xp = r.onFinish ? r.onFinish(r, acc) : 0;
-  const lvAfter = level(progress().total).lv;
+  const lvAfter = level(progress().total).lv, rkAfter = rank(progress().total).r;
   applyAura(lvAfter);
+  if (rkAfter !== rkBefore) window.dispatchEvent(new Event("a1:rank")); // the app updates the party avatar, widget and open page
   const goal = goalFor(); const goalHit = before < goal && xpToday() >= goal;
   const mins = Math.max(1, Math.round((Date.now() - r.t0) / 60000));
   const perfect = r.answered > 0 && r.right >= r.answered && r.kind !== "review";
@@ -1589,9 +1590,9 @@ function finish() {
     ${lvAfter < lvBefore ? `<div class="levelup" style="color:#ff8ea3;text-shadow:0 0 14px #ff4d6d">LEVEL DOWN</div><p class="muted">Level ${lvBefore} → ${lvAfter}: forgotten words count less until you recall them again.</p>` : ""}
     ${r.kind === "review" ? `<p class="small muted">Again ${r.grades[1]} · Hard ${r.grades[2]} · Good ${r.grades[3]} · Easy ${r.grades[4]}</p>` : ""}
     ${lvAfter > lvBefore ? `<div class="levelup">LEVEL UP!</div><p class="muted" style="letter-spacing:2px">LEVEL ${lvBefore} → <b style="color:#9fd6ff">${lvAfter}</b></p>
-      <div class="hero-done">${rankEmblem(lvAfter, "big")}${stageFor(lvAfter) > stageFor(lvBefore)
-        ? evolveCard(STAGES[stageFor(lvAfter)].r)
-        : `<div class="hero-cap">Your aura grows stronger · <b>${auraName(lvAfter)}</b></div>`}</div>` : ""}<div class="cheer-art">${cheer.art}</div>
+      <div class="hero-done">${rankEmblem(lvAfter, "big", rkAfter)}${rkAfter !== rkBefore
+        ? evolveCard(rkAfter)
+        : `<div class="hero-cap">Your aura grows stronger · <b>${auraName(lvAfter)}</b></div>`}</div>` : rkAfter !== rkBefore && lvAfter === lvBefore ? `<div class="hero-done">${rankEmblem(lvAfter, "big", rkAfter)}${evolveCard(rkAfter)}</div>` : ""}<div class="cheer-art">${cheer.art}</div>
     <h1>${perfect ? "Perfect!" : r.kind === "review" ? "Review done!" : r.lessonDone ? "Lesson complete!" : r.bitOf ? `Part ${r.bitOf[0]} of ${r.bitOf[1]} done!` : "Well done!"}</h1>
     <p class="cheer">${esc(cheer.line)}</p>
     <p class="muted small">${esc(r.title)}</p>
