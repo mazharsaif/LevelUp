@@ -13,7 +13,7 @@ import { markFrom, goBack } from "./nav.js";
 import { practiceView } from "./practice.js";
 import { installBugButton } from "./bugreport.js";
 import { rankEmblem, applyAura, aura, auraName, AURA_FULL_LEVEL } from "./hero.js";
-import { RANKS } from "./store.js";
+import { RANKS, pctOfLevel } from "./store.js";
 import { avatarSvg, avId, AV_CLASSES, AV_ANIMALS, AV_SYMBOLS, AV_NAMES } from "./avatars.js";
 import { L } from "./lang.js";
 import { startTour, tourRunning, endTour } from "./tour.js";
@@ -1791,7 +1791,6 @@ const RANK_INFO = {
   A: { name: "Local", can: "Make appointments, ask the way and fill in a simple form." },
   S: { name: "A1 Master", can: "All of A1 learned and remembered: ready for the {lang} A1 exam." },
 };
-const lvAtPct = p => Math.max(1, Math.floor(1 + (p * (A1_LEVEL - 1)) / 100 + 1e-9));
 function ranksView() {
   const pr = progress(), pc = pace(), L = level(pr.total), cur = rank(pr.total).r, ci = RANKS.findIndex(x => x[0] === cur);
   const lang = ((C.course && C.course.title) || "A1").replace(/\s*A1\b.*$/, "");
@@ -1799,12 +1798,13 @@ function ranksView() {
     if (pc.actualPerDay > 0) return `at your pace about ${fmtDate(addDays(today(), Math.ceil((pct - pr.total) / pc.actualPerDay)))}`;
     return `on your plan ${fmtDate(addDays(S.settings.startDate, Math.round((pct / 100) * pc.span)))}`;
   };
-  const rows = RANKS.map(([r, pct], i) => {
+  const rows = RANKS.map(([r, rl], i) => {
+    const pct = pctOfLevel(rl);
     const st = i < ci ? "done" : i === ci ? "me" : "lock", info = RANK_INFO[r];
     const tag = st === "done" ? "✓ Reached" : st === "me" ? "You are here" : `${(pct - pr.total).toFixed(1)}% of A1 to go · ${when(pct)}`;
-    return `<div class="rstep ${st}">${rankEmblem(lvAtPct(pct), "md", r)}
+    return `<div class="rstep ${st}">${rankEmblem(rl, "md", r)}
       <div class="grow" style="min-width:0"><div class="rs-h"><b class="rk-${r}">${r}-Rank</b> · ${esc(info.name)}</div>
-      <div class="rs-m">From ${pct}% of A1 · level ${lvAtPct(pct)} · Aura: ${auraName(lvAtPct(pct))}</div>
+      <div class="rs-m">From level ${rl} · ${pct.toFixed(1)}% of A1 · Aura: ${auraName(rl)}</div>
       <div class="rs-c">${esc(info.can.replace("{lang}", lang))}</div><div class="rs-t">${tag}</div></div></div>`;
   }).reverse().join("");
   view().innerHTML = `<button class="link" id="rback">‹ Back</button><h1>${esc(lang)} ranks</h1>
@@ -1847,7 +1847,7 @@ function statusWindow(pr, pc, r) {
     <a href="#/ranks" class="emb-link big" aria-label="${RANK_TITLE[rk.r]}: see all ranks">${rankEmblem(L.lv, "big", rk.r)}<span class="emb-i">i</span></a><div class="hero-cap">${esc(C.course.title)} · ${RANK_TITLE[rk.r]} · Aura: <b>${auraName(L.lv)}</b> · ${Math.round(aura(L.lv) * 100)}%${L.lv < AURA_FULL_LEVEL ? ` · full at level ${AURA_FULL_LEVEL}` : ""}</div><div style="height:12px"></div>
     <div class="row" style="margin-bottom:10px">
       <div class="grow" style="min-width:0"><div style="font-size:calc(22px*var(--fs));font-weight:700;letter-spacing:1px;overflow-wrap:anywhere">${esc(userInfo(USER).name.toUpperCase())}</div>
-      <div class="muted small">${rk.next ? `Next: ${rk.next}-Rank at ${rk.nextAt}% of A1` : "Highest rank"} · <a href="#/ranks" class="link-in">All ranks ›</a></div></div>
+      <div class="muted small">${rk.next ? `Next: ${rk.next}-Rank at level ${rk.nextAt}` : "Highest rank"} · <a href="#/ranks" class="link-in">All ranks ›</a></div></div>
       <div style="text-align:right"><div class="lv">Level</div><div style="font-size:calc(34px*var(--fs));font-weight:800;line-height:1;text-shadow:0 0 12px var(--accent)">${L.lv}${L.a1 ? `<div class="tiny" style="color:#57e3a0;letter-spacing:1px;margin-top:2px">A1 ✓</div>` : `<span class="muted" style="font-size:calc(14px*var(--fs))">/${A1_LEVEL}</span>`}</div></div></div>
     <div class="hbar"><div style="width:${100 * L.frac}%"></div></div><div class="tiny muted" style="margin:3px 0 10px">${L.a1 ? `A1 reached 🎓 · ${L.xpInto}/${L.xpNeed} XP to level ${L.lv + 1}` : `${L.toNext.toFixed(1)}% of A1 to level ${L.lv + 1} · A1 at level ${A1_LEVEL}`}</div>
     <div class="statgrid">
@@ -1902,7 +1902,15 @@ function levelWatch() {
     });
   }
   if (lv !== S.lastLv) { S.lastLv = lv; save(); }
+  const rk = rank(progress().total).r;
+  if (S.lastRank == null) { S.lastRank = rk; save(); }
+  else if (S.lastRank !== rk) { S.lastRank = rk; save(); window.dispatchEvent(new Event("a1:rank")); }
 }
+// A rank change (lesson, review, or memory fade) reaches every place at once: party avatar, home-screen widget, the open page.
+window.addEventListener("a1:rank", async () => {
+  try { S.lastRank = rank(progress().total).r; save(); applyTheme(); await syncAvatarRank(); window.dispatchEvent(new Event("a1:saved")); } catch { /* ignore */ }
+  if (location.hash !== "#/lesson" && !document.body.classList.contains("in-lesson")) route();
+});
 
 // ------------------------------------------------------------------ diamonds & gift boxes
 const unopened = () => (S.gifts || []).filter(g => !g.opened);
@@ -2827,9 +2835,9 @@ function widgetSnapshot() {
   if (!S.setup) return { ...base, signedIn: true, setup: false };
   const lessonOf = {}; C.content.path.forEach(it => it.kind === "vocab" && it.words.forEach(id => (lessonOf[id] = it.n)));
   const due = dueWords(), qs = questStatus(due), pc = progress(), Lv = level(pc.total), rk = rank(pc.total), info = RANK_INFO[rk.r] || {};
-  const p = pace(), rkFrom = (RANKS.find(x => x[0] === rk.r) || [0, 0])[1];
-  const eta = rk.nextAt != null && p.actualPerDay > 0 ? Math.ceil((rk.nextAt - pc.total) / p.actualPerDay) : null;
-  const lastLv = S.lastLv || Lv.lv, lastRank = rank(Math.max(0, ((lastLv - 1) * 100) / (A1_LEVEL - 1))).r;
+  const p = pace(), rkFrom = pctOfLevel((RANKS.find(x => x[0] === rk.r) || [0, 1])[1]);
+  const eta = rk.nextAt != null && p.actualPerDay > 0 ? Math.ceil((rk.nextPct - pc.total) / p.actualPerDay) : null;
+  const lastLv = S.lastLv || Lv.lv, lastRank = rank(pctOfLevel(lastLv)).r;
   const it = nextPick() || nextItem();
   let next = null;
   if (it) {
@@ -2851,7 +2859,7 @@ function widgetSnapshot() {
     revDone: S.reviews[t] || 0, revGoal: Math.min(20, due.length + (S.reviews[t] || 0)), questCleared: qs.all,
     missedPenalty: (S.pen || {})[addDays(t, -1)] || null,
     level: Lv.lv, a1Pct: Math.round(pc.total * 10) / 10, rank: rk.r, rankName: info.name || "", rankCan: info.can || "",
-    rankFromPct: rkFrom, nextRank: rk.next, nextRankPct: rk.nextAt, aura: aura(Lv.lv), auraName: auraName(Lv.lv),
+    rankFromPct: rkFrom, nextRank: rk.next, nextRankPct: rk.nextPct, aura: aura(Lv.lv), auraName: auraName(Lv.lv),
     nextRankEta: eta != null ? (eta <= 1 ? "~1 day" : `~${eta} days`) : null, rankUp: lastRank !== rk.r && Lv.lv > lastLv,
     next, review: due.slice(0, 4).map(id => wCard(C.word[id], lessonOf)).filter(Boolean),
     dueTomorrow: Object.values(S.words).filter(s => s.due === tomorrow).length,
