@@ -12,7 +12,7 @@ import { gamesCard, gamesSummary, wireGames, openGame, gameOn, stopGame, weakWor
 import { markFrom, goBack } from "./nav.js";
 import { practiceView } from "./practice.js";
 import { installBugButton } from "./bugreport.js";
-import { rankEmblem, applyAura, aura, auraName, AURA_FULL_LEVEL } from "./hero.js";
+import { rankEmblem, applyAura, aura, auraInfo, auraName } from "./hero.js";
 import { RANKS, pctOfLevel } from "./store.js";
 import { avatarSvg, avId, AV_CLASSES, AV_ANIMALS, AV_SYMBOLS, AV_NAMES } from "./avatars.js";
 import { L } from "./lang.js";
@@ -1803,7 +1803,7 @@ function ranksView() {
     const pct = pctOfLevel(rl);
     const st = i < ci ? "done" : i === ci ? "me" : "lock", info = RANK_INFO[r];
     const tag = st === "done" ? "✓ Reached" : st === "me" ? "You are here" : `${(pct - pr.total).toFixed(1)}% of A1 to go · ${when(pct)}`;
-    return `<div class="rstep ${st}">${rankEmblem(rl, "md", r)}
+    return `<div class="rstep ${st}">${rankEmblem(rl, "md", r, 0.85)}
       <div class="grow" style="min-width:0"><div class="rs-h"><b class="rk-${r}">${r}-Rank</b> · ${esc(info.name)}</div>
       <div class="rs-m">From level ${rl} · ${pct.toFixed(1)}% of A1 · Aura: ${auraName(rl)}</div>
       <div class="rs-c">${esc(info.can.replace("{lang}", lang))}</div><div class="rs-t">${tag}</div></div></div>`;
@@ -1845,7 +1845,7 @@ function statusWindow(pr, pc, r) {
   const acc = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
   const nG = chaptersDone(), nP = C.content.phrases.filter(p => S.done[p.id]).length;
   return `<div class="card sl-only"><div class="sys-h">Status</div>
-    <a href="#/ranks" class="emb-link big" aria-label="${RANK_TITLE[rk.r]}: see all ranks">${rankEmblem(L.lv, "big", rk.r)}<span class="emb-i">i</span></a><div class="hero-cap">${esc(C.course.title)} · ${RANK_TITLE[rk.r]} · Aura: <b>${auraName(L.lv)}</b> · ${Math.round(aura(L.lv) * 100)}%${L.lv < AURA_FULL_LEVEL ? ` · full at level ${AURA_FULL_LEVEL}` : ""}</div><div style="height:12px"></div>
+    <a href="#/ranks" class="emb-link big" aria-label="${RANK_TITLE[rk.r]}: see all ranks">${rankEmblem(L.lv, "big", rk.r)}<span class="emb-i">i</span></a><div class="hero-cap">${esc(C.course.title)} · ${RANK_TITLE[rk.r]} · Aura: <b>${auraName(L.lv)}</b> · ${Math.round(aura(L.lv) * 100)}%${auraInfo(L.lv).nextAt ? ` · full at level ${auraInfo(L.lv).nextAt}` : ""}</div><div style="height:12px"></div>
     <div class="row" style="margin-bottom:10px">
       <div class="grow" style="min-width:0"><div style="font-size:calc(22px*var(--fs));font-weight:700;letter-spacing:1px;overflow-wrap:anywhere">${esc(userInfo(USER).name.toUpperCase())}</div>
       <div class="muted small">${rk.next ? `Next: ${rk.next}-Rank at level ${rk.nextAt}` : "Highest rank"} · <a href="#/ranks" class="link-in">All ranks ›</a></div></div>
