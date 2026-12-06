@@ -263,6 +263,9 @@ input[type=date],input[type=number],select,.authform input,#pf input{width:100%;
 .sync{font-size:calc(12px*var(--fs));color:var(--muted);text-align:center;margin-top:6px}
 .ll .wrow .t div:last-child{white-space:normal}
 
+/* feedback taha-6cf1, taha-30dc: html and body both had a background and body is only as tall as the screen (height:100%), so below the first screen
+   the Hunter grid ended and the plain html colour showed (a split). With no background on html, the body's one fills the whole page, however long. */
+html:has(body.theme-sl),html:has(body.theme-calm){background:none}
 /* =====================================================================
    HUNTER SYSTEM THEME  (body.theme-sl) – original "System window" look
    ===================================================================== */
