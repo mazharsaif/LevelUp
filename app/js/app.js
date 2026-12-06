@@ -1729,7 +1729,7 @@ function applyTheme() {
   document.body.classList.toggle("theme-ez", t === "ez");
   applyAura(S && S.setup && !["tree", "life"].includes(courseInfo(COURSE).type) ? level(progress().total).lv : 1);
   const m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.content = t === "system" ? "#0a0f1a" : t === "calm" ? "#f6f3ee" : t === "ez" ? "#ffffff" : "#58a700";
+  if (m) m.content = t === "system" ? "#0a0f1a" : t === "calm" ? "#f6f3ee" : t === "ez" ? "#000000" : "#58a700";
 }
 // Hunter Mid and Hunter Simple were removed (12-03): a saved "system2" / "system3" now means Hunter System
 function oneHunter(t) { return t === "system2" || t === "system3" ? "system" : t; }
