@@ -134,6 +134,18 @@ function distractors(w, field, n = 3) {
   return out;
 }
 
+/** Same noun with a wrong article ("die Joghurt" for "der Joghurt"), as extra wrong options. Feedback taha-e6e0: with four different
+ *  nouns the right answer is easy to spot, so for a word that has been seen before, 1 (reps 1-2) or 2 (reps 3+) of the 3 wrong
+ *  options carry the wrong article. A brand-new word keeps easy options. Only for languages with der/die/das or le/la. */
+function wrongArticles(w) {
+  const reps = repsOf(S.words && S.words[w.id] || {}, "recall");
+  if (reps < 1 || !L.splitArt || !L.canGender || !L.canGender(w)) return [];
+  const p = L.splitArt(w.de), G = L.genderQ(w);
+  if (!p || !G.opts.includes(String(p[0]).toLowerCase())) return [];
+  const wrong = shuffle(G.opts.filter(a => a !== String(p[0]).toLowerCase()));
+  return wrong.slice(0, reps >= 3 ? 2 : 1).map(a => ({ ...w, de: `${a} ${p[1]}`, fake: true }));
+}
+
 // ---------- word card ----------
 /** the meanings of a word that is shown split in blocks (content flag `senses`: meaning N goes with example N), else null */
 export const sensesOf = w => { if (!w.senses) return null; const m = String(w.en).split(/\s+\/\s+/); return m.length > 1 && (w.ex || []).length >= m.length ? m : null; };
@@ -985,7 +997,8 @@ function options(lb, items, correctIdx, onPick, cls = "") {
 
 function mc(s, lb) {
   const w = s.w, field = s.dir === "de_en" ? "en" : "de";
-  const opts = shuffle([w, ...distractors(w, field)]);
+  const fakes = field === "de" && !s.sub ? wrongArticles(w) : [];
+  const opts = shuffle([w, ...fakes, ...distractors(w, field, 3 - fakes.length)]);
   const ci = opts.indexOf(w);
   if (s.dir === "de_en") {
     lb.innerHTML = `<div class="q-title">What does this mean?</div>
