@@ -687,8 +687,8 @@ body.theme-sl .node .nglyph{width:26px;height:26px}
 /* ---------- visible aura particles (Hunter themes) ---------- */
 #aura-fx{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden;display:none}
 /* feedback taha-35df: moving particles and the edge glow are for the home page only; exercises and reading pages stay calm */
-body.theme-sl.home-page #aura-fx{display:block}
-body.theme-sl:not(.home-page)::before{animation:none;opacity:calc(var(--a)*.5)}
+body.theme-sl.home-page:not(.in-lesson) #aura-fx{display:block}
+body.theme-sl:not(.home-page)::before,body.theme-sl.in-lesson::before{animation:none;opacity:calc(var(--a)*.5)}
 /* trace of the previous rank: a faint colour at the bottom, BEHIND the content (it sat on top of it and covered the Settings tile, feedback taha-2f86) */
 body.theme-sl::after{background-image:linear-gradient(0deg,color-mix(in srgb,var(--rkp,transparent) 14%,transparent),transparent 22%);animation:none;opacity:1}
 #aura-fx::before{content:"";position:absolute;inset:0;
