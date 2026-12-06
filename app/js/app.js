@@ -95,13 +95,13 @@ function route() {
   document.body.classList.remove("in-lesson", "home-page");
   homeBar(false);
   applyTheme();
-  if (!USER) return whoView();
-  if (!COURSE && h !== "#/guide") return courseView();
+  if (!USER) { applyAura(1); return whoView(); }   // no course here: no aura (feedback taha-fc79)
+  if (!COURSE && h !== "#/guide") { applyAura(1); return courseView(); }
   if (!COURSE) { document.body.classList.add("in-lesson"); return guideView(); }   // the guide from the picker before any course was opened
   if (!S) return whoView();
   // a home-screen widget tap opens a route straight away: use the last course instead of asking first
   if (!picked() && !askCourse && lastCourse(USER) === COURSE && (h.startsWith("#/go/") || (/[?&]src=native\b/.test(location.search) && /^#\/(today|ranks|progress|words|home)$/.test(h)))) markPicked();
-  if (!picked() && h !== "#/guide") return courseView();   // the guide opens from the course picker's account menu too
+  if (!picked() && h !== "#/guide") { applyAura(1); return courseView(); }   // the guide opens from the course picker's account menu too
   if (h === "#/party") {
     homeBar(true, isLife() ? "#/home" : "#/today");   // language courses only get here (tree courses return earlier)
     return partyView();
@@ -3257,14 +3257,14 @@ function lifeCTA(list) {
   return Object.values(S.tracks).some(tr => tr.status === "active") ? "" : btn("#/gates", "Open the gate board", "Enter your first gate");
 }
 function lifeHome() {
-  const list = LF.todayList(), hu = hunter(), cleared = LF.H().cleared, openN = Object.values(S.tracks).filter(tr => tr.status === "active").length;
+  const list = LF.todayList(), hu = hunter(), cleared = LF.H().cleared, openN = LF.active().length, laterN = LF.upcoming().length;   // feedback batul-8c7e: "2 open" counted gates that start later, next to "No quests today"
   if (AUTH === "on" && !isGuest() && (userInfo(USER).avatar || {}).rank !== hu.rk && rankSent !== USER + hu.rk) { rankSent = USER + hu.rk; saveAvatar({ rank: hu.rk }); }   // the avatar frame follows your rank
   const nudges = PG.nudges.length, rems = remindOn() ? getList().length : 0, cta = lifeCTA(list);
   homeBar(false);
   document.body.classList.toggle("home-page", !!cta);
   view().innerHTML = `${homeHead()}${guideCard()}${nudgeBanner()}${endTiles()}<nav class="hub" aria-label="Pages">
     ${lifeTodayTile(list)}
-    ${hubTile("gates", "Gates", `${openN} open`, { href: "#/gates" })}
+    ${hubTile("gates", "Gates", openN || !laterN ? `${openN} open${laterN ? ` · ${laterN} later` : ""}` : `${laterN} start later`, { href: "#/gates" })}
     ${hubTile("new", "New gate", "Make your own", { href: "#/new" })}
     ${hubTile("license", "License", `${hu.rk}-rank, level ${hu.lv}`, { href: "#/hunter" })}
     ${hubTile("record", "Record", `${cleared} cleared`, { href: "#/record" })}
