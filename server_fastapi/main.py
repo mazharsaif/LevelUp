@@ -63,8 +63,26 @@ def users() -> list[dict[str, Any]]:
         return json.load(f)
 
 
+_users_snap: tuple[tuple[int, int, int], list[dict[str, Any]], set[str]] | None = None
+
+
+def users_snapshot() -> tuple[list[dict[str, Any]], set[str]]:
+    """users.json parsed once, plus the set of ids. It is read again only when the file changes.
+    The file is always replaced with os.replace, so a new inode, mtime or size shows every write.
+    Read only: the caller must not change the list. Code that edits users calls users() instead."""
+    global _users_snap
+    ensure_dirs()
+    st = os.stat(USERS_FILE)
+    key = (st.st_ino, st.st_mtime_ns, st.st_size)
+    snap = _users_snap
+    if snap is None or snap[0] != key:
+        us = users()
+        snap = _users_snap = (key, us, {u["id"] for u in us})
+    return snap[1], snap[2]
+
+
 def user_ok(uid: str) -> bool:
-    return bool(re.fullmatch(ID_RE, uid or "")) and any(u["id"] == uid for u in users())
+    return bool(re.fullmatch(ID_RE, uid or "")) and uid in users_snapshot()[1]
 
 
 def tag_of(uid: str, course: str) -> str:
@@ -417,9 +435,10 @@ def get_users(request: Request):
     denied = need(request)
     if denied:
         return denied
+    everyone = users_snapshot()[0]
     if (me(request) or "").startswith(DEV_PREFIX):
-        return users()
-    return [u for u in users() if not u["id"].startswith(DEV_PREFIX)]
+        return everyone
+    return [u for u in everyone if not u["id"].startswith(DEV_PREFIX)]
 
 
 @app.get("/api/states", response_model=dict[str, dict[str, Any] | None], tags=["progress"])
@@ -472,7 +491,7 @@ class PartyUid(BaseModel):
 
 
 def party_view(d: dict[str, Any], who: str) -> dict[str, Any]:
-    names = {u["id"]: u["name"] for u in users()}
+    names = {u["id"]: u["name"] for u in users_snapshot()[0]}
     mine = party_of(d, who)
     out: dict[str, Any] = {"max": PARTY_MAX, "mine": None, "parties": []}
     for k, p in sorted(d.items(), key=lambda kv: kv[1]["name"].lower()):
@@ -679,7 +698,7 @@ class NudgeSeen(BaseModel):
 
 
 def pg_view(d: dict[str, Any], who: str) -> dict[str, Any]:
-    names = {u["id"]: u["name"] for u in users()}
+    names = {u["id"]: u["name"] for u in users_snapshot()[0]}
     mine = party_of(load_parties(), who)
     gates = []
     for g in d["gates"].values():
@@ -1068,7 +1087,7 @@ async def put_state(request: Request, uid: str = Path(...), c: str = CourseQ):
 @app.get("/api/health", response_model=Health, tags=["server"])
 def health():
     """Quick check that the server is up (handy from a phone: /api/health)."""
-    return {"ok": True, "uptime_s": int(time.time() - STARTED), "data_dir": DATA, "users": len(users()), "version": app.version}
+    return {"ok": True, "uptime_s": int(time.time() - STARTED), "data_dir": DATA, "users": len(users_snapshot()[1]), "version": app.version}
 
 
 @app.get("/api/backups/{uid}", response_model=list[Backup], responses={404: {"model": ErrorOut}}, tags=["backups"])
