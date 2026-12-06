@@ -7,6 +7,7 @@ import { C, S, USER, COURSE, learnWord, save, phraseTopics } from "./store.js";
 import { L } from "./lang.js";
 import { esc, deHTML, wireSpeakers } from "./lesson.js";
 import { askOn, openAsk } from "./ask.js";
+import { newTrie, addKey, glossTokens, stemKeys } from "./gloss.js";
 
 const MAX = 200, JSONH = { "Content-Type": "application/json" };
 const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -28,23 +29,43 @@ const foldKey = s => (L.fold ? L.fold(exactKey(s)) : exactKey(s));
 const noArt = s => s.replace(L.artStrip || /^$/, "").replace(/^l'/, "");
 const noTo = s => s.replace(/^to /, "");
 
+/** text -> [{t: shown word, k: key}]; French l'homme = l' + homme. Used for the trie keys and for typed text. */
+const ELIDE = /^(?:[cdjlmnst]|qu|jusqu|lorsqu|puisqu)'(?=.)/iu;
+function tokenize(text) {
+  const out = [];
+  for (let w of String(text || "").replace(/[’]/g, "'").split(/[^\p{L}\p{N}']+/u)) {
+    w = w.replace(/^'+|'+$/g, ""); if (!w) continue;
+    const m = L.code === "fr" ? w.match(ELIDE) : null;
+    if (m) { out.push({ t: m[0], k: foldKey(m[0]) }); w = w.slice(m[0].length); }
+    out.push({ t: w, k: foldKey(w) });
+  }
+  return out;
+}
+const keysOf = s => tokenize(strip(s)).map(x => x.k);
+
 // local lookup tables, built once per loaded course
 let idx = null, idxFor = null;
 function index() {
   if (idx && idxFor === C.content) return idx;
   const mk = () => ({ ex: new Map(), fo: new Map() });
-  const tgt = mk(), en = mk(), tgtWords = new Set(), enWords = new Set();
+  const tgt = mk(), en = mk(), tgtWords = new Set(), enWords = new Set(), trie = { tgt: newTrie(), en: newTrie() };
   const add = (m, key, ref) => { if (!key) return; (m.ex.get(exactKey(key)) || m.ex.set(exactKey(key), []).get(exactKey(key))).push(ref); (m.fo.get(foldKey(key)) || m.fo.set(foldKey(key), []).get(foldKey(key))).push(ref); };
   const refs = [...(C.content.words || []).map(w => ({ k: "word", w })), ...phraseTopics().flatMap(t => t.items.map(p => ({ k: "phrase", p })))];
   for (const r of refs) {
     const de = r.w ? r.w.de : r.p.de, enTxt = r.w ? r.w.en : r.p.en;
-    for (const v of de.split(/\s*\/\s*|\s+or\s+/)) { const s = strip(v); add(tgt, s, r); add(tgt, noArt(s), r); }
+    for (const v of de.split(/\s*\/\s*|\s+or\s+/)) { const s = strip(v); add(tgt, s, r); add(tgt, noArt(s), r); addKey(trie.tgt, keysOf(s), r); addKey(trie.tgt, keysOf(noArt(s)), r); }
     add(tgt, de, r);
-    for (const v of enTxt.split(/\s*[;,/]\s*/)) { const s = noTo(strip(v)); add(en, s, r); }
+    const enParts = r.w ? enTxt.split(/\s*[;,/]\s*/) : [enTxt];   // a phrase's English keeps its commas
+    for (const v of enParts) { const s = noTo(strip(v)); add(en, s, r); addKey(trie.en, keysOf(s), r); }
     add(en, noTo(strip(enTxt)), r);
+    if (r.w && r.w.pl) { const f = { ...r, form: "plural" }; for (const v of r.w.pl.split(/\s*\/\s*/)) addKey(trie.tgt, keysOf(noArt(strip(v))), f); }
+    if (r.w) for (const e of r.w.ex || []) {   // whole example sentences: exact match for Translate, pieces for the gloss
+      const x = { k: "phrase", p: e };
+      add(tgt, strip(e.de), x); add(en, strip(e.en), x); addKey(trie.tgt, keysOf(e.de), x); addKey(trie.en, keysOf(e.en), x);
+    }
     if (r.w) { strip(de).split(" ").forEach(t => tgtWords.add(exactKey(noArt(t)))); noTo(strip(enTxt)).split(" ").forEach(t => enWords.add(t)); }
   }
-  idxFor = C.content; idx = { tgt, en, tgtWords, enWords };
+  idxFor = C.content; idx = { tgt, en, tgtWords, enWords, trie };
   return idx;
 }
 function lookup(text, dir) {
@@ -107,6 +128,7 @@ export function mountTranslator(host, { openWord, toast, onChange }) {
       <textarea class="tr-ti" id="tr-in" rows="3" maxlength="${MAX}" placeholder="Type a word or sentence" aria-label="Text to translate" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="go"></textarea>
       <div class="tr-cnt tiny"><span id="tr-hint">Max ${MAX} characters</span><span id="tr-n">0 / ${MAX}</span></div>
       <button class="btn" id="tr-go" type="button">Translate</button>
+      <div class="tr-gl" id="tr-gl"></div>
       <div class="tr-res" id="tr-res" aria-live="polite"></div>
       <div id="tr-hist"></div></div>`;
     const $ = id => host.querySelector("#" + id), ta = $("tr-in");
@@ -143,7 +165,28 @@ export function mountTranslator(host, { openWord, toast, onChange }) {
     $("tr-hint").textContent = full ? "Limit reached. Split into shorter sentences." : `Max ${MAX} characters`;
     $("tr-in").classList.toggle("bad", full);
     const off = !navigator.onLine, empty = !st.text.trim();
+    drawGloss();
     $("tr-go").disabled = empty || (off && !lookup(st.text, st.dir).length) || !!st.hold;
+  }
+
+  // live word-by-word gloss from the course's own words (no network, no AI); the Translate button is the AI step
+  const glossOf = () => {
+    const toks = tokenize(st.text); if (toks.length < 2) return null;
+    const toEn = st.dir === "to_en", I = index();
+    const parts = glossTokens(toEn ? I.trie.tgt : I.trie.en, toks, k => stemKeys(k, L.code, toEn));
+    return parts.some(x => x.ref) ? parts : null;
+  };
+  const shortEn = s => String(s || "").split(/\s*;\s*/)[0];
+  function drawGloss() {
+    const el = host.querySelector("#tr-gl"); if (!el) return;
+    const parts = glossOf();
+    if (!parts) { el.innerHTML = ""; return; }
+    const toEn = st.dir === "to_en", say = r => (toEn ? (r.w ? r.w.en : r.p.en) : (r.w ? r.w.de : r.p.de));
+    el.innerHTML = `<div class="tr-hit"><div class="row tr-tags"><span class="pill green">From your lessons</span><span class="pill blue">Word by word</span></div>
+      <div class="tr-chips">${parts.map((x, i) => !x.ref ? `<span class="tr-chip un"><b>${esc(x.text)}</b><span>?</span></span>`
+        : `<button class="tr-chip${x.form ? " guess" : ""}" data-gi="${i}" type="button"><b>${esc(x.text)}</b><span>${esc(x.form ? "≈ " : "")}${esc(shortEn(say(x.ref)))}${x.ref.form === "plural" ? " (pl.)" : ""}</span></button>`).join("")}</div>
+      <div class="tr-warn tiny muted">A gloss, not a translation: word order and endings can differ. Dashed = a form of a word you know. ? = not in your lessons. Press Translate for the AI.</div></div>`;
+    el.querySelectorAll("[data-gi]").forEach(b => (b.onclick = () => { const r = parts[+b.dataset.gi].ref; if (r.w) openWord(r.w); }));
   }
 
   function drawHist() {
