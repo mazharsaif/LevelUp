@@ -1345,7 +1345,8 @@ body.theme-calm .tr-big{font-family:"Iowan Old Style","Palatino Linotype",Georgi
 @media (prefers-color-scheme: dark){body.theme-calm .tr-lang.on,body.theme-calm .tr-det{color:var(--green-b)}}
 
 /* lesson mechanics from the Duolingo review (11-24): combo colour on the bar, labelled free retries */
-.lesson-top{position:relative}
+/* feedback taha-f4eb: the COMBO label sits above the bar; with no room above it, a phone's top edge cut it off. Always leave room (no jump when it appears). */
+.lesson-top{position:relative;margin-top:calc(14px*var(--fs))}
 .combo-l{position:absolute;left:50%;top:-15px;transform:translateX(-50%);font-size:calc(11px*var(--fs));font-weight:900;letter-spacing:.08em;color:#e0a800}
 .combo-l.c5{color:#ff7a00}
 body .lesson-top .bar.c3>div{background:#ffc800 !important;box-shadow:0 0 8px #ffc80088 !important}
