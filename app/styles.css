@@ -1297,6 +1297,7 @@ button.tr-closed{display:flex;align-items:center;gap:10px;width:100%;text-align:
 .tr-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .tr-chip{border:1px solid var(--blue);background:var(--blue-l);color:var(--ink);border-radius:12px;padding:6px 10px;text-align:center;min-width:54px;min-height:44px;font:inherit;cursor:pointer}
 .tr-chip b{display:block;font-size:calc(15px*var(--fs))}.tr-chip span{font-size:calc(12px*var(--fs));color:var(--muted)}
+.tr-chip.guess{border-style:dashed}.tr-chip.un{border-color:var(--muted);background:transparent;cursor:default}
 .tr-chip.sel{background:var(--blue);color:#fff}.tr-chip.sel span{color:#fff}
 .tr-expl{margin:4px 0 8px}
 .tr-acts2{margin-top:10px}.tr-fb{min-width:44px;min-height:44px;font-size:calc(18px*var(--fs))}
