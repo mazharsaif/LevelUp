@@ -76,6 +76,9 @@ h3{font-size:calc(16px*var(--fs));margin:16px 0 6px}
 .node.cur{outline:6px solid rgba(88,167,0,.25);animation:pulse 1.6s infinite}
 .node.soon{cursor:default;opacity:.55}
 .node.locked{opacity:.6}
+/* feedback taha-c3a8: centre the glyph (🔒, Aa, ✓, icon) in the circle on every phone. A flex box centres it; an inline glyph sat on the text baseline. */
+.node{display:flex;align-items:center;justify-content:center;padding:0}
+.node .nglyph{flex:none;line-height:1}
 .btn.whatbtn{display:flex;justify-content:center;gap:8px;margin:0 0 14px;border:2px solid var(--blue);font-weight:800}
 .reason{display:block;width:100%;text-align:left;margin-top:6px;white-space:normal}
 /* word list on a lesson's card (path tap) */
@@ -425,8 +428,7 @@ body.theme-sl{
          inset 0 0 calc(18px + var(--a)*10px) color-mix(in srgb,var(--accent) calc(10% + var(--a)*12%),transparent);
 }
 body.theme-sl::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:var(--a);
-  background:radial-gradient(900px 620px at 50% 115%,color-mix(in srgb,var(--rk) 42%,transparent),transparent 62%),
-             radial-gradient(520px 520px at -10% 35%,color-mix(in srgb,var(--rk) 22%,transparent),transparent 60%),
+  background:radial-gradient(520px 520px at -10% 35%,color-mix(in srgb,var(--rk) 22%,transparent),transparent 60%),
              radial-gradient(520px 520px at 110% 15%,color-mix(in srgb,var(--rk) 18%,transparent),transparent 60%);
   animation:auraPulse 5s ease-in-out infinite}
 @keyframes auraPulse{50%{filter:brightness(1.35)}}
@@ -689,6 +691,8 @@ body.theme-sl .node .nglyph{width:26px;height:26px}
 /* feedback taha-35df: moving particles and the edge glow are for the home page only; exercises and reading pages stay calm */
 body.theme-sl.home-page:not(.in-lesson) #aura-fx{display:block}
 body.theme-sl:not(.home-page)::before,body.theme-sl.in-lesson::before{animation:none;opacity:calc(var(--a)*.5)}
+/* feedback taha-a12b: the Start bar is a solid block; the aura edge glow and the bottom colour wash made it look like a green block. No wash, and the bar fades in. */
+body.theme-sl .home-cta{background:linear-gradient(0deg,var(--bg) 65%,transparent);border-top:0}
 /* trace of the previous rank: a faint colour at the bottom, BEHIND the content (it sat on top of it and covered the Settings tile, feedback taha-2f86) */
 body.theme-sl::after{background-image:linear-gradient(0deg,color-mix(in srgb,var(--rkp,transparent) 14%,transparent),transparent 22%);animation:none;opacity:1}
 #aura-fx::before{content:"";position:absolute;inset:0;
