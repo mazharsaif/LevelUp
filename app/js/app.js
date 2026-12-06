@@ -1078,7 +1078,9 @@ function courseView() {
       return `<button class="course ${c.status !== "ready" ? "soon" : ""} ${c.id === COURSE ? "cur" : ""}" data-c="${c.id}" ${c.status !== "ready" ? "disabled" : ""} style="--c:${c.color || "#5aa9ff"}">
         <span class="cicon">${courseIcon(c.icon)}</span><span class="grow"><b>${esc(c.title)}</b>
         <span class="muted small">${esc(c.subtitle || "")}</span>${here ? `<span class="small cprog">Lv ${sm.lv} · ${sm.rank}-Rank · ${sm.pct.toFixed(0)}% done</span>` : ""}</span>
-        <span class="cgo">${c.status === "ready" ? (begun ? "Continue ›" : "Start ›") : "Coming Soon"}</span></button>`; }).join("")}</div>`).join("")}`;
+        <span class="cgo">${c.status === "ready" ? (begun ? "Continue ›" : "Start ›") : "Coming Soon"}</span></button>`; }).join("")}</div>`).join("")}
+    <h3>Music</h3><div class="courses"><a class="course" href="piano-lab.html" style="--c:#6aa8ff;text-decoration:none">
+      <span class="cicon">🎹</span><span class="grow"><b>Piano lab</b><span class="muted small">Test keyboard, early preview</span></span><span class="cgo">Open ›</span></a></div>`;
   wireTop();
   // started on another device (no copy on this phone): ask the server and switch the label
   view().querySelectorAll(".course[data-c]:not([disabled])").forEach(async b => {
