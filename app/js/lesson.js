@@ -4,7 +4,7 @@ import { play, blip, stopAudio, playSoon } from "./audio.js";
 import { L } from "./lang.js";
 import { askOn, mountBefore, mountExplain, mountAfter } from "./ask.js";
 import * as ct from "./cardtime.js";
-import { rankEmblem, applyAura, auraName } from "./hero.js";
+import { applyAura, RANK_COLOR } from "./hero.js";
 
 // ---------- tiny helpers ----------
 export const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -1547,10 +1547,7 @@ function finish() {
   view().innerHTML = `<div class="done-wrap"><div class="sysbanner">${r.kind === "review" ? "Training complete" : "Quest cleared"}</div>
     ${lvAfter < lvBefore ? `<div class="levelup" style="color:#ff8ea3;text-shadow:0 0 14px #ff4d6d">LEVEL DOWN</div><p class="muted">Level ${lvBefore} → ${lvAfter}: forgotten words count less until you recall them again.</p>` : ""}
     ${r.kind === "review" ? `<p class="small muted">Again ${r.grades[1]} · Hard ${r.grades[2]} · Good ${r.grades[3]} · Easy ${r.grades[4]}</p>` : ""}
-    ${lvAfter > lvBefore ? `<div class="levelup">LEVEL UP!</div><p class="muted" style="letter-spacing:2px">LEVEL ${lvBefore} → <b style="color:#9fd6ff">${lvAfter}</b></p>
-      <div class="hero-done">${rankEmblem(lvAfter, "big", rkAfter)}${rkAfter !== rkBefore
-        ? evolveCard(rkAfter)
-        : `<div class="hero-cap">Your aura grows stronger · <b>${auraName(lvAfter)}</b></div>`}</div>` : rkAfter !== rkBefore && lvAfter === lvBefore ? `<div class="hero-done">${rankEmblem(lvAfter, "big", rkAfter)}${evolveCard(rkAfter)}</div>` : ""}<div class="cheer-art">${cheer.art}</div>
+    ${levelUpBlock(lvBefore, lvAfter, rkBefore, rkAfter)}<div class="cheer-art">${cheer.art}</div>
     <h1>${perfect ? "Perfect!" : r.kind === "review" ? "Review done!" : r.lessonDone ? "Lesson complete!" : r.bitOf ? `Part ${r.bitOf[0]} of ${r.bitOf[1]} done!` : "Well done!"}</h1>
     <p class="cheer">${esc(cheer.line)}</p>
     <p class="muted small">${esc(r.title)}</p>
@@ -1594,6 +1591,21 @@ function reviewXpWhy(r, xp) {
 }
 let NEXT_HOOK = null; // () => {label, go} | null, set by the app (Quest Mode path order)
 export const setNextHook = f => { NEXT_HOOK = f; };
+// Level-up and rank-up animation (12-05, design C4, feedback taha-9b54). Each rank has its own colour (hero.js RANK_COLOR).
+// Rank change: the old rank squeezes small, becomes the new rank (letter and colour change) and expands with shockwaves. Level change
+// alone: a small ring in the current rank's colour. The text is three lines: headline, level line, rank line (rank change only).
+function levelUpBlock(lvBefore, lvAfter, rkBefore, rkAfter) {
+  const up = lvAfter > lvBefore, rk = rkAfter !== rkBefore;
+  if (!up && !rk) return "";
+  const lvl = up ? `<div class="lu-t2">LEVEL ${lvBefore} → <b>${lvAfter}</b></div>` : "";
+  if (rk) {
+    return `<div class="lu lu-rank" style="--lo:${RANK_COLOR[rkBefore]};--ln:${RANK_COLOR[rkAfter]}"><div class="lu-ew"><span class="lu-in"></span><span class="lu-sq"></span><span class="lu-sq"></span>
+      <div class="lu-emb"><span class="L1">${rkBefore}</span><span class="L2">${rkAfter}</span></div></div>
+      <div class="lu-t1">RANK UP!</div>${lvl}<div class="lu-t3">RANK <b class="o">${rkBefore}</b> → <b class="n">${rkAfter}</b></div></div>`;
+  }
+  return `<div class="lu lu-level" style="--lo:${RANK_COLOR[rkAfter]}"><div class="lu-ew"><span class="lu-ring"></span><div class="lu-emb lo"><span>${rkAfter}</span></div></div>
+    <div class="lu-t1">LEVEL UP!</div>${lvl}</div>`;
+}
 function evolveCard(r) {
   return `<div class="evolve">✦ Rank up ✦<br><b>${r}-Rank</b><br><span class="tiny">in ${C.course ? C.course.title : "this course"}</span></div>`;
 }
