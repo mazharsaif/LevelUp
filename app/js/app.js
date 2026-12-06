@@ -93,15 +93,16 @@ function route() {
   if (h === "#/lesson") { if (inLesson()) return; location.replace("#/today"); return; }
   if (inLesson()) abortLesson();
   document.body.classList.remove("in-lesson", "home-page");
+  onPicker = false;
   homeBar(false);
   applyTheme();
   if (!USER) { applyAura(1); return whoView(); }   // no course here: no aura (feedback taha-fc79)
-  if (!COURSE && h !== "#/guide") { applyAura(1); return courseView(); }
+  if (!COURSE && h !== "#/guide") return courseView();
   if (!COURSE) { document.body.classList.add("in-lesson"); return guideView(); }   // the guide from the picker before any course was opened
   if (!S) return whoView();
   // a home-screen widget tap opens a route straight away: use the last course instead of asking first
   if (!picked() && !askCourse && lastCourse(USER) === COURSE && (h.startsWith("#/go/") || (/[?&]src=native\b/.test(location.search) && /^#\/(today|ranks|progress|words|home)$/.test(h)))) markPicked();
-  if (!picked() && h !== "#/guide") { applyAura(1); return courseView(); }   // the guide opens from the course picker's account menu too
+  if (!picked() && h !== "#/guide") return courseView();   // the guide opens from the course picker's account menu too
   if (h === "#/party") {
     homeBar(true, isLife() ? "#/home" : "#/today");   // language courses only get here (tree courses return earlier)
     return partyView();
@@ -1060,7 +1061,11 @@ function unpick() { try { sessionStorage.removeItem(pickKey()); } catch { /* ign
 function markPicked() { askCourse = false; try { sessionStorage.setItem(pickKey(), COURSE); } catch { /* ignore */ } }
 // set right after a log-in or player switch: always show the course picker then, even in the native app (feedback 032c)
 let askCourse = false;
+// The course picker belongs to no course, so it has no aura (feedback taha-fc79, taha-7302). The course chip opens it without route(),
+// and a sync can run applyTheme() while it is open, so the picker itself clears the aura and applyTheme() leaves it clear.
+let onPicker = false;
 function courseView() {
+  onPicker = true; applyAura(1);
   document.body.classList.add("in-lesson"); // full screen
   const groups = {};
   COURSES.filter(c => c.status !== "hidden").forEach(c => (groups[c.group || "Courses"] = groups[c.group || "Courses"] || []).push(c));
@@ -1727,7 +1732,7 @@ function applyTheme() {
   document.body.classList.toggle("theme-sl", t === "system");
   document.body.classList.toggle("theme-calm", t === "calm" || t === "ez"); // Eurozeit builds on Calm
   document.body.classList.toggle("theme-ez", t === "ez");
-  applyAura(S && S.setup && !["tree", "life"].includes(courseInfo(COURSE).type) ? level(progress().total).lv : 1);
+  applyAura(S && S.setup && !onPicker && !["tree", "life"].includes(courseInfo(COURSE).type) ? level(progress().total).lv : 1);
   const m = document.querySelector('meta[name="theme-color"]');
   if (m) m.content = t === "system" ? "#0a0f1a" : t === "calm" ? "#f6f3ee" : t === "ez" ? "#000000" : "#58a700";
 }
