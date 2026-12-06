@@ -1,6 +1,6 @@
 // Exercise engine: vocab lessons, reviews, grammar practice, phrase sections.
 import { C, S, save, today, addXP, xpToday, totalXP, level, rank, progress, learnWord, gradeWord, practiceMiss, nextIvl, recallDue, recogDue, schedOf, addPenalty, GRADES, completeItem, bitsOf, completeBit, goalFor, XPR, nameSpellQuestion } from "./store.js";
-import { play, blip, stopAudio, playSoon } from "./audio.js";
+import { play, blip, stopAudio, playSoon, prefetch } from "./audio.js";
 import { L } from "./lang.js";
 import { askOn, mountBefore, mountExplain, mountAfter } from "./ask.js";
 import * as ct from "./cardtime.js";
@@ -163,10 +163,18 @@ export function wordCard(w, { examples = 3 } = {}) {
   </div>`;
 }
 // feedback taha-4ac0 "no audio plays": when the phone blocks autoplay, make the 🔊 button pulse and say so (it used to fail silently)
-window.addEventListener("a1:audio-blocked", () => {
+const audioHint = msg => {
   const b = document.querySelector(".lesson-body .spk.xl"); if (!b || b.classList.contains("nudge")) return;
-  b.classList.add("nudge"); b.insertAdjacentHTML("afterend", `<div class="muted small nudge-t" style="text-align:center;margin-top:6px">Tap 🔊 to hear it</div>`);
-});
+  b.classList.add("nudge"); b.insertAdjacentHTML("afterend", `<div class="muted small nudge-t" style="text-align:center;margin-top:6px">${msg}</div>`);
+};
+window.addEventListener("a1:audio-blocked", () => audioHint("Tap 🔊 to hear it"));
+window.addEventListener("a1:audio-failed", e => audioHint(e.detail && e.detail.offline ? "No sound: you are offline. Connect to hear it." : "Couldn't load the sound. Tap 🔊 to try again."));
+// the clips this lesson will play (words, their first examples, phrases, sentences), for audio.js prefetch()
+function clipIds(steps) {
+  const out = new Set(), add = x => { if (x && x.a) out.add(x.a); };
+  for (const s of steps) { add(s.w); add(s.p); add(s.ex); (s.ws || []).forEach(add); (s.words || []).forEach(add); if (s.w) (s.w.ex || []).slice(0, 4).forEach(add); }
+  return [...out];
+}
 export function wireSpeakers(root) {
   root.querySelectorAll("[data-a],[data-t]").forEach(b => {
     if (b.tagName !== "BUTTON") return;
@@ -676,6 +684,7 @@ const view = () => document.getElementById("view");
 export function runLesson({ title, steps, kind, onFinish, practice, noSched }) {
   document.body.classList.add("in-lesson");
   if (location.hash !== "#/lesson") history.pushState(null, "", "#/lesson");
+  prefetch(clipIds(steps));   // fire and forget
   R = { title, steps: [...steps], i: 0, done: 0, total: steps.length, right: 0, answered: 0, wrongIds: new Set(),
         retried: new Set(), firstTry: {}, grades: [0, 0, 0, 0, 0], combo: 0, best: 0, words: new Set(), kind, onFinish, practice: !!practice, noSched: !!noSched, t0: Date.now() };
   render();

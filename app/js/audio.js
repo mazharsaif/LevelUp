@@ -24,6 +24,28 @@ function tts(text, slow = false) {
   speechSynthesis.speak(u);
 }
 
+// feedback taha-4ac0: with no internet the clip cannot load and the Android app has no German voice, so nothing played and nothing said why.
+const speakable = () => "speechSynthesis" in window && !!(voice || pickVoice());
+const failed = () => window.dispatchEvent(new CustomEvent("a1:audio-failed", { detail: { offline: navigator.onLine === false } }));
+
+/** Download clips ahead (when a lesson starts) so a lesson keeps its sound if the connection drops. Skips clips already stored,
+ *  does nothing offline or with Data Saver on, and stops at a cap. The service worker serves the stored copy first (sw.js). */
+export async function prefetch(ids, cap = 120) {
+  const conn = navigator.connection || {};
+  if (!("caches" in window) || navigator.onLine === false || conn.saveData) return;
+  try {
+    const c = await caches.open("a1-audio-v1"), todo = [...new Set(ids)].filter(Boolean).slice(0, cap);
+    const worker = async () => {
+      for (let id; (id = todo.shift()); ) {
+        const url = `audio/${id}.mp3`;
+        try { if (await c.match(url, { ignoreSearch: true })) continue; const r = await fetch(url); if (r.status === 200) await c.put(url, r); }
+        catch { return; }   // offline now: stop quietly
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+  } catch { /* storage blocked */ }
+}
+
 // Every call gets a token; a clip that was interrupted by a newer word is ignored instead of
 // falling back to speech (that fallback used to read out the *previous* word – the "one word behind" lag).
 let token = 0;
@@ -37,7 +59,7 @@ export function play(aid, fallbackText, slow = false) {
   // default, so the default is set too (feedback taha-5fe4: the turtle played at normal speed)
   const rate = slow ? 0.65 : 1;
   player.defaultPlaybackRate = rate;
-  player.onerror = () => { if (my === token) tts(fallbackText, slow); };
+  player.onerror = () => { if (my === token) { tts(fallbackText, slow); if (!speakable()) failed(); } };
   player.src = `audio/${aid}.mp3`;
   player.playbackRate = rate;
   const p = player.play();
@@ -45,6 +67,7 @@ export function play(aid, fallbackText, slow = false) {
     if (my !== token || (err && err.name === "AbortError")) return; // superseded by a newer clip
     if (err && err.name === "NotAllowedError") { window.dispatchEvent(new Event("a1:audio-blocked")); return; }  // autoplay blocked: the 🔊 button still works
     tts(fallbackText, slow);
+    if (!speakable()) failed();
   });
 }
 
