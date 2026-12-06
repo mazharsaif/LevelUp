@@ -984,7 +984,7 @@ function settingsView() {
   const dg = v.querySelector("#dg"); if (dg) dg.onchange = e => setS("dailyGoal", Math.max(5, +e.target.value || 20));
   v.querySelector("#gm").onchange = e => { setS("goalMode", e.target.value); if (e.target.value === "manual" && !S.settings.dailyGoal) setS("dailyGoal", goalFor()); settingsView(); };
   v.querySelector("#qm").onchange = e => { setS("quest", e.target.checked); if (e.target.checked) S.penChecked = addDays(today(), -1), save(); toast(e.target.checked ? "Quest Mode on" : "Quest Mode off – skill map"); route(); };
-  v.querySelector("#th").onchange = e => { setS("theme", e.target.value); applyTheme(); settingsView(); };
+  v.querySelector("#th").onchange = e => { setS("theme", e.target.value); setThemePref(e.target.value); applyTheme(); settingsView(); };
   v.querySelector("#hi").onchange = e => setS("hindi", e.target.checked);
   v.querySelector("#ap").onchange = e => setS("autoplay", e.target.checked);
   v.querySelector("#snd").onchange = e => setS("sound", e.target.checked);
@@ -1717,8 +1717,12 @@ async function openReader(br, node, partIdx) {
 
 
 // ------------------------------------------------------------------ Hunter System theme
+// feedback taha-19ba: one theme for every course. The first theme seen becomes the preference; changing it in any Settings changes it everywhere.
+const themePref = () => { try { return localStorage.getItem("a1.themePref"); } catch { return null; } };
+const setThemePref = t => { try { localStorage.setItem("a1.themePref", t); } catch { /* ignore */ } };
 function applyTheme() {
-  const t = oneHunter(S ? S.settings.theme : (localStorage.getItem("a1.theme") || "system"));
+  const pref = themePref(), t = oneHunter(pref || (S ? S.settings.theme : (localStorage.getItem("a1.theme") || "system")));
+  if (!pref && S) setThemePref(t);
   try { localStorage.setItem("a1.theme", t); } catch { /* ignore */ }
   document.body.classList.toggle("theme-sl", t === "system");
   document.body.classList.toggle("theme-calm", t === "calm" || t === "ez"); // Eurozeit builds on Calm
@@ -1777,7 +1781,7 @@ function themeSheet() {
     <button class="btn" id="ok">Done</button>`, el => {
     el.querySelector("#dth").onchange = e => {
       if (mine) { S.settings.theme = e.target.value; save(); } else try { localStorage.setItem("a1.theme", e.target.value); } catch { /* ignore */ }
-      applyTheme();
+      setThemePref(e.target.value); applyTheme();
     };
     el.querySelector("#ok").onclick = closeSheet;
   });
@@ -3630,7 +3634,7 @@ function lifeSettings() {
     <p class="muted small">Account, password and log out: tap your picture at the top.</p>${verBox()}</div>`;
   wireTop();
   wireSwitches(lifeSettings);
-  view().querySelector("#th").onchange = e => { S.settings.theme = e.target.value; save(); applyTheme(); };
+  view().querySelector("#th").onchange = e => { S.settings.theme = e.target.value; save(); setThemePref(e.target.value); applyTheme(); };
 }
 // widget ticks made on the home screen (native app): applied when Hunter's Path opens
 function applyWidgetTicks() {

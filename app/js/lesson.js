@@ -683,6 +683,7 @@ const view = () => document.getElementById("view");
 
 export function runLesson({ title, steps, kind, onFinish, practice, noSched }) {
   document.body.classList.add("in-lesson");
+  document.body.classList.remove("home-page");   // route() returns early for #/lesson and left it on (feedback taha-dcc4: particles during lessons)
   if (location.hash !== "#/lesson") history.pushState(null, "", "#/lesson");
   prefetch(clipIds(steps));   // fire and forget
   R = { title, steps: [...steps], i: 0, done: 0, total: steps.length, right: 0, answered: 0, wrongIds: new Set(),
