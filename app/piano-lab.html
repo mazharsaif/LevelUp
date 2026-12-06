@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b0d12">
+<title>Piano lab</title>
+<style>
+  :root { --bg:#0b0d12; --card:#151924; --ink:#f1f3f7; --muted:#9aa1b2; --acc:#6aa8ff; --ok:#3ecf8e; --line:#262c3b; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.4 system-ui, sans-serif; overscroll-behavior:none; }
+  main { max-width:640px; margin:0 auto; padding:14px 12px 40px; }
+  h1 { font-size:20px; margin:4px 0 2px; }
+  p.sub { color:var(--muted); margin:0 0 12px; font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; margin:0 0 12px; }
+  .card h2 { font-size:14px; margin:0 0 8px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button { font:inherit; color:var(--ink); background:#202638; border:1px solid var(--line); border-radius:999px; padding:9px 14px; touch-action:manipulation; }
+  button.on { background:var(--acc); color:#06101f; border-color:var(--acc); font-weight:700; }
+  button.go { background:var(--ok); color:#04170e; border-color:var(--ok); font-weight:700; }
+  .strip { height:150px; position:relative; margin:6px 0; }
+  .strip.tall { height:120px; }
+  /* keyboard */
+  .pk { position:relative; width:100%; height:100%; user-select:none; -webkit-user-select:none; }
+  .pk-k { position:absolute; top:0; }
+  .pk-w { height:100%; background:#f4f1ea; border:1px solid #333; border-radius:0 0 7px 7px; z-index:1; }
+  .pk-b { height:60%; background:#15171c; border-radius:0 0 5px 5px; z-index:2; }
+  .pk-t { position:absolute; bottom:6px; left:0; right:0; text-align:center; font-size:12px; font-weight:700; pointer-events:none; }
+  .pk-w .pk-t { color:#3a3f4d; } .pk-b .pk-t { color:#c9cfdd; bottom:4px; font-size:10px; }
+  .pk-w.on { background:#9cc4ff; } .pk-b.on { background:#3b6fd0; }
+  .pk-w.hl { background:#ffe27a; } .pk-b.hl { background:#c99a10; }
+  .pk-w.ok { background:#8be3b6; } .pk-b.ok { background:#1e9e63; }
+  .pk-w.bad { background:#ff9a9a; } .pk-b.bad { background:#c93b3b; }
+  .pk-w.on.hl, .pk-w.on.ok { background:#9cc4ff; }
+  .big { font-size:34px; font-weight:800; min-width:90px; text-align:center; letter-spacing:.02em; }
+  .beats { display:flex; gap:6px; }
+  .beats i { width:14px; height:14px; border-radius:50%; background:#2a3144; display:block; }
+  .beats i.now { background:var(--ok); }
+  input[type=range] { width:150px; }
+  small, .muted { color:var(--muted); font-size:13px; }
+  pre { background:#0d1018; border-radius:10px; padding:10px; margin:8px 0 0; font-size:12px; white-space:pre-wrap; color:#c9cfdd; }
+  #strip2 { display:none; }
+  body.two #strip2 { display:block; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Piano lab</h1>
+  <p class="sub">Phase 1 test page. Play the keys. Check the sound delay on your phone. Nothing here saves any data.</p>
+
+  <div class="card">
+    <h2>Keyboard</h2>
+    <div class="row" id="labels"></div>
+    <div class="strip" id="strip1"></div>
+    <div class="strip tall" id="strip2"></div>
+    <div class="row">
+      <button id="oct-dn">Octave −</button>
+      <span class="muted" id="oct-now"></span>
+      <button id="oct-up">Octave +</button>
+      <button id="two">Two hands</button>
+    </div>
+    <small id="held"></small>
+  </div>
+
+  <div class="card">
+    <h2>Chords (tap the pad, then try to find the keys)</h2>
+    <div class="row" id="chordpads"></div>
+    <div class="row" style="margin-top:8px">
+      <button id="show">Show keys</button>
+      <button id="clear">Clear</button>
+      <small id="chordinfo"></small>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Backing beat</h2>
+    <div class="row">
+      <button id="beat" class="go">Start beat</button>
+      <label class="muted">Tempo <input id="bpm" type="range" min="50" max="140" value="80"> <span id="bpmv">80</span></label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <span class="big" id="curchord">–</span>
+      <div class="beats" id="beats"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <input id="prog" value="C G Am F" size="16" aria-label="Chord loop">
+      <button id="setprog">Set loop</button>
+      <small id="proginfo"></small>
+    </div>
+    <small>Play the chord shown on the keys while the beat runs.</small>
+  </div>
+
+  <div class="card">
+    <h2>Delay check</h2>
+    <div class="row"><button id="info">Read audio info</button></div>
+    <pre id="out">Press “Read audio info”, then tap a key. Tell me the numbers and how it feels.</pre>
+  </div>
+</main>
+
+<script type="module">
+import { Synth, Backing, createKeyboard } from "./js/piano.js";
+import { chordNotes, parseProgression, noteName } from "./js/notes.js";
+
+const $ = id => document.getElementById(id);
+const synth = new Synth(), backing = new Backing(synth);
+const voices = new Map();            // midi -> synth voice id (a held key)
+let label = "solfege", base = 60;    // base: first key of the right-hand strip
+let handlerMs = [];                  // time from tap to noteOn call
+
+const down = m => { const t0 = performance.now(); voices.set(m, synth.noteOn(m)); handlerMs.push(performance.now() - t0); upd(); };
+const up = m => { const id = voices.get(m); if (id !== undefined) synth.noteOff(id); voices.delete(m); upd(); };
+
+const k1 = createKeyboard($("strip1"), { from: base, whites: 8, label, onDown: down, onUp: up });
+const k2 = createKeyboard($("strip2"), { from: base - 12, whites: 8, label, onDown: down, onUp: up });
+const both = fn => { fn(k1); fn(k2); };
+
+function upd() {
+  const h = [...voices.keys()].sort((a, b) => a - b);
+  $("held").textContent = h.length ? "Held: " + h.map(m => noteName(m, label === "none" ? "solfege" : label, true)).join("  ") : "";
+  $("oct-now").textContent = `Do${Math.floor(base / 12) - 1}`;
+}
+
+// ----- labels
+for (const [id, text] of [["solfege", "Do Re Mi"], ["letters", "C D E"], ["sargam", "Sa Re Ga"], ["none", "No labels"]]) {
+  const b = document.createElement("button"); b.textContent = text; b.dataset.s = id;
+  b.onclick = () => { label = id; both(k => k.setLabel(id)); mark(); upd(); };
+  $("labels").appendChild(b);
+}
+const mark = () => [...$("labels").children].forEach(b => b.classList.toggle("on", b.dataset.s === label));
+mark();
+
+// ----- octaves and two hands
+const shift = d => { base = Math.min(84, Math.max(36, base + d)); k1.setRange(base); k2.setRange(base - 12); upd(); };
+$("oct-dn").onclick = () => shift(-12);
+$("oct-up").onclick = () => shift(12);
+$("two").onclick = () => { document.body.classList.toggle("two"); $("two").classList.toggle("on"); };
+
+// ----- chords
+const PADS = ["C", "Dm", "Em", "F", "G", "Am", "G7", "Cmaj7"];
+let shown = null;
+for (const c of PADS) {
+  const b = document.createElement("button"); b.textContent = c;
+  b.onclick = () => { shown = c; const n = chordNotes(c); synth.playChord(n, 1.4); $("chordinfo").textContent = c + " = " + n.map(m => noteName(m, label === "none" ? "solfege" : label)).join(" ");
+    both(k => k.setHighlight([])); };
+  $("chordpads").appendChild(b);
+}
+$("show").onclick = () => { if (!shown) return; const n = chordNotes(shown); both(k => k.setHighlight(n)); };
+$("clear").onclick = () => both(k => k.setHighlight([]));
+
+// ----- beat
+let beatOn = false;
+$("beat").onclick = () => {
+  if (beatOn) { backing.stop(); beatOn = false; $("beat").textContent = "Start beat"; $("beat").classList.add("go"); $("curchord").textContent = "–"; return; }
+  backing.bpm = +$("bpm").value;
+  backing.onBeat = ({ chord, inBar }) => {
+    $("curchord").textContent = chord;
+    [...$("beats").children].forEach((e, i) => e.classList.toggle("now", i === inBar));
+    if (inBar === 0) both(k => k.setHighlight(chordNotes(chord), "hl"));
+  };
+  backing.start(); beatOn = true; $("beat").textContent = "Stop beat"; $("beat").classList.remove("go");
+};
+$("bpm").oninput = () => { backing.bpm = +$("bpm").value; $("bpmv").textContent = $("bpm").value; };
+$("setprog").onclick = () => {
+  try { const l = parseProgression($("prog").value); backing.setChords(l); $("proginfo").textContent = l.length + " chords"; }
+  catch (e) { $("proginfo").textContent = e.message; }
+};
+
+// ----- delay info
+$("info").onclick = () => {
+  const c = synth.ensure();
+  const lines = [
+    `baseLatency   ${(c.baseLatency * 1000).toFixed(1)} ms`,
+    `outputLatency ${c.outputLatency === undefined ? "not reported" : (c.outputLatency * 1000).toFixed(1) + " ms"}`,
+    `sampleRate    ${c.sampleRate} Hz`,
+    `taps measured ${handlerMs.length}`,
+    handlerMs.length ? `tap to noteOn (code only) avg ${(handlerMs.reduce((a, b) => a + b, 0) / handlerMs.length).toFixed(2)} ms, max ${Math.max(...handlerMs).toFixed(2)} ms` : "",
+    `screen ${innerWidth}x${innerHeight}  touch points ${navigator.maxTouchPoints}`,
+  ];
+  $("out").textContent = lines.filter(Boolean).join("\n");
+};
+upd();
+window.__lab = { synth, backing, k1, k2 };   // for tests
+</script>
+</body>
+</html>
