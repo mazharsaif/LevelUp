@@ -35,6 +35,8 @@ content/de-los/plan.md lists every lesson of the course ("number | title"). A li
                                          the app build stops here. Use ### headings: Situations, Mini dialogue, Remember.
 
 German clip ids are sha1(text)[:12], the same as the other German course, so equal texts share one clip.
+
+content/de-los/cards.md adds verb forms, "usually with", pictures and the "not in review" mark to the words.
 """
 import hashlib
 import html
@@ -50,6 +52,7 @@ PLAN = ROOT / "content" / "de-los" / "plan.md"
 SHARES = {"vocab": 70, "grammar": 30, "phrases": 0}  # percent of one lesson (and so of the course)
 OUT = ROOT / "app" / "data" / "de-los.json"
 MANIFEST = ROOT / "tools" / "audio_manifest_los.json"
+CARDS = ROOT / "content" / "de-los" / "cards.md"
 TYPES = {"noun", "verb", "adj.", "adv.", "number", "prep.", "pron.", "phrase", "question", "exclam.", "conj.", "det.", "article"}
 
 ERRORS: list[str] = []
@@ -257,6 +260,42 @@ def parse_plan() -> dict[int, str]:
     return plan
 
 
+def card_data(words: list[dict[str, Any]]) -> None:
+    """Add the data of cards.md to the words. Every line must name a word of the course."""
+    by_de = {w["de"]: w for w in words}
+    section = ""
+    for k, line in enumerate(CARDS.read_text(encoding="utf-8").split("\n"), 1):
+        line = line.strip()
+        if line.startswith("## "):
+            section = line[3:]
+            continue
+        if not line or line.startswith("#"):
+            continue
+        if section == "pictures":
+            entries = [(part.strip().partition(" ")[2], {"pic": part.strip().partition(" ")[0]}) for part in line.split(";")]
+        else:
+            cols = [c.strip() for c in line.split("|")]
+            if section == "verbs" and len(cols) == 4:
+                forms = f"du {cols[1]} · er {cols[2]}" + ("" if cols[3] == "-" else f" · {cols[3]}")
+                entries = [(cols[0], {"vf": forms})]
+            elif section == "optional" and len(cols) == 1:
+                entries = [(cols[0], {"opt": True})]
+            elif section == "with" and len(cols) == 2:
+                entries = [(cols[0], {"with": cols[1]})]
+            else:
+                ERRORS.append(f"cards.md:{k}: bad line")
+                continue
+        for de, extra in entries:
+            if de not in by_de:
+                ERRORS.append(f"cards.md:{k}: no word {de!r}")
+            else:
+                by_de[de].update(extra)
+    for w in words:
+        past = w["de"].startswith(("hat ", "ist ")) or w["de"] in {"war", "hatte", "musste"}
+        if w["type"] == "verb" and not past and "vf" not in w:
+            ERRORS.append(f"cards.md: no forms for the verb {w['de']!r}")
+
+
 def main() -> None:
     plan = parse_plan()
     built: set[int] = set()
@@ -292,6 +331,7 @@ def main() -> None:
             path.append({"id": ident, "kind": "grammar", "title": f"Practice {number}: {chapter['title']}", "after": f"l{number}v",
                          "weight": share - vocab_weight, **when})
 
+    card_data(words)
     seen: set[str] = set()
     for w in words:
         if w["de"] in seen:

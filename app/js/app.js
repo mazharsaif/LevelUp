@@ -1,7 +1,7 @@
 import { C, S, USERS, USER, SYNC, userInfo, loadUsers, switchUser, signOut, COURSES, COURSE, loadCourses, courseInfo, canOpen, RENAMED, renameLocal, lastCourse, startedLocal, startedRemote, setCourse, switchCourse, fetchAllStates, summary, refreshFromServer,
   save, loadContent, addXP, today, addDays, daysBetween, fmtDate, parse, streak, xpToday, totalXP,
   dueWords, memoryIds, masterEta, wordStatus, progress, retention, pace, history, nextItem, learnWord, resetAll, exportState,
-  importState, lockedBy, chapterKind, WEIGHTS, level, rank, A1_LEVEL, POST_A1_XP, memory, weekPlan, weekOf, thisWeek, goalFor, autoGoal, remainingXP, bitsOf, bitCount, bitsDone, nextBit, phraseTopics, mondayOf, overdueDays, checkRewards, openGift, nextMilestone, tierFor, TIERS, QUEST_GEMS, grammarOf, gPart, questMode, completeItem, health, AUTH, checkAuth, login, signup, changePassword, logout, isGuest, hasGuestData, startGuest, leaveGuest, claimGuest, forgetLocal, personalize, partsGoal, partsToday, nextPick, planParts, startTimeTracking, dayCounts , unitOf, dueGrammar, addedWords } from "./store.js";
+  importState, lockedBy, chapterKind, WEIGHTS, level, rank, A1_LEVEL, POST_A1_XP, memory, weekPlan, weekOf, thisWeek, goalFor, autoGoal, remainingXP, bitsOf, bitCount, bitsDone, nextBit, phraseTopics, mondayOf, checkRewards, openGift, nextMilestone, tierFor, TIERS, QUEST_GEMS, grammarOf, gPart, questMode, completeItem, health, AUTH, checkAuth, login, signup, changePassword, logout, isGuest, hasGuestData, startGuest, leaveGuest, claimGuest, forgetLocal, personalize, partsGoal, partsToday, nextPick, planParts, startTimeTracking, dayCounts , unitOf, dueGrammar, addedWords } from "./store.js";
 import { setAskHost, loadQuota, askOn, askCap, askLimited, openAsk, mountReasons } from "./ask.js";
 import { setRemindHost, remindOn, remindersSheet, pushStatus, getList, moveReminders } from "./remind.js";
 import * as ct from "./cardtime.js";
@@ -2925,7 +2925,7 @@ function widgetSnapshot() {
   const tomorrow = addDays(t, 1);
   return { ...base, questMode: questMode(), setup: true,
     xpGoal: qs.g, partsToday: partsToday(), partsGoal: partsGoal(), dueCount: due.length,
-    fadingCount: Object.values(S.words).filter(s => overdueDays(s) > 0).length,
+    fadingCount: memoryIds().overdue.length,
     revDone: S.reviews[t] || 0, revGoal: Math.min(20, due.length + (S.reviews[t] || 0)), questCleared: qs.all,
     missedPenalty: (S.pen || {})[addDays(t, -1)] || null,
     level: Lv.lv, a1Pct: Math.round(pc.total * 10) / 10, rank: rk.r, rankName: info.name || "", rankCan: info.can || "",

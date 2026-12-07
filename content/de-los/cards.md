@@ -1,0 +1,346 @@
+# Extra card data for German A1, joined to the words by their exact German text. Build: uv run tools/build_los_content.py
+# ## verbs     infinitive | du | er, sie, es | Perfekt   (every verb card needs a line, except past forms such as "hat gegessen")
+# ## optional  words that stay in their lesson but never come back in review (grammar terms, rare words)
+# ## with      word | the words that usually go with it
+# ## pictures  symbol word; symbol word; ...
+
+## verbs
+sich vorstellen | stellst dich vor | stellt sich vor | hat sich vorgestellt
+fernsehen | siehst fern | sieht fern | hat ferngesehen
+Musik hören | hörst Musik | hört Musik | hat Musik gehört
+kennenlernen | lernst kennen | lernt kennen | hat kennengelernt
+Fußball spielen | spielst Fußball | spielt Fußball | hat Fußball gespielt
+wohnen | wohnst | wohnt | hat gewohnt
+kommen | kommst | kommt | ist gekommen
+heißen | heißt | heißt | hat geheißen
+sprechen | sprichst | spricht | hat gesprochen
+haben | hast | hat | hat gehabt
+sein | bist | ist | ist gewesen
+lernen | lernst | lernt | hat gelernt
+spielen | spielst | spielt | hat gespielt
+machen | machst | macht | hat gemacht
+studieren | studierst | studiert | hat studiert
+arbeiten | arbeitest | arbeitet | hat gearbeitet
+hören | hörst | hört | hat gehört
+fragen | fragst | fragt | hat gefragt
+sagen | sagst | sagt | hat gesagt
+antworten | antwortest | antwortet | hat geantwortet
+telefonieren | telefonierst | telefoniert | hat telefoniert
+reisen | reist | reist | ist gereist
+tanzen | tanzt | tanzt | hat getanzt
+warten | wartest | wartet | hat gewartet
+nehmen | nimmst | nimmt | hat genommen
+treffen | triffst | trifft | hat getroffen
+essen | isst | isst | hat gegessen
+lesen | liest | liest | hat gelesen
+sehen | siehst | sieht | hat gesehen
+laufen | läufst | läuft | ist gelaufen
+schlafen | schläfst | schläft | hat geschlafen
+fahren | fährst | fährt | ist gefahren
+waschen | wäschst | wäscht | hat gewaschen
+wissen | weißt | weiß | hat gewusst
+trinken | trinkst | trinkt | hat getrunken
+lieben | liebst | liebt | hat geliebt
+kaufen | kaufst | kauft | hat gekauft
+brauchen | brauchst | braucht | hat gebraucht
+finden | findest | findet | hat gefunden
+suchen | suchst | sucht | hat gesucht
+besuchen | besuchst | besucht | hat besucht
+möchten | möchtest | möchte | -
+bestellen | bestellst | bestellt | hat bestellt
+können | kannst | kann | hat gekonnt
+müssen | musst | muss | hat gemusst
+wollen | willst | will | hat gewollt
+dürfen | darfst | darf | hat gedurft
+sollen | sollst | soll | hat gesollt
+heiraten | heiratest | heiratet | hat geheiratet
+kosten | kostest | kostet | hat gekostet
+reservieren | reservierst | reserviert | hat reserviert
+zahlen | zahlst | zahlt | hat gezahlt
+kennen | kennst | kennt | hat gekannt
+mögen | magst | mag | hat gemocht
+anrufen | rufst an | ruft an | hat angerufen
+danken | dankst | dankt | hat gedankt
+helfen | hilfst | hilft | hat geholfen
+geben | gibst | gibt | hat gegeben
+schenken | schenkst | schenkt | hat geschenkt
+bringen | bringst | bringt | hat gebracht
+bleiben | bleibst | bleibt | ist geblieben
+dauern | dauerst | dauert | hat gedauert
+gefallen | gefällst | gefällt | hat gefallen
+schmecken | schmeckst | schmeckt | hat geschmeckt
+passen | passt | passt | hat gepasst
+wünschen | wünschst | wünscht | hat gewünscht
+trennen | trennst | trennt | hat getrennt
+aufstehen | stehst auf | steht auf | ist aufgestanden
+losgehen | gehst los | geht los | ist losgegangen
+mitkommen | kommst mit | kommt mit | ist mitgekommen
+mitbringen | bringst mit | bringt mit | hat mitgebracht
+ankommen | kommst an | kommt an | ist angekommen
+abfahren | fährst ab | fährt ab | ist abgefahren
+anfangen | fängst an | fängt an | hat angefangen
+einkaufen | kaufst ein | kauft ein | hat eingekauft
+einladen | lädst ein | lädt ein | hat eingeladen
+aufmachen | machst auf | macht auf | hat aufgemacht
+zumachen | machst zu | macht zu | hat zugemacht
+zurückfahren | fährst zurück | fährt zurück | ist zurückgefahren
+klingeln | klingelst | klingelt | hat geklingelt
+aufwachen | wachst auf | wacht auf | ist aufgewacht
+Zähne putzen | putzt Zähne | putzt Zähne | hat Zähne geputzt
+joggen | joggst | joggt | ist gejoggt
+spazieren gehen | gehst spazieren | geht spazieren | ist spazieren gegangen
+duschen | duschst | duscht | hat geduscht
+sich anziehen | ziehst dich an | zieht sich an | hat sich angezogen
+vorbereiten | bereitest vor | bereitet vor | hat vorbereitet
+frühstücken | frühstückst | frühstückt | hat gefrühstückt
+beginnen | beginnst | beginnt | hat begonnen
+zu Mittag essen | isst zu Mittag | isst zu Mittag | hat zu Mittag gegessen
+beantworten | beantwortest | beantwortet | hat beantwortet
+schreiben | schreibst | schreibt | hat geschrieben
+kochen | kochst | kocht | hat gekocht
+zubereiten | bereitest zu | bereitet zu | hat zubereitet
+Sport treiben | treibst Sport | treibt Sport | hat Sport getrieben
+ins Bett gehen | gehst ins Bett | geht ins Bett | ist ins Bett gegangen
+sich ausziehen | ziehst dich aus | zieht sich aus | hat sich ausgezogen
+einschlafen | schläfst ein | schläft ein | ist eingeschlafen
+träumen | träumst | träumt | hat geträumt
+öffnen | öffnest | öffnet | hat geöffnet
+schließen | schließt | schließt | hat geschlossen
+abbiegen | biegst ab | biegt ab | ist abgebogen
+verstehen | verstehst | versteht | hat verstanden
+bekommen | bekommst | bekommt | hat bekommen
+bezahlen | bezahlst | bezahlt | hat bezahlt
+empfehlen | empfiehlst | empfiehlt | hat empfohlen
+empfangen | empfängst | empfängt | hat empfangen
+entdecken | entdeckst | entdeckt | hat entdeckt
+entleeren | entleerst | entleert | hat entleert
+erzählen | erzählst | erzählt | hat erzählt
+erkennen | erkennst | erkennt | hat erkannt
+gehören | gehörst | gehört | hat gehört
+missbrauchen | missbrauchst | missbraucht | hat missbraucht
+missverstehen | missverstehst | missversteht | hat missverstanden
+verkaufen | verkaufst | verkauft | hat verkauft
+verlieren | verlierst | verliert | hat verloren
+zerstören | zerstörst | zerstört | hat zerstört
+zerkleinern | zerkleinerst | zerkleinert | hat zerkleinert
+wehtun | tust weh | tut weh | hat wehgetan
+sich verletzen | verletzt dich | verletzt sich | hat sich verletzt
+sich ausruhen | ruhst dich aus | ruht sich aus | hat sich ausgeruht
+denken | denkst | denkt | hat gedacht
+fotografieren | fotografierst | fotografiert | hat fotografiert
+erklären | erklärst | erklärt | hat erklärt
+entscheiden | entscheidest | entscheidet | hat entschieden
+übernachten | übernachtest | übernachtet | hat übernachtet
+besichtigen | besichtigst | besichtigt | hat besichtigt
+sich erholen | erholst dich | erholt sich | hat sich erholt
+Zeit verbringen | verbringst Zeit | verbringt Zeit | hat Zeit verbracht
+rennen | rennst | rennt | ist gerannt
+wandern | wanderst | wandert | ist gewandert
+genießen | genießt | genießt | hat genossen
+aufräumen | räumst auf | räumt auf | hat aufgeräumt
+eine Verabredung treffen | triffst eine Verabredung | trifft eine Verabredung | hat eine Verabredung getroffen
+bestätigen | bestätigst | bestätigt | hat bestätigt
+verabredet sein | bist verabredet | ist verabredet | ist verabredet gewesen
+vorschlagen | schlägst vor | schlägt vor | hat vorgeschlagen
+ausgehen | gehst aus | geht aus | ist ausgegangen
+tanzen gehen | gehst tanzen | geht tanzen | ist tanzen gegangen
+annehmen | nimmst an | nimmt an | hat angenommen
+ablehnen | lehnst ab | lehnt ab | hat abgelehnt
+festlegen | legst fest | legt fest | hat festgelegt
+nichts vorhaben | hast nichts vor | hat nichts vor | hat nichts vorgehabt
+dabei haben | hast dabei | hat dabei | hat dabei gehabt
+sich freuen | freust dich | freut sich | hat sich gefreut
+zusagen | sagst zu | sagt zu | hat zugesagt
+absagen | sagst ab | sagt ab | hat abgesagt
+schwimmen | schwimmst | schwimmt | ist geschwommen
+anprobieren | probierst an | probiert an | hat anprobiert
+anhalten | hältst an | hält an | hat angehalten
+übersetzen | übersetzt | übersetzt | hat übersetzt
+verreisen | verreist | verreist | ist verreist
+melden | meldest | meldet | hat gemeldet
+verbinden | verbindest | verbindet | hat verbunden
+zurückrufen | rufst zurück | ruft zurück | hat zurückgerufen
+ausrichten | richtest aus | richtet aus | hat ausgerichtet
+wiederholen | wiederholst | wiederholt | hat wiederholt
+buchstabieren | buchstabierst | buchstabiert | hat buchstabiert
+untersuchen | untersuchst | untersucht | hat untersucht
+Blutdruck messen | misst Blutdruck | misst Blutdruck | hat Blutdruck gemessen
+verschreiben | verschreibst | verschreibt | hat verschrieben
+im Bett bleiben | bleibst im Bett | bleibt im Bett | ist im Bett geblieben
+Sport machen | machst Sport | macht Sport | hat Sport gemacht
+buchen | buchst | bucht | hat gebucht
+abholen | holst ab | holt ab | hat abgeholt
+schicken | schickst | schickt | hat geschickt
+ausfüllen | füllst aus | füllt aus | hat ausgefüllt
+aufkleben | klebst auf | klebt auf | hat aufgeklebt
+abschicken | schickst ab | schickt ab | hat abgeschickt
+einwerfen | wirfst ein | wirft ein | hat eingeworfen
+einzahlen | zahlst ein | zahlt ein | hat eingezahlt
+abheben | hebst ab | hebt ab | hat abgehoben
+anlegen | legst an | legt an | hat angelegt
+sparen | sparst | spart | hat gespart
+wechseln | wechselst | wechselt | hat gewechselt
+überweisen | überweist | überweist | hat überwiesen
+eröffnen | eröffnest | eröffnet | hat eröffnet
+sperren | sperrst | sperrt | hat gesperrt
+ausdrucken | druckst aus | druckt aus | hat ausgedruckt
+eingeben | gibst ein | gibt ein | hat eingegeben
+umziehen | ziehst um | zieht um | ist umgezogen
+vermieten | vermietest | vermietet | hat vermietet
+mieten | mietest | mietet | hat gemietet
+umsteigen | steigst um | steigt um | ist umgestiegen
+fliegen | fliegst | fliegt | ist geflogen
+
+## optional
+die Satzstruktur
+das Subjekt
+das Verb
+das Pronomen
+der Infinitiv
+die Endung
+die Konjugation
+der Verbstamm
+der Singular
+der Plural
+der Nominativ
+das Nomen
+der Artikel
+der unbestimmte Artikel
+der bestimmte Artikel
+der Akkusativ
+das Objekt
+das Modalverb
+der Dativ
+die Ordinalzahl
+das trennbare Verb
+das Präfix
+der Imperativ
+das Präteritum
+das untrennbare Verb
+das Perfekt
+das Hilfsverb
+das Partizip II
+das Xylophon
+die Yacht
+der Familienbaum
+die Taxizentrale
+das Taxameter
+das Navigationssystem
+das Knabberzeug
+die Feinkost
+die Tiefkühlkost
+die Fleischtheke
+das Getreide
+das Gebäck
+das Bestimmungsland
+das Einschreiben
+die Sendungsnummer
+der Paketaufkleber
+der Briefmarkenautomat
+das Postamt
+der Kontoinhaber
+das Sparkonto
+die Grußformel
+das Sparangebot
+die Umsteigezeit
+das Antibiotikum
+die Kapsel
+das Asthma
+missbrauchen
+entleeren
+zerkleinern
+
+## with
+die Angst | Angst haben vor …
+der Hunger | Hunger haben
+der Durst | Durst haben
+die Zeit | Zeit haben
+der Bus | mit dem Bus fahren
+die Bahn | mit der Bahn fahren
+das Fahrrad | mit dem Fahrrad fahren
+der Zug | mit dem Zug fahren
+das Auto | Auto fahren
+das Taxi | ein Taxi rufen
+das Frühstück | zum Frühstück
+das Abendessen | zum Abendessen
+die Pause | eine Pause machen
+die Hausaufgaben | Hausaufgaben machen
+die E-Mail | eine E-Mail schreiben
+das Handy | auf dem Handy
+das Kino | ins Kino gehen
+der Film | einen Film sehen
+der Urlaub | Urlaub machen
+die Reise | eine Reise buchen
+der Strand | am Strand
+die Berge | in die Berge fahren
+der Montag | am Montag
+das Wochenende | am Wochenende
+der Sommer | im Sommer
+der Winter | im Winter
+der Vormittag | am Vormittag
+die Nacht | in der Nacht
+die Uhr | um acht Uhr
+der Geburtstag | zum Geburtstag gratulieren
+das Geschenk | ein Geschenk bekommen
+der Arzt | zum Arzt gehen
+die Apotheke | in die Apotheke gehen
+die Tablette | eine Tablette nehmen
+das Fieber | Fieber haben
+die Erkältung | eine Erkältung haben
+die Kopfschmerzen | Kopfschmerzen haben
+die Rechnung | die Rechnung bitte
+das Trinkgeld | Trinkgeld geben
+die Speisekarte | die Speisekarte bitte
+der Supermarkt | im Supermarkt
+die Kasse | an der Kasse
+die Flasche | eine Flasche Wasser
+die Tafel | eine Tafel Schokolade
+die Packung | eine Packung Reis
+die Dose | eine Dose Tomaten
+der Becher | ein Becher Joghurt
+das Glas | ein Glas Honig
+das Kilo | ein Kilo Äpfel
+die Größe | Welche Größe haben Sie?
+die Verabredung | eine Verabredung haben
+der Termin | einen Termin machen
+der Vorschlag | einen Vorschlag machen
+die Einladung | Danke für die Einladung
+die Prüfung | eine Prüfung machen
+die Party | eine Party machen
+der Sport | Sport machen
+der Fußball | Fußball spielen
+die Nachricht | eine Nachricht hinterlassen
+der Anruf | einen Anruf bekommen
+das Formular | ein Formular ausfüllen
+die Anmeldung | die Anmeldung zum Kurs
+die Briefmarke | eine Briefmarke kaufen
+das Paket | ein Paket schicken
+der Brief | einen Brief schreiben
+das Konto | ein Konto eröffnen
+das Geld | Geld abheben
+die Miete | die Miete bezahlen
+die Wohnung | eine Wohnung suchen
+die Fahrkarte | eine Fahrkarte kaufen
+das Gleis | auf Gleis 3
+die Verspätung | Verspätung haben
+der Koffer | den Koffer packen
+das Foto | ein Foto machen
+die Frage | eine Frage stellen
+die Antwort | eine Antwort geben
+die Arbeit | zur Arbeit gehen
+die Schule | in die Schule gehen
+die Uni | an der Uni
+das Büro | im Büro
+der Bahnhof | am Bahnhof
+die Ecke | an der Ecke
+die Straße | in dieser Straße
+
+## pictures
+🍎 der Apfel; 🍌 die Banane; 🛋 die Couch; 🐘 der Elefant; 🐟 der Fisch; 🎸 die Gitarre; 🏠 das Haus; 🦔 der Igel; ☕ der Kaffee; 🦁 der Löwe; 👨 der Mann; 🍊 die Orange; 🐧 der Pinguin; ☀️ die Sonne; 🍵 der Tee; 🐦 der Vogel; ☁️ die Wolke; 🦓 das Zebra; 🐻 der Bär; 🚪 die Tür; 🦶 der Fuß
+👧 das Mädchen; 👦 der Junge; 👶 das Baby; 👩 die Frau; 📖 das Buch; 🚗 das Auto; 🐶 der Hund; 🍕 die Pizza; 🍷 der Wein; 🌸 die Blume; 👜 die Tasche; 🖊 der Kuli; ✏️ der Bleistift; ⭐ der Stern; ✈️ der Flughafen; 🚉 der Bahnhof; 🏢 das Büro; 📺 der Fernseher; 🐱 die Katze
+🥪 das Sandwich; 🧥 der Mantel; 👗 das Kleid; 🔑 der Schlüssel; 🥤 die Cola; 💧 das Wasser; 🧃 der Saft; 🚲 das Fahrrad; 🍺 das Bier; 🍲 die Suppe; 🥗 der Salat; 🍰 das Stück Kuchen; 🍟 die Pommes; 🍝 die Nudeln; 🍔 der Hamburger
+🎁 das Geschenk; 🎬 der Film; 🍫 die Schokolade; 💍 der Ring; 🦴 der Knochen; ⏰ der Wecker; 🚌 der Bus; 📰 die Zeitung; 💻 der Computer; 📱 das Handy; 🥦 das Gemüse; 🪟 das Fenster
+🏥 das Krankenhaus; ⛪ die Kirche; 🏤 die Post; 🌳 der Park; 🥖 die Bäckerei; 🚦 die Ampel; 📷 das Foto; 👂 das Ohr; 🦵 das Bein; ✋ die Hand; 💪 der Arm; 🦷 der Zahn; 👁 das Auge; 👄 der Mund; 🤒 das Fieber
+🏝 die Insel; 🏖 der Strand; ⛰ die Berge; 🏨 das Hotel; ⛺ das Zelt; 🏛 das Museum; 🛒 der Einkaufswagen; 🧺 der Einkaufskorb; 🧀 der Käse; 🥛 die Milch; 🍯 der Honig; 🍅 die Tomate; 🍚 der Reis; 🍞 das Brot; 🧈 die Butter; 🥚 das Ei; 🥩 das Fleisch; 🧂 das Salz; 🥔 die Kartoffel; 🌭 die Wurst; 🍐 die Birne; 🍗 das Hähnchen
+🌈 der Regenbogen; ⚡ der Blitz; 🌫 der Nebel; 💨 der Wind; 🌧 der Regen; ❄️ der Schnee; 🌡 die Temperatur; 🎉 die Party; 🎂 der Kuchen; ⚽ der Fußball; 🎩 der Hut; 👚 die Bluse; 👟 die Schuhe; 👖 die Hose; 👔 das Hemd
+🚕 das Taxi; 🧳 das Gepäck; ☎️ das Telefon; 💊 die Tablette; 🛏 das Bett; ✉️ der Briefumschlag; 📮 der Briefkasten; 📦 das Paket; 🏦 die Bank; 🪙 die Münze; 💳 die Kreditkarte; 🌷 der Garten; 🚿 die Dusche; 🚽 die Toilette; 🚆 der Zug; 🧳 der Koffer; 💡 die Lampe

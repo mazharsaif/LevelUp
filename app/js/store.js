@@ -662,7 +662,7 @@ export function addedWords(st = S) {
 // a word is due when either schedule is due
 export const dueWords = (st = S) => {
   const t = today(), first = s => (s.rg && s.rg.due < s.due ? s.rg.due : s.due);
-  return Object.entries(st.words).filter(([, s]) => recallDue(s, t) || recogDue(s, t))
+  return Object.entries(st.words).filter(([id, s]) => !parked(id) && (recallDue(s, t) || recogDue(s, t)))
     .sort((a, b) => first(a[1]).localeCompare(first(b[1]))).map(([id]) => id);
 };
 export const overdueDays = s => Math.max(0, daysBetween(s.due, today()) - 1); // 1 day of grace
@@ -708,7 +708,7 @@ export function progress(st = S) {
     out.coverage += w[it.id] * frac;
     if (it.kind === "vocab") {
       const per = it.weight != null ? w[it.id] / it.words.length : perWord;
-      const v = it.words.reduce((a, wid) => a + (st.words[wid] ? per * health(st.words[wid]) : 0), 0);
+      const v = it.words.reduce((a, wid) => a + (st.words[wid] ? per * (parked(wid) ? 1 : health(st.words[wid])) : 0), 0);
       out.vocab += v; out.total += v;
     } else { out[it.kind] += w[it.id] * frac; out.total += w[it.id] * frac; }
   }
@@ -716,7 +716,7 @@ export function progress(st = S) {
 }
 // the words behind the "overdue" and "forgotten" numbers (feedback taha-2b9f, 56ea: the numbers said 12 forgotten but showed no words)
 export function memoryIds(st = S) {
-  const es = Object.entries(st.words);
+  const es = Object.entries(st.words).filter(([id]) => !parked(id));
   return { overdue: es.filter(([, s]) => overdueDays(s) > 0).map(([id]) => id), lapsed: es.filter(([, s]) => s.lapsed).map(([id]) => id) };
 }
 // feedback taha-1706 "when will my learning words be mastered": a word is mastered when its review gap reaches 30 days. This
@@ -737,7 +737,7 @@ export function masterEta(st = S) {
   return out.sort((a, b) => a.days - b.days);
 }
 export function memory(st = S) {
-  const ws = Object.values(st.words);
+  const ws = Object.entries(st.words).filter(([id]) => !parked(id)).map(([, s]) => s);
   const overdue = ws.filter(s => overdueDays(s) > 0).length, lapsed = ws.filter(s => s.lapsed).length;
   const h = ws.length ? ws.reduce((a, s) => a + health(s), 0) / ws.length : 1;
   return { overdue, lapsed, health: h, due: dueWords(st).length };
@@ -829,6 +829,8 @@ function migratePhraseBits(st) {
   st.settings.pb3 = true;
 }
 export const bitCount = it => bitsOf(it).length;
+// grammar terms and rare words (content `opt`): learned in their lesson, then never due and never fading
+const parked = id => !!((C.word || {})[id] || {}).opt;
 // phrases learned in phrase lessons, by topic (feedback 11-22: the Words page counted words only, so greetings and
 // polite phrases learned in phrase lessons never showed). A phrase is learned when its part (or the topic) is finished.
 export function phraseTopics(st = S) {

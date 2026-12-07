@@ -161,6 +161,9 @@ export function wordCard(w, { examples = 3 } = {}) {
   const meta = [];
   if (w.fem) meta.push(`<div><b>Feminine:</b> ${esc(w.fem)}</div>`);
   if (w.pl) meta.push(`<div><b>Plural:</b> ${esc(w.pl)}</div>`);
+  if (w.vf) meta.push(`<div><b>Forms:</b> ${esc(w.vf)}</div>`);
+  if (w.with) meta.push(`<div><b>Often:</b> ${esc(w.with)}</div>`);
+  if (w.opt) meta.push(`<div class="muted tiny">Extra word: it does not come back in review.</div>`);
   if (w.forms) meta.push(`<div><b>Forms:</b> ${esc(w.forms)}</div>`);
   if (w.perf) meta.push(`<div><b>${L.perfLabel}:</b> ${esc(w.perf)}</div>`);
   if (w.labels) meta.push(`<div class="chips">${w.labels.map(l => `<span class="chip">${esc(l)}</span>`).join("")}</div>`);
@@ -168,7 +171,7 @@ export function wordCard(w, { examples = 3 } = {}) {
   const senses = sensesOf(w);
   return `<div class="wcard">
     <div class="row"><div class="grow">${g}<span class="muted tiny">${esc(w.type)}${w.core ? " · ★ core" : ""}</span>
-      <div class="de">${deHTML(w)}</div></div>
+      <div class="de">${w.pic ? `<span class="wpic" aria-hidden="true">${w.pic}</span> ` : ""}${deHTML(w)}</div></div>
       <button class="spk" data-a="${w.a || ""}" data-t="${esc(w.de)}">🔊</button></div>
     <div class="hint">🗣 ${esc(w.hint || "")}${S.settings.hindi && w.hintHi ? ` · <span class="hi">${esc(w.hintHi)}</span>` : ""}</div>
     ${senses ? "" : `<div class="en">${esc(w.en)}</div>`}
