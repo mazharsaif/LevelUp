@@ -683,7 +683,8 @@ body.theme-calm{--kv:#2f6f73;--kg:#3d5a98;--kp:#c8704f}
 body.theme-sl .kicon{background:transparent;color:var(--c);box-shadow:0 0 0 1.5px var(--c),0 0 10px color-mix(in srgb,var(--c),transparent 60%);border-radius:8px;--kbg:#0a1428}
 body.theme-sl .kdone{background:#8a5cff;color:#fff;border-color:#0a1428}
 body.theme-calm .kdone{background:var(--amber);color:#fff}
-.nglyph{display:inline-grid;place-items:center;width:30px;height:30px}
+/* flex, not grid: the 🔒 emoji is wider than the box. A grid lets it overflow to the right only; flex keeps it in the centre. */
+.nglyph{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px}
 .nglyph svg{width:100%;height:100%}
 .node .nglyph{--kbg:currentColor}
 .node.vocab.avail .nglyph{--kbg:var(--green)}
