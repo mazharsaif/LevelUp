@@ -190,6 +190,51 @@ vermieten | vermietest | vermietet | hat vermietet
 mieten | mietest | mietet | hat gemietet
 umsteigen | steigst um | steigt um | ist umgestiegen
 fliegen | fliegst | fliegt | ist geflogen
+aussehen | siehst aus | sieht aus | hat ausgesehen
+tragen | trägst | trägt | hat getragen
+baden | badest | badet | hat gebadet
+grillen | grillst | grillt | hat gegrillt
+sammeln | sammelst | sammelt | hat gesammelt
+drucken | druckst | druckt | hat gedruckt
+speichern | speicherst | speichert | hat gespeichert
+versuchen | versuchst | versucht | hat versucht
+glauben | glaubst | glaubt | hat geglaubt
+zeigen | zeigst | zeigt | hat gezeigt
+beschreiben | beschreibst | beschreibt | hat beschrieben
+singen | singst | singt | hat gesungen
+malen | malst | malt | hat gemalt
+planen | planst | plant | hat geplant
+vergleichen | vergleichst | vergleicht | hat verglichen
+aufhören | hörst auf | hört auf | hat aufgehört
+aufpassen | passt auf | passt auf | hat aufgepasst
+rauchen | rauchst | raucht | hat geraucht
+parken | parkst | parkt | hat geparkt
+kontrollieren | kontrollierst | kontrolliert | hat kontrolliert
+packen | packst | packt | hat gepackt
+vergessen | vergisst | vergisst | hat vergessen
+mitnehmen | nimmst mit | nimmt mit | hat mitgenommen
+ausmachen | machst aus | macht aus | hat ausgemacht
+anmachen | machst an | macht an | hat angemacht
+feiern | feierst | feiert | hat gefeiert
+stattfinden | findest statt | findet statt | hat stattgefunden
+liegen | liegst | liegt | hat gelegen
+stehen | stehst | steht | hat gestanden
+hängen | hängst | hängt | hat gehangen
+sitzen | sitzt | sitzt | hat gesessen
+stellen | stellst | stellt | hat gestellt
+legen | legst | legt | hat gelegt
+ziehen | ziehst | zieht | ist gezogen
+einsteigen | steigst ein | steigt ein | ist eingestiegen
+aussteigen | steigst aus | steigt aus | ist ausgestiegen
+werden | wirst | wird | ist geworden
+fehlen | fehlst | fehlt | hat gefehlt
+holen | holst | holt | hat geholt
+merken | merkst | merkt | hat gemerkt
+benutzen | benutzt | benutzt | hat benutzt
+verdienen | verdienst | verdient | hat verdient
+regnen | - | regnet | hat geregnet
+schneien | - | schneit | hat geschneit
+scheinen | scheinst | scheint | hat geschienen
 
 ## optional
 die Satzstruktur
@@ -344,3 +389,4 @@ die Straße | in dieser Straße
 🏝 die Insel; 🏖 der Strand; ⛰ die Berge; 🏨 das Hotel; ⛺ das Zelt; 🏛 das Museum; 🛒 der Einkaufswagen; 🧺 der Einkaufskorb; 🧀 der Käse; 🥛 die Milch; 🍯 der Honig; 🍅 die Tomate; 🍚 der Reis; 🍞 das Brot; 🧈 die Butter; 🥚 das Ei; 🥩 das Fleisch; 🧂 das Salz; 🥔 die Kartoffel; 🌭 die Wurst; 🍐 die Birne; 🍗 das Hähnchen
 🌈 der Regenbogen; ⚡ der Blitz; 🌫 der Nebel; 💨 der Wind; 🌧 der Regen; ❄️ der Schnee; 🌡 die Temperatur; 🎉 die Party; 🎂 der Kuchen; ⚽ der Fußball; 🎩 der Hut; 👚 die Bluse; 👟 die Schuhe; 👖 die Hose; 👔 das Hemd
 🚕 das Taxi; 🧳 das Gepäck; ☎️ das Telefon; 💊 die Tablette; 🛏 das Bett; ✉️ der Briefumschlag; 📮 der Briefkasten; 📦 das Paket; 🏦 die Bank; 🪙 die Münze; 💳 die Kreditkarte; 🌷 der Garten; 🚿 die Dusche; 🚽 die Toilette; 🚆 der Zug; 🧳 der Koffer; 💡 die Lampe
+🪑 der Stuhl; 🔪 das Messer; 🍴 die Gabel; 🥄 der Löffel; 🍽 der Teller; 🌳 der Baum; 🌉 die Brücke; 🚢 das Schiff; 🧢 die Mütze; 👢 der Stiefel; 👕 das T-Shirt; 🤵 der Anzug; 🖨 der Drucker; 🧼 die Seife; 🏀 der Basketball; 🎾 das Tennis; 📅 der Kalender; 🌊 das Meer; 🎭 das Theater; 🛋 das Sofa

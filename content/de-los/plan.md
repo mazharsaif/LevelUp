@@ -1,4 +1,5 @@
-# All lessons of the course, in order: number | title.
+# All lessons of the course in teaching order (the line order): file number | title.
+# A file number never changes: it makes the word ids. A new lesson gets the next free number, in the right line.
 # A lesson without a file in lessons/ shows as "coming soon" on the path. Progress counts against this whole list.
 1 | Greetings and goodbyes
 2 | Common phrases
@@ -17,10 +18,14 @@
 15 | Irregular verbs
 16 | Numbers above 100
 17 | Adjectives and opposites
+77 | Likes: gern and mögen
 18 | Introducing someone
+74 | und, oder, aber, denn
 19 | Definite articles
 20 | Indefinite articles
+76 | Plural, gender and long words
 21 | Negative articles
+75 | nicht or kein?
 22 | Official time
 23 | Everyday time
 24 | Possessive articles
@@ -28,14 +33,21 @@
 26 | The accusative case
 27 | Possessives in the accusative
 28 | möchten and modal verbs
+67 | können and wollen
+68 | müssen, dürfen, sollen
 29 | Question words
 30 | Ordering in a café
 31 | Accusative pronouns
+69 | Prepositions with the accusative
 32 | Dative articles
 33 | Ordinal numbers
 34 | Time questions
+73 | Time words
 35 | Dative possessives
 36 | Dative pronouns
+70 | Prepositions with the dative
+71 | Where is it?
+72 | Where to?
 37 | Separable verbs
 38 | Daily routine
 39 | The imperative
