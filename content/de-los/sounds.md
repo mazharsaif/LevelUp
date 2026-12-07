@@ -49,3 +49,39 @@ say: Ich mache acht Sachen. | I do eight things.
 say: Kommst du heute? | Are you coming today?
 say: Wann kommst du? | When are you coming?
 say: Du kommst heute. | You are coming today.
+
+## s | s, z, sp and st | "s" before a vowel is soft, like the English "z". "z" is "ts". At the start of a word, "sp" and "st" sound like "shp" and "sht".
+Seen | lakes || Zehen | toes
+reisen | to travel || reißen | to tear
+so | so || Zoo | zoo
+say: Sie spielt am Strand. | She plays on the beach.
+
+## pb | p and b, t and d, k and g | "p, t, k" have a puff of air. At the end of a word, "b, d, g" sound like "p, t, k".
+Bein | leg || Pein | pain
+Dank | thanks || Tank | tank
+Garten | garden || Karten | cards
+say: Der Hund und das Kind sind im Wald. | The dog and the child are in the forest.
+
+## e | Long and short e | Long "e" is like "ay" without the "y". Short "e" is like the "e" in "bed".
+Beet | flower bed || Bett | bed
+den | the || denn | because
+Weg | way || weg | away
+say: Zehn Menschen gehen den Weg. | Ten people walk the way.
+
+## h | The h: spoken or silent | At the start of a word you hear "h". After a vowel it is silent and makes the vowel long.
+Haus | house || aus | out of
+Hund | dog || und | and
+Hände | hands || Ende | end
+say: Ich gehe heute früh nach Hause. | I go home early today.
+
+## fvw | f, v and w | "w" sounds like the English "v". "v" mostly sounds like "f".
+Wein | wine || fein | fine
+wir | we || vier | four
+Wetter | weather || Vetter | cousin
+say: Wir fahren am Freitag vier Stunden. | We drive four hours on Friday.
+
+## stress | Stress in verbs | A separable prefix has the stress: ANrufen. The prefixes be-, er-, ver- have none: beSUchen.
+say: Ich rufe an. Ich will anrufen. | I call. I want to call.
+say: Wir besuchen unsere Eltern. | We visit our parents.
+say: Der Zug kommt an. | The train arrives.
+say: Das verstehe ich nicht. | I do not understand that.

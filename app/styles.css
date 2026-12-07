@@ -1624,3 +1624,24 @@ body.mus-play #bugbtn{top:2px;height:34px}
 .exfield{display:block;margin:10px 0}.exfield>span:first-child{display:block;font-weight:700;margin-bottom:4px}
 .ex-ok{color:var(--green)}.ex-no{color:var(--red)}
 .wpic { font-size: 1.1em; }
+/* German A1 workbook */
+.gaptext p { line-height: 2.4; margin: 0; }
+input.gap { font: inherit; background: transparent; color: inherit; border: 0; border-bottom: 2px solid var(--blue); padding: 0 4px; max-width: 100%; text-align: center; }
+input.gap.ex-ok { border-color: #3ecf8e; }
+input.gap.ex-no { border-color: #ff7f97; }
+.fix { color: #3ecf8e; margin-left: 4px; }
+.gtable { overflow-x: auto; }
+.gtable table { border-collapse: collapse; width: 100%; }
+.gtable td, .gtable th { border: 1px solid rgba(128,160,200,.35); padding: 8px; text-align: left; }
+.sortrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sortcols { display: flex; gap: 6px; flex-wrap: wrap; }
+.sortcols .opt { width: auto; padding: 6px 12px; margin: 0; }
+.orderbank { display: flex; flex-direction: column; gap: 8px; }
+.ordered li { margin: 6px 0; }
+.scene { display: block; width: 220px; margin: 8px auto; }
+.scene rect { fill: none; stroke: currentColor; stroke-width: 3; }
+.scene .sc-ball { fill: #ffb020; }
+.spkcard .model { margin-top: 10px; }
+.sheetlist { margin-top: 10px; }
+.sheetrow { display: flex; justify-content: space-between; gap: 12px; width: 100%; text-align: left; font: inherit; color: inherit; }
+.sheetlist[data-hide="de"] .sheetrow:not(.open) .s-de, .sheetlist[data-hide="en"] .sheetrow:not(.open) .s-en { visibility: hidden; }

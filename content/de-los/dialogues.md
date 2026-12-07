@@ -313,3 +313,212 @@ A: Ja, einmal in Hannover. | Yes, once in Hanover.
 ? Which ticket? | Return | Single | Day ticket | 3
 ? Which platform? | 3 | 13 | 4 | 6
 ? Where does he change? | Hanover | Hamburg | Cologne | 8
+
+## d23 | 3 | 📞 | Die Nummer | The number
+who: A=Sara, B=Tom
+A: Wie ist deine Telefonnummer? | What is your phone number?
+B: Null eins sieben zwei, acht drei, fünf null. | 0172 83 50.
+A: Noch einmal, bitte. | Once more, please.
+B: Null eins sieben zwei, acht drei, fünf null. | 0172 83 50.
+A: Danke. Ich rufe dich an. | Thanks. I will call you.
+B: Super, bis dann! | Great, see you!
+? What does Sara ask for? | A phone number | An address | The time | 1
+? What will Sara do? | Call Tom | Visit Tom | Write a letter | 5
+
+## d24 | 23 | ⏰ | Wie spät ist es? | What time is it?
+who: A=Mia, B=Paul
+A: Entschuldigung, wie spät ist es? | Excuse me, what time is it?
+B: Es ist Viertel vor acht. | It is quarter to eight.
+A: Oh nein! Mein Kurs beginnt um acht. | Oh no! My course starts at eight.
+B: Der Bus kommt in fünf Minuten. | The bus comes in five minutes.
+A: Dann bin ich um halb neun da. | Then I will be there at half past eight.
+B: Ruf doch an und sag Bescheid. | Call them and let them know.
+? What time is it? | 7:45 | 8:15 | 8:45 | 2
+? When will Mia arrive? | 8:30 | 8:00 | 9:00 | 5
+
+## d25 | 29 | 💼 | Was machst du? | What do you do?
+who: A=Lena, B=Amir
+A: Was bist du von Beruf? | What is your job?
+B: Ich bin Krankenpfleger. | I am a nurse.
+A: Wo arbeitest du? | Where do you work?
+B: Im Krankenhaus, oft auch nachts. | At the hospital, often at night too.
+A: Und wie findest du die Arbeit? | And how do you like the work?
+B: Anstrengend, aber sehr schön. | Hard, but very nice.
+? What is Amir's job? | Nurse | Doctor | Cook | 2
+? How does he find the work? | Hard but nice | Boring | Easy | 6
+
+## d26 | 32 | 🎁 | Ein Geschenk | A present
+who: A=Julia, B=Ben
+A: Was schenkst du deiner Mutter? | What are you giving your mother?
+B: Ich schenke ihr ein Buch. | I am giving her a book.
+A: Und deinem Vater? | And your father?
+B: Dem Vater kaufe ich eine Uhr. | I am buying my father a watch.
+A: Hilfst du mir? Ich brauche eine Idee. | Will you help me? I need an idea.
+B: Klar, ich helfe dir gern. | Sure, I am happy to help you.
+? What does the mother get? | A book | A watch | Flowers | 2
+? What does the father get? | A watch | A book | A shirt | 4
+
+## d27 | 57 | 🏃 | Sport | Sport
+who: A=Nora, B=Jan
+A: Wie oft machst du Sport? | How often do you do sport?
+B: Zweimal pro Woche, montags und freitags. | Twice a week, on Mondays and Fridays.
+A: Und am Wochenende? | And at the weekend?
+B: Manchmal gehe ich schwimmen. | Sometimes I go swimming.
+A: Früher habe ich viel Tennis gespielt. | I used to play a lot of tennis.
+B: Dann spielen wir mal zusammen! | Then let us play together!
+? When does Jan do sport? | Monday and Friday | Every day | Only Sunday | 2
+? What did Nora play in the past? | Tennis | Football | Basketball | 5
+
+## d28 | 61 | 📝 | Die Anmeldung | The registration
+who: A=Frau Wolf, B=Ravi
+A: Guten Tag, ich brauche Ihren Namen. | Good day, I need your name.
+B: Ravi Sharma. S, H, A, R, M, A. | Ravi Sharma, spelled out.
+A: Wo wohnen Sie? | Where do you live?
+B: In der Parkstraße zwölf. | At 12 Park Street.
+A: Bitte unterschreiben Sie hier. | Please sign here.
+B: Gern. Wann beginnt der Kurs? | Sure. When does the course start?
+? What is the house number? | 12 | 20 | 2 | 4
+? What must Ravi do? | Sign | Pay | Wait | 5
+
+## d29 | 62 | 📮 | Auf der Post | At the post office
+who: A=Frau Beck, B=Omar
+A: Guten Tag, was kann ich für Sie tun? | Good day, what can I do for you?
+B: Ich möchte dieses Paket nach Indien schicken. | I would like to send this parcel to India.
+A: Das kostet dreißig Euro. | That costs thirty euros.
+B: Wie lange dauert es? | How long does it take?
+A: Ungefähr zehn Tage. | About ten days.
+B: Gut, ich zahle mit Karte. | Good, I will pay by card.
+? What does it cost? | 30 euros | 13 euros | 10 euros | 3
+? How long does it take? | About 10 days | About 3 days | One month | 5
+
+## d30 | 63 | 🏦 | Auf der Bank | At the bank
+who: A=Frau Lang, B=Herr Costa
+A: Guten Tag, wie kann ich helfen? | Good day, how can I help?
+B: Ich möchte ein Konto eröffnen. | I would like to open an account.
+A: Haben Sie Ihren Ausweis dabei? | Do you have your ID with you?
+B: Ja, hier bitte. | Yes, here you are.
+A: Die Karte kommt in einer Woche. | The card comes in a week.
+B: Vielen Dank. | Thank you very much.
+? What does Mr Costa want? | To open an account | To change money | A new card for an old account | 2
+? When does the card come? | In a week | Today | In a month | 5
+
+## d31 | 67 | 🎸 | Kannst du das? | Can you do that?
+who: A=Ella, B=Noah
+A: Kannst du Gitarre spielen? | Can you play the guitar?
+B: Nein, aber ich will es lernen. | No, but I want to learn it.
+A: Ich kann es dir zeigen. | I can show you.
+B: Super! Wann können wir beginnen? | Great! When can we start?
+A: Am Samstag, wenn du willst. | On Saturday, if you like.
+B: Ja, ich will! | Yes, I do!
+? What does Noah want? | To learn the guitar | To sell a guitar | To sing | 2
+? When do they start? | Saturday | Sunday | Today | 5
+
+## d32 | 68 | 🚭 | Hier nicht | Not here
+who: A=Herr Roth, B=Kim
+A: Entschuldigung, hier darf man nicht rauchen. | Excuse me, you may not smoke here.
+B: Oh, das wusste ich nicht. Wo darf ich rauchen? | Oh, I did not know. Where may I smoke?
+A: Draußen, vor dem Eingang. | Outside, in front of the entrance.
+B: Muss ich auch das Handy ausmachen? | Do I also have to switch off the phone?
+A: Nein, aber Sie sollen leise sprechen. | No, but you should speak quietly.
+B: Alles klar, danke. | All right, thanks.
+? Where may Kim smoke? | Outside | In the hall | In the toilet | 3
+? What about the phone? | Speak quietly | Switch it off | Leave it outside | 5
+
+## d33 | 69 | 🌷 | Für wen? | For whom?
+who: A=Lisa, B=David
+A: Für wen sind die Blumen? | Who are the flowers for?
+B: Für meine Nachbarin. Sie hat Geburtstag. | For my neighbour. It is her birthday.
+A: Und der Kuchen? | And the cake?
+B: Der ist für uns. Ohne Kuchen geht es nicht. | It is for us. It does not work without cake.
+A: Gehen wir durch den Park? | Shall we walk through the park?
+B: Ja, gern. | Yes, gladly.
+? Who gets the flowers? | The neighbour | David's mother | Lisa | 2
+? Who is the cake for? | For them both | For the neighbour | For work | 4
+
+## d34 | 70 | 🚌 | Zum Friseur | To the hairdresser
+who: A=Emma, B=Leo
+A: Wohin gehst du? | Where are you going?
+B: Ich gehe zum Friseur. | I am going to the hairdresser.
+A: Fährst du mit dem Bus? | Are you going by bus?
+B: Nein, mit dem Fahrrad. Er ist bei der Post. | No, by bike. It is at the post office.
+A: Kommst du nach dem Friseur zu mir? | Will you come to me after the hairdresser?
+B: Ja, so um fünf. | Yes, around five.
+? How does Leo travel? | By bike | By bus | On foot | 4
+? When will he visit? | About 5 | About 4 | Tomorrow | 6
+
+## d35 | 71 | 🔑 | Wo ist der Schlüssel? | Where is the key?
+who: A=Sofie, B=Max
+A: Wo ist mein Schlüssel? | Where is my key?
+B: Liegt er auf dem Tisch? | Is it on the table?
+A: Nein, da ist er nicht. | No, it is not there.
+B: Vielleicht in der Jacke? | Maybe in the jacket?
+A: Nein. Oh, er liegt unter dem Sofa! | No. Oh, it is under the sofa!
+B: Na endlich! | At last!
+? Where is the key? | Under the sofa | On the table | In the jacket | 5
+? What does Sofie look for? | Her key | Her jacket | Her phone | 1
+
+## d36 | 72 | 📦 | Wohin damit? | Where shall it go?
+who: A=Anna, B=Jonas
+A: Wohin soll ich das Regal stellen? | Where shall I put the shelf?
+B: Stell es bitte an die Wand. | Please put it against the wall.
+A: Und die Lampe? | And the lamp?
+B: Die kommt auf den Schreibtisch. | It goes on the desk.
+A: Wohin legen wir den Teppich? | Where do we lay the carpet?
+B: Vor das Sofa. | In front of the sofa.
+? Where does the shelf go? | By the wall | On the desk | In front of the sofa | 2
+? Where does the carpet go? | In front of the sofa | Under the desk | By the door | 6
+
+## d37 | 73 | 📅 | Wann geht es? | When is it possible?
+who: A=Laura, B=Tim
+A: Wann hast du Zeit? | When do you have time?
+B: Am Mittwoch nach der Arbeit. | On Wednesday after work.
+A: Um sechs Uhr? | At six o'clock?
+B: Nein, erst um sieben. Vorher habe ich Sport. | No, not until seven. I have sport before that.
+A: Gut, dann um sieben vor dem Kino. | Good, then at seven in front of the cinema.
+B: Bis Mittwoch! | See you Wednesday!
+? Which day? | Wednesday | Monday | Saturday | 2
+? What time? | 7 | 6 | 8 | 5
+
+## d38 | 74 | ☔ | Zu Hause | At home
+who: A=Marie, B=Felix
+A: Kommst du mit spazieren? | Will you come for a walk?
+B: Nein, denn es regnet. | No, because it is raining.
+A: Aber du hast einen Schirm. | But you have an umbrella.
+B: Ja, aber ich bin auch müde. | Yes, but I am also tired.
+A: Dann trinken wir Tee oder Kaffee? | Then shall we drink tea or coffee?
+B: Tee, und du kochst! | Tea, and you make it!
+? Why does Felix not go? | It is raining and he is tired | He has no umbrella | He has to work | 2
+? What do they drink? | Tea | Coffee | Water | 6
+
+## d39 | 75 | 🍕 | Kein Hunger | Not hungry
+who: A=Pia, B=Oskar
+A: Möchtest du Pizza? | Would you like pizza?
+B: Nein, danke. Ich habe keinen Hunger. | No, thanks. I am not hungry.
+A: Hast du noch nicht gegessen? | Have you not eaten yet?
+B: Doch, vor einer Stunde. | Yes I have, an hour ago.
+A: Dann trinkst du nichts? | Then you are not drinking anything?
+B: Doch, ein Wasser, bitte. | I am: a water, please.
+? Why no pizza? | He has already eaten | He does not like it | It is too expensive | 4
+? What does Oskar want? | Water | Nothing | Coffee | 6
+
+## d40 | 76 | 🖨️ | Im Büro | In the office
+who: A=Frau Hahn, B=Herr Yilmaz
+A: Der Drucker geht nicht. | The printer does not work.
+B: Haben Sie die Datei gespeichert? | Have you saved the file?
+A: Ja, aber ich weiß das Passwort nicht. | Yes, but I do not know the password.
+B: Es steht auf dem Zettel am Computer. | It is on the slip on the computer.
+A: Danke. Drucken Sie auch die Wörterliste? | Thanks. Will you print the word list too?
+B: Ja, zwei Seiten. | Yes, two pages.
+? Where is the password? | On a slip on the computer | In the file | On the printer | 4
+? How many pages? | 2 | 12 | 3 | 6
+
+## d41 | 77 | 👕 | Was gefällt dir? | What do you like?
+who: A=Greta, B=Emil
+A: Magst du die blaue Jacke? | Do you like the blue jacket?
+B: Nicht so sehr. Ich trage lieber Schwarz. | Not so much. I prefer to wear black.
+A: Und das T-Shirt hier? | And this T-shirt here?
+B: Das sieht sportlich aus. Ich mag es. | It looks sporty. I like it.
+A: Was machst du am liebsten am Wochenende? | What do you like doing most at weekends?
+B: Am liebsten spiele ich Basketball. | I like playing basketball best.
+? Which colour does Emil prefer? | Black | Blue | Red | 2
+? What does Emil like doing best? | Playing basketball | Shopping | Swimming | 6

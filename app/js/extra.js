@@ -3,6 +3,7 @@
 import { C, S, save, today, COURSE } from "./store.js";
 import { esc, shuffle, startSoundDrill, startBlockTest } from "./lesson.js";
 import { askOn } from "./ask.js";
+import { workbook, speaking, mock, tips, sheets, questions } from "./workbook.js";
 
 const view = () => document.getElementById("view");
 export const hasExtra = () => COURSE === "de-a1-core";
@@ -19,11 +20,14 @@ export async function loadExtra() {
 
 const SECTIONS = [
   ["dialogues", "🎧", "Dialogues", "Listen, answer, then play one role"],
+  ["workbook", "📓", "Workbook", "Gaps, tables, sorting, listening and more"],
   ["tests", "🔁", "Review tests", "A mixed test for every 8 lessons"],
-  ["exam", "📝", "Exam practice", "Reading and forms, Goethe A1 style"],
+  ["exam", "📝", "Exam practice", "All parts of the Goethe A1 exam, and a mock test"],
   ["write", "✍️", "Write", "Short messages and texts about you"],
   ["sounds", "👄", "Sounds", "Umlauts, long and short vowels, r, ch"],
   ["why", "❓", "Why …?", "Answers to common grammar questions"],
+  ["sheets", "📃", "Word sheets", "Cover one side and test yourself"],
+  ["tips", "💡", "Tips", "How to learn, and life in German"],
 ];
 
 const row = (attrs, icon, title, sub) => `<button class="card storyrow" ${attrs}><span class="sc">${icon}</span>
@@ -35,7 +39,7 @@ export async function extraView(section, id) {
   const x = await loadExtra();
   if (!location.hash.startsWith("#/extra")) return;   // the learner left while the file loaded
   if (!x) { view().innerHTML = head("Use your German") + `<p class="muted">This needs the internet once. Connect and open it again.</p>`; return; }
-  const pages = { tests, exam, write, sounds, why };
+  const pages = { tests, exam, write, sounds, why, workbook, tips, sheets: (_, i) => sheets(i) };
   if (pages[section]) return pages[section](x, id);
   view().innerHTML = head("Use your German") + SECTIONS.map(([k, icon, title, sub]) => row(`data-k="${k}"`, icon, title, sub)).join("");
   view().querySelectorAll("[data-k]").forEach(b => (b.onclick = () => (location.hash = b.dataset.k === "dialogues" ? "#/stories" : "#/extra/" + b.dataset.k)));
@@ -57,19 +61,32 @@ function tests() {
   }));
 }
 
-// ---------- exam practice: reading (true / false) and forms ----------
+// ---------- exam practice: the parts of the Goethe A1 exam ----------
 function exam(x, id) {
+  if (id === "mock") return mock(x);
   if (!id) {
-    view().innerHTML = head("Exam practice", "#/extra") + `<p class="muted small">For listening use the Dialogues. For writing use Write.</p>
-      <div class="sys-h">Reading</div>${x.reading.map((r, i) => row(`data-i="r${i}"`, "📄", r.title, `${r.q.length} statements`)).join("")}
-      <div class="sys-h" style="margin-top:12px">Forms</div>${x.forms.map((f, i) => row(`data-i="f${i}"`, "🗒️", f.title, `${f.fields.length} fields`)).join("")}`;
+    const part = (title, rows) => `<div class="sys-h" style="margin-top:12px">${title}</div>${rows}`;
+    const list = (key, icon, items, sub) => items.map((it, i) => row(`data-i="${key}${i}"`, icon, it.title, sub(it))).join("");
+    view().innerHTML = head("Exam practice", "#/extra") + row(`data-i="mock"`, "⏱️", "Mock test", "Listening and reading with a score")
+      + [1, 2, 3].map(n => part(`Hören ${n}: ${["short talks", "announcements", "phone messages"][n - 1]}`, x.listening.map((l, i) => (l.part === n ? row(`data-i="h${i}"`, "🎧", l.title, `${l.q.length} questions`) : "")).join(""))).join("")
+      + part("Lesen 1: short messages", list("r", "📄", x.reading, r => `${r.q.length} statements`))
+      + part("Lesen 2: ads", list("a", "📰", x.ads, a => `${a.q.length} questions`))
+      + part("Lesen 3: signs and notices", list("g", "🪧", x.signs, a => `${a.q.length} signs`))
+      + part("Schreiben 1: forms", list("f", "🗒️", x.forms, f => `${f.fields.length} fields`))
+      + part("Schreiben 2: a short message", x.writing.filter(w => !w.lesson).map(w => row(`data-w="${w.id}"`, "✍️", w.title, "Exam message")).join(""))
+      + part("Sprechen", list("s", "🗣️", x.speaking, s => `${s.cards.length} cards`));
     view().querySelectorAll("[data-i]").forEach(b => (b.onclick = () => (location.hash = "#/extra/exam/" + b.dataset.i)));
+    view().querySelectorAll("[data-w]").forEach(b => (b.onclick = () => (location.hash = "#/extra/write/" + b.dataset.w)));
     return;
   }
-  const n = +id.slice(1);
-  if (id[0] === "r" && x.reading[n]) return reading(x.reading[n]);
-  if (id[0] === "f" && x.forms[n]) return form(x.forms[n]);
-  location.replace("#/extra/exam");
+  const n = +id.slice(1), kind = id[0];
+  if (kind === "r" && x.reading[n]) return reading(x.reading[n]);
+  if (kind === "f" && x.forms[n]) return form(x.forms[n]);
+  if (kind === "s" && x.speaking[n]) return speaking(x.speaking[n]);
+  const set = { h: x.listening, a: x.ads, g: x.signs }[kind]?.[n];
+  if (!set) return location.replace("#/extra/exam");
+  view().innerHTML = `<a class="link" href="#/extra/exam">‹ Exam practice</a><h1>${esc(set.title)}</h1><div id="ex"></div>`;
+  questions(set.q, view().querySelector("#ex"), { plays: kind === "h" ? (set.part === 2 ? 1 : 2) : 0 });
 }
 function reading(r) {
   view().innerHTML = `<a class="link" href="#/extra/exam">‹ Exam practice</a><h1>${esc(r.title)}</h1>
