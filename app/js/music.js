@@ -24,6 +24,12 @@ export const chordPcs = name => chordNotes(name).map(pcOf);
 export const chordTitle = name => parseChord(name).name;
 export const isMinor = name => parseChord(name).type === "m";
 
+// ---------- ear training ----------
+// A beginner cannot pick one note from a whole keyboard. Ear questions light only a few keys, and a miss costs no score.
+export const isEar = step => step.t === "hear" || step.t === "echo";
+/** the lit keys when a review asks for a note: Do and Sol as fixed points, plus the note itself */
+export const earChoices = note => [...new Set(["C", note, "G"])].sort((a, b) => parseNote(a) - parseNote(b));
+
 // ---------- review items ----------
 /** the review item of a lesson step, or null for steps that are not reviewed */
 export function itemOf(step) {

@@ -35,8 +35,12 @@ name C D E
 find D E
 name F G A B
 find G B A
-hear C E G
-echo C D E
+card: Train your ear | Now you learn the sound of a few keys. Only the lit keys can be the answer. Tap them as often as you like before you answer. A miss here does not count against you. | show: C4 G4
+hear C G C G | C G
+card: A third key | Mi joins in. It sits between Do and Sol. | show: C4 E4 G4
+hear E C G E | C E G
+echo C G C
+echo C E G
 
 ## s1l4 | Octaves | find the same note higher and lower
 card: The octave | After Si comes Do again. From one Do to the next Do is an octave. The two notes sound alike, but one is higher. | show: C4 C5
@@ -47,6 +51,7 @@ find G4
 find G5
 highlow E4 E5
 highlow A5 A4
+hear G E C | C E G
 echo C4 C5 C4
 
 ## s1l5 | Black keys: sharps and flats | name a black key
@@ -73,9 +78,9 @@ find C F A
 name D G B
 find E B D
 name C# A# F
-hear D F A
+hear E G C | C E G
 echo G E C
-echo C F D
+echo C G E
 
 # Your first chords
 
@@ -94,6 +99,8 @@ card: G major | G major is Sol, Si, Re (G, B, D). | chord: G
 chord G
 chord C F G
 chord G C F
+card: Closer notes | Do, Re and Mi are close together. This is harder. Compare them first. | show: C4 D4 E4
+hear C E D | C D E
 echo F A C
 
 ## s2l3 | Minor chords | play Am, Dm and Em

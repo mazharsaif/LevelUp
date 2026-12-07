@@ -144,13 +144,13 @@ function answered(run, s, right, msg) {
   if (s.answered) return;
   s.answered = true;
   if (!s.retry) {
-    run.asked++; if (right) run.right++;
     const id = M.itemOf(s);
-    if (id && !right) run.missed.add(id);
+    if (!M.isEar(s)) { run.asked++; if (right) run.right++; if (id && !right) run.missed.add(id); }
     if (id && !run.lesson) { M.gradeItem(S.music, id, right); save(); }
     if (!right) run.queue.push({ ...s, answered: false, retry: true });   // a missed question comes back once
   }
   const fb = stage.querySelector("#mfb");
+  stage.querySelector(".mus-q").hidden = true;
   fb.className = `mus-fb ${right ? "ok" : "bad"}`;
   fb.innerHTML = `<span class="grow">${right ? "✓ " : "✗ "}${esc(msg || (right ? "Right" : "Not yet"))}</span><button class="btn sm" id="mnext">Continue</button>`;
   fb.querySelector("#mnext").onclick = () => next(run);
@@ -176,10 +176,8 @@ function finish(run) {
 
 /** the question area: a prompt, optional buttons, and a feedback line */
 function ask(prompt, { choices = [], replay = null, extra = "" } = {}, pick = null) {
-  const el = main(`<div class="mus-q">${prompt}</div>
-    <div class="mus-row">${replay ? `<button class="btn ghost sm" id="mreplay">🔊 Play again</button>` : ""}${extra}</div>
-    ${choices.length ? `<div class="mus-row mus-choices">${choices.map((c, i) => `<button class="btn ghost" data-i="${i}">${esc(c)}</button>`).join("")}</div>` : ""}
-    <div class="mus-fb" id="mfb"></div>`);
+  const el = main(`<div class="mus-fb" id="mfb"></div><div class="mus-q">${prompt}</div>
+    <div class="mus-row mus-choices">${replay ? `<button class="btn ghost sm" id="mreplay">🔊 Play again</button>` : ""}${extra}${choices.map((c, i) => `<button class="btn ghost" data-i="${i}">${esc(c)}</button>`).join("")}</div>`);
   if (replay) { el.querySelector("#mreplay").onclick = replay; later(350, replay); }
   el.querySelectorAll("[data-i]").forEach(b => (b.onclick = () => {
     el.querySelectorAll("[data-i]").forEach(x => (x.disabled = true));
@@ -223,27 +221,35 @@ const STEPS = {
     choose("Which key is lit?", shuffle([name, ...shuffle(others).slice(0, 3).map(m => noteName(m, style))]), name, { done });
     keyboard({ labels: "none" }).setHighlight([midi]);
   },
-  hear(s, { labels, done }) {
-    const midi = parseNote(s.note);
-    ask("First you hear Do. Then tap the <b>second</b> note.", { replay: () => playRow([LOW, midi], 0.8) });
-    const k = keyboard({ labels, onKey: m => {
-      if (s.answered) return;
-      const right = M.pcOf(m) === M.pcOf(midi);
-      k.setHighlight([m], right ? "ok" : "bad");
-      if (!right) k.setHighlight([midi], "hl");
-      done(right, right ? "" : "The yellow key is the one");
-    } });
+  hear(s, { done }) {
+    // the lit keys only play their sound; the answer is a button, so the learner can compare first
+    const style = S.music.set.labels === "none" ? "solfege" : S.music.set.labels, midi = parseNote(s.note);
+    const lit = (s.choices || M.earChoices(s.note)).map(n => parseNote(n));
+    choose("Do plays, then one of the lit notes. Which one?", lit.map(m => noteName(m, style)), noteName(midi, style), { done }, () => playRow([LOW, midi], 0.9));
+    keyboard({ labels: style }).setHighlight(lit);
   },
-  echo(s, { labels, done }) {
-    const midis = s.notes.map(n => parseNote(n));
-    let at = 0, k = null;
-    ask(`Listen, then play the ${midis.length} notes back.`, { replay: () => { at = 0; if (!s.answered && k) k.setHighlight([], "ok"); playRow(midis); } });
-    k = keyboard({ labels, onKey: m => {
-      if (s.answered) return;
-      if (!M.noteMatches(s.notes[at], m)) { k.setHighlight([m], "bad"); return done(false, `It was ${s.notes.map(n => M.noteLabel(n, S.music.set.labels)).join(" ")}`); }
+  echo(s, { done }) {
+    const style = S.music.set.labels === "none" ? "solfege" : S.music.set.labels;
+    const midis = s.notes.map(n => parseNote(n)), lit = [...new Set(midis)];
+    let at = 0, mine = false, misses = 0, k = null;
+    const light = () => { k.setHighlight([], "ok"); k.setHighlight([], "bad"); k.setHighlight(lit); };
+    const sound = () => { at = 0; if (!s.answered) light(); playRow(midis); };
+    const el = ask(`Try the lit keys. Then tap <b>My turn</b> and play the ${midis.length} notes.`,
+      { replay: sound, extra: `<button class="btn sm" id="mturn">My turn</button>` });
+    el.querySelector("#mturn").onclick = e => { e.target.hidden = true; mine = true; sound(); };
+    k = keyboard({ labels: style, onKey: m => {
+      if (!mine || s.answered || !lit.includes(m)) return;   // before "My turn", and on other keys, nothing is graded
+      if (m !== midis[at]) {
+        k.setHighlight([m], "bad");
+        if (++misses >= 2) return done(false, `It was ${s.notes.map(n => M.noteLabel(n, style)).join(" ")}`);
+        el.querySelector("#mfb").textContent = "Not quite. Listen once more.";
+        at = 0;
+        return later(700, sound);
+      }
       k.setHighlight([m], "ok");
       if (++at === midis.length) done(true);
     } });
+    light();
   },
   chord(s, { labels, done }) {
     const pcs = M.chordPcs(s.chord), found = new Set(), hits = new Set(), notes = chordNotes(s.chord, LOW);
