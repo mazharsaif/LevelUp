@@ -1603,7 +1603,7 @@ body.theme-sl .lq,body.theme-sl .gtile,body.theme-sl .stile,body.theme-sl .laler
 .mus-card h2{margin:2px 0 4px;font-size:calc(18px*var(--fs))}
 .mus-card p{margin:0 0 6px}
 .mus-center{max-width:520px;margin:0 auto}
-.mus-fb{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:6px;font-weight:800}
+.mus-fb{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:4px;font-weight:800}
 .mus-fb .grow{flex:0 1 auto} .mus-fb .btn{width:auto;margin:0}
 .mus-fb.ok{color:#1e9e63} .mus-fb.bad{color:#e0484d}
 .btn.mus-ok{border-color:#1e9e63;background:#1e9e63;color:#fff;opacity:1}

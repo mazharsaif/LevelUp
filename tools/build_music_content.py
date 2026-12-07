@@ -6,8 +6,8 @@ Format:
   card: title | text [| show: C4 E4 | chord: Am]
   find C D     (one question per note; "find+" shows the labels; "C5" asks for that octave)
   name C D     (a key lights up, pick its name)
-  hear C D     (hear a note, tap it)
-  echo C D E   (hear the notes, play them back: one question)
+  hear C G | C E G   (one question per note: which of the lit keys sounds? Choices after the bar)
+  echo C D E   (hear the notes, play them back on the lit keys: one question)
   chord C Am   (build the chord)
   quality C Am (hear a chord: major or minor)
   highlow C4 C5
@@ -74,7 +74,13 @@ def steps_of(line: str, where: str) -> list[Step]:
         return [card(line[5:], where)]
     kind, _, rest = line.partition(" ")
     words = rest.split()
-    if kind in ("find", "find+", "name", "hear"):
+    if kind == "hear":
+        asked, _, among = rest.partition("|")
+        choices = notes(among.split(), where)
+        targets = notes(asked.split(), where)
+        check(len(choices) >= 2 and set(targets) <= set(choices), where, "hear needs choices that hold each note")
+        return [{"t": "hear", "note": n, "choices": choices} for n in targets]
+    if kind in ("find", "find+", "name"):
         base = kind.rstrip("+")
         extra: Step = {"labels": True} if kind == "find+" else {}
         return [{"t": base, "note": n, **extra} for n in notes(words, where)]

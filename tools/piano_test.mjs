@@ -93,3 +93,9 @@ test("merge keeps lessons from both devices and the latest review", () => {
   assert.deepEqual(Object.keys(m.done).sort(), ["s1l1", "s1l2"]);
   assert.equal(m.items["find:C"].last, "2026-01-05");
 });
+test("ear questions light a few keys that hold the answer", () => {
+  assert.deepEqual(M.earChoices("C"), ["C", "G"]);
+  assert.deepEqual(M.earChoices("E"), ["C", "E", "G"]);
+  assert.deepEqual(M.earChoices("A"), ["C", "G", "A"]);
+  for (const s of content.lessons.flatMap(l => l.steps).filter(s => s.t === "hear")) assert.ok(s.choices.includes(s.note) && s.choices.length <= 3);
+});

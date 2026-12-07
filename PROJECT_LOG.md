@@ -197,6 +197,7 @@ German content comes from `../German Learning/legacy/Data/Iteration_v3/_source` 
 - **Python 3.13** everywhere (repo `.python-version`, droplet via uv). Server code: `X | None`, typed helpers, was ruff E,F,W,UP,I,B clean (11-26: 39 E501 at 130 and 6 findings with Ruff 0.17's bigger default set) (`uvx ruff check --target-version py313 --line-length 130 server_fastapi/`).
 
 ## Changelog (newest first, one line per session)
+- 12-07: Piano ear training in steps (owner: finding a note by ear was almost impossible): 2-3 lit keys, answer buttons, no score penalty. SW v157.
 - 12-07: **Piano course version 1** in landscape: Stages 1 and 2 (13 lessons), review, free play, play along; replaces the Piano lab link. SW v156.
 - 2026-12-07 aura glow stops at 75% (`GLOW` in hero.js; app and widget data; colours unchanged) (SW v155).
 - 2026-12-07 feedback (batul, approved): Today shows real counts (10/7); a new closing sentence uses tiles; dictation allows one slip per word of 5+ letters; wrong choices come from met words; lock centred on the path (taha) (SW v154). Open: ee5d ("sein" audio, voice choice).
