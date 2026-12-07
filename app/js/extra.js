@@ -1,0 +1,152 @@
+// "Use your German": the extras of the German A1 course (dialogues, exam practice, review tests, writing, sounds,
+// "Why ...?"). Data: data/de-los-extra.json (tools/build_los_extra.py). Nothing here changes course progress or XP.
+import { C, S, save, today, COURSE } from "./store.js";
+import { esc, shuffle, startSoundDrill, startBlockTest } from "./lesson.js";
+import { askOn } from "./ask.js";
+
+const view = () => document.getElementById("view");
+export const hasExtra = () => COURSE === "de-a1-core";
+
+export let EXTRA = null;
+export async function loadExtra() {
+  if (EXTRA) return EXTRA;
+  try {
+    const r = await fetch("data/de-los-extra.json");
+    if (r.ok) EXTRA = await r.json();
+  } catch { /* offline: try again next time */ }
+  return EXTRA;
+}
+
+const SECTIONS = [
+  ["dialogues", "🎧", "Dialogues", "Listen, answer, then play one role"],
+  ["tests", "🔁", "Review tests", "A mixed test for every 8 lessons"],
+  ["exam", "📝", "Exam practice", "Reading and forms, Goethe A1 style"],
+  ["write", "✍️", "Write", "Short messages and texts about you"],
+  ["sounds", "👄", "Sounds", "Umlauts, long and short vowels, r, ch"],
+  ["why", "❓", "Why …?", "Answers to common grammar questions"],
+];
+
+const row = (attrs, icon, title, sub) => `<button class="card storyrow" ${attrs}><span class="sc">${icon}</span>
+  <span class="grow"><b>${esc(title)}</b><div class="tiny muted">${esc(sub)}</div></span><span>›</span></button>`;
+const head = (title, back) => `${back ? `<a class="link" href="${back}">‹ Use your German</a>` : ""}<h1>${esc(title)}</h1>`;
+
+export async function extraView(section, id) {
+  if (!hasExtra()) { location.replace("#/today"); return; }
+  const x = await loadExtra();
+  if (!location.hash.startsWith("#/extra")) return;   // the learner left while the file loaded
+  if (!x) { view().innerHTML = head("Use your German") + `<p class="muted">This needs the internet once. Connect and open it again.</p>`; return; }
+  const pages = { tests, exam, write, sounds, why };
+  if (pages[section]) return pages[section](x, id);
+  view().innerHTML = head("Use your German") + SECTIONS.map(([k, icon, title, sub]) => row(`data-k="${k}"`, icon, title, sub)).join("");
+  view().querySelectorAll("[data-k]").forEach(b => (b.onclick = () => (location.hash = b.dataset.k === "dialogues" ? "#/stories" : "#/extra/" + b.dataset.k)));
+}
+
+// ---------- review tests: words and grammar of a block of 8 lessons ----------
+const BLOCK = 8;
+function tests() {
+  const learned = n => C.content.words.filter(w => S.words[w.id] && Math.floor((+w.id.slice(1).split("w")[0] - 1) / BLOCK) === n);
+  const blocks = Array.from({ length: Math.ceil(C.content.lessons / BLOCK) }, (_, n) => ({ n, from: n * BLOCK + 1, to: Math.min(C.content.lessons, (n + 1) * BLOCK), words: learned(n) }));
+  view().innerHTML = head("Review tests", "#/extra") + `<p class="muted small">Words you learned and grammar questions from the same lessons. No effect on review dates or XP.</p>` +
+    blocks.map(b => `<button class="card storyrow ${b.words.length < 6 ? "locked" : ""}" data-b="${b.n}" ${b.words.length < 6 ? "disabled" : ""}><span class="sc">${b.words.length < 6 ? "🔒" : "🔁"}</span>
+      <span class="grow"><b>Lessons ${b.from}–${b.to}</b><div class="tiny muted">${b.words.length < 6 ? "Learn 6 words here first" : `${b.words.length} words learned`}</div></span></button>`).join("");
+  view().querySelectorAll("[data-b]").forEach(el => (el.onclick = () => {
+    const b = blocks[+el.dataset.b];
+    const qs = C.content.grammar.filter(g => g.num >= b.from && g.num <= b.to && S.words[`l${g.num}w1`]).flatMap(g => g.q.filter(q => q.strict));
+    startBlockTest(`Test: lessons ${b.from}–${b.to}`, shuffle(b.words).slice(0, 12).map(w => w.id), shuffle(qs).slice(0, 8));
+  }));
+}
+
+// ---------- exam practice: reading (true / false) and forms ----------
+function exam(x, id) {
+  if (!id) {
+    view().innerHTML = head("Exam practice", "#/extra") + `<p class="muted small">For listening use the Dialogues. For writing use Write.</p>
+      <div class="sys-h">Reading</div>${x.reading.map((r, i) => row(`data-i="r${i}"`, "📄", r.title, `${r.q.length} statements`)).join("")}
+      <div class="sys-h" style="margin-top:12px">Forms</div>${x.forms.map((f, i) => row(`data-i="f${i}"`, "🗒️", f.title, `${f.fields.length} fields`)).join("")}`;
+    view().querySelectorAll("[data-i]").forEach(b => (b.onclick = () => (location.hash = "#/extra/exam/" + b.dataset.i)));
+    return;
+  }
+  const n = +id.slice(1);
+  if (id[0] === "r" && x.reading[n]) return reading(x.reading[n]);
+  if (id[0] === "f" && x.forms[n]) return form(x.forms[n]);
+  location.replace("#/extra/exam");
+}
+function reading(r) {
+  view().innerHTML = `<a class="link" href="#/extra/exam">‹ Exam practice</a><h1>${esc(r.title)}</h1>
+    <div class="card" lang="de">${r.text.map(t => `<div>${esc(t)}</div>`).join("")}</div>
+    ${r.q.map((q, i) => `<div class="quiz"><p style="margin:14px 0 6px"><b>${esc(q.q)}</b></p><div class="opts tf" data-q="${i}">
+      <button class="opt" data-v="1">True</button><button class="opt" data-v="0">False</button></div></div>`).join("")}
+    <p class="cheer" id="score" hidden></p>`;
+  let done = 0, right = 0;
+  view().querySelectorAll(".opts").forEach(box => box.querySelectorAll(".opt").forEach(b => (b.onclick = () => {
+    const answer = r.q[+box.dataset.q].a ? "1" : "0";
+    box.querySelectorAll(".opt").forEach(o => { o.disabled = true; o.classList.add(o.dataset.v === answer ? "right" : o === b ? "wrong" : "dim"); });
+    done++; if (b.dataset.v === answer) right++;
+    if (done === r.q.length) { const s = view().querySelector("#score"); s.hidden = false; s.textContent = `${right} of ${r.q.length} right`; }
+  })));
+}
+const plain = s => s.toLowerCase().replace(/ß/g, "ss").replace(/\s+/g, " ").replace(/[.\s]+$/, "").trim();
+function form(f) {
+  view().innerHTML = `<a class="link" href="#/extra/exam">‹ Exam practice</a><h1>${esc(f.title)}</h1><p>${esc(f.task)}</p>
+    <div class="card" lang="de">${f.text.map(t => `<div>${esc(t)}</div>`).join("")}</div>
+    ${f.fields.map((x, i) => `<label class="exfield"><span>${esc(x.f)}</span><input class="type" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="tiny" data-m="${i}"></span></label>`).join("")}
+    <button class="btn" id="chk">Check</button>`;
+  view().querySelector("#chk").onclick = () => view().querySelectorAll("input[data-i]").forEach(el => {
+    const want = f.fields[+el.dataset.i].a.split(" / "), ok = want.some(a => plain(a) === plain(el.value));
+    const m = view().querySelector(`[data-m="${el.dataset.i}"]`);
+    m.textContent = ok ? "✓ Right" : `✗ ${want[0]}`;
+    m.className = "tiny " + (ok ? "ex-ok" : "ex-no");
+  });
+}
+
+// ---------- write: the study helper checks the points; without it, the learner ticks them ----------
+function write(x, id) {
+  const t = x.writing.find(w => w.id === id);
+  if (!t) {
+    const done = S.writing || {};
+    view().innerHTML = head("Write", "#/extra") + x.writing.map(w => row(`data-i="${w.id}"`, done[w.id] ? "✅" : "✍️", w.title, w.lesson ? `After lesson ${w.lesson}` : "Exam message")).join("");
+    view().querySelectorAll("[data-i]").forEach(b => (b.onclick = () => (location.hash = "#/extra/write/" + b.dataset.i)));
+    return;
+  }
+  view().innerHTML = `<a class="link" href="#/extra/write">‹ Write</a><h1>${esc(t.title)}</h1><p>${esc(t.task)}</p>
+    <textarea id="wa" rows="5" lang="de" maxlength="600" spellcheck="false" placeholder="Write in German"></textarea>
+    <div class="uml">${["ä", "ö", "ü", "ß"].map(c => `<button data-c="${c}">${c}</button>`).join("")}</div>
+    <div id="out"></div><button class="btn" id="chk" disabled>Check</button>`;
+  const ta = view().querySelector("#wa"), out = view().querySelector("#out"), chk = view().querySelector("#chk");
+  const words = () => (ta.value.trim().match(/\S+/g) || []).length;
+  ta.oninput = () => (chk.disabled = words() < 3);
+  view().querySelectorAll(".uml button").forEach(b => (b.onclick = () => { ta.value += b.dataset.c; ta.focus(); ta.oninput(); }));
+  const model = `<div class="wrmodel"><b>A model answer</b><div lang="de">${esc(t.model)}</div></div>`;
+  const finish = () => { S.writing = S.writing || {}; S.writing[t.id] = today(); save(); chk.hidden = true; };
+  const selfCheck = why => {
+    out.innerHTML = `${why ? `<p class="tiny muted">${esc(why)}</p>` : ""}${model}<p><b>Check your text</b></p>${t.checks.map(c => `<label class="wrchk"><input type="checkbox"> <span>${esc(c)}</span></label>`).join("")}`;
+    finish();
+  };
+  chk.onclick = async () => {
+    ta.disabled = true; chk.disabled = true;
+    if (!askOn() || !navigator.onLine) return selfCheck("");
+    chk.textContent = "Checking…";
+    let j = null;
+    try {
+      const r = await fetch("api/ask/grade", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ course: COURSE, skill: t.title, task: t.task, rubric: t.checks, model: t.model, answer: ta.value }) });
+      j = await r.json();
+    } catch { j = null; }
+    if (!ta.isConnected) return;
+    if (!j || !j.ok || !Array.isArray(j.checks)) return selfCheck("The helper could not check it. Check it yourself.");
+    out.innerHTML = `<div class="wrres">${j.checks.map((c, k) => `<div class="wrc ${c.ok ? "ok" : "no"}"><span class="wri">${c.ok ? "✓" : "✗"}</span><div><b>${esc(t.checks[k] || "")}</b>${c.note ? `<div class="tiny muted">${esc(c.note)}</div>` : ""}</div></div>`).join("")}
+      ${j.tip ? `<div class="wrtip">💡 ${esc(j.tip)}</div>` : ""}</div>${model}`;
+    finish();
+  };
+}
+
+// ---------- sounds ----------
+function sounds(x) {
+  view().innerHTML = head("Sounds", "#/extra") + x.sounds.map(d => row(`data-i="${d.id}"`, "👄", d.title, d.how)).join("");
+  view().querySelectorAll("[data-i]").forEach(b => (b.onclick = () => startSoundDrill(x.sounds.find(d => d.id === b.dataset.i))));
+}
+
+// ---------- why ...? ----------
+function why(x) {
+  view().innerHTML = head("Why …?", "#/extra") + x.why.map(w => `<details class="card"><summary style="font-weight:800;cursor:pointer">${esc(w.q)}</summary>
+    <p style="margin:8px 0">${esc(w.a)}</p><a class="link" href="#/grammar/${(C.gparts["g" + w.lesson] || ["g" + w.lesson])[0]}">Open lesson ${w.lesson} ›</a></details>`).join("");
+}

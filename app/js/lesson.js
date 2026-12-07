@@ -1,5 +1,5 @@
 // Exercise engine: vocab lessons, reviews, grammar practice, phrase sections.
-import { C, S, save, today, addXP, xpToday, totalXP, level, rank, progress, learnWord, gradeWord, practiceMiss, nextIvl, recallDue, recogDue, schedOf, addPenalty, GRADES, completeItem, bitsOf, completeBit, goalFor, XPR, nameSpellQuestion } from "./store.js";
+import { C, S, save, today, addXP, xpToday, totalXP, level, rank, progress, learnWord, gradeWord, practiceMiss, nextIvl, recallDue, recogDue, schedOf, addPenalty, GRADES, completeItem, bitsOf, completeBit, goalFor, XPR, nameSpellQuestion, grammarKey, markGrammar, dueGrammar } from "./store.js";
 import { play, blip, stopAudio, playSoon, prefetch } from "./audio.js";
 import { L } from "./lang.js";
 import { askOn, mountBefore, mountExplain, mountAfter } from "./ask.js";
@@ -578,7 +578,12 @@ export function mixedReviewSteps(ids, { practice = false } = {}) {
     (x.late ? second : first).push(mixedCard(x.w, x.st, x.kind));
   }
   const f1 = shuffle(first), mid = Math.ceil(f1.length / 2);
-  return [...f1.slice(0, mid), ...sentenceCards(ids, { max: practice ? (ids.length >= 8 ? 3 : 1) : ids.length >= 6 ? 2 : 1, practice }), ...f1.slice(mid), ...groupCards(ids, { max: practice ? 2 : 1 }), ...shuffle(second)];
+  return [...f1.slice(0, mid), ...sentenceCards(ids, { max: practice ? (ids.length >= 8 ? 3 : 1) : ids.length >= 6 ? 2 : 1, practice }), ...f1.slice(mid), ...pluralCards(ids, { max: 2, practice }), ...groupCards(ids, { max: practice ? 2 : 1 }), ...shuffle(second)];
+}
+// "Write the plural" for nouns the learner knows well. Not graded for the schedule (it asks for a second form).
+function pluralCards(ids, { max, practice }) {
+  const cand = ids.map(id => C.word[id]).filter(w => w && w.pl && (practice || repsOf(S.words[w.id] || {}, "recall") >= 2));
+  return shuffle(cand).slice(0, max).map(w => ({ t: "gq", label: "Write the plural", key: "pl:" + w.id, q: { q: `${w.de} (${w.en}). Plural, with "die":`, a: w.pl, strict: true } }));
 }
 // 1-3 sentence cards in the middle of a review or practice: dictation, German to English, put the words in order (D2),
 // find the mistake (D5), English to German typed. The kinds rotate in a random order; a kind that cannot be built for a word is skipped.
@@ -850,6 +855,7 @@ function answered(s, ok, { correctHTML = "", note = "", allowOverride = false, g
   if (!s.retry) { R.answered++; if (ok) R.right++; }
   if (s.rv && s.w && !s.retry) gradeReview(s.w.id, g || (ok ? 3 : 1), s.rv);   // mixed review: the app grades the answer
   R.combo = ok ? R.combo + 1 : 0; R.best = Math.max(R.best, R.combo);
+  if (s.gkey && !s.retry) markGrammar(s.gkey, ok);
   const comboMsg = ok && COMBO[R.combo] ? COMBO[R.combo].replace("{lang}", L.name) : "";
   if (!ok && s.w) R.wrongIds.add(s.w.id);
   const sayKey = s.t === "say" ? s.de : s.sayDe;
@@ -876,7 +882,7 @@ function answered(s, ok, { correctHTML = "", note = "", allowOverride = false, g
   document.querySelectorAll(".askrow.before").forEach(x => x.remove());
   mountAfter(f, () => askContext(s, "after", ok, correctHTML));
   const ov = f.querySelector("#ov");
-  if (ov) ov.onclick = () => { R.right++; R.firstTry[key] = true; if (s.t === "say" && R.say && !s.retry) R.say[s.de] = true; next(); };
+  if (ov) ov.onclick = () => { R.right++; R.firstTry[key] = true; if (s.gkey && !s.retry) markGrammar(s.gkey, true); if (s.t === "say" && R.say && !s.retry) R.say[s.de] = true; next(); };
   f.querySelector("#go").onclick = next;
   f.querySelector("#go").focus();
 }
@@ -1111,7 +1117,7 @@ function match(s, lb) {
 
 // grammar question (typed, lenient, with override)
 function gq(s, lb) {
-  lb.innerHTML = `<div class="q-title">Practice ${s.n}/${s.of}</div><div class="card"><div class="gqtext" style="font-size:calc(19px*var(--fs));font-weight:700">${glossQ(s.q.q)}</div></div>
+  lb.innerHTML = `<div class="q-title">${s.label || `Practice ${s.n}/${s.of}`}</div><div class="card"><div class="gqtext" style="font-size:calc(19px*var(--fs));font-weight:700">${glossQ(s.q.q)}</div></div>
     <input class="type" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer">
     ${keysHTML()}`;
   const inp = lb.querySelector("#inp");
@@ -1119,7 +1125,8 @@ function gq(s, lb) {
   const f = foot(`<button class="btn" id="chk">Check</button>`);
   const go = () => {
     inp.disabled = true;
-    const r = checkTyped(inp.value, answerVariants(s.q.a));
+    // a strict question tests the form itself: "einem" for "einen" is wrong, not a typo
+    const r = s.q.strict ? { ok: answerVariants(s.q.a).some(a => norm(a) === norm(inp.value)) } : checkTyped(inp.value, answerVariants(s.q.a));
     answered(s, r.ok, { correctHTML: esc(s.q.a), note: r.note, allowOverride: true });
   };
   f.querySelector("#chk").onclick = go;
@@ -1591,10 +1598,16 @@ function finish() {
     ${r.kind === "review" ? (r.practice ? practiceNote() : reviewXpWhy(r, xp)) : ""}
     ${words.length ? `<div class="card" style="text-align:left"><div style="font-weight:800;margin-bottom:6px">🗣 ${words.length} word${words.length > 1 ? "s" : ""} practised · ${mins} min</div>
       <div class="chips">${words.map(w => `<button class="chip spkchip" data-a="${w.a || ""}" data-t="${esc(w.de)}">🔊 ${esc(w.de)}</button>`).join("")}</div></div>` : ""}
+    ${r.item && r.item.goal ? `<div class="card" style="text-align:left"><div style="font-weight:800">Can you do this now?</div><p style="margin:6px 0 10px">${esc(r.item.goal)}</p>
+      <div class="row" style="gap:8px"><button class="btn ghost sm grow" id="ican">Yes</button><button class="btn ghost sm grow" id="notyet">Not yet: practise</button></div></div>` : ""}
+    ${r.item && AFTER_HOOK ? AFTER_HOOK(r.item) : ""}
     ${goalHit ? `<div class="card" style="background:var(--amber-l)">🎯 <b>Daily goal reached!</b> Your streak is safe for today.</div>` : ""}
     ${r.wrongIds.size ? `<p class="muted small">Words to watch: ${[...r.wrongIds].slice(0, 8).map(id => esc(C.word[id].de)).join(", ")}</p>` : ""}
   </div>`;
   wireSpeakers(view());
+  const ican = view().querySelector("#ican"); if (ican) ican.onclick = () => (ican.closest(".card").innerHTML = "✅ Good. The review keeps it fresh.");
+  const ny = view().querySelector("#notyet"); if (ny) ny.onclick = () => startMixedPractice(r.item.words);
+  view().querySelectorAll("[data-go]").forEach(b => (b.onclick = () => { document.body.classList.remove("in-lesson"); location.hash = b.dataset.go; }));
   // next part: the app may pick a part of another lesson (alternating lessons), else the next part of this one
   const nx = NEXT_HOOK && r.kind !== "review" && (r.bitOf || r.lessonDone) ? NEXT_HOOK() : null;
   const goNext = nx ? nx.go : r.nextBit;
@@ -1625,6 +1638,8 @@ function reviewXpWhy(r, xp) {
 }
 let NEXT_HOOK = null; // () => {label, go} | null, set by the app (Quest Mode path order)
 export const setNextHook = f => { NEXT_HOOK = f; };
+let AFTER_HOOK = null; // (vocab item) => extra HTML for the finish screen of a whole lesson; buttons with data-go="#/..."
+export const setAfterHook = f => { AFTER_HOOK = f; };
 // Level-up and rank-up animation (12-05, design C4, feedback taha-9b54). Each rank has its own colour (hero.js RANK_COLOR).
 // Rank change: the old rank squeezes small, becomes the new rank (letter and colour change) and expands with shockwaves. Level change
 // alone: a small ring in the current rank's colour. The text is three lines: headline, level line, rank line (rank change only).
@@ -1685,6 +1700,7 @@ export function startVocab(item, bit = 0) {
       S.log.at(-1).xp = xp;
       addXP(xp);
       r.bitOf = [bit + 1, n]; r.lessonDone = done;
+      if (done) r.item = item;
       const nx = bit + 1 < n && !S.done[item.id] ? bit + 1 : null;
       if (nx != null) r.nextBit = () => startVocab(item, nx);
       return xp;
@@ -1746,10 +1762,14 @@ export function startPracticeSteps(steps, words, onDone) {
   runLesson({ title: `${words} words practised`, kind: "review", practice: true, noSched: true, steps,
     onFinish: r => { const [, again, hard, good, easy] = r.grades, n = again + hard + good + easy || 1; r.recallRate = Math.round(100 * (hard + good + easy) / n); if (onDone) onDone(r); return 0; } });
 }
+const GR_PER_REVIEW = 6;
+const grammarCards = () => dueGrammar().slice(0, GR_PER_REVIEW).map(x => ({ t: "gq", label: "Grammar", q: x.q, key: x.key, gkey: x.key }));
 export function startReview(ids) {
+  const gram = grammarCards();
   runLesson({
-    title: `${ids.length} words reviewed`, kind: "review", steps: mixedReviewSteps(ids),
+    title: ids.length ? `${ids.length} words reviewed` : "Grammar review", kind: "review", steps: [...mixedReviewSteps(ids), ...gram],
     onFinish: (r) => {
+      if (!ids.length) return 0;
       const [, again, hard, good, easy] = r.grades, n = again + hard + good + easy || 1;
       const rate = (hard + good + easy) / n;
       // recalling earns a little (+0.2 per Good/Easy), forgetting costs more (−0.5 per Again), +1 at ≥80 % recalled; rounded once
@@ -1757,6 +1777,33 @@ export function startReview(ids) {
       const d = today(); S.reviews[d] = (S.reviews[d] || 0) + ids.length;
       if (xp >= 0) addXP(xp); else addPenalty(-xp, `Low review score (${Math.round(rate * 100)}% recalled)`);
       r.recallRate = Math.round(rate * 100);
+      return xp;
+    },
+  });
+}
+/** "Which do you hear?" for sound pairs, then sentences to say. No XP, no progress. */
+export function startSoundDrill(d) {
+  const hear = d.pairs.flatMap(pair => shuffle(pair).slice(0, 1).map(w => ({ t: "gmc", q: { q: "Which word do you hear?", a: w.de, opts: pair.map(x => x.de), audio: w.a, say: w.de, note: pair.map(x => `${x.de} = ${x.en}`).join(" · ") } })));
+  const steps = shuffle(hear).map((s, i, all) => ({ ...s, n: i + 1, of: all.length }));
+  d.say.forEach(p => steps.push(speakOn() ? { t: "speak", p, key: "speak:" + p.de } : { t: "flip", p, sec: "Listen and repeat aloud" }));
+  runLesson({ title: d.title, kind: "grammar", steps: [{ t: "note", c: { h: d.title, p: d.how } }, ...steps], onFinish: () => 0 });
+}
+/** a mixed test of one block of lessons: words (no change to review dates) and typed grammar questions */
+export function startBlockTest(title, ids, qs) {
+  const gram = qs.map((q, i) => ({ t: "gq", label: `Grammar ${i + 1}/${qs.length}`, q }));
+  runLesson({ title, kind: "review", practice: true, noSched: true, steps: [...mixedReviewSteps(ids, { practice: true }), ...gram], onFinish: () => 0 });
+}
+/** learn words that were added to finished lessons, one part at a time */
+export function startAddedWords(ids) {
+  const words = ids.slice(0, 4), item = { id: "added", kind: "vocab", words };
+  runLesson({
+    title: "New words in your lessons", kind: "vocab", steps: vocabBitSteps(item, 0),
+    onFinish: (r, acc) => {
+      recordSay(r);
+      if (acc < PASS_ACC) return failedPart(r, acc, () => startAddedWords(ids));
+      words.forEach(id => learnWord(id));
+      const xp = partXP(words.length, acc, false, false); addXP(xp);
+      if (ids.length > words.length) r.nextBit = () => startAddedWords(ids.slice(words.length));
       return xp;
     },
   });
@@ -1777,6 +1824,7 @@ export function startGrammarPractice(g, item) {
   // easy to hard: pick-the-answer first, then type it yourself (the mock papers keep their paper order)
   const mock = g.id === "g27" || g.id === "g28";
   if (!mock) qs = [...qs.filter(x => x.t === "gmc"), ...qs.filter(x => x.t === "gpair"), ...qs.filter(x => x.t === "gq")];
+  qs = qs.map(x => (x.q.strict ? { ...x, gkey: grammarKey(g.id, x.q) } : x));
   qs = qs.map((x, i) => ({ ...x, n: i + 1, of: qs.length, ph: mock ? "Mock exam" : x.t === "gmc" ? "Pick it" : x.t === "gpair" ? "Match it" : "Type it" }));
   runLesson({
     title: item && (P || C.content.grammarLabel) ? item.title : `Ch ${g.num}: ${g.title}`, kind: "grammar", steps: qs,
