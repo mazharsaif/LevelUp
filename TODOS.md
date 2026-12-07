@@ -16,20 +16,15 @@ Two lists. **Mine** = Mazhar's own todos and feedback (accounts `mazhar` / `taha
 - Party join system: list parties, request to join, any member accepts, max 10, party tab
 
 ### Todos
+- **German A1 extras (12-08):** live. Try on the phone. Later: more exam tasks, speaking exam part, Android core port.
+- **Piano course (12-07):** try version 1 on the phone (sound delay, key size, landscape, chord timing). Then Stage 3 (reading music).
+- **Short reading stories (12-07):** 1-3 minute stories with known words and grammar. Plan and samples: `docs/german/short-stories.md`. Waits for choices on story types, story source and XP.
 - **Android widget aura per rank (12-05, later):** the widget emblem aura is still violet (`Look.kt` `emblem()`); the web app now fills the aura per rank in the rank's colour. Draw it in `rankColor(rank)` instead, then rebuild the APK. The widget gets `aura` = progress inside the rank (0 to 1).
 - **Push notifications when the app is closed (taha 8f9e):** needs the Web Push / native reminder work below; not a quick fix.
 - **Exercise variety (12-03):** mixed review + Practice tile are built (try on live). Designs for C (word mastery levels) and D1-D7 (new exercise types) are at https://claude.ai/artifact/7ZnXmWJJp4LYbTTFBN2Scq. D1-D7 are all built (12-03; D2, D4, D5, D6, D7 not deployed yet). The Practice page (types, focus, size; design A) is built, not deployed. Left: D3 "Show a hint" link, irregular verbs for D7, Settings switches for D4/D7 (hide English, hide pattern), then C. Each new type also needs a Kotlin port + golden tests.
 - **Voice translate button (12-01, think about it first):** tap an always-visible 🎤 button, say "how do I say …", get the German. `POST /api/translate` and speech recognition already exist. Plan: (1) a 🎤 button next to 🐞 and a voice sheet that removes "how do I say"; (2) optional Android floating bubble over all apps that opens the same sheet. Other choices: Quick Settings tile or widget; Groq Whisper if phone transcription is poor. Open questions: only inside LevelUp or over all apps? Android or iPhone? German only or the course language?
 - Welcome tour should show up on the first login of a new account (feedback 7f8b, 11-29; the report was deleted with the account).
 - **CI follow-ups (11-29):** Gradle 8.11.1 is out of date (CI warning, not urgent). CD was decided on 12-02: see the next item.
-- **Finish CD setup (12-02, code is in the repo, not live yet):** a push to `main` deploys after green CI: GitHub Actions sends the commit over SSH with a key that can run only `levelup-deploy`; the server restarts the app, checks `/api/health` for 30 s, and rolls back if it fails. Full steps with commands: `deploy/README.md`. Short list:
-  1. Laptop: `ssh-keygen -t ed25519 -N '' -C levelup-actions-deploy -f ~/.ssh/levelup_actions`
-  2. Droplet: make a read-only GitHub deploy key (`~/.ssh/github_deploy`), add the `.pub` under the repo's Settings > Deploy keys (write access OFF), add `IdentityFile ~/.ssh/github_deploy` to the `Host github.com` block in the droplet's `~/.ssh/config`.
-  3. Droplet: `ssh -A levelup-droplet 'cd LevelUp && git pull --ff-only && sudo install -m 755 deploy/levelup-deploy /usr/local/bin/levelup-deploy'`
-  4. Droplet: add one line to `~/.ssh/authorized_keys`: `restrict,command="/usr/local/bin/levelup-deploy" <contents of levelup_actions.pub>`
-  5. GitHub secrets: `DEPLOY_SSH_KEY` (private key), `DEPLOY_HOST` (206.189.213.12), `DEPLOY_KNOWN_HOSTS` (`ssh-keyscan -t ed25519 206.189.213.12`; compare with the fingerprint in `PROJECT_LOG.md`).
-  6. Run Actions > Deploy > Run workflow once by hand, then `curl https://levelrise.org/api/health`.
-  Notes: the scripts were only syntax-checked, never run end to end; audio is still synced by hand with `rsync`; the CI release check (SW `SHELL` bump) runs only on tag pushes, not on `main` pushes.
 - **Reminders APK (11-29):** build the signed release on the Lenovo (`tools/android/build_native.sh`, key in `~/.levelup-android`), then deploy so `native.json` offers it. The web part is live; the ⏰ Reminders button shows only in the new APK.
 - **Finish the server move (11-26)**: old droplets are powered off; delete 168.144.78.71, 167.71.237.48, 206.189.136.229, 206.189.138.165 once sure; decide sfo2 vs Bangalore. Details: PROJECT_LOG Pending
 - Add a second way into the droplet (second SSH key from another device, or a tested Droplet Console login), so losing one laptop can't lock us out again
@@ -66,6 +61,7 @@ Rule: reports from `taha` / `mazhar` are implemented directly; others wait for M
 
 ## Done
 - (move finished items here with the date)
+- 2026-12-06: CD setup finished: a push to `main` deploys after green CI (steps in `deploy/README.md`).
 - 2026-11-29: CI green: setup-uv pinned to v10.4.0; Kotlin core caught up with the web (golden data regenerated; roadmap path order, `checks`, `resetAt`, pace counts today and parts, manual-mode goalDay, German word forms), 16/16 core tests pass.
 - 2026-11-29: ⏰ Reminders on the Android app (study, streak, review, own; exact / about on time / full alarm), tested in the emulator.
 - 2026-11-29: account `taha` deleted completely at the user's request (twice: the phone's local copy re-uploaded into the re-created account). Login, progress, backups, activity, study-helper lines and all 24 feedback reports removed; no archive kept. Sign-up now drops old local data under the same name (sw v105).
