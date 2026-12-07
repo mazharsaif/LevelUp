@@ -395,14 +395,21 @@ function osa(a, b) {
   }
   return d[a.length][b.length];
 }
-// Dictation is strict: one wrong letter is a typo (right, amber), two or more are wrong.
+// Dictation: each word of 5 letters or more may have one wrong letter (right, amber). A short word must be exact.
+// A wrong ending is grammar, not spelling, so it is wrong (feedback batul-e972).
 function checkDict(input, answer) {
   const x = norm(input); if (!x) return { ok: false };
   const y = norm(answer);
   if (x === y) return { ok: true };
   if (L.fold && L.fold(x) === L.fold(y)) return { ok: true, warn: true };
-  if (y.length >= 5 && osa(x, y) <= 1) return { ok: true, warn: true };
+  const a = x.split(" "), b = y.split(" ");
+  if (a.length === b.length && a.every((t, i) => t === b[i] || slip(t, b[i]))) return { ok: true, warn: true };
   return { ok: false };
+}
+// one spelling slip in a word. The last two letters are the ending and must be right; swapped letters are still a slip.
+function slip(t, w) {
+  if (w.length < 5 || osa(t, w) > 1) return false;
+  return t.slice(-2) === w.slice(-2) || [...t].sort().join("") === [...w].sort().join("");
 }
 // the correct sentence with the letters you missed or changed marked (punctuation is not marked)
 function diffHTML(correct, got) {
