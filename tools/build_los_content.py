@@ -11,13 +11,14 @@ content/de-los/plan.md lists every lesson of the course ("number | title"). A li
 "coming soon". Each lesson is worth the same share of A1 %, so progress stays valid while lessons are added.
 
   # Lesson N | German title | English title
-  goal: ...                              (not shown in the app yet)
+  goal: I can ...                        the "I can" check after the vocabulary lesson
   needs: 3                               this lesson opens after lesson 3 is done (it builds on it)
   tip: heading | text                    teaching card in the first part of the vocabulary lesson
   tip: heading | text | at=German        teaching card right after the card of this word (a word of this lesson)
   tip> German example | English          an example with audio for the tip above it
   ## Section name                        for the reader of this file only
-  German | English | type | pronunciation | hi=Hindi; note=when to use it; alt=a, b; senses=1
+  German | English | type | pronunciation | hi=Hindi; note=when to use it; alt=a, b; senses=1; pl=die ...
+                                         (every noun:m/f/n needs pl=; "pl=-" = no plural in use)
     > German example | English           (2 per item)
   ## Practice | chapter title
   intro: ...
@@ -28,6 +29,8 @@ content/de-los/plan.md lists every lesson of the course ("number | title"). A li
   ? question
   + right answer
   - wrong answer
+  ? question                             a typed question: no + / - lines
+  > right answer / other right answer    checked strictly (a wrong ending is wrong)
   ## Notes                               last section, for the study document only (tools/build_los_docs.py);
                                          the app build stops here. Use ### headings: Situations, Mini dialogue, Remember.
 
@@ -100,6 +103,11 @@ def parse_item(line: str, where: str, ident: str, topic: str) -> dict[str, Any] 
             ERRORS.append(f"{where}: a noun needs noun:m/f/n/pl and der / die / das, or noun:name")
         else:
             word["g"] = gender
+            if gender != "pl":
+                if not extra.get("pl") or not re.match(r"^(-|die .+)$", extra["pl"]):
+                    ERRORS.append(f"{where}: a noun needs pl=die ... or pl=-")
+                elif extra["pl"] != "-":
+                    word["pl"] = extra["pl"]
     if extra.get("note"):
         word["notes"] = [extra["note"]]
     if extra.get("senses"):  # shown split: meaning N of "A / B" goes with example N
@@ -109,9 +117,9 @@ def parse_item(line: str, where: str, ident: str, topic: str) -> dict[str, Any] 
     return word
 
 
-def parse_lesson(path: Path) -> tuple[int, str, list[dict[str, Any]], list[dict[str, Any]], dict[str, Any] | None, int]:
-    """Return (lesson number, English title, words, teaching cards, practice chapter or None, needed lesson or 0)."""
-    number, title, needs = 0, "", 0
+def parse_lesson(path: Path) -> tuple[int, str, list[dict[str, Any]], list[dict[str, Any]], dict[str, Any] | None, int, str]:
+    """Return (lesson number, English title, words, teaching cards, practice chapter or None, needed lesson or 0, goal)."""
+    number, title, needs, goal = 0, "", 0, ""
     words: list[dict[str, Any]] = []
     cards: list[dict[str, Any]] = []
     chapter: dict[str, Any] | None = None
@@ -136,10 +144,14 @@ def parse_lesson(path: Path) -> tuple[int, str, list[dict[str, Any]], list[dict[
             mode = "practice"
             chapter = {"title": line.partition("|")[2].strip(), "intro": "", "q": []}
         elif line == "## Questions":
+            if chapter is None:  # a word section with this name silently dropped every word after it (lesson 47)
+                ERRORS.append(f"{where}: '## Questions' must come after '## Practice'")
             mode = "questions"
         elif mode == "practice" and line.startswith("### "):
             blocks.append(f"<h3>{bold(line[4:])}</h3>")
-        elif line.startswith(("## ", "goal:")):
+        elif line.startswith("goal:"):
+            goal = line[5:].strip()
+        elif line.startswith("## "):
             continue
         elif line.startswith("needs:"):
             value = line[6:].strip()
@@ -174,6 +186,8 @@ def parse_lesson(path: Path) -> tuple[int, str, list[dict[str, Any]], list[dict[
                 if not right.strip():
                     ERRORS.append(f"{where}: a match line needs 'left | right'")
                 chapter["q"][-1].setdefault("pairs", []).append([left.strip(), right.strip()])
+            elif line.startswith("> ") and chapter["q"]:
+                chapter["q"][-1].update(a=line[2:].strip(), strict=True)
             elif line[:2] in ("+ ", "- ") and chapter["q"]:
                 chapter["q"][-1]["opts"].append(line[2:])
                 if line[0] == "+":
@@ -206,10 +220,15 @@ def parse_lesson(path: Path) -> tuple[int, str, list[dict[str, Any]], list[dict[
                 q["a"] = q["pairs"][0][0]
                 q["opts"] = [x for pair in q["pairs"] for x in pair]
                 continue
+            if q.get("strict"):
+                if q["opts"]:
+                    ERRORS.append(f"{path.name}: a typed question has no +/- lines: {q['q']}")
+                del q["opts"]
+                continue
             if not q["a"] or len(q["opts"]) < 2:
                 ERRORS.append(f"{path.name}: question needs one + answer and a wrong option: {q['q']}")
         chapter["body"] = "".join(blocks) + table(rows)
-    return number, title, words, cards, chapter, needs
+    return number, title, words, cards, chapter, needs, goal
 
 
 def note_groups(cards: list[dict[str, Any]], words: list[dict[str, Any]], name: str) -> list[dict[str, Any]]:
@@ -245,7 +264,7 @@ def main() -> None:
     grammar: list[dict[str, Any]] = []
     path: list[dict[str, Any]] = []
     for source in sorted(SRC.glob("*.md")):
-        number, title, lesson_words, cards, chapter, needs = parse_lesson(source)
+        number, title, lesson_words, cards, chapter, needs, goal = parse_lesson(source)
         if number not in plan or number in built:
             ERRORS.append(f"{source.name}: lesson {number} is not in plan.md, or is there twice")
         built.add(number)
@@ -256,6 +275,8 @@ def main() -> None:
         vocab_weight = share * SHARES["vocab"] / 100 if chapter is not None else share
         item: dict[str, Any] = {"id": f"l{number}v", "kind": "vocab", "n": number, "title": title,
                                 "words": [w["id"] for w in lesson_words], "weight": vocab_weight, **when}
+        if goal:
+            item["goal"] = goal
         if needs:
             if needs not in built or needs >= number:
                 ERRORS.append(f"{source.name}: needs must name an earlier lesson that has a file")
