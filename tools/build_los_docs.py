@@ -48,6 +48,8 @@ def render(source: Path) -> str:
         elif line.startswith("# Lesson"):
             number, german, english = (c.strip() for c in line[2:].split("|"))
             head = f"# {number}: {german} ({english})"
+        elif line.startswith("split:"):
+            continue
         elif line.startswith("needs:"):
             continue
         elif line.startswith("goal:"):

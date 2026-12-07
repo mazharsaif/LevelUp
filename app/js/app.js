@@ -1932,6 +1932,15 @@ document.addEventListener("click", e => { if (e.target.closest && e.target.close
 function levelWatch() {
   // levels were re-scaled (level 100 = A1): adopt the current level once, without a false "level down"
   if (S.lvScale !== 100) { S.lvScale = 100; S.lastLv = level(progress().total).lv; save(); }
+  // new lessons make every finished share smaller: say so once, instead of blaming the "level down" on reviews
+  const added = C.content.added;
+  if (added && S.added !== added.v) {
+    S.added = added.v; S.lastLv = level(progress().total).lv; save();
+    if (Object.keys(S.done).length) sheet(`<div class="sysbanner">✦ System</div><h2 style="margin-top:0">The course grew</h2>
+      <p>${esc(added.text)}</p><p class="muted small">Your A1 % and level are lower now, because the course is longer. Nothing you did is lost. The new lessons are open on your path.</p>
+      <button class="btn" id="ok">OK</button>`, el => (el.querySelector("#ok").onclick = closeSheet));
+    return;
+  }
   const lv = level(progress().total).lv, prev = S.lastLv || lv;
   if (lv < prev) {
     const m = memory();

@@ -167,11 +167,23 @@ async def fetch() -> None:
     print(f"audio: {new} new clips, {len(failed)} failed", *failed[:10])
 
 
+def places() -> dict[int, int]:
+    """File number -> place in the course (the line order of plan.md). The sources here use file numbers."""
+    rows = (SRC / "plan.md").read_text(encoding="utf-8").split("\n")
+    numbers = [int(r.split("|")[0]) for r in rows if r.strip() and not r.startswith("#")]
+    return {number: place for place, number in enumerate(numbers, 1)}
+
+
 def main() -> None:
     talks = dialogues()
     reading, forms, writing = exam()
     drills = sounds()
     questions = why()
+    place = places()
+    for entry in [*talks, *writing, *questions]:
+        number = entry["lesson"]
+        if number:
+            entry["g"], entry["lesson"] = f"g{number}", place[number]
     print(f"dialogues {len(talks)} · reading {len(reading)} · forms {len(forms)} · writing {len(writing)} · "
           f"sound drills {len(drills)} · why {len(questions)} · audio clips {len(CLIPS)}")
     if ERRORS:
