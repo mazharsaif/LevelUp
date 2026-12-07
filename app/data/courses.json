@@ -70,6 +70,17 @@
    "content": "data/life.json"
   },
   {
+   "id": "piano",
+   "title": "Piano",
+   "subtitle": "Keys and first chords · hold the phone sideways",
+   "group": "Music",
+   "icon": "🎹",
+   "color": "#6AA8FF",
+   "status": "ready",
+   "type": "music",
+   "content": "data/piano.json"
+  },
+  {
    "id": "se-path",
    "title": "Software Engineering",
    "short": "Software Eng.",

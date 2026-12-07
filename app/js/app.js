@@ -18,6 +18,7 @@ import { avatarSvg, avId, AV_CLASSES, AV_ANIMALS, AV_SYMBOLS, AV_NAMES } from ".
 import { L } from "./lang.js";
 import { startTour, tourRunning, endTour } from "./tour.js";
 import * as LF from "./life.js";
+import { setMusicHost, musicRoute, musicBusy, stopMusic } from "./musicui.js";
 
 const view = () => document.getElementById("view");
 const sheetRoot = () => document.getElementById("sheet-root");
@@ -84,6 +85,8 @@ function route() {
   // a sync or a return to the app calls route() again: the running game must stay
   if (location.hash.startsWith("#/game/") && gameOn(location.hash.slice(7))) return;
   stopGame();
+  if (musicBusy(location.hash)) return;   // the same for an open piano screen
+  stopMusic();
   markFrom();
   if (inLesson() && location.hash !== "#/lesson") { window.history.pushState(null, "", "#/lesson"); confirmQuit(); return; } // back gesture mid-lesson
   closeSheet();
@@ -109,11 +112,12 @@ function route() {
   }
   if (h.startsWith("#/go/")) {        // widget tap: show the course home, then run the action
     const [, , act, arg, sub] = h.split("/");
-    location.replace(["tree", "life"].includes(courseInfo(COURSE).type) ? "#/home" : "#/today");
+    location.replace(["tree", "life", "music"].includes(courseInfo(COURSE).type) ? "#/home" : "#/today");
     setTimeout(() => goAction(act, decodeURIComponent(arg || ""), sub), 120); return;
   }
   pushWidget(); checkNudges(); if (USER) loadQuota();
   if (courseInfo(COURSE).type === "life") return lifeRoute(h);
+  if (courseInfo(COURSE).type === "music") return musicRoute(h);
   if (courseInfo(COURSE).type === "tree") { const [, nm, arg] = h.split("/"); return nm === "guide" ? (document.body.classList.add("in-lesson"), guideView()) : nm === "branch" && arg ? treeView(arg) : seHome(); }
   if (h === "#/guide") return guideView();
   if (!S.setup) return setupView();
@@ -125,6 +129,8 @@ function route() {
   page();
   window.scrollTo(0, 0);
 }
+setMusicHost({ view, wireTop: () => wireTop(), toast,
+  header: () => `<div class="row home-head" style="gap:8px">${courseChip()}<span class="grow"></span><span class="tiny muted" id="syncst">${syncText()}</span>${userChip()}</div>` });
 // pages that get the "‹ Home" button (the others have their own back link)
 const HOMEBAR = ["quests", "games", "practice", "path", "words", "progress", "settings", "stories", "notes"];
 function homeBar(show, home = "#/today") { const b = document.getElementById("homebar"); b.hidden = !show; b.firstElementChild.onclick = () => goBack(home); }
@@ -1078,9 +1084,7 @@ function courseView() {
       return `<button class="course ${c.status !== "ready" ? "soon" : ""} ${c.id === COURSE ? "cur" : ""}" data-c="${c.id}" ${c.status !== "ready" ? "disabled" : ""} style="--c:${c.color || "#5aa9ff"}">
         <span class="cicon">${courseIcon(c.icon)}</span><span class="grow"><b>${esc(c.title)}</b>
         <span class="muted small">${esc(c.subtitle || "")}</span>${here ? `<span class="small cprog">Lv ${sm.lv} · ${sm.rank}-Rank · ${sm.pct.toFixed(0)}% done</span>` : ""}</span>
-        <span class="cgo">${c.status === "ready" ? (begun ? "Continue ›" : "Start ›") : "Coming Soon"}</span></button>`; }).join("")}</div>`).join("")}
-    <h3>Music</h3><div class="courses"><a class="course" href="piano-lab.html" style="--c:#6aa8ff;text-decoration:none">
-      <span class="cicon">🎹</span><span class="grow"><b>Piano lab</b><span class="muted small">Test keyboard, early preview</span></span><span class="cgo">Open ›</span></a></div>`;
+        <span class="cgo">${c.status === "ready" ? (begun ? "Continue ›" : "Start ›") : "Coming Soon"}</span></button>`; }).join("")}</div>`).join("")}`;
   wireTop();
   // started on another device (no copy on this phone): ask the server and switch the label
   view().querySelectorAll(".course[data-c]:not([disabled])").forEach(async b => {
@@ -1734,7 +1738,7 @@ function applyTheme() {
   document.body.classList.toggle("theme-sl", t === "system");
   document.body.classList.toggle("theme-calm", t === "calm" || t === "ez"); // Eurozeit builds on Calm
   document.body.classList.toggle("theme-ez", t === "ez");
-  applyAura(S && S.setup && !onPicker && !["tree", "life"].includes(courseInfo(COURSE).type) ? level(progress().total).lv : 1);
+  applyAura(S && S.setup && !onPicker && !["tree", "life", "music"].includes(courseInfo(COURSE).type) ? level(progress().total).lv : 1);
   const m = document.querySelector('meta[name="theme-color"]');
   if (m) m.content = t === "system" ? "#0a0f1a" : t === "calm" ? "#f6f3ee" : t === "ez" ? "#000000" : "#58a700";
 }
