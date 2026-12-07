@@ -406,6 +406,11 @@ function checkDict(input, answer) {
   if (a.length === b.length && a.every((t, i) => t === b[i] || slip(t, b[i]))) return { ok: true, warn: true };
   return { ok: false };
 }
+// every word is at most one letter away: still wrong, but the screen says it is the spelling
+function nearly(input, answer) {
+  const a = norm(input).split(" "), b = norm(answer).split(" ");
+  return a.length === b.length && a.every((t, i) => osa(t, b[i]) <= 1);
+}
 // one spelling slip in a word. The last two letters are the ending and must be right; swapped letters are still a slip.
 function slip(t, w) {
   if (w.length < 5 || osa(t, w) > 1) return false;
@@ -866,7 +871,7 @@ function answered(s, ok, { correctHTML = "", note = "", allowOverride = false, g
     R.total++;
   }
   blip(ok);
-  if (s.w && s.t !== "listen" && s.t !== "slisten" && s.t !== "dictate" && s.t !== "trans" && (s.t !== "mc" || s.dir === "en_de" || !ok)) play(s.w.a, s.w.de);
+  if (s.w && s.t !== "listen" && s.t !== "slisten" && s.t !== "dictate" && s.t !== "trans" && s.t !== "build" && (s.t !== "mc" || s.dir === "en_de" || !ok)) play(s.w.a, s.w.de);
   const f = document.createElement("div");
   f.className = "feedback " + (ok ? (warn ? "warn" : "ok") : "bad");
   f.innerHTML = `<h3>${esc(title) || (ok ? pick(L.praise, 1)[0] : "Not quite")}</h3>
@@ -1418,9 +1423,13 @@ function dictate(s, lb) {
   inp.oninput = upd;
   const go = () => {
     if (btn.disabled || btn.dataset.done) return; btn.dataset.done = 1; inp.disabled = true;
-    const r = checkDict(inp.value, s.gap ? gapExp : e.de), shown = s.gap ? esc(e.de) : diffHTML(e.de, inp.value);
+    let r = checkDict(inp.value, s.gap ? gapExp : e.de);
+    const whole = s.gap && !r.ok && checkDict(inp.value, e.de);   // the learner typed the full sentence: also right
+    if (whole && whole.ok) r = whole;
+    const want = s.gap ? gapExp : e.de, shown = s.gap ? esc(e.de) : diffHTML(e.de, inp.value);
     if (r.ok && r.warn) answered(s, true, { warn: true, title: "Right. Watch the spelling.", html: `Correct spelling<br><b>${s.gap ? diffHTML(gapExp, inp.value) : shown}</b><br><span class="muted">${esc(e.en)}</span>` });
     else if (r.ok) answered(s, true, { note: e.en });
+    else if (nearly(inp.value, want)) answered(s, false, { title: "Almost. Check the spelling.", correctHTML: `${shown}<br>${s.gap ? diffHTML(gapExp, inp.value) : ""}`, note: e.en });
     else answered(s, false, { correctHTML: shown, note: e.en });
   };
   btn.onclick = go;
