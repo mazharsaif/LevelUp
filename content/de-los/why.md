@@ -13,3 +13,9 @@ Why "mir" and not "mich"? | 36 | Some verbs, such as helfen, danken and gefallen
 Why does the verb split in two? | 37 | Separable verbs send the prefix to the end of the sentence.
 Why is it "ich bin gefahren" and not "ich habe"? | 45 | Verbs of movement or change take "sein" in the Perfekt.
 Why do some past forms have no "ge"? | 42 | Verbs with be-, ver-, er- and similar prefixes, and verbs on -ieren, take no "ge".
+Why is it "ich kann" and not "ich kanne"? | 67 | Modal verbs have no ending for "ich" and "er / sie / es".
+Why "nach Berlin" but "zum Arzt"? | 70 | "nach" is for cities and countries. "zu" is for people and places with a name or an article.
+Why "im Park" and "in den Park"? | 72 | "Wo?" (a place) takes the dative. "Wohin?" (a movement) takes the accusative.
+Why does "denn" not move the verb? | 74 | "und, oder, aber, denn" stand in position zero. The next sentence keeps its normal order.
+Why "doch" and not "ja"? | 75 | "doch" says yes to a question with "nicht" or "kein".
+Why is it "die Haustür"? | 76 | In a compound, the last word gives the article: die Tür.

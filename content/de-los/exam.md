@@ -109,3 +109,36 @@ task: Write 3 German sentences about what you like and what you do not like.
 check: Says one thing you like
 check: Says one thing you do not like
 model: Ich schwimme gern. Die Farbe Blau gefällt mir. Ich mag den Winter nicht.
+
+## read | A message from a friend
+Hallo Sam, ich bin schon im Café neben dem Bahnhof.
+Mein Handy ist fast leer. Ich warte bis halb vier.
+Dann muss ich zur Arbeit. Bis gleich, Jo
+? Jo is waiting in a café. | true
+? Jo can wait until five o'clock. | false
+? Jo has to go to work later. | true
+
+## read | A note from the landlord
+Liebe Mieterinnen und Mieter,
+am Montag gibt es von 9 bis 11 Uhr kein Wasser.
+Die Handwerker reparieren die Leitung im Keller.
+Mit freundlichen Grüßen, H. Vogel
+? On Monday morning there is no water. | true
+? The work is in the kitchen. | false
+? There is no water all day. | false
+
+## read | An invitation to a course
+Der neue Kochkurs beginnt am 5. Juni.
+Wir kochen jeden Mittwoch von 18 bis 21 Uhr.
+Der Kurs kostet 80 Euro. Anmeldung bis 1. Juni.
+? The course is on Wednesdays. | true
+? You can sign up on 3 June. | false
+? The course costs 18 euros. | false
+
+## write | m3 | 0 | Cannot come to the course
+task: Write to your teacher, Frau Weber. You cannot come on Thursday. Say why. Ask for the homework.
+check: You start with a greeting and her name.
+check: You say that you cannot come on Thursday, and why.
+check: You ask for the homework.
+check: You end with a greeting and your name.
+model: Liebe Frau Weber, am Donnerstag kann ich leider nicht zum Kurs kommen, denn ich muss arbeiten. Können Sie mir bitte die Hausaufgaben schicken? Viele Grüße, Sam

@@ -1058,7 +1058,9 @@ async function downloadAudio() {
   C.content.grammar.forEach(g => g.ex.forEach(e => e.a && ids.add(e.a)));
   C.content.phrases.forEach(p => p.items.forEach(i => i.a && ids.add(i.a)));
   const x = hasExtra() && await loadExtra();
-  if (x) { x.dialogues.forEach(d => d.lines.forEach(l => ids.add(l.a))); x.sounds.forEach(d => { d.pairs.flat().forEach(w => ids.add(w.a)); d.say.forEach(p => ids.add(p.a)); }); }
+  if (x) { x.dialogues.forEach(d => d.lines.forEach(l => ids.add(l.a))); x.sounds.forEach(d => { d.pairs.flat().forEach(w => ids.add(w.a)); d.say.forEach(p => ids.add(p.a)); });
+    x.listening.forEach(l => l.q.forEach(q => ids.add(q.audio))); x.speaking.forEach(s => s.cards.forEach(c => ids.add(c.a)));
+    x.workbook.forEach(w => { (w.lines || []).forEach(l => ids.add(l.a)); (w.q || []).forEach(q => q.audio && ids.add(q.audio)); }); }
   const cache = await caches.open("a1-audio-v1");
   const list = [...ids]; let done = 0, fail = 0;
   const work = async () => {
@@ -2819,7 +2821,10 @@ function treeCompare(box, people, all) {
   setAfterHook(it => {
     if (!hasExtra() || !EXTRA || C.item[it.id + "2"]) return "";   // a split lesson: after its second half
     const d = EXTRA.dialogues.find(x => x.lesson === it.n), w = EXTRA.writing.find(x => x.lesson === it.n);
-    return (d ? `<button class="btn ghost" data-go="#/story/${d.id}">🎧 Hear it in a dialogue</button>` : "") + (w ? `<button class="btn ghost" data-go="#/extra/write/${w.id}">✍️ ${esc(w.title)}</button>` : "");
+    const wb = (EXTRA.workbook || []).find(x => x.lesson === it.n);
+    const link = (to, label) => `<button class="btn ghost" data-go="${to}">${label}</button>`;
+    return (d ? link(`#/story/${d.id}`, "🎧 Hear it in a dialogue") : "") + (wb ? link(`#/extra/workbook/${wb.id}`, `📓 ${esc(wb.title)}`) : "")
+      + (w ? link(`#/extra/write/${w.id}`, `✍️ ${esc(w.title)}`) : "") + link(`#/extra/sheets/${it.id}`, "📃 Word sheet");
   });
   setBeforeHook(it => {   // hear the lesson's dialogue before its first words
     const d = hasExtra() && EXTRA && !it.split && EXTRA.dialogues.find(x => x.lesson === it.n);
