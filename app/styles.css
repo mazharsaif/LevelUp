@@ -1623,3 +1623,4 @@ body.mus-play #bugbtn{top:2px;height:34px}
 .vend{color:var(--blue,#4fb3ff);font-weight:800}
 .exfield{display:block;margin:10px 0}.exfield>span:first-child{display:block;font-weight:700;margin-bottom:4px}
 .ex-ok{color:var(--green)}.ex-no{color:var(--red)}
+.wpic { font-size: 1.1em; }
