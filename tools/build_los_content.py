@@ -290,7 +290,7 @@ def card_data(words: list[dict[str, Any]]) -> None:
         else:
             cols = [c.strip() for c in line.split("|")]
             if section == "verbs" and len(cols) == 4:
-                forms = f"du {cols[1]} · er {cols[2]}" + ("" if cols[3] == "-" else f" · {cols[3]}")
+                forms = ("es " + cols[2] if cols[1] == "-" else f"du {cols[1]} · er {cols[2]}") + ("" if cols[3] == "-" else f" · {cols[3]}")
                 entries = [(cols[0], {"vf": forms})]
             elif section == "optional" and len(cols) == 1:
                 entries = [(cols[0], {"opt": True})]
