@@ -423,18 +423,20 @@ body.theme-sl .sysbanner{display:inline-flex;align-items:center;gap:8px;padding:
    --aura 0 → 1 = progress through the current rank, --rk = this rank's colour, --rkp = the previous rank's colour (all set from JS) */
 body.theme-sl{
   --a:var(--aura,0);
+  /* --a (progress in the rank) sets the colour. --g sets the glow strength: it stops at --k (GLOW in hero.js). */
+  --g:calc(var(--a)*var(--k,.75));
   --rk:#8a9bb5;
   --accent:color-mix(in srgb,#2f8cff,var(--rk) calc(35% + var(--a)*65%));
-  --accent-soft:color-mix(in srgb,var(--accent) calc(30% + var(--a)*30%),transparent);
+  --accent-soft:color-mix(in srgb,var(--accent) calc(30% + var(--g)*30%),transparent);
   --glow:0 0 0 1px color-mix(in srgb,var(--accent) 70%,transparent),
-         0 0 calc(14px + var(--a)*18px) var(--accent-soft),
-         inset 0 0 calc(18px + var(--a)*10px) color-mix(in srgb,var(--accent) calc(10% + var(--a)*12%),transparent);
+         0 0 calc(14px + var(--g)*18px) var(--accent-soft),
+         inset 0 0 calc(18px + var(--g)*10px) color-mix(in srgb,var(--accent) calc(10% + var(--g)*12%),transparent);
 }
-body.theme-sl::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:var(--a);
+body.theme-sl::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:var(--g);
   background:radial-gradient(520px 520px at -10% 35%,color-mix(in srgb,var(--rk) 22%,transparent),transparent 60%),
              radial-gradient(520px 520px at 110% 15%,color-mix(in srgb,var(--rk) 18%,transparent),transparent 60%);
   animation:auraPulse 5s ease-in-out infinite}
-@keyframes auraPulse{50%{filter:brightness(1.35)}}
+@keyframes auraPulse{50%{filter:brightness(calc(1 + .35*var(--k,.75)))}}
 body.theme-sl::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
   opacity:clamp(0,calc((var(--a) - .35)*1.6),1);
   background-image:radial-gradient(2px 2px at 10% 90%,#c9a8ff,transparent),radial-gradient(2px 2px at 30% 80%,#b48cff,transparent),
@@ -443,13 +445,13 @@ body.theme-sl::after{content:"";position:fixed;inset:0;pointer-events:none;z-ind
     radial-gradient(2px 2px at 65% 75%,#e0d0ff,transparent),radial-gradient(2px 2px at 42% 88%,#b48cff,transparent);
   background-size:100% 100%;animation:rise 7s linear infinite}
 @keyframes rise{from{transform:translateY(0)}to{transform:translateY(-100vh)}}
-body.theme-sl h1,body.theme-sl h2,body.theme-sl h3,body.theme-sl .sys-h,body.theme-sl .lv b{text-shadow:0 0 calc(10px + var(--a)*10px) var(--accent)}
+body.theme-sl h1,body.theme-sl h2,body.theme-sl h3,body.theme-sl .sys-h,body.theme-sl .lv b{text-shadow:0 0 calc(10px + var(--g)*10px) var(--accent)}
 body.theme-sl .sys-h{border-color:color-mix(in srgb,var(--accent) 75%,#fff);
   background:linear-gradient(90deg,transparent,var(--accent-soft),transparent)}
 body.theme-sl .card::before,body.theme-sl .card::after{border-color:color-mix(in srgb,var(--accent) 70%,#fff);filter:drop-shadow(0 0 4px var(--accent))}
 body.theme-sl .bar>div,body.theme-sl .hbar>div{background:linear-gradient(90deg,color-mix(in srgb,#1d5fd1,var(--rk) calc(var(--a)*70%)),var(--accent)) !important;box-shadow:0 0 10px var(--accent)}
 body.theme-sl .btn:not(.red):not(.ghost):not([disabled]){border-color:color-mix(in srgb,var(--accent) 70%,#fff);
-  box-shadow:0 0 calc(12px + var(--a)*10px) var(--accent-soft),inset 0 0 10px var(--accent-soft);text-shadow:0 0 8px var(--accent)}
+  box-shadow:0 0 calc(12px + var(--g)*10px) var(--accent-soft),inset 0 0 10px var(--accent-soft);text-shadow:0 0 8px var(--accent)}
 body.theme-sl .ring{background:conic-gradient(var(--accent) calc(var(--p)*1%),rgba(120,170,230,.14) 0);filter:drop-shadow(0 0 8px var(--accent))}
 
 /* rank emblem: the rank letter with a purple aura that creeps in as the level rises (--a 0 → 1, set per emblem) */
@@ -694,7 +696,7 @@ body.theme-sl .node .nglyph{width:26px;height:26px}
 #aura-fx{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden;display:none}
 /* feedback taha-35df: moving particles and the edge glow are for the home page only; exercises and reading pages stay calm */
 body.theme-sl.home-page:not(.in-lesson) #aura-fx{display:block}
-body.theme-sl:not(.home-page)::before,body.theme-sl.in-lesson::before{animation:none;opacity:calc(var(--a)*.5)}
+body.theme-sl:not(.home-page)::before,body.theme-sl.in-lesson::before{animation:none;opacity:calc(var(--g)*.5)}
 /* feedback taha-a12b: the Start bar is a solid block; the aura edge glow and the bottom colour wash made it look like a green block. No wash, and the bar fades in. */
 body.theme-sl .home-cta{background:linear-gradient(0deg,var(--bg) 65%,transparent);border-top:0}
 /* trace of the previous rank: a faint colour at the bottom, BEHIND the content (it sat on top of it and covered the Settings tile, feedback taha-2f86) */

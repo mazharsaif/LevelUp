@@ -11,13 +11,16 @@ export function auraInfo(lv) {
     col: RANK_COLOR[cur.r], prev: i > 0 ? RANK_COLOR[STAGES[i - 1].r] : "transparent" };
 }
 export const aura = lv => auraInfo(lv).p;
+/** the highest glow strength (owner, 12-07: 75%). It scales the glow and the particles, not the colour or the progress. */
+export const GLOW = 0.75;
 
 export function applyAura(lv) {
   const o = auraInfo(lv), st = document.body.style;
   st.setProperty("--aura", o.p.toFixed(3));
   st.setProperty("--rk", o.col);
   st.setProperty("--rkp", o.prev);
-  particles(o.p);
+  st.setProperty("--k", GLOW);
+  particles(o.p * GLOW);
 }
 
 // Particles in the rank's colour: a few at the start of a rank, more as it fills.
@@ -51,5 +54,5 @@ export const stageFor = lv => { let s = 0; STAGES.forEach((x, i) => { if (lv >= 
 // The rank letter in its frame, with a purple aura behind it that grows with the level (--a 0 → 1).
 // size: "big" (Status card, level-up screen) or "sm" (top bar). r defaults to the rank for that level.
 export function rankEmblem(lv, size = "big", r = STAGES[stageFor(lv)].r, pOverride = null) {
-  return `<div class="emblem ${size}" style="--a:${(pOverride ?? aura(lv)).toFixed(3)};--rc:${RANK_COLOR[r]}"><div class="halo"></div><div class="rank ${r}">${r}</div></div>`;
+  return `<div class="emblem ${size}" style="--a:${((pOverride ?? aura(lv)) * GLOW).toFixed(3)};--rc:${RANK_COLOR[r]}"><div class="halo"></div><div class="rank ${r}">${r}</div></div>`;
 }
