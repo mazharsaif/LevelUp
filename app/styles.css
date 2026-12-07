@@ -1618,3 +1618,8 @@ body.mus-play #bugbtn{top:2px;height:34px}
 .musrow b,.musrow span span{display:block}
 .musrow[disabled]{opacity:.5;cursor:default}
 .musrow .mi{font-size:20px;min-width:28px;text-align:center}
+
+/* German A1 extras (12-08): verb endings in tables, exam form fields */
+.vend{color:var(--blue,#4fb3ff);font-weight:800}
+.exfield{display:block;margin:10px 0}.exfield>span:first-child{display:block;font-weight:700;margin-bottom:4px}
+.ex-ok{color:var(--green)}.ex-no{color:var(--red)}

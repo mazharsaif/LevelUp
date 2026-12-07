@@ -1,8 +1,8 @@
 // Offline support: app shell + lesson data cached on install, audio cached the first time it plays.
-const SHELL = "a1-shell-v157";
+const SHELL = "a1-shell-v158";
 const AUDIO = "a1-audio-v1";
 const CONTENT = "a1-content-v1"; // reading material, downloaded per skill only when opened (never precached)
-const FILES = ["./", "index.html", "styles.css", "js/app.js", "js/store.js", "js/lesson.js", "js/audio.js", "js/hero.js", "js/bugreport.js", "js/lang.js", "js/tour.js", "js/life.js", "js/merge.js", "js/ask.js", "js/cardtime.js", "js/remind.js", "js/translate.js", "js/gloss.js", "js/games.js", "js/practice.js", "js/nav.js", "js/avatars.js", "js/notes.js", "js/piano.js", "js/music.js", "js/musicui.js", "data/piano.json", "data/life.json", "data/se-path.json", "data/math-path.json", "data/ds-path.json",
+const FILES = ["./", "index.html", "styles.css", "js/app.js", "js/store.js", "js/lesson.js", "js/audio.js", "js/hero.js", "js/bugreport.js", "js/lang.js", "js/tour.js", "js/life.js", "js/merge.js", "js/ask.js", "js/cardtime.js", "js/remind.js", "js/translate.js", "js/gloss.js", "js/games.js", "js/practice.js", "js/nav.js", "js/avatars.js", "js/notes.js", "js/piano.js", "js/music.js", "js/musicui.js", "js/extra.js", "data/de-los-extra.json", "data/piano.json", "data/life.json", "data/se-path.json", "data/math-path.json", "data/ds-path.json",
   "data/content.json", "data/fr-a1.json", "data/cs-a1.json", "data/de-los.json", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-512-maskable.png", "icons/apple-touch-icon.png", "data/courses.json"];
 
 self.addEventListener("install", e => {

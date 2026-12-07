@@ -629,6 +629,36 @@ export function gradeWord(id, g, kind = "recall") {
   save();
   return ivl;
 }
+// Grammar review (12-08): every typed grammar question comes back. A miss → tomorrow, right → 3, 7, 21, 60 days.
+// Stored in S.rev as "<chapter>|g|<hash of the question>" (merge.js keeps the copy answered last).
+const GR_DAYS = [1, 3, 7, 21, 60];
+const textHash = t => { let h = 5381; for (const c of t) h = ((h * 33) ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
+export const grammarKey = (gid, q) => `${gid}|g|${textHash(q.q)}`;
+export function markGrammar(key, ok) {
+  S.rev = S.rev || {};
+  const old = S.rev[key], s = ok ? Math.min(GR_DAYS.length - 1, (old ? old.s : 0) + 1) : 0;
+  S.rev[key] = { s, due: addDays(today(), GR_DAYS[s]), at: new Date().toISOString() };
+  save();
+}
+/** [{ key, q }] of the grammar questions that are due, oldest first */
+export function dueGrammar(st = S) {
+  const rev = st.rev || {}, t = today();
+  const keys = Object.keys(rev).filter(k => k.includes("|g|") && rev[k].due <= t).sort((a, b) => rev[a].due.localeCompare(rev[b].due));
+  return keys.map(key => {
+    const gid = key.split("|")[0], g = C.grammar[gid], q = g && g.q.find(x => grammarKey(gid, x) === key);
+    return q ? { key, q } : null;
+  }).filter(Boolean);
+}
+/** words that were added to a lesson (or part) the learner had already finished */
+export function addedWords(st = S) {
+  const out = [];
+  for (const it of C.content.path || []) {
+    if (it.kind !== "vocab") continue;
+    const done = !!st.done[it.id], b = (st.bits || {})[it.id] || [];
+    bitsOf(it).forEach((ids, k) => { if (done || b[k]) ids.forEach(id => { if (!st.words[id]) out.push(id); }); });
+  }
+  return out;
+}
 // a word is due when either schedule is due
 export const dueWords = (st = S) => {
   const t = today(), first = s => (s.rg && s.rg.due < s.due ? s.rg.due : s.due);

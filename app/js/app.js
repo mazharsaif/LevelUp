@@ -1,11 +1,12 @@
 import { C, S, USERS, USER, SYNC, userInfo, loadUsers, switchUser, signOut, COURSES, COURSE, loadCourses, courseInfo, canOpen, RENAMED, renameLocal, lastCourse, startedLocal, startedRemote, setCourse, switchCourse, fetchAllStates, summary, refreshFromServer,
   save, loadContent, addXP, today, addDays, daysBetween, fmtDate, parse, streak, xpToday, totalXP,
   dueWords, memoryIds, masterEta, wordStatus, progress, retention, pace, history, nextItem, learnWord, resetAll, exportState,
-  importState, lockedBy, chapterKind, WEIGHTS, level, rank, A1_LEVEL, POST_A1_XP, memory, weekPlan, weekOf, thisWeek, goalFor, autoGoal, remainingXP, bitsOf, bitCount, bitsDone, nextBit, phraseTopics, mondayOf, overdueDays, checkRewards, openGift, nextMilestone, tierFor, TIERS, QUEST_GEMS, grammarOf, gPart, questMode, completeItem, health, AUTH, checkAuth, login, signup, changePassword, logout, isGuest, hasGuestData, startGuest, leaveGuest, claimGuest, forgetLocal, personalize, partsGoal, partsToday, nextPick, planParts, startTimeTracking, dayCounts , unitOf } from "./store.js";
+  importState, lockedBy, chapterKind, WEIGHTS, level, rank, A1_LEVEL, POST_A1_XP, memory, weekPlan, weekOf, thisWeek, goalFor, autoGoal, remainingXP, bitsOf, bitCount, bitsDone, nextBit, phraseTopics, mondayOf, overdueDays, checkRewards, openGift, nextMilestone, tierFor, TIERS, QUEST_GEMS, grammarOf, gPart, questMode, completeItem, health, AUTH, checkAuth, login, signup, changePassword, logout, isGuest, hasGuestData, startGuest, leaveGuest, claimGuest, forgetLocal, personalize, partsGoal, partsToday, nextPick, planParts, startTimeTracking, dayCounts , unitOf, dueGrammar, addedWords } from "./store.js";
 import { setAskHost, loadQuota, askOn, askCap, askLimited, openAsk, mountReasons } from "./ask.js";
 import { setRemindHost, remindOn, remindersSheet, pushStatus, getList, moveReminders } from "./remind.js";
 import * as ct from "./cardtime.js";
-import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, colorRegister, startPhrases, abortLesson, inLesson, speakAvailable, confirmQuit, setNextHook } from "./lesson.js";
+import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, colorRegister, startPhrases, abortLesson, inLesson, speakAvailable, confirmQuit, setNextHook, setAfterHook, startAddedWords, shuffle } from "./lesson.js";
+import { extraView, hasExtra, loadExtra, EXTRA } from "./extra.js";
 import { play, stopAudio } from "./audio.js";
 import { mountTranslator, closeTranslator } from "./translate.js";
 import { gamesCard, gamesSummary, wireGames, openGame, gameOn, stopGame, weakWords } from "./games.js";
@@ -123,8 +124,8 @@ function route() {
   if (!S.setup) return setupView();
   const [, name, arg] = h.split("/");
   const page = { today: homeView, quests: questsView, games: gamesView, practice: practiceView, path: pathView, lessons: lessonsView, settings: settingsView, words: wordsView, progress: progressView, ranks: ranksView, grammar: () => grammarView(arg), game: () => openGame(arg),
-    stories: storiesView, story: () => storyView(arg), notes: notesView }[name] || homeView;
-  homeBar(HOMEBAR.includes(name));
+    stories: storiesView, story: () => storyView(arg), notes: notesView, extra: () => extraView(arg, h.split("/")[3]) }[name] || homeView;
+  homeBar(HOMEBAR.includes(name) && !(name === "extra" && arg));   // the sub-pages have their own back link
   document.body.classList.toggle("home-page", page === homeView || (page === questsView && questMode()));
   page();
   window.scrollTo(0, 0);
@@ -132,7 +133,7 @@ function route() {
 setMusicHost({ view, wireTop: () => wireTop(), toast,
   header: () => `<div class="row home-head" style="gap:8px">${courseChip()}<span class="grow"></span><span class="tiny muted" id="syncst">${syncText()}</span>${userChip()}</div>` });
 // pages that get the "‹ Home" button (the others have their own back link)
-const HOMEBAR = ["quests", "games", "practice", "path", "words", "progress", "settings", "stories", "notes"];
+const HOMEBAR = ["quests", "games", "practice", "path", "words", "progress", "settings", "stories", "notes", "extra"];
 function homeBar(show, home = "#/today") { const b = document.getElementById("homebar"); b.hidden = !show; b.firstElementChild.onclick = () => goBack(home); }
 
 function startItem(it, bit) {
@@ -255,6 +256,8 @@ const HUB_IC = {
   record: svg(`<path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v4M8 21h8"/>`),
   reminders: svg(`<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M3 5l4-3M21 5l-4-3"/>`),
   guide: svg(`<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17v.5"/>`),
+  extra: svg(`<path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/>`),
+  added: svg(`<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>`),
 };
 function homeHead() {
   return `<div class="row home-head" style="gap:8px">${courseChip()}<span class="grow"></span><span class="tiny muted" id="syncst">${syncText()}</span>
@@ -286,7 +289,7 @@ function todayTile(due) {
 }
 const partyRequests = () => (partyOK() && PARTY && PARTY.mine ? PARTY.mine.requests.length : 0);
 const partySub = () => { const n = partyRequests(); return n ? `${n} request${n > 1 ? "s" : ""}` : (partyOK() && PARTY && PARTY.mine && PARTY.mine.name) || "Learn with friends"; };
-function reviewTileSub(due) { return due.length ? `${due.length} word${due.length > 1 ? "s" : ""} due` : practiceIds().length >= 2 ? "Practise words" : "No words yet"; }
+function reviewTileSub(due) { const g = dueGrammar().length; return due.length || g ? [due.length && `${due.length} word${due.length > 1 ? "s" : ""}`, g && `${g} grammar`].filter(Boolean).join(" · ") + " due" : practiceIds().length >= 2 ? "Practise words" : "No words yet"; }
 function homeView() {
   const quest = questMode(), due = dueWords(), it = quest ? nextPick() : nextItem();
   const pr = progress(), lv = level(pr.total).lv, week = quest ? thisWeek() : 0;
@@ -295,6 +298,8 @@ function homeView() {
     ${hubTile("path", quest ? "Path" : "Skills", !quest ? "Pick any skill" : week >= 1 && week <= weekPlan().nWeeks ? `Week ${week}` : "Your lessons", { href: "#/path" })}
     ${hubTile("review", "Review", reviewTileSub(due))}
     ${hubTile("practice", "Practice", practiceTileSub(), { wide: true, href: "#/practice" })}
+    ${hasExtra() && addedWords().length ? hubTile("added", "New words", `${addedWords().length} added to lessons you finished`, { wide: true }) : ""}
+    ${hasExtra() ? hubTile("extra", "Use your German", "Dialogues, exam, writing, sounds", { href: "#/extra", wide: true }) : ""}
     ${hubTile("words", "Words", `${retention().learned} learned`, { href: "#/words" })}
     ${hubTile("games", "Games", gamesSummary(), { href: "#/games" })}
     ${noteCards().length ? hubTile("notes", "Good to know", `${noteCards().length} tip${noteCards().length === 1 ? "" : "s"} from your lessons`, { href: "#/notes", wide: true }) : ""}
@@ -305,6 +310,8 @@ function homeView() {
   ${it ? lessonCTA(it) : allDoneCard()}`;
   const nb = view().querySelector("#next"); if (nb) nb.onclick = () => startItem(it);
   view().querySelector('[data-tile="review"]').onclick = () => reviewOrPractise(due);
+  const added = view().querySelector('[data-tile="added"]'); if (added) added.onclick = () => startAddedWords(addedWords());
+  if (hasExtra()) loadExtra();   // ready for the finish screen of the next lesson
   wireGuideCard();
   todayWatch(due);
 }
@@ -315,7 +322,7 @@ const lessonCTA = it => `<div class="home-cta"><button class="btn" id="next"><sp
 // Practice on demand: the Practice page lets you pick the types, the focus and the size. No change to review dates, XP or penalties
 const practiceTileSub = () => weakWords(10).length >= 3 ? "Choose types and focus" : "Learn a few words first";
 function reviewOrPractise(due) {
-  if (due.length) startReview(due.slice(0, 20));
+  if (due.length || dueGrammar().length) startReview(due.slice(0, 20));
   else if (practiceIds().length >= 2) startPractice(practiceIds());
   else toast("Finish a lesson first. Then you can review its words.");
 }
@@ -645,6 +652,21 @@ function itemSheet(it, refresh = pathView) {
 }
 
 // ------------------------------------------------------------------ grammar reading
+// colour the verb ending in conjugation tables: a column headed by an infinitive, rows that start with a pronoun
+const PRONOUN = /^(ich|du|er|sie|es|wir|ihr|er, sie, es|sie, Sie)$/;
+function colorEndings(root) {
+  root.querySelectorAll("table").forEach(t => {
+    const stems = [...t.querySelectorAll("thead th")].map(th => (/^[a-zäöüß]{3,}n$/.test(th.textContent.trim()) ? th.textContent.trim().replace(/e?n$/, "") : null));
+    t.querySelectorAll("tbody tr").forEach(tr => {
+      if (!PRONOUN.test(tr.cells[0].textContent.trim())) return;
+      [...tr.cells].forEach((td, i) => {
+        const form = td.textContent.trim(), stem = stems[i];
+        if (!stem || !form.startsWith(stem) || form.length === stem.length || /\s/.test(form)) return;
+        (td.querySelector("b") || td).innerHTML = `${esc(stem)}<span class="vend">${esc(form.slice(stem.length))}</span>`;
+      });
+    });
+  });
+}
 function grammarView(id) {
   const it = C.item[id], g = it && grammarOf(it);
   if (!g) return homeView();
@@ -676,7 +698,7 @@ function grammarView(id) {
   ${S.done[id] ? `<p class="small muted" style="text-align:center">Done ${fmtDate(S.done[id].date)}${S.done[id].score != null ? ` · ${S.done[id].score}%` : ""}</p>` : ""}
   ${nextPart && !questMode() ? `<button class="btn ghost" id="np">Next part · ${esc(gPart(nextPart).t)} ›</button>` : ""}`;
   wireSpeakers(view());
-  colorArticles(view().querySelector(".gram")); colorRegister(view().querySelector(".gram"));
+  colorArticles(view().querySelector(".gram")); colorRegister(view().querySelector(".gram")); colorEndings(view().querySelector(".gram"));
   view().querySelector("#back").onclick = () => (location.hash = "#/path");
   view().querySelector("#prac").onclick = () => {
     if (nq) return startGrammarPractice(g, it);
@@ -1035,6 +1057,8 @@ async function downloadAudio() {
   C.content.words.forEach(w => { w.a && ids.add(w.a); (w.ex || []).forEach(e => e.a && ids.add(e.a)); });
   C.content.grammar.forEach(g => g.ex.forEach(e => e.a && ids.add(e.a)));
   C.content.phrases.forEach(p => p.items.forEach(i => i.a && ids.add(i.a)));
+  const x = hasExtra() && await loadExtra();
+  if (x) { x.dialogues.forEach(d => d.lines.forEach(l => ids.add(l.a))); x.sounds.forEach(d => { d.pairs.flat().forEach(w => ids.add(w.a)); d.say.forEach(p => ids.add(p.a)); }); }
   const cache = await caches.open("a1-audio-v1");
   const list = [...ids]; let done = 0, fail = 0;
   const work = async () => {
@@ -2543,11 +2567,14 @@ async function fillCompare() {
 // tools/build_stories.py. A story unlocks at minWords learned words. Flow: new words -> listen (no text) ->
 // questions (replay the line after a miss) -> transcript. S.stories[id] = {best, of, at, plays}.
 let STORIES = null;
+// German A1 has dialogues tied to lessons (all open). The classic course has stories that unlock by word count.
 async function loadStories() {
+  if (hasExtra()) { const x = await loadExtra(); return x ? x.dialogues : []; }
   if (STORIES) return STORIES;
   try { STORIES = (await (await fetch("data/stories.json")).json()).stories; } catch { STORIES = []; }
   return STORIES;
 }
+const storyOpen = x => x.lesson !== undefined || wordsKnown() >= x.minWords;
 const wordsKnown = () => Object.keys(S.words || {}).length;
 async function appendStories() {
   if (C.course.id !== "de-a1-classic") return;
@@ -2562,18 +2589,18 @@ async function appendStories() {
 }
 async function storiesView() {
   const st = await loadStories(), n = wordsKnown(), done = S.stories || {};
-  view().innerHTML = `<div class="row"><h1 class="grow">🎧 Stories</h1>${userChip()}</div>
+  view().innerHTML = `<div class="row"><h1 class="grow">🎧 ${hasExtra() ? "Dialogues" : "Stories"}</h1>${userChip()}</div>
     <p class="muted small" style="margin-top:0">Short scenes to train your ear. Listen first without the text, answer a few questions, then read along. Optional: no XP, and your course progress doesn't change.</p>
-    ${st.map(x => { const open = n >= x.minWords, r = done[x.id];
+    ${st.map(x => { const open = storyOpen(x), r = done[x.id];
       return `<button class="card storyrow ${open ? "" : "locked"}" data-s="${x.id}" ${open ? "" : "disabled"}><span class="sc">${open ? x.scene : "🔒"}</span>
         <span class="grow"><b>${esc(x.title)}</b><div class="tiny muted">${esc(x.titleEn)} · ${x.lines.length} lines</div>
-        <div class="tiny ${open ? "muted" : ""}">${open ? (r ? `✓ Best ${r.best}/${r.of}` : "New") : `Unlocks at ${x.minWords} words · ${x.minWords - n} to go`}</div></span>${open ? "<span>›</span>" : ""}</button>`; }).join("")}`;
+        <div class="tiny ${open ? "muted" : ""}">${open ? (r ? `✓ Best ${r.best}/${r.of}` : x.lesson ? `Goes with lesson ${x.lesson}` : "New") : `Unlocks at ${x.minWords} words · ${x.minWords - n} to go`}</div></span>${open ? "<span>›</span>" : ""}</button>`; }).join("")}`;
   view().querySelectorAll("[data-s]").forEach(b => (b.onclick = () => (location.hash = "#/story/" + b.dataset.s)));
   wireTop();
 }
 async function storyView(id) {
   const st = await loadStories(), x = st.find(y => y.id === id);
-  if (!x || wordsKnown() < x.minWords) { location.hash = "#/stories"; return; }
+  if (!x || !storyOpen(x)) { location.hash = "#/stories"; return; }
   document.body.classList.add("in-lesson");
   const el = new Audio(); let slow = false, playing = false, plays = 0, stopFlag = 0;
   const stopPlay = () => { stopFlag++; el.pause(); playing = false; };
@@ -2594,7 +2621,7 @@ async function storyView(id) {
     view().innerHTML = top(5, "1 / 4") + `<div class="reader story"><div style="font-size:calc(56px*var(--fs));text-align:center">${x.scene}</div>
       <div class="q-title" style="text-align:center">${esc(x.title)}</div><div class="muted" style="text-align:center">${esc(x.titleEn)}</div>
       ${x.pre.length ? `<div class="sys-h" style="margin-top:18px">New words first</div>${x.pre.map((w, i) => `<button class="card stword" data-w="${i}"><span>🔊</span><span class="grow"><b>${esc(w.de)}</b><div class="small muted">${esc(w.en)}</div></span></button>`).join("")}`
-        : `<p class="muted small" style="text-align:center;margin-top:18px">You know every word in this story.</p>`}
+        : `<p class="muted small" style="text-align:center;margin-top:18px">${x.lesson ? `Uses words around lesson ${x.lesson}.` : "You know every word in this story."}</p>`}
       <p class="muted small" style="margin-top:14px">Next you'll hear the story without the text. Listen for who, what, when and how much.</p></div>
       <div class="lesson-foot"><button class="btn" id="go" style="margin:0">🎧 Listen</button></div>`;
     view().querySelectorAll("[data-w]").forEach(b => (b.onclick = () => play(x.pre[+b.dataset.w].a, x.pre[+b.dataset.w].de)));
@@ -2618,7 +2645,7 @@ async function storyView(id) {
   const ask = (k, res) => {
     if (k >= x.q.length) return transcript(res);
     const q = x.q[k], right = q.t === "mc" ? q.a : (q.a ? 1 : 0);
-    const opts = q.t === "mc" ? q.o.map((o, i) => [i, o]) : [[1, "True"], [0, "False"]];
+    const opts = q.t === "mc" ? shuffle(q.o.map((o, i) => [i, o])) : [[1, "True"], [0, "False"]];
     view().innerHTML = top(45 + 35 * k / x.q.length, "3 / 4") + `<div class="reader quiz"><div class="r-eyebrow">${x.scene} ${esc(x.title)} · question ${k + 1} of ${x.q.length}</div>
       <div class="q-title qq">${esc(q.q)}</div><div class="opts ${q.t === "tf" ? "tf" : ""}">${opts.map(([i, o]) => `<button class="opt" data-k="${i}">${esc(o)}</button>`).join("")}</div><div id="fb"></div></div>
       <div class="lesson-foot"><button class="btn" id="qn" disabled style="margin:0">Choose an answer</button></div>`;
@@ -2645,12 +2672,32 @@ async function storyView(id) {
     view().innerHTML = top(100, "4 / 4") + `<div class="reader story"><div class="q-title">${got} of ${x.q.length} right ${got === x.q.length ? "🏆" : ""}</div>
       <div class="row" style="justify-content:space-between;align-items:center"><div class="muted small">Now read along. Tap a line to hear it again.</div><label class="slowtog" style="margin:0"><input type="checkbox" id="slow" ${slow ? "checked" : ""}> 🐢</label></div>
       <div class="tlines">${x.lines.map((l, i) => `<button class="tline" data-l="${i}"><span class="tiny muted">${esc(l.sp)}</span><div><b>${esc(l.de)}</b></div><div class="small muted">${esc(l.en)}</div></button>`).join("")}</div></div>
-      <div class="lesson-foot"><div class="row" style="gap:10px"><button class="btn ghost grow" id="pa" style="margin:0">▶ Play all</button><button class="btn grow" id="dn" style="margin:0">Done</button></div></div>`;
+      <div class="lesson-foot"><div class="row" style="gap:10px"><button class="btn ghost grow" id="pa" style="margin:0">▶ Play all</button>${x.lines.some(l => l.you) ? `<button class="btn ghost grow" id="role" style="margin:0">🎭 Your turn</button>` : ""}<button class="btn grow" id="dn" style="margin:0">Done</button></div></div>`;
+    const role = view().querySelector("#role"); if (role) role.onclick = () => { stopPlay(); turn(0); };
     const mark = i => view().querySelectorAll(".tline").forEach(t => t.classList.toggle("on", +t.dataset.l === i));
     view().querySelectorAll(".tline").forEach(t => (t.onclick = () => playLines([+t.dataset.l], mark, () => mark(-1))));
     view().querySelector("#slow").onchange = e => { slow = e.target.checked; };
     view().querySelector("#pa").onclick = () => playLines(x.lines.map((_, i) => i), mark, () => mark(-1));
     view().querySelector("#dn").onclick = leave; wireX();
+  };
+  // 5. role play: the app speaks one side, the learner says or types the other, then compares
+  const turn = k => {
+    const ln = x.lines[k];
+    if (!ln) return leave();
+    view().innerHTML = top(100 * k / x.lines.length, "🎭") + `<div class="reader story">
+      <div class="tlines" style="margin-bottom:12px">${x.lines.slice(Math.max(0, k - 2), k).map(l => `<div class="tline"><span class="tiny muted">${esc(l.sp)}</span><div>${esc(l.de)}</div></div>`).join("")}</div>
+      <div class="tiny muted">${esc(ln.sp)}${ln.you ? " (you)" : ""}</div>
+      ${ln.you ? `<div class="q-title">${esc(ln.en)}</div><p class="muted small">Say it in German, or type it.</p>
+        <input class="type" id="inp" lang="de" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your line"><div id="ans"></div>`
+        : `<div class="q-title">${esc(ln.de)}</div><div class="muted">${esc(ln.en)}</div>`}</div>
+      <div class="lesson-foot"><button class="btn" id="go" style="margin:0">${ln.you ? "Show the line" : "Next ›"}</button></div>`;
+    const go = view().querySelector("#go"), next = () => { stopPlay(); turn(k + 1); };
+    if (!ln.you) { playLines([k]); go.onclick = next; }
+    else go.onclick = () => {
+      view().querySelector("#ans").innerHTML = `<div class="answer-box"><span class="tiny muted">One good answer</span><div>${esc(ln.de)}</div></div>`;
+      playLines([k]); go.textContent = "Next ›"; go.onclick = next;
+    };
+    wireX();
   };
   intro();
 }
@@ -2760,6 +2807,11 @@ function treeCompare(box, people, all) {
   installBugButton();   // first, so it works even if loading fails
   applyTheme();
   startTimeTracking();
+  setAfterHook(it => {
+    if (!hasExtra() || !EXTRA) return "";
+    const d = EXTRA.dialogues.find(x => x.lesson === it.n), w = EXTRA.writing.find(x => x.lesson === it.n);
+    return (d ? `<button class="btn ghost" data-go="#/story/${d.id}">🎧 Hear it in a dialogue</button>` : "") + (w ? `<button class="btn ghost" data-go="#/extra/write/${w.id}">✍️ ${esc(w.title)}</button>` : "");
+  });
   setNextHook(() => { // finish screen "Next part": alternate lessons in Quest Mode
     if (!questMode()) return null;
     const it = nextPick(); if (!it) return null;
