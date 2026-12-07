@@ -7,7 +7,7 @@ Run:  uv run tools/build_los_content.py            (then: uv run tools/fetch_aud
 One file per lesson, in teaching order. Each lesson gives one vocabulary lesson and (if it has questions)
 one practice chapter.
 
-content/de-los/plan.md lists every lesson of the course ("number | title"). A listed lesson without a file is
+content/de-los/plan.md lists every unit ("== title | goal") and lesson of the course ("number | title"). A listed lesson without a file is
 "coming soon". Each lesson is worth the same share of A1 %, so progress stays valid while lessons are added.
 
   # Lesson N | German title | English title
@@ -60,7 +60,9 @@ MANIFEST = ROOT / "tools" / "audio_manifest_los.json"
 CARDS = ROOT / "content" / "de-los" / "cards.md"
 SPLITS: dict[int, tuple[int, str]] = {}  # file number -> (parts in the first half, date)
 # announced once to learners who already have progress (app.js levelWatch)
-ADDED = {"v": "2026-12-08", "text": "11 new lessons: modal verbs, prepositions, time words and more."}
+ADDED = {"v": "2026-12-08-units", "title": "The course has units now",
+         "text": "The lessons are in a new order, in 12 units. Each unit has one goal and a unit test.",
+         "note": "Nothing you did is lost. Your next lesson can be an earlier one than before."}
 TYPES = {"noun", "verb", "adj.", "adv.", "number", "prep.", "pron.", "phrase", "question", "exclam.", "conj.", "det.", "article"}
 
 ERRORS: list[str] = []
@@ -258,20 +260,32 @@ def note_groups(cards: list[dict[str, Any]], words: list[dict[str, Any]], name: 
     return [{"at": at, "cards": group} for at, group in groups.items()]
 
 
-def parse_plan() -> dict[int, str]:
-    """Return file number -> title for the whole course, in teaching order."""
+def parse_plan() -> tuple[dict[int, str], list[dict[str, Any]]]:
+    """Return file number -> title for the whole course, in teaching order, and the units."""
     plan: dict[int, str] = {}
+    # the app reads "sections". Do not rename it to "units": that field resets saved progress (store.js roadmapReset)
+    sections: list[dict[str, Any]] = []
     for k, line in enumerate(PLAN.read_text(encoding="utf-8").split("\n"), 1):
         if not line.strip() or line.startswith("#"):
+            continue
+        if line.startswith("== "):
+            title, _, goal = line[3:].partition("|")
+            if not goal.strip():
+                ERRORS.append(f"plan.md:{k}: a unit needs title | goal")
+            sections.append({"n": len(sections) + 1, "title": title.strip(), "cando": goal.strip(), "lessons": []})
             continue
         number, _, title = line.partition("|")
         if not number.strip().isdigit() or int(number) in plan or not title.strip():
             ERRORS.append(f"plan.md:{k}: expected a new lesson number | title")
             continue
         plan[int(number)] = title.strip()
+        if not sections:
+            ERRORS.append(f"plan.md:{k}: a lesson before the first unit")
+            continue
+        sections[-1]["lessons"].append(int(number))
     if sorted(plan) != list(range(1, len(plan) + 1)):
         ERRORS.append("plan.md: the lesson numbers must be 1 to N, each once")
-    return plan
+    return plan, sections
 
 
 def card_data(words: list[dict[str, Any]]) -> None:
@@ -335,7 +349,8 @@ def split_item(item: dict[str, Any], number: int) -> list[dict[str, Any]]:
 
 
 def main() -> None:
-    plan = parse_plan()
+    plan, sections = parse_plan()
+    unit_of = {number: s["n"] for s in sections for number in s["lessons"]}
     built: set[int] = set()
     words: list[dict[str, Any]] = []
     grammar: list[dict[str, Any]] = []
@@ -358,7 +373,7 @@ def main() -> None:
         share = 100 / max(1, len(plan))
         vocab_weight = share * SHARES["vocab"] / 100 if chapter is not None else share
         item: dict[str, Any] = {"id": f"l{number}v", "kind": "vocab", "n": place, "title": title,
-                                "words": [w["id"] for w in lesson_words], "weight": vocab_weight, **when}
+                                "words": [w["id"] for w in lesson_words], "weight": vocab_weight, "sec": unit_of.get(number, 0), **when}
         if goal:
             item["goal"] = goal
         if needs:
@@ -376,7 +391,7 @@ def main() -> None:
                             "body": chapter["body"], "after": "", "ex": [], "mist": [], "q": chapter["q"]})
             # "after": the app opens this practice only when the words of the lesson are done
             path.append({"id": ident, "kind": "grammar", "title": f"Practice {place}: {chapter['title']}", "after": last_id[number],
-                         "weight": share - vocab_weight, **when})
+                         "weight": share - vocab_weight, "sec": unit_of.get(number, 0), **when})
 
     card_data(words)
     seen: set[str] = set()
@@ -393,9 +408,12 @@ def main() -> None:
         return
     # "ordered": keep the lessons in playlist order (the app does not spread topics apart)
     planned = [{"lesson": order[n], "title": t} for n, t in plan.items() if n not in built]
+    for s in sections:
+        places = [order[n] for n in s.pop("lessons")]
+        s["from"], s["to"] = min(places), max(places)
     data = {"version": 1, "lang": "de", "ordered": True, "planStart": "2026-11-30", "goals": [], "words": words,
             "grammar": grammar, "phrases": [], "path": path, "roadmap": [], "lessons": len(plan), "planned": planned,
-            "shares": SHARES, "grammarLabel": "Practice", "added": ADDED}
+            "shares": SHARES, "grammarLabel": "Practice", "added": ADDED, "sections": sections}
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     MANIFEST.write_text(json.dumps(AUDIO, ensure_ascii=False, indent=0), encoding="utf-8")
     print("wrote", OUT.relative_to(ROOT), "and", MANIFEST.relative_to(ROOT))

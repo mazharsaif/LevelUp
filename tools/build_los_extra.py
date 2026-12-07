@@ -275,7 +275,7 @@ def tips() -> list[dict[str, str]]:
 def places() -> dict[int, int]:
     """File number -> place in the course (the line order of plan.md). The sources here use file numbers."""
     rows = (SRC / "plan.md").read_text(encoding="utf-8").split("\n")
-    numbers = [int(r.split("|")[0]) for r in rows if r.strip() and not r.startswith("#")]
+    numbers = [int(r.split("|")[0]) for r in rows if r.strip() and not r.startswith(("#", "=="))]
     return {number: place for place, number in enumerate(numbers, 1)}
 
 
