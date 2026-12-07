@@ -124,8 +124,11 @@ function distractors(w, field, n = 3) {
   const bad = x => overlaps(x.en, w.en) || baseDe(x.de) === baseDe(w.de);
   const pools = [all.filter(x => x.topic === w.topic && x.type === w.type), all.filter(x => x.type === w.type), all];
   const out = [];
-  const known = x => (S.words && S.words[x.id] ? 1 : 0); // words met in earlier lessons first: every wrong option is also a review
-  for (const pool of pools) for (const x of shuffle(pool).sort((a, b) => known(b) - known(a))) {
+  // A wrong option is a word the learner has met: learned before, or shown earlier in this lesson (feedback batul-cfe4).
+  // Words not met yet fill the list only when there are not enough met words. Every wrong option is then also a review.
+  const shown = new Set((R?.steps || []).slice(0, R?.i || 0).filter(s => s.t === "intro").map(s => s.w.id));
+  const known = x => !!(S.words && S.words[x.id]) || shown.has(x.id);
+  for (const met of [true, false]) for (const pool of pools) for (const x of shuffle(pool.filter(x => known(x) === met))) {
     if (out.length >= n) break;
     const k = norm(val(x));
     if (x.id === w.id || seen.has(k) || bad(x) || out.some(o => overlaps(o.en, x.en))) continue;
