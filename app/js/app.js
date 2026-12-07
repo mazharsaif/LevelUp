@@ -6,7 +6,7 @@ import { setAskHost, loadQuota, askOn, askCap, askLimited, openAsk, mountReasons
 import { setRemindHost, remindOn, remindersSheet, pushStatus, getList, moveReminders } from "./remind.js";
 import * as ct from "./cardtime.js";
 import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, colorRegister, startPhrases, abortLesson, inLesson, speakAvailable, confirmQuit, setNextHook, setAfterHook, setBeforeHook, startAddedWords, shuffle } from "./lesson.js";
-import { extraView, hasExtra, loadExtra, EXTRA } from "./extra.js";
+import { extraView, hasExtra, loadExtra, EXTRA, unitTest } from "./extra.js";
 import { play, stopAudio } from "./audio.js";
 import { mountTranslator, closeTranslator } from "./translate.js";
 import { gamesCard, gamesSummary, wireGames, openGame, gameOn, stopGame, weakWords } from "./games.js";
@@ -494,15 +494,16 @@ const wireLayout = () => view().querySelectorAll("[data-fl]").forEach(b => (b.on
 // the suggested lesson sequence, without weeks, pace or goals
 function orderView() {
   const nx = nextItem(), P = C.content.path, done = P.filter(i => S.done[i.id]).length;
-  let k = 0;
+  let k = 0; const sst = {};
   view().innerHTML = `<h1>Skills</h1>${layoutSwitch("order")}<p class="muted small">The suggested order of lessons, mixed so topics don't repeat back to back. ${done}/${P.length} done · tap any lesson.</p>${allLessonsBtn()}
     <div class="nodes">${P.map(i => {
       const off = Math.round(Math.sin(k++ * 0.95) * 64), d = !!S.done[i.id], cur = nx && nx.id === i.id, side = off > 0 ? "l" : "r", wait = lockedBy(i);
-      return `<button class="node ${i.kind} ${d ? "done" : "avail"} ${cur ? "cur" : ""} ${wait ? "locked" : ""}" data-id="${i.id}" style="transform:translateX(${off}px)">
+      return secLead(i, sst) + `<button class="node ${i.kind} ${d ? "done" : "avail"} ${cur ? "cur" : ""} ${wait ? "locked" : ""}" data-id="${i.id}" style="transform:translateX(${off}px)">
         ${cur ? `<span class="start-tip">${bitsDone(i) ? `${bitsDone(i)}/${bitCount(i)}` : "NEXT"}</span>` : ""}<span class="nglyph">${d ? "✓" : wait ? "🔒" : GLYPH[i.kind]}</span>
         ${!d && !cur && bitsDone(i) ? `<span class="bitbadge">${bitsDone(i)}/${bitCount(i)}</span>` : ""}
         <span class="lbl ${side}">${esc(i.kind === "vocab" ? `${i.n}. ${i.title}` : i.title)}</span></button>`; }).join("")}</div>`;
   wireLayout();
+  wireUnits(view());
   view().querySelectorAll(".node").forEach(b => (b.onclick = () => itemSheet(C.item[b.dataset.id], orderView)));
   const c = view().querySelector(".node.cur"); if (c) setTimeout(() => c.scrollIntoView({ block: "center" }), 30);
 }
@@ -552,7 +553,17 @@ function unitLead(i, st) {
   const ck = st.u && (C.content.checkpoints || []).find(c => c.after === st.u.n);
   const h = (ck ? ckHead(ck) : "") + unitHead(un, st.u); st.u = un; return h;
 }
+// units of German A1 ("sections" in the content): a header above the first item of each unit
+function secLead(i, st) {
+  const s = (C.content.sections || []).find(x => x.n === i.sec);
+  if (!s || st.sec === s.n) return "";
+  st.sec = s.n;
+  return `<div class="unit-h"><div class="uh-t">Unit ${s.n} · ${esc(s.title)}</div><div class="small muted">I can ${esc(s.cando)}.</div>
+    <button class="btn ghost sm gbtn" data-ut="${s.n}">🔁 Unit test</button></div>`;
+}
+const secName = it => { const s = (C.content.sections || []).find(x => x.n === it.sec); return s ? `Unit ${s.n} · ${s.title}` : ""; };
 function wireUnits(root) {
+  root.querySelectorAll("[data-ut]").forEach(b => (b.onclick = e => { e.stopPropagation(); if (!unitTest(+b.dataset.ut)) toast("Learn 6 words of this unit first"); }));
   root.querySelectorAll("[data-gb]").forEach(b => (b.onclick = e => { e.stopPropagation(); guidebookSheet(+b.dataset.gb); }));
   root.querySelectorAll("[data-ck]").forEach(b => (b.onclick = e => { e.stopPropagation(); checkpointSheet(+b.dataset.ck); }));
 }
@@ -599,7 +610,7 @@ function pathView() {
       <div class="nodes">${items.map(i => {
         const off = Math.round(Math.sin(k++ * 0.95) * 64);
         const done = !!S.done[i.id], cur = nx && nx.id === i.id, wait = lockedBy(i);
-        const side = off > 0 ? "l" : "r", uh = unitLead(i, ust);
+        const side = off > 0 ? "l" : "r", uh = unitLead(i, ust) + secLead(i, ust);
         return uh + `<button class="node ${i.kind} ${done ? "done" : "avail"} ${cur ? "cur" : ""} ${wait ? "locked" : ""}" data-id="${i.id}" style="transform:translateX(${off}px)">
           ${nodeRing(i)}${cur ? `<span class="start-tip">${bitsDone(i) ? `Part ${Math.min(bitsDone(i) + 1, bitCount(i))}/${bitCount(i)}` : "START"}</span>` : ""}<span class="nglyph">${done ? "✓" : wait ? "🔒" : GLYPH[i.kind]}</span>
           <span class="lbl ${side}">${esc(i.kind === "vocab" ? `${i.n}. ${i.title}` : i.title)}</span></button>`;
@@ -626,6 +637,7 @@ function itemSheet(it, refresh = pathView) {
   if (wait) body += `<p class="small">${lockText(it, wait)}</p>`;
   sheet(`<div class="small muted row" style="font-weight:800;gap:6px">${kicon(it.kind, false, true)} ${KIND[it.kind].toUpperCase()}${questMode() ? ` · WEEK ${weekOf(it)}` : ""}</div>
     ${unitOf(it) ? `<div class="small muted" style="margin-top:2px">Unit ${it.unit} · ${esc(unitOf(it).title)}</div>` : ""}
+    ${secName(it) ? `<div class="small muted" style="margin-top:2px">${esc(secName(it))}</div>` : ""}
     <h2 style="margin-top:4px">${esc(it.kind === "vocab" ? `Lesson ${it.n}: ${it.title}` : it.title)}</h2>${body}
     ${d ? `<p class="small"><span class="pill green">✓ Done ${fmtDate(d.date)}${d.score != null ? ` · ${d.score}%` : ""}</span></p>` : ""}
     ${bitCount(it) > 1 ? `<div class="parts">${bitsOf(it).map((b, k) => { const ok = d || (S.bits[it.id] || [])[k];
@@ -1934,12 +1946,12 @@ document.addEventListener("click", e => { if (e.target.closest && e.target.close
 function levelWatch() {
   // levels were re-scaled (level 100 = A1): adopt the current level once, without a false "level down"
   if (S.lvScale !== 100) { S.lvScale = 100; S.lastLv = level(progress().total).lv; save(); }
-  // new lessons make every finished share smaller: say so once, instead of blaming the "level down" on reviews
+  // a changed course can change the finished share: say so once, instead of blaming the "level down" on reviews
   const added = C.content.added;
   if (added && S.added !== added.v) {
     S.added = added.v; S.lastLv = level(progress().total).lv; save();
-    if (Object.keys(S.done).length) sheet(`<div class="sysbanner">✦ System</div><h2 style="margin-top:0">The course grew</h2>
-      <p>${esc(added.text)}</p><p class="muted small">Your A1 % and level are lower now, because the course is longer. Nothing you did is lost. The new lessons are open on your path.</p>
+    if (Object.keys(S.done).length) sheet(`<div class="sysbanner">✦ System</div><h2 style="margin-top:0">${esc(added.title)}</h2>
+      <p>${esc(added.text)}</p><p class="muted small">${esc(added.note)}</p>
       <button class="btn" id="ok">OK</button>`, el => (el.querySelector("#ok").onclick = closeSheet));
     return;
   }
@@ -2221,7 +2233,7 @@ function introView() {
   view().innerHTML = `${gearBtn()}<div style="text-align:center;padding-top:4vh"><img src="icons/icon.svg" alt="" width="72" height="72" style="border-radius:18px"><div class="brand">LevelUp</div>
     <h1>Level up in languages and skills</h1><p class="muted">Short daily lessons that turn into real knowledge, one level at a time.</p></div>
     <div class="card">
-      ${f("📚", "Courses", "German A1 (66 lessons with words and practice), French A1 for the DELF A1, a Software Engineering skill tree and Mathematics. More languages and subjects are coming.")}
+      ${f("📚", "Courses", "German A1 (12 units with lessons, dialogues and exam practice), French A1 for the DELF A1, a Software Engineering skill tree and Mathematics. More languages and subjects are coming.")}
       ${f("🧠", "Spaced repetition", "Every word comes back for review just before you would forget it. Words you know well return less often, hard ones more often.")}
       ${f("🎯", "Targets that fit you", "Pick a finish date and the app sets your daily goal. Choose Quest Mode (levels, ranks, streaks, diamonds, daily quests) or a plain mode with just the lessons.")}
       ${f("🔊", "Hear and speak", "Native-style audio for every word and phrase, and optional speaking practice.")}

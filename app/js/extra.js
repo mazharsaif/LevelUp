@@ -21,7 +21,7 @@ export async function loadExtra() {
 const SECTIONS = [
   ["dialogues", "🎧", "Dialogues", "Listen, answer, then play one role"],
   ["workbook", "📓", "Workbook", "Gaps, tables, sorting, listening and more"],
-  ["tests", "🔁", "Review tests", "A mixed test for every 8 lessons"],
+  ["tests", "🔁", "Unit tests", "A mixed test for each unit"],
   ["exam", "📝", "Exam practice", "All parts of the Goethe A1 exam, and a mock test"],
   ["write", "✍️", "Write", "Short messages and texts about you"],
   ["sounds", "👄", "Sounds", "Umlauts, long and short vowels, r, ch"],
@@ -45,20 +45,23 @@ export async function extraView(section, id) {
   view().querySelectorAll("[data-k]").forEach(b => (b.onclick = () => (location.hash = b.dataset.k === "dialogues" ? "#/stories" : "#/extra/" + b.dataset.k)));
 }
 
-// ---------- review tests: words and grammar of a block of 8 lessons ----------
-const BLOCK = 8;
+// ---------- unit tests: words and grammar of one unit ----------
+const unitWords = n => C.content.path.filter(it => it.kind === "vocab" && it.sec === n)
+  .flatMap(it => it.words).filter(id => S.words[id]).map(id => C.word[id]);
+/** start the test of unit n; false = not enough words learned yet */
+export function unitTest(n, onFinish) {
+  const s = C.content.sections.find(u => u.n === n), words = unitWords(n);
+  if (!s || words.length < 6) return false;
+  const qs = C.content.grammar.filter(g => g.num >= s.from && g.num <= s.to && S.words[`l${g.id.slice(1)}w1`]).flatMap(g => g.q.filter(q => q.strict));
+  startBlockTest(`Unit ${n} test: ${s.title}`, shuffle(words).slice(0, 12).map(w => w.id), shuffle(qs).slice(0, 8), onFinish);
+  return true;
+}
 function tests() {
-  const learned = n => C.content.path.filter(it => it.kind === "vocab" && Math.floor((it.n - 1) / BLOCK) === n)
-    .flatMap(it => it.words).filter(id => S.words[id]).map(id => C.word[id]);
-  const blocks = Array.from({ length: Math.ceil(C.content.lessons / BLOCK) }, (_, n) => ({ n, from: n * BLOCK + 1, to: Math.min(C.content.lessons, (n + 1) * BLOCK), words: learned(n) }));
-  view().innerHTML = head("Review tests", "#/extra") + `<p class="muted small">Words you learned and grammar questions from the same lessons. No effect on review dates or XP.</p>` +
-    blocks.map(b => `<button class="card storyrow ${b.words.length < 6 ? "locked" : ""}" data-b="${b.n}" ${b.words.length < 6 ? "disabled" : ""}><span class="sc">${b.words.length < 6 ? "🔒" : "🔁"}</span>
-      <span class="grow"><b>Lessons ${b.from}–${b.to}</b><div class="tiny muted">${b.words.length < 6 ? "Learn 6 words here first" : `${b.words.length} words learned`}</div></span></button>`).join("");
-  view().querySelectorAll("[data-b]").forEach(el => (el.onclick = () => {
-    const b = blocks[+el.dataset.b];
-    const qs = C.content.grammar.filter(g => g.num >= b.from && g.num <= b.to && S.words[`l${g.id.slice(1)}w1`]).flatMap(g => g.q.filter(q => q.strict));
-    startBlockTest(`Test: lessons ${b.from}–${b.to}`, shuffle(b.words).slice(0, 12).map(w => w.id), shuffle(qs).slice(0, 8));
-  }));
+  view().innerHTML = head("Unit tests", "#/extra") + `<p class="muted small">Words you learned and grammar questions from one unit. No effect on review dates or XP.</p>` +
+    C.content.sections.map(s => { const n = unitWords(s.n).length;
+      return `<button class="card storyrow ${n < 6 ? "locked" : ""}" data-b="${s.n}" ${n < 6 ? "disabled" : ""}><span class="sc">${n < 6 ? "🔒" : "🔁"}</span>
+        <span class="grow"><b>Unit ${s.n} · ${esc(s.title)}</b><div class="tiny muted">${n < 6 ? "Learn 6 words here first" : `${n} words learned`}</div></span></button>`; }).join("");
+  view().querySelectorAll("[data-b]").forEach(el => (el.onclick = () => unitTest(+el.dataset.b)));
 }
 
 // ---------- exam practice: the parts of the Goethe A1 exam ----------

@@ -1831,9 +1831,9 @@ export function startSoundDrill(d) {
   runLesson({ title: d.title, kind: "grammar", steps: [{ t: "note", c: { h: d.title, p: d.how } }, ...steps], onFinish: () => 0 });
 }
 /** a mixed test of one block of lessons: words (no change to review dates) and typed grammar questions */
-export function startBlockTest(title, ids, qs) {
+export function startBlockTest(title, ids, qs, onFinish = () => 0) {
   const gram = qs.map((q, i) => ({ t: "gq", label: `Grammar ${i + 1}/${qs.length}`, q }));
-  runLesson({ title, kind: "review", practice: true, noSched: true, steps: [...mixedReviewSteps(ids, { practice: true }), ...gram], onFinish: () => 0 });
+  runLesson({ title, kind: "review", practice: true, noSched: true, steps: [...mixedReviewSteps(ids, { practice: true }), ...gram], onFinish });
 }
 /** learn words that were added to finished lessons, one part at a time */
 export function startAddedWords(ids) {
