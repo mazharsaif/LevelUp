@@ -1,7 +1,7 @@
 // "Use your German": the extras of the German A1 course (dialogues, exam practice, review tests, writing, sounds,
-// "Why ...?"). Data: data/de-los-extra.json (tools/build_los_extra.py). Nothing here changes course progress or XP.
-import { C, S, save, today, COURSE } from "./store.js";
-import { esc, shuffle, startSoundDrill, startBlockTest } from "./lesson.js";
+// "Why ...?"). Data: data/de-los-extra.json (tools/build_los_extra.py). Only the tasks of a unit check count for progress.
+import { C, S, save, today, COURSE, checkTasks, syncChecks } from "./store.js";
+import { esc, shuffle, startSoundDrill, startBlockTest, PASS_ACC } from "./lesson.js";
 import { askOn } from "./ask.js";
 import { workbook, speaking, mock, tips, sheets, questions } from "./workbook.js";
 
@@ -39,21 +39,46 @@ export async function extraView(section, id) {
   const x = await loadExtra();
   if (!location.hash.startsWith("#/extra")) return;   // the learner left while the file loaded
   if (!x) { view().innerHTML = head("Use your German") + `<p class="muted">This needs the internet once. Connect and open it again.</p>`; return; }
-  const pages = { tests, exam, write, sounds, why, workbook, tips, sheets: (_, i) => sheets(i) };
+  const pages = { unit, tests, exam, write, sounds, why, workbook, tips, sheets: (_, i) => sheets(i) };
   if (pages[section]) return pages[section](x, id);
   view().innerHTML = head("Use your German") + SECTIONS.map(([k, icon, title, sub]) => row(`data-k="${k}"`, icon, title, sub)).join("");
   view().querySelectorAll("[data-k]").forEach(b => (b.onclick = () => (location.hash = b.dataset.k === "dialogues" ? "#/stories" : "#/extra/" + b.dataset.k)));
+}
+
+// ---------- unit check: four tasks at the end of a unit (a path item, see store.js addChecks) ----------
+function unit(x, id) {
+  const n = +id, s = (C.content.sections || []).find(u => u.n === n);
+  if (!s || !s.check) return location.replace("#/path");
+  syncChecks();
+  const tasks = checkTasks(n);
+  const about = {
+    dialogue: ["🎧", "Dialogue", key => (x.dialogues.find(d => d.id === key) || {}).title, key => "#/story/" + key],
+    workbook: ["📓", "Exercise", key => (x.workbook.find(w => w.id === key) || {}).title, key => "#/extra/workbook/" + key],
+    write: ["✍️", "Write", key => (x.writing.find(w => w.id === key) || {}).title, key => "#/extra/write/" + key],
+    test: ["🔁", "Unit test", () => "Pass with 60%", null],
+  };
+  const all = tasks.every(t => t[2]);
+  view().innerHTML = `<a class="link" href="#/path">‹ Path</a><h1>Unit ${n} check</h1><p class="muted small">I can ${esc(s.cando)}. Do all four tasks. ${all ? "All done ✓" : `${tasks.filter(t => t[2]).length} of 4 done.`}</p>`
+    + tasks.map(([kind, key, ok]) => row(`data-t="${kind}"`, ok ? "✅" : about[kind][0], about[kind][1], about[kind][2](key) || "")).join("");
+  view().querySelectorAll("[data-t]").forEach(b => (b.onclick = () => {
+    const [kind, key] = tasks.find(t => t[0] === b.dataset.t);
+    if (about[kind][3]) location.hash = about[kind][3](key);
+    else if (!unitTest(n)) b.querySelector(".tiny").textContent = "Learn 6 words of this unit first";
+  }));
 }
 
 // ---------- unit tests: words and grammar of one unit ----------
 const unitWords = n => C.content.path.filter(it => it.kind === "vocab" && it.sec === n)
   .flatMap(it => it.words).filter(id => S.words[id]).map(id => C.word[id]);
 /** start the test of unit n; false = not enough words learned yet */
-export function unitTest(n, onFinish) {
+export function unitTest(n) {
   const s = C.content.sections.find(u => u.n === n), words = unitWords(n);
   if (!s || words.length < 6) return false;
   const qs = C.content.grammar.filter(g => g.num >= s.from && g.num <= s.to && S.words[`l${g.id.slice(1)}w1`]).flatMap(g => g.q.filter(q => q.strict));
-  startBlockTest(`Unit ${n} test: ${s.title}`, shuffle(words).slice(0, 12).map(w => w.id), shuffle(qs).slice(0, 8), onFinish);
+  startBlockTest(`Unit ${n} test: ${s.title}`, shuffle(words).slice(0, 12).map(w => w.id), shuffle(qs).slice(0, 8), (r, acc) => {
+    if (acc >= PASS_ACC) { S.utest = S.utest || {}; S.utest[n] = today(); save(); syncChecks(); }
+    return 0;
+  });
   return true;
 }
 function tests() {

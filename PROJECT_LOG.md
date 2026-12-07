@@ -131,6 +131,7 @@ German content comes from `../German Learning/legacy/Data/Iteration_v3/_source` 
 - Demo deck (Slides artifact): https://claude.ai/artifact/3yvVK1M9tscXwQdgLz1Ewn (13 slides, Hunter style, level-100 version; still shows the OLD hooded hero and the "Deutsch A1" name).
 
 ## Pending / ideas
+- **German A1 units (12-08):** order and units = `content/de-los/plan.md` (`== title | goal`). Build the extras BEFORE the course (`build_los_extra.py`, then `build_los_content.py`). The data field is `sections`; never rename it to `units` (that field resets saved progress, `roadmapReset`). Unit checks are path items made in the app (`store.js` `addChecks`), not in the data file, because the Android core cannot weigh them. New workbook exercises go at the end of `workbook.md`.
 - **German A1 gap plan (12-08, live):** try the new screens on a phone (tested in Node only, never seen); microphone recording on Android; native speaker check of all new German and Hindi; "sein" voice choice; refresh the Android golden files (needs Kotlin changes first); about 100 exam words still have no card.
 - **German A1 cards (12-08):** check the new screens in a browser (only a Node test ran); a native speaker should check `cards.md`; listen to the "sein" clip (`audio/acdc21e7d597.mp3`, taha ee5d, not fixed). The Android core does not know `opt`. The golden files in `native/` are behind the JS (hero, checkSay, rank).
 - **German A1 extras (12-08, live):** try on a phone; listen to the sound pairs and dialogue voices; check the German writing grader with the helper on (not tested: the local server has no key).
@@ -203,6 +204,7 @@ German content comes from `../German Learning/legacy/Data/Iteration_v3/_source` 
 - **Python 3.13** everywhere (repo `.python-version`, droplet via uv). Server code: `X | None`, typed helpers, was ruff E,F,W,UP,I,B clean (11-26: 39 E501 at 130 and 6 findings with Ruff 0.17's bigger default set) (`uvx ruff check --target-version py313 --line-length 130 server_fastapi/`).
 
 ## Changelog (newest first, one line per session)
+- 12-08: German A1 in 12 units (new order) with a unit check at the end of each (dialogue, exercise, writing, test). SW v163.
 - 12-08: German A1 workbook, exam trainer, dialogues, sounds, tips, word sheets, 228 typed questions. SW v161.
 - 12-08: German A1 grammar gaps: 11 new lessons at their places, 250 words, split pinned. SW v160.
 - 12-08: German A1 cards (verb forms, partners, pictures, optional words), long lessons split, dialogue first, old grammar in lessons, two card bugs. SW v159. Deployed.

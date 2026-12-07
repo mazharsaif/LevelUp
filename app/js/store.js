@@ -28,7 +28,7 @@ export async function loadContent(courseId = COURSE) {
   (c.grammar || []).forEach(g => (C.grammar[g.id] = g));
   C.gparts = {};
   // unit content (situation-first roadmap) is already in teaching order: split long chapters into parts but do not re-spread topics (the same for `ordered` content, e.g. the video-lesson course)
-  if (c.grammar && c.path && !c._expanded) { c.path = expandGrammar(c.path); if (!c.units && !c.ordered) c.path = spreadPath(c.path); c._expanded = true; }
+  if (c.grammar && c.path && !c._expanded) { c.path = expandGrammar(c.path); if (!c.units && !c.ordered) c.path = spreadPath(c.path); c.path = addChecks(c); c._expanded = true; }
   (c.path || []).forEach(p => { if (p.gid) (C.gparts[p.gid] = C.gparts[p.gid] || []).push(p.id); });
   numberTopics(c.path || []);
   (c.path || []).forEach(p => (C.item[p.id] = p));
@@ -97,6 +97,33 @@ function expandGrammar(path) {
     P.forEach((p, k) => out.push({ ...it, id: `${it.id}.${k + 1}`, gid: it.id, part: k, of: P.length, title: `Ch ${g.num}.${k + 1}: ${p.t}` }));
   }
   return out;
+}
+// Unit checks: one path item at the end of each unit. The app makes them here, so the data file keeps only the kinds
+// that the Android core knows. A check counts like one lesson of the course.
+function addChecks(c) {
+  const units = (c.sections || []).filter(s => s.check);
+  if (!units.length) return c.path;
+  const scale = c.lessons / (c.lessons + units.length), share = 100 / (c.lessons + units.length);
+  const out = c.path.map(it => ({ ...it, weight: it.weight * scale }));
+  for (const s of units) {
+    const k = out.reduce((a, it, i) => (it.sec === s.n ? i : a), -1), last = out[k];
+    out.splice(k + 1, 0, { id: `u${s.n}x`, kind: "practice", sec: s.n, title: `Unit ${s.n} check: ${s.title}`,
+      after: last.gid || last.id, weight: share, week: last.week, day: last.day, words: [] });
+  }
+  return out;
+}
+/** the four tasks of the check of unit n: [kind, id, done] */
+export function checkTasks(n, st = S) {
+  const c = ((C.content.sections || []).find(s => s.n === n) || {}).check;
+  if (!c) return [];
+  return [["dialogue", c.dialogue, !!(st.stories || {})[c.dialogue]], ["workbook", c.workbook, !!(st.wb || {})[c.workbook]],
+    ["write", c.write, !!(st.writing || {})[c.write]], ["test", n, !!(st.utest || {})[n]]];
+}
+/** finish every unit check whose four tasks are done; returns the finished items */
+export function syncChecks() {
+  const done = ((C.content && C.content.path) || []).filter(it => it.kind === "practice" && !S.done[it.id] && checkTasks(it.sec).every(t => t[2]));
+  for (const it of done) { completeItem(it.id, null, XPR.lesson); addXP(XPR.lesson); }
+  return done;
 }
 export const grammarOf = it => C.grammar[it.gid || it.id];
 // a course can call its chapters something else ("Practice" in the video-lesson course: most are not grammar)
@@ -701,7 +728,7 @@ export function itemWeights() {
 }
 // total = memory-adjusted A1 % (drives level, rank, aura); coverage = lessons completed, ignoring memory.
 export function progress(st = S) {
-  const w = itemWeights(), out = { total: 0, vocab: 0, grammar: 0, phrases: 0, coverage: 0 };
+  const w = itemWeights(), out = { total: 0, vocab: 0, grammar: 0, phrases: 0, practice: 0, coverage: 0 };
   const perWord = WEIGHTS.vocab / C.content.words.length;
   for (const it of C.content.path) {
     const n = bitsDone(it, st); if (!n) continue;
@@ -955,6 +982,7 @@ export function remainingXP(st = S) {
   let xp = 0;
   for (const it of C.content.path) {
     if (st.done[it.id]) continue;
+    if (it.kind === "practice") { xp += XPR.lesson; continue; }
     if (it.kind === "grammar") { xp += XPR.grammarPart + XPR.perfect / 2 + (!it.gid || it.part === it.of - 1 ? XPR.lesson : 0); continue; }
     const B = bitsOf(it), b = (st.bits || {})[it.id] || [];
     B.forEach((ids, k) => { if (!b[k]) xp += PART_XP + ids.length * XPR.newItem; });
@@ -985,7 +1013,7 @@ export function remainingParts(st = S) {
   let n = 0;
   for (const it of C.content.path) {
     if (st.done[it.id]) continue;
-    if (it.kind === "grammar") { n++; continue; }
+    if (it.kind === "grammar" || it.kind === "practice") { n++; continue; }
     const b = (st.bits || {})[it.id] || [];
     n += bitsOf(it).filter((_, k) => !b[k]).length;
   }
@@ -1008,7 +1036,7 @@ export function partsToday(st = S) {
   const t = today();
   let n = 0;
   for (const it of C.content.path) {
-    if (it.kind === "grammar") { if (st.done[it.id] && st.done[it.id].date === t) n++; continue; }
+    if (it.kind === "grammar" || it.kind === "practice") { if (st.done[it.id] && st.done[it.id].date === t) n++; continue; }
     n += ((st.bits || {})[it.id] || []).filter(d => d === t).length;
   }
   return n;

@@ -122,6 +122,8 @@ export function mergeStates(local, server) {
   }
   if (local.games || server.games)                                    // best score and the day's game XP: the higher value
     out.games = { best: maxMap(local.games?.best, server.games?.best), xp: maxMap(local.games?.xp, server.games?.xp), slow: maxMap(local.games?.slow, server.games?.slow) };
+  for (const k of ["writing", "wb", "utest"])                          // German A1 unit check tasks: done on either device
+    if (local[k] || server[k]) out[k] = unionMap(n[k], o[k]);
   if (local.stories || server.stories) out.stories = bestOf(local.stories, server.stories);
   if (local.read || server.read) out.read = { ...o.read, ...n.read };
   if (local.tracks || server.tracks) out.tracks = mergeTracks(local.tracks, server.tracks, bNewer);

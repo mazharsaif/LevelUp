@@ -1,7 +1,8 @@
 """Build the "German A1 · Los geht's!" course: content/de-los/lessons/NN.md -> app/data/de-los.json
 (+ tools/audio_manifest_los.json).
 
-Run:  uv run tools/build_los_content.py            (then: uv run tools/fetch_audio.py --lang los)
+Run:  uv run tools/build_los_extra.py              (first: the unit checks name its tasks)
+      uv run tools/build_los_content.py            (then: uv run tools/fetch_audio.py --lang los)
       uv run tools/build_los_content.py --check    (only validate and print counts)
 
 One file per lesson, in teaching order. Each lesson gives one vocabulary lesson and (if it has questions)
@@ -58,11 +59,12 @@ SHARES = {"vocab": 70, "grammar": 30, "phrases": 0}  # percent of one lesson (an
 OUT = ROOT / "app" / "data" / "de-los.json"
 MANIFEST = ROOT / "tools" / "audio_manifest_los.json"
 CARDS = ROOT / "content" / "de-los" / "cards.md"
+EXTRA = ROOT / "app" / "data" / "de-los-extra.json"
 SPLITS: dict[int, tuple[int, str]] = {}  # file number -> (parts in the first half, date)
 # announced once to learners who already have progress (app.js levelWatch)
-ADDED = {"v": "2026-12-08-units", "title": "The course has units now",
-         "text": "The lessons are in a new order, in 12 units. Each unit has one goal and a unit test.",
-         "note": "Nothing you did is lost. Your next lesson can be an earlier one than before."}
+ADDED = {"v": "2026-12-08-checks", "title": "The course has units now",
+         "text": "The lessons are in 12 units. Each unit ends with a unit check: a dialogue, an exercise, a writing task and a test.",
+         "note": "Your A1 % and level are lower now, because the unit checks are new. Nothing you did is lost."}
 TYPES = {"noun", "verb", "adj.", "adv.", "number", "prep.", "pron.", "phrase", "question", "exclam.", "conj.", "det.", "article"}
 
 ERRORS: list[str] = []
@@ -411,6 +413,13 @@ def main() -> None:
     for s in sections:
         places = [order[n] for n in s.pop("lessons")]
         s["from"], s["to"] = min(places), max(places)
+    # the unit check: the last dialogue and workbook exercise of the unit, and its writing task (build the extras first)
+    extras = json.loads(EXTRA.read_text(encoding="utf-8"))
+    for s in sections:
+        inside = {k: [x["id"] for x in extras[k] if s["from"] <= x["lesson"] <= s["to"]] for k in ("dialogues", "workbook")}
+        if not inside["dialogues"] or not inside["workbook"] or f"u{s['n']}" not in {w["id"] for w in extras["writing"]}:
+            sys.exit(f"unit {s['n']}: the unit check needs a dialogue, a workbook exercise and the writing task u{s['n']}")
+        s["check"] = {"dialogue": inside["dialogues"][-1], "workbook": inside["workbook"][-1], "write": f"u{s['n']}"}
     data = {"version": 1, "lang": "de", "ordered": True, "planStart": "2026-11-30", "goals": [], "words": words,
             "grammar": grammar, "phrases": [], "path": path, "roadmap": [], "lessons": len(plan), "planned": planned,
             "shares": SHARES, "grammarLabel": "Practice", "added": ADDED, "sections": sections}

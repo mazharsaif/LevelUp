@@ -1,6 +1,6 @@
 // German A1 workbook, exam trainer, tips and word sheets (pages under #/extra, see extra.js).
-// Data: data/de-los-extra.json (tools/build_los_extra.py). Nothing here changes course progress or XP.
-import { C, S } from "./store.js";
+// Data: data/de-los-extra.json (tools/build_los_extra.py). A passed workbook exercise is saved in S.wb (unit checks).
+import { C, S, save, today, syncChecks } from "./store.js";
 import { esc, shuffle, wireSpeakers, deHTML } from "./lesson.js";
 import { play, stopAudio } from "./audio.js";
 
@@ -19,7 +19,7 @@ const KIND = {
 
 // ---------- the exercises ----------
 /** gaps and tables: type every blank, then check them all */
-function blanks(x, box) {
+function blanks(x, box, done) {
   let k = 0;
   const part = p => (typeof p === "string" ? esc(p) : `<input class="gap" data-k="${k++}" data-a="${esc(p.a)}" size="${Math.max(4, p.a.split("/")[0].length)}" autocomplete="off" autocapitalize="off" spellcheck="false">`);
   const body = x.t === "table"
@@ -39,9 +39,10 @@ function blanks(x, box) {
       if (!ok) i.insertAdjacentHTML("afterend", `<b class="fix">${esc(want[0])}</b>`);
     });
     const s = box.querySelector("#score"); s.hidden = false; s.textContent = `${right} of ${k} right`;
+    done(right, k);
   };
 }
-function sortWords(x, box) {
+function sortWords(x, box, finished) {
   const items = shuffle(x.items);
   box.innerHTML = items.map((it, i) => `<div class="card sortrow" data-i="${i}"><b lang="de">${esc(it.w)}</b><span class="sortcols">${x.cols.map(c => `<button class="opt" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</span></div>`).join("") + `<p class="cheer" id="score" hidden></p>`;
   let done = 0, right = 0;
@@ -49,10 +50,10 @@ function sortWords(x, box) {
     const want = items[+r.dataset.i].c;
     r.querySelectorAll(".opt").forEach(o => { o.disabled = true; o.classList.add(o.dataset.c === want ? "right" : o === b ? "wrong" : "dim"); });
     done++; if (b.dataset.c === want) right++;
-    if (done === items.length) { const s = box.querySelector("#score"); s.hidden = false; s.textContent = `${right} of ${items.length} right`; }
+    if (done === items.length) { const s = box.querySelector("#score"); s.hidden = false; s.textContent = `${right} of ${items.length} right`; finished(right, items.length); }
   })));
 }
-function order(x, box) {
+function order(x, box, done) {
   const tiles = shuffle(x.lines.map((l, i) => ({ ...l, i })));
   box.innerHTML = `<p class="muted small">Tap the lines in the order of the conversation.</p><ol class="ordered" lang="de"></ol>
     <div class="orderbank">${tiles.map(t => `<button class="opt" data-i="${t.i}" lang="de">${esc(t.de)}</button>`).join("")}</div><p class="cheer" id="score" hidden></p>`;
@@ -63,7 +64,7 @@ function order(x, box) {
     if (x.lines[i].de !== x.lines[next].de) { slips++; b.classList.add("wrong"); setTimeout(() => b.classList.remove("wrong"), 600); return; }
     list.insertAdjacentHTML("beforeend", `<li>${speaker(x.lines[next].a, x.lines[next].de)} ${esc(x.lines[next].de)}</li>`);
     wireSpeakers(list); b.remove(); next++;
-    if (next === x.lines.length) { const s = box.querySelector("#score"); s.hidden = false; s.textContent = slips ? `Done, with ${slips} wrong tap${slips > 1 ? "s" : ""}` : "All in order ✓"; }
+    if (next === x.lines.length) { const s = box.querySelector("#score"); s.hidden = false; s.textContent = slips ? `Done, with ${slips} wrong tap${slips > 1 ? "s" : ""}` : "All in order ✓"; done(1, 1); }
   }));
 }
 // a small drawing for "Where is it?": the box is the table / the room, the dot is the thing
@@ -114,10 +115,14 @@ export function workbook(x, id) {
     ${item.ex ? `<div class="card" lang="de">${item.ex.map(t => `<div>${esc(t)}</div>`).join("")}</div>` : ""}
     ${item.text ? `<div class="card" lang="de">${item.text.map(t => `<div>${esc(t)}</div>`).join("")}</div>` : ""}<div id="ex"></div>`;
   const box = view().querySelector("#ex");
-  if (item.t === "gaps" || item.t === "table") blanks(item, box);
-  else if (item.t === "sort") sortWords(item, box);
-  else if (item.t === "order") order(item, box);
-  else questions(item.q, box);
+  const done = (right, of) => {   // 60% passes, like a lesson part
+    if (right < 0.6 * of) return;
+    S.wb = S.wb || {}; S.wb[item.id] = today(); save(); syncChecks();
+  };
+  if (item.t === "gaps" || item.t === "table") blanks(item, box, done);
+  else if (item.t === "sort") sortWords(item, box, done);
+  else if (item.t === "order") order(item, box, done);
+  else questions(item.q, box, { onDone: done });
 }
 
 // ---------- speaking: record yourself, then compare with a model ----------

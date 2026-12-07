@@ -1,7 +1,7 @@
 import { C, S, USERS, USER, SYNC, userInfo, loadUsers, switchUser, signOut, COURSES, COURSE, loadCourses, courseInfo, canOpen, RENAMED, renameLocal, lastCourse, startedLocal, startedRemote, setCourse, switchCourse, fetchAllStates, summary, refreshFromServer,
   save, loadContent, addXP, today, addDays, daysBetween, fmtDate, parse, streak, xpToday, totalXP,
   dueWords, memoryIds, masterEta, wordStatus, progress, retention, pace, history, nextItem, learnWord, resetAll, exportState,
-  importState, lockedBy, chapterKind, WEIGHTS, level, rank, A1_LEVEL, POST_A1_XP, memory, weekPlan, weekOf, thisWeek, goalFor, autoGoal, remainingXP, bitsOf, bitCount, bitsDone, nextBit, phraseTopics, mondayOf, checkRewards, openGift, nextMilestone, tierFor, TIERS, QUEST_GEMS, grammarOf, gPart, questMode, completeItem, health, AUTH, checkAuth, login, signup, changePassword, logout, isGuest, hasGuestData, startGuest, leaveGuest, claimGuest, forgetLocal, personalize, partsGoal, partsToday, nextPick, planParts, startTimeTracking, dayCounts , unitOf, dueGrammar, addedWords } from "./store.js";
+  importState, lockedBy, chapterKind, WEIGHTS, level, rank, A1_LEVEL, POST_A1_XP, memory, weekPlan, weekOf, thisWeek, goalFor, autoGoal, remainingXP, bitsOf, bitCount, bitsDone, nextBit, phraseTopics, mondayOf, checkRewards, openGift, nextMilestone, tierFor, TIERS, QUEST_GEMS, grammarOf, gPart, questMode, completeItem, health, AUTH, checkAuth, login, signup, changePassword, logout, isGuest, hasGuestData, startGuest, leaveGuest, claimGuest, forgetLocal, personalize, partsGoal, partsToday, nextPick, planParts, startTimeTracking, dayCounts , unitOf, dueGrammar, addedWords, syncChecks } from "./store.js";
 import { setAskHost, loadQuota, askOn, askCap, askLimited, openAsk, mountReasons } from "./ask.js";
 import { setRemindHost, remindOn, remindersSheet, pushStatus, getList, moveReminders } from "./remind.js";
 import * as ct from "./cardtime.js";
@@ -24,10 +24,11 @@ import { setMusicHost, musicRoute, musicBusy, stopMusic } from "./musicui.js";
 const view = () => document.getElementById("view");
 const sheetRoot = () => document.getElementById("sheet-root");
 const ICON = { vocab: "🔤", grammar: "📐", phrases: "💬" };
-const KIND = { vocab: "Vocabulary", grammar: "Grammar", phrases: "Phrases" };
+const KIND = { vocab: "Vocabulary", grammar: "Grammar", phrases: "Phrases", practice: "Unit check" };
 const kindName = k => (k === "grammar" ? chapterKind() : KIND[k]);
 // distinct glyphs per lesson type (inline SVG, coloured per theme via .k-vocab / .k-grammar / .k-phrases)
 const GLYPH = {
+  practice: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="m12 2.8 2.8 5.8 6.4.8-4.7 4.4 1.2 6.3L12 17l-5.7 3.1 1.2-6.3-4.7-4.4 6.4-.8z"/></svg>`,
   vocab: `<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="800" font-family="system-ui,sans-serif" fill="currentColor">Aa</text></svg>`,
   grammar: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="3" y="12" width="8" height="8" rx="1.6"/><rect x="13" y="12" width="8" height="8" rx="1.6"/><rect x="8" y="3" width="8" height="8" rx="1.6"/></svg>`,
   phrases: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z"/><circle cx="8.5" cy="9.5" r="1.3" fill="var(--kbg,#fff)"/><circle cx="12" cy="9.5" r="1.3" fill="var(--kbg,#fff)"/><circle cx="15.5" cy="9.5" r="1.3" fill="var(--kbg,#fff)"/></svg>`,
@@ -97,6 +98,7 @@ function route() {
   if (h === "#/lesson") { if (inLesson()) return; location.replace("#/today"); return; }
   if (inLesson()) abortLesson();
   document.body.classList.remove("in-lesson", "home-page");
+  if (S && C.content) syncChecks().forEach(it => toast(`⭐ ${it.title} done`));
   onPicker = false;
   homeBar(false);
   applyTheme();
@@ -142,6 +144,7 @@ function startItem(it, bit) {
   if (first && it.kind !== "grammar") { toast(`🔒 First finish ${itemName(first)}`); it = first; bit = undefined; }
   const b = bit != null ? bit : nextBit(it);
   if (it.kind === "vocab") startVocab(it, b);
+  else if (it.kind === "practice") location.hash = "#/extra/unit/" + it.sec;
   else if (it.kind === "grammar") location.hash = "#/grammar/" + it.id;
   else startPhrases(C.phrases[it.id], it, b);
 }
@@ -407,7 +410,7 @@ function planTile(it, due) {
   }
   const mpp = minPerPart(), revN = Math.min(20, due.length), unit = it && unitOf(it);
   const many = (n, w) => n && `${n} ${w}${n > 1 ? "s" : ""}`;
-  const what = [many(words, "new word"), many(phrases, "new phrase"), gram.length && gram.map(t => (t.startsWith(chapterKind()) ? t : `${chapterKind()}: ${t}`)).join(", "), revN && `${many(revN, "word")} to recall`].filter(Boolean).join(", ");
+  const what = [many(words, "new word"), many(phrases, "new phrase"), gram.length && gram.map(t => (t.startsWith(chapterKind()) || t.startsWith("Unit ") ? t : `${chapterKind()}: ${t}`)).join(", "), revN && `${many(revN, "word")} to recall`].filter(Boolean).join(", ");
   const title = !need ? "Parts done ✓ Bonus next" : mpp ? `Plan: about ${mpp * plan.length + Math.ceil(revN / 4)} minutes` : "Today's plan";
   const tag = unit ? "button" : "div";
   return `<${tag}${unit ? ' type="button" id="gbk"' : ""} class="hub-t wide t-plan${unit ? "" : " still"}"><span class="hub-ic">${HUB_IC.today}</span>
@@ -448,7 +451,7 @@ function weekHead(w, items) {
 }
 
 // ------------------------------------------------------------------ free mode (Quest Mode off): skill map like the SE track
-const KCOL = { vocab: "var(--kv)", grammar: "var(--kg)", phrases: "var(--kp)" };
+const KCOL = { vocab: "var(--kv)", grammar: "var(--kg)", phrases: "var(--kp)", practice: "var(--kp)" };
 function skillGroups() {
   const P = C.content.path, words = new Map();
   P.filter(i => i.kind === "vocab").sort((a, b) => a.n - b.n).forEach(i => {
@@ -459,12 +462,14 @@ function skillGroups() {
   const grammar = [...C.content.grammar].sort((a, b) => a.num - b.num).map(g => ({ key: "g:" + g.id, kind: "grammar", title: `${g.num}. ${g.title}`,
     items: (C.gparts[g.id] || [g.id]).map(id => C.item[id]).filter(Boolean) })).filter(s => s.items.length);
   const phrases = C.content.phrases.map(p => ({ key: "p:" + p.id, kind: "phrases", title: p.title, items: [C.item[p.id]].filter(Boolean) })).filter(s => s.items.length);
-  return [["vocab", "🔤 Words", [...words.values()]], ["grammar", `📐 ${chapterKind()}`, grammar], ["phrases", "💬 Phrases", phrases]].filter(g => g[2].length);
+  const checks = P.filter(i => i.kind === "practice").map(i => ({ key: "u:" + i.id, kind: "practice", title: i.title, items: [i] }));
+  return [["vocab", "🔤 Words", [...words.values()]], ["grammar", `📐 ${chapterKind()}`, grammar], ["phrases", "💬 Phrases", phrases], ["practice", "⭐ Unit checks", checks]].filter(g => g[2].length);
 }
 const skillUnits = sk => sk.items.flatMap(it => bitsOf(it).map((b, k) => ({ it, k, b })));
 const unitDone = u => !!(S.done[u.it.id] || ((S.bits || {})[u.it.id] || [])[u.k]);
 const skillFrac = sk => { const U = skillUnits(sk); return U.length ? U.filter(unitDone).length / U.length : 0; };
 function unitLabel(u) {
+  if (u.it.kind === "practice") return "Dialogue, exercise, writing and test";
   if (u.it.kind === "vocab") return `Lesson ${u.it.n} · ${u.b.map(id => C.word[id].de).join(", ")}`;
   if (u.it.kind === "grammar") { const P = gPart(u.it); return P ? P.t : "Read & practise"; }
   return u.b.map(j => C.phrases[u.it.id].items[j].de).join(" · ");
@@ -659,7 +664,7 @@ function itemSheet(it, refresh = pathView) {
     };
     s.querySelectorAll(".part").forEach(b => (b.onclick = () => startItem(it, +b.dataset.b)));
     const mk = s.querySelector("#mk"); if (mk) mk.onclick = () => { markDone(it); closeSheet(); toast("Marked as done"); refresh(); };
-    const un = s.querySelector("#undo"); if (un) un.onclick = () => { delete S.done[it.id]; delete S.bits[it.id]; save(); closeSheet(); refresh(); };
+    const un = s.querySelector("#undo"); if (un) un.onclick = () => { delete S.done[it.id]; delete S.bits[it.id]; if (it.kind === "practice" && S.utest) delete S.utest[it.sec]; save(); closeSheet(); refresh(); };
   });
 }
 
