@@ -72,6 +72,7 @@ h3{font-size:calc(16px*var(--fs));margin:16px 0 6px}
 .node.vocab.avail{background:var(--green);box-shadow:0 6px 0 var(--green-d);color:#fff}
 .node.grammar.avail{background:var(--blue);box-shadow:0 6px 0 #125ca3;color:#fff}
 .node.phrases.avail{background:#ce82ff;box-shadow:0 6px 0 #a568cc;color:#fff}
+.node.practice.avail{background:#e8a100;box-shadow:0 6px 0 #a87400;color:#fff}
 .node.done{background:#ffc800;box-shadow:0 6px 0 #e0a800;color:#fff}
 .node.cur{outline:6px solid rgba(88,167,0,.25);animation:pulse 1.6s infinite}
 .node.soon{cursor:default;opacity:.55}
@@ -681,6 +682,7 @@ body.theme-calm{--kv:#2f6f73;--kg:#3d5a98;--kp:#c8704f}
 .kicon.k-vocab{--c:var(--kv);background:var(--kv)}
 .kicon.k-grammar{--c:var(--kg);background:var(--kg)}
 .kicon.k-phrases{--c:var(--kp);background:var(--kp)}
+.kicon.k-practice{--c:#e8a100;background:#e8a100}
 .kdone{position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;border-radius:50%;background:#ffc800;color:#3a2a00;font-size:calc(11px*var(--fs));font-weight:900;display:grid;place-items:center;border:2px solid var(--card)}
 body.theme-sl .kicon{background:transparent;color:var(--c);box-shadow:0 0 0 1.5px var(--c),0 0 10px color-mix(in srgb,var(--c),transparent 60%);border-radius:8px;--kbg:#0a1428}
 body.theme-sl .kdone{background:#8a5cff;color:#fff;border-color:#0a1428}

@@ -1,4 +1,5 @@
 # Workbook exercises. lesson = the lesson FILE number. Build: uv run tools/build_los_extra.py [--audio]
+# Append new exercises at the END: an exercise id holds its place in this file, and saved results use the id.
 # gaps: text, {answer/other} = a blank     table: cell | cell, with {blanks}     sort: "columns: a, b" then "word = a; word = b"
 # order: one line per sentence, in the right order     odd: a, b, c, d | the odd one | why
 # scene: on|under|next|over|in|front|behind|between | question | right | wrong | wrong
@@ -186,3 +187,17 @@ Tennis, Basketball, Fußball, Theater | Theater | Theatre is not a sport.
 Gehen Sie geradeaus und dann an der Ampel links. | Where do you turn left? | At the traffic light | At the church | At the station
 Die Post ist die zweite Straße rechts. | Where is the post office? | Second street on the right | Second street on the left | Straight ahead
 Fahren Sie bis zum Kreisverkehr und dann zurück. | What do you do at the roundabout? | Go back | Turn right | Stop
+
+## gaps | 64 | Call about a flat
+Guten Tag, ich rufe wegen der {Wohnung} an. (flat)
+Ist sie noch {frei}? (free)
+Wie {hoch} ist die Miete? (high)
+Wann kann ich die Wohnung {sehen/besichtigen/ansehen}? (see)
+
+## order | 62 | At the counter
+Guten Tag, ich möchte dieses Paket schicken.
+Wohin soll das Paket gehen?
+Nach Österreich, bitte.
+Das kostet zwölf Euro.
+Kann ich mit Karte zahlen?
+Ja, natürlich.
