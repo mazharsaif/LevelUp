@@ -472,7 +472,7 @@ function slistenFor(w, ctx) {
   return pool.length >= 2 ? { t: "slisten", w, ex: e, opts: [e.en, ...pool], key: "sl:" + e.de } : null;
 }
 // One part (4 words): MEET each word (card + instant check + a sentence from the words before it) → USE (pairs, gap-fills,
-// a sentence to hear) → SAY IT (hard stretch, easy to hard, ending with a whole sentence typed from English).
+// a sentence to hear) → SAY IT (hard stretch, easy to hard, ending with a whole sentence from English: tiles, later typed).
 export function vocabBitSteps(item, bit) {
   const ids = bitsOf(item)[bit], ws = ids.map(id => C.word[id]);
   const steps = [], add = (ph, x) => x && steps.push({ ...x, ph });
@@ -494,7 +494,7 @@ export function vocabBitSteps(item, bit) {
   const cl = shuffle(ws).map(w => clozeFor(w, ctxAll)).filter(Boolean);
   cl.slice(0, 2).forEach(x => add("Use it", x));
   add("Use it", shuffle(ws).map(w => slistenFor(w, ctxAll)).find(Boolean));
-  // hard stretch: single-word recall first, then sentences from tiles, last a whole sentence typed from English
+  // hard stretch: single-word recall first, then sentences from tiles, last a whole sentence from English
   shuffle(ws).slice(0, 2).forEach((w, i) => add("Say it", hardStep(w, i + Math.floor(Math.random() * 4))));
   const bs = shuffle(ws).map(w => buildFor(w, ws, ctxAll)).filter(Boolean);
   bs.slice(0, 2).forEach(x => add("Say it", x));
@@ -505,7 +505,8 @@ export function vocabBitSteps(item, bit) {
   for (const w of [...shuffle(ws), ...shuffle(knownList(ws).filter(k => !ws.includes(k))).slice(0, 40)]) {
     const ex = (w.ex || []).filter(x => !/\s[–—-]\s/.test(x.de) && (ws.includes(w) || !said[x.de]));
     const e = fairSentence({ ...w, ex }, ws, undefined, ctxAll);
-    const sy = e && sayStep({ de: e.de, en: e.en, a: e.a }, pool, { forceType: true });
+    // a new sentence comes as word tiles; it is typed only after the learner built it one time (feedback batul-a47a)
+    const sy = e && sayStep({ de: e.de, en: e.en, a: e.a }, pool, { forceType: !!said[e.de] });
     if (sy) { cap = { ...sy, w }; break; }
   }
   if (cap) add("Say it", cap); else { const g = shuffle(ws).map(w => buildFor(w, ws, ctxAll)).filter(x => x && !bs.slice(0, 2).includes(x))[0]; if (g) add("Say it", g); }
