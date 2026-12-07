@@ -1,5 +1,10 @@
 # German A1: full gap list and plan (2026-12-08)
 
+**Status (2026-12-08):** phases 1, 3, 4 and 5 are built and live; phase 2 is partly done (about 250 of 350 words).
+Not done: screen test in a real browser, golden files, the voice choice, native speaker check, a different "I can" line
+per skill (the end of a lesson links to its dialogue, exercise, writing task and word sheet instead), and culture
+cards inside lessons (they are in Tips). The tables below show the state before the work.
+
 Follows `books-comparison.md`. Compared with the live course `de-a1-core` (66 lessons, 1358 words).
 
 ## What was read
