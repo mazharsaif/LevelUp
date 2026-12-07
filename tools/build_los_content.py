@@ -37,8 +37,11 @@ content/de-los/plan.md lists every lesson of the course ("number | title"). A li
 German clip ids are sha1(text)[:12], the same as the other German course, so equal texts share one clip.
 
 content/de-los/cards.md adds verb forms, "usually with", pictures and the "not in review" mark to the words.
-A vocabulary lesson with more than SPLIT_OVER words becomes two path items (l48v, l48v2). The cut is on a part
-boundary (4 words), so no word id changes and the app can move the finished parts (store.js moveSplit).
+A lesson with a "split: PARTS DATE" line becomes two path items (l48v, l48v2): the first PARTS parts of 4 words,
+then the rest. Never change a split line: saved progress points at these parts (store.js moveSplit).
+
+The teaching order is the line order of plan.md. The file number only makes ids (l67w1, g67), so it never changes.
+The app shows the place in plan.md as the lesson number ("n" of a path item, "num" of a practice chapter).
 """
 import hashlib
 import html
@@ -55,8 +58,9 @@ SHARES = {"vocab": 70, "grammar": 30, "phrases": 0}  # percent of one lesson (an
 OUT = ROOT / "app" / "data" / "de-los.json"
 MANIFEST = ROOT / "tools" / "audio_manifest_los.json"
 CARDS = ROOT / "content" / "de-los" / "cards.md"
-SPLIT_OVER = 30
-SPLIT_DATE = "2026-12-08"  # lessons finished before this day count as finished in both halves
+SPLITS: dict[int, tuple[int, str]] = {}  # file number -> (parts in the first half, date)
+# announced once to learners who already have progress (app.js levelWatch)
+ADDED = {"v": "2026-12-08", "text": "11 new lessons: modal verbs, prepositions, time words and more."}
 TYPES = {"noun", "verb", "adj.", "adv.", "number", "prep.", "pron.", "phrase", "question", "exclam.", "conj.", "det.", "article"}
 
 ERRORS: list[str] = []
@@ -147,6 +151,10 @@ def parse_lesson(path: Path) -> tuple[int, str, list[dict[str, Any]], list[dict[
             continue
         if line == "## Notes":
             break
+        if line.startswith("split:"):
+            parts, date = line[6:].split()
+            SPLITS[number] = (int(parts), date)
+            continue
         if line.startswith("## Practice"):
             mode = "practice"
             chapter = {"title": line.partition("|")[2].strip(), "intro": "", "q": []}
@@ -251,16 +259,18 @@ def note_groups(cards: list[dict[str, Any]], words: list[dict[str, Any]], name: 
 
 
 def parse_plan() -> dict[int, str]:
-    """Return lesson number -> title for the whole course."""
+    """Return file number -> title for the whole course, in teaching order."""
     plan: dict[int, str] = {}
     for k, line in enumerate(PLAN.read_text(encoding="utf-8").split("\n"), 1):
         if not line.strip() or line.startswith("#"):
             continue
         number, _, title = line.partition("|")
-        if number.strip() != str(len(plan) + 1) or not title.strip():
-            ERRORS.append(f"plan.md:{k}: expected lesson {len(plan) + 1} | title")
+        if not number.strip().isdigit() or int(number) in plan or not title.strip():
+            ERRORS.append(f"plan.md:{k}: expected a new lesson number | title")
             continue
-        plan[len(plan) + 1] = title.strip()
+        plan[int(number)] = title.strip()
+    if sorted(plan) != list(range(1, len(plan) + 1)):
+        ERRORS.append("plan.md: the lesson numbers must be 1 to N, each once")
     return plan
 
 
@@ -300,12 +310,14 @@ def card_data(words: list[dict[str, Any]]) -> None:
             ERRORS.append(f"cards.md: no forms for the verb {w['de']!r}")
 
 
-def split_item(item: dict[str, Any]) -> list[dict[str, Any]]:
-    """Cut a long vocabulary lesson into two items on a part boundary."""
+def split_item(item: dict[str, Any], number: int) -> list[dict[str, Any]]:
+    """Cut a lesson with a split line into two items on a part boundary."""
     ids: list[str] = item["words"]
-    if len(ids) <= SPLIT_OVER:
+    if number not in SPLITS:
         return [item]
-    parts = round(len(ids) / 8)
+    parts, date = SPLITS[number]
+    if not 0 < parts * 4 <= len(ids) - 3:
+        ERRORS.append(f"lesson {number}: the split leaves no second half")
     first, second = ids[:parts * 4], ids[parts * 4:]
     groups = item.pop("notes", [])
     halves: list[dict[str, Any]] = []
@@ -318,7 +330,7 @@ def split_item(item: dict[str, Any]) -> list[dict[str, Any]]:
         halves.append(half)
     halves[0].pop("goal", None)  # the "I can" check comes after the last half
     halves[1]["after"] = item["id"]
-    halves[1]["split"] = {"from": item["id"], "at": parts, "date": SPLIT_DATE}
+    halves[1]["split"] = {"from": item["id"], "at": parts, "date": date}
     return halves
 
 
@@ -329,35 +341,41 @@ def main() -> None:
     grammar: list[dict[str, Any]] = []
     path: list[dict[str, Any]] = []
     last_id: dict[int, str] = {}  # lesson number -> its last vocabulary item
-    for source in sorted(SRC.glob("*.md")):
+    order = {number: place for place, number in enumerate(plan, 1)}
+    sources = {int(p.stem): p for p in SRC.glob("*.md")}
+    for extra in sorted(set(sources) - set(plan)):
+        ERRORS.append(f"{sources[extra].name}: the lesson is not in plan.md")
+    for file_number in (n for n in plan if n in sources):
+        source = sources[file_number]
         number, title, lesson_words, cards, chapter, needs, goal = parse_lesson(source)
-        if number not in plan or number in built:
-            ERRORS.append(f"{source.name}: lesson {number} is not in plan.md, or is there twice")
+        if number != file_number:
+            ERRORS.append(f"{source.name}: the first line says lesson {number}")
         built.add(number)
         words += lesson_words
-        day = max(0, number - 1)
+        place = order.get(number, number)
+        day = place - 1
         when = {"week": day // 7 + 1, "day": day}
         share = 100 / max(1, len(plan))
         vocab_weight = share * SHARES["vocab"] / 100 if chapter is not None else share
-        item: dict[str, Any] = {"id": f"l{number}v", "kind": "vocab", "n": number, "title": title,
+        item: dict[str, Any] = {"id": f"l{number}v", "kind": "vocab", "n": place, "title": title,
                                 "words": [w["id"] for w in lesson_words], "weight": vocab_weight, **when}
         if goal:
             item["goal"] = goal
         if needs:
-            if needs not in built or needs >= number:
+            if needs not in built or needs == number:
                 ERRORS.append(f"{source.name}: needs must name an earlier lesson that has a file")
             item["after"] = last_id.get(needs, f"l{needs}v")
         if cards:
             item["notes"] = note_groups(cards, lesson_words, source.name)
-        halves = split_item(item)
+        halves = split_item(item, number)
         path += halves
         last_id[number] = halves[-1]["id"]
         if chapter is not None:
             ident = f"g{number}"
-            grammar.append({"id": ident, "num": number, "title": chapter["title"], "intro": chapter["intro"],
+            grammar.append({"id": ident, "num": place, "title": chapter["title"], "intro": chapter["intro"],
                             "body": chapter["body"], "after": "", "ex": [], "mist": [], "q": chapter["q"]})
             # "after": the app opens this practice only when the words of the lesson are done
-            path.append({"id": ident, "kind": "grammar", "title": f"Practice {number}: {chapter['title']}", "after": last_id[number],
+            path.append({"id": ident, "kind": "grammar", "title": f"Practice {place}: {chapter['title']}", "after": last_id[number],
                          "weight": share - vocab_weight, **when})
 
     card_data(words)
@@ -374,10 +392,10 @@ def main() -> None:
     if "--check" in sys.argv:
         return
     # "ordered": keep the lessons in playlist order (the app does not spread topics apart)
-    planned = [{"lesson": n, "title": t} for n, t in plan.items() if n not in built]
+    planned = [{"lesson": order[n], "title": t} for n, t in plan.items() if n not in built]
     data = {"version": 1, "lang": "de", "ordered": True, "planStart": "2026-11-30", "goals": [], "words": words,
             "grammar": grammar, "phrases": [], "path": path, "roadmap": [], "lessons": len(plan), "planned": planned,
-            "shares": SHARES, "grammarLabel": "Practice"}
+            "shares": SHARES, "grammarLabel": "Practice", "added": ADDED}
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     MANIFEST.write_text(json.dumps(AUDIO, ensure_ascii=False, indent=0), encoding="utf-8")
     print("wrote", OUT.relative_to(ROOT), "and", MANIFEST.relative_to(ROOT))

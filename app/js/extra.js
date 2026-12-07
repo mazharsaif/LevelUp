@@ -44,14 +44,15 @@ export async function extraView(section, id) {
 // ---------- review tests: words and grammar of a block of 8 lessons ----------
 const BLOCK = 8;
 function tests() {
-  const learned = n => C.content.words.filter(w => S.words[w.id] && Math.floor((+w.id.slice(1).split("w")[0] - 1) / BLOCK) === n);
+  const learned = n => C.content.path.filter(it => it.kind === "vocab" && Math.floor((it.n - 1) / BLOCK) === n)
+    .flatMap(it => it.words).filter(id => S.words[id]).map(id => C.word[id]);
   const blocks = Array.from({ length: Math.ceil(C.content.lessons / BLOCK) }, (_, n) => ({ n, from: n * BLOCK + 1, to: Math.min(C.content.lessons, (n + 1) * BLOCK), words: learned(n) }));
   view().innerHTML = head("Review tests", "#/extra") + `<p class="muted small">Words you learned and grammar questions from the same lessons. No effect on review dates or XP.</p>` +
     blocks.map(b => `<button class="card storyrow ${b.words.length < 6 ? "locked" : ""}" data-b="${b.n}" ${b.words.length < 6 ? "disabled" : ""}><span class="sc">${b.words.length < 6 ? "🔒" : "🔁"}</span>
       <span class="grow"><b>Lessons ${b.from}–${b.to}</b><div class="tiny muted">${b.words.length < 6 ? "Learn 6 words here first" : `${b.words.length} words learned`}</div></span></button>`).join("");
   view().querySelectorAll("[data-b]").forEach(el => (el.onclick = () => {
     const b = blocks[+el.dataset.b];
-    const qs = C.content.grammar.filter(g => g.num >= b.from && g.num <= b.to && S.words[`l${g.num}w1`]).flatMap(g => g.q.filter(q => q.strict));
+    const qs = C.content.grammar.filter(g => g.num >= b.from && g.num <= b.to && S.words[`l${g.id.slice(1)}w1`]).flatMap(g => g.q.filter(q => q.strict));
     startBlockTest(`Test: lessons ${b.from}–${b.to}`, shuffle(b.words).slice(0, 12).map(w => w.id), shuffle(qs).slice(0, 8));
   }));
 }
@@ -148,5 +149,5 @@ function sounds(x) {
 // ---------- why ...? ----------
 function why(x) {
   view().innerHTML = head("Why …?", "#/extra") + x.why.map(w => `<details class="card"><summary style="font-weight:800;cursor:pointer">${esc(w.q)}</summary>
-    <p style="margin:8px 0">${esc(w.a)}</p><a class="link" href="#/grammar/${(C.gparts["g" + w.lesson] || ["g" + w.lesson])[0]}">Open lesson ${w.lesson} ›</a></details>`).join("");
+    <p style="margin:8px 0">${esc(w.a)}</p><a class="link" href="#/grammar/${(C.gparts[w.g] || [w.g])[0]}">Open lesson ${w.lesson} ›</a></details>`).join("");
 }
