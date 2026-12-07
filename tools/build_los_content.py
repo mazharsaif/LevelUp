@@ -37,6 +37,8 @@ content/de-los/plan.md lists every lesson of the course ("number | title"). A li
 German clip ids are sha1(text)[:12], the same as the other German course, so equal texts share one clip.
 
 content/de-los/cards.md adds verb forms, "usually with", pictures and the "not in review" mark to the words.
+A vocabulary lesson with more than SPLIT_OVER words becomes two path items (l48v, l48v2). The cut is on a part
+boundary (4 words), so no word id changes and the app can move the finished parts (store.js moveSplit).
 """
 import hashlib
 import html
@@ -53,6 +55,8 @@ SHARES = {"vocab": 70, "grammar": 30, "phrases": 0}  # percent of one lesson (an
 OUT = ROOT / "app" / "data" / "de-los.json"
 MANIFEST = ROOT / "tools" / "audio_manifest_los.json"
 CARDS = ROOT / "content" / "de-los" / "cards.md"
+SPLIT_OVER = 30
+SPLIT_DATE = "2026-12-08"  # lessons finished before this day count as finished in both halves
 TYPES = {"noun", "verb", "adj.", "adv.", "number", "prep.", "pron.", "phrase", "question", "exclam.", "conj.", "det.", "article"}
 
 ERRORS: list[str] = []
@@ -296,12 +300,35 @@ def card_data(words: list[dict[str, Any]]) -> None:
             ERRORS.append(f"cards.md: no forms for the verb {w['de']!r}")
 
 
+def split_item(item: dict[str, Any]) -> list[dict[str, Any]]:
+    """Cut a long vocabulary lesson into two items on a part boundary."""
+    ids: list[str] = item["words"]
+    if len(ids) <= SPLIT_OVER:
+        return [item]
+    parts = round(len(ids) / 8)
+    first, second = ids[:parts * 4], ids[parts * 4:]
+    groups = item.pop("notes", [])
+    halves: list[dict[str, Any]] = []
+    for k, chunk in enumerate((first, second)):
+        half = {**item, "id": item["id"] + ("2" if k else ""), "words": chunk, "title": f"{item['title']} ({k + 1})",
+                "weight": item["weight"] * len(chunk) / len(ids)}
+        notes = [g for g in groups if g["at"] in chunk or (g["at"] == "start" and k == 0)]
+        if notes:
+            half["notes"] = notes
+        halves.append(half)
+    halves[0].pop("goal", None)  # the "I can" check comes after the last half
+    halves[1]["after"] = item["id"]
+    halves[1]["split"] = {"from": item["id"], "at": parts, "date": SPLIT_DATE}
+    return halves
+
+
 def main() -> None:
     plan = parse_plan()
     built: set[int] = set()
     words: list[dict[str, Any]] = []
     grammar: list[dict[str, Any]] = []
     path: list[dict[str, Any]] = []
+    last_id: dict[int, str] = {}  # lesson number -> its last vocabulary item
     for source in sorted(SRC.glob("*.md")):
         number, title, lesson_words, cards, chapter, needs, goal = parse_lesson(source)
         if number not in plan or number in built:
@@ -319,16 +346,18 @@ def main() -> None:
         if needs:
             if needs not in built or needs >= number:
                 ERRORS.append(f"{source.name}: needs must name an earlier lesson that has a file")
-            item["after"] = f"l{needs}v"
+            item["after"] = last_id.get(needs, f"l{needs}v")
         if cards:
             item["notes"] = note_groups(cards, lesson_words, source.name)
-        path.append(item)
+        halves = split_item(item)
+        path += halves
+        last_id[number] = halves[-1]["id"]
         if chapter is not None:
             ident = f"g{number}"
             grammar.append({"id": ident, "num": number, "title": chapter["title"], "intro": chapter["intro"],
                             "body": chapter["body"], "after": "", "ex": [], "mist": [], "q": chapter["q"]})
             # "after": the app opens this practice only when the words of the lesson are done
-            path.append({"id": ident, "kind": "grammar", "title": f"Practice {number}: {chapter['title']}", "after": f"l{number}v",
+            path.append({"id": ident, "kind": "grammar", "title": f"Practice {number}: {chapter['title']}", "after": last_id[number],
                          "weight": share - vocab_weight, **when})
 
     card_data(words)

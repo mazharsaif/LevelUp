@@ -334,6 +334,7 @@ function normalize(st) {
   // grammar chapters finished before they were split into parts: every part counts as done
   for (const [gid, ids] of Object.entries(C.gparts || {})) if (st.done[gid]) ids.forEach(id => { if (!st.done[id]) st.done[id] = { ...st.done[gid] }; });
   if (!st.settings.pb3) migratePhraseBits(st);
+  moveSplit(st);
   // streak rule from 11-20: a day counts when the daily goal is reached (Quest Mode); days before still count with any XP
   if (!st.settings.streakFrom) st.settings.streakFrom = today();
   if (st.setup && C.content && C.content.path) markGoal(st);
@@ -829,6 +830,26 @@ function migratePhraseBits(st) {
   st.settings.pb3 = true;
 }
 export const bitCount = it => bitsOf(it).length;
+// A long lesson is two items since 12-08 (l48v, l48v2). Move the finished parts of the second half to it. Safe to run
+// again and again: the first half never gets a part number from `at` upwards. A lesson finished before the split date
+// is finished in both halves.
+export function moveSplit(st) {
+  for (const it of (C.content && C.content.path) || []) {
+    if (!it.split) continue;
+    const { from, at, date } = it.split;
+    st.bits = st.bits || {};
+    const old = st.bits[from] || [];
+    if (old.length > at) {
+      const mine = st.bits[it.id] || (st.bits[it.id] = []);
+      old.slice(at).forEach((d, k) => { if (d && !mine[k]) mine[k] = d; });
+      old.length = at;
+    }
+    if (st.done[it.id]) continue;
+    const first = st.done[from], mine = st.bits[it.id] || [];
+    const day = bitsOf(it).every((_, k) => mine[k]) ? mine.at(-1) : first && first.date < date ? first.date : null;
+    if (day) st.done[it.id] = { ...(first || {}), date: day };
+  }
+}
 // grammar terms and rare words (content `opt`): learned in their lesson, then never due and never fading
 const parked = id => !!((C.word || {})[id] || {}).opt;
 // phrases learned in phrase lessons, by topic (feedback 11-22: the Words page counted words only, so greetings and

@@ -766,7 +766,7 @@ function render() {
   // can't listen (Settings switch, or "Can't listen now" for this lesson): the same word is asked as text instead, nothing is dropped
   if ((s.t === "listen" || s.t === "slisten") && ((S.settings && S.settings.noListen) || R.noListen)) { R.steps[R.i] = { t: "mc", w: s.w, dir: s.rv === "recog" ? "de_en" : "en_de", sub: "listen", ph: s.ph, rv: s.rv, key: s.key }; return render(); }
   if (s.w) R.words.add(s.w.id);
-  ({ intro, note, mc, listen, slisten, type, gender, match, gq, gmc, flip, read, recall, build, cloze, say, speak, dictate, trans, scramble, errspot, conj, gpair }[s.t])(s, lb);
+  ({ intro, preview, note, mc, listen, slisten, type, gender, match, gq, gmc, flip, read, recall, build, cloze, say, speak, dictate, trans, scramble, errspot, conj, gpair }[s.t])(s, lb);
   lb.querySelectorAll(".gqtext").forEach(wireGloss);
   colorRegister(lb);
   if (s.ph && !s.retry) lb.insertAdjacentHTML("afterbegin", `<div class="phase">${s.ph}</div>`);
@@ -860,7 +860,7 @@ function answered(s, ok, { correctHTML = "", note = "", allowOverride = false, g
   const key = s.key || (s.w ? s.w.id : s.q ? s.q.q : String(R.i));
   const first = !(key in R.firstTry);
   if (first) R.firstTry[key] = ok;
-  if (!s.retry) { R.answered++; if (ok) R.right++; }
+  if (!s.retry && !s.free) { R.answered++; if (ok) R.right++; }
   if (s.rv && s.w && !s.retry) gradeReview(s.w.id, g || (ok ? 3 : 1), s.rv);   // mixed review: the app grades the answer
   R.combo = ok ? R.combo + 1 : 0; R.best = Math.max(R.best, R.combo);
   if (s.gkey && !s.retry) markGrammar(s.gkey, ok);
@@ -890,7 +890,7 @@ function answered(s, ok, { correctHTML = "", note = "", allowOverride = false, g
   document.querySelectorAll(".askrow.before").forEach(x => x.remove());
   mountAfter(f, () => askContext(s, "after", ok, correctHTML));
   const ov = f.querySelector("#ov");
-  if (ov) ov.onclick = () => { R.right++; R.firstTry[key] = true; if (s.gkey && !s.retry) markGrammar(s.gkey, true); if (s.t === "say" && R.say && !s.retry) R.say[s.de] = true; next(); };
+  if (ov) ov.onclick = () => { if (!s.free) R.right++; R.firstTry[key] = true; if (s.gkey && !s.retry) markGrammar(s.gkey, true); if (s.t === "say" && R.say && !s.retry) R.say[s.de] = true; next(); };
   f.querySelector("#go").onclick = next;
   f.querySelector("#go").focus();
 }
@@ -997,6 +997,20 @@ function note(s, lb) {
   colorArticles(lb.querySelector(".note-card"));
   wireSpeakers(lb);   // feedback d294: 🔊 on the note's examples (the word's own clip when the course has it, else the phone's voice)
   foot(`<button class="btn" id="go">Got it</button>`).querySelector("#go").onclick = next;
+}
+
+// hear the dialogue of the lesson before its words: no text on screen, nothing to answer
+function preview(s, lb) {
+  const d = s.d;
+  lb.innerHTML = `<div class="q-title">Listen first</div><div class="card"><h3 style="margin-top:0">${esc(d.titleEn)}</h3>
+    <p class="muted">You will not understand every word. Listen for the ones you know.</p>
+    <button class="btn ghost" id="pv">▶ Play the dialogue</button></div>`;
+  const player = new Audio();
+  let k = 0;
+  const line = () => { if (k < d.lines.length && lb.isConnected) { player.src = `audio/${d.lines[k++].a}.mp3`; player.play().catch(() => {}); } else player.pause(); };
+  player.onended = () => setTimeout(line, 300);
+  lb.querySelector("#pv").onclick = () => { stopAudio(); k = 0; line(); };
+  foot(`<button class="btn" id="go">Learn the words</button>`).querySelector("#go").onclick = () => { k = d.lines.length; player.pause(); next(); };
 }
 
 function intro(s, lb) {
@@ -1697,10 +1711,26 @@ function recordSay(r) {
   S.say = S.say || {};
   for (const [k, ok] of Object.entries(r.say || {})) S.say[k] = ok ? (S.say[k] || 0) + 1 : Math.max(0, (S.say[k] || 0) - 1);
 }
+let BEFORE_HOOK = null; // (vocab item) => a step that comes before the first part of a lesson, or null
+export const setBeforeHook = f => { BEFORE_HOOK = f; };
+// the words of the part, plus (a) the lesson's dialogue before the first part and (b) one typed grammar question
+// from an earlier finished practice, so old grammar comes back inside new lessons
+function lessonSteps(item, bit) {
+  const steps = vocabBitSteps(item, bit);
+  const first = bit === 0 && !S.done[item.id] && BEFORE_HOOK && BEFORE_HOOK(item);
+  const old = (C.content.grammar || []).filter(g => g.num < item.n && ((C.gparts || {})[g.id] || [g.id]).every(id => S.done[id]))
+    .flatMap(g => g.q.filter(q => q.strict).map(q => ({ q, key: grammarKey(g.id, q) })));
+  if (old.length) {
+    const due = new Set(dueGrammar().map(x => x.key));
+    const one = shuffle(old.filter(x => due.has(x.key)))[0] || shuffle(old)[0];
+    steps.push({ t: "gq", label: "From an earlier lesson", q: one.q, key: one.key, gkey: one.key, free: true });
+  }
+  return first ? [first, ...steps] : steps;
+}
 export function startVocab(item, bit = 0) {
   const n = bitsOf(item).length;
   runLesson({
-    title: `Lesson ${item.n}: ${item.title}`, kind: "vocab", steps: vocabBitSteps(item, bit),
+    title: `Lesson ${item.n}: ${item.title}`, kind: "vocab", steps: lessonSteps(item, bit),
     onFinish: (r, acc) => {
       recordSay(r);
       if (acc < PASS_ACC && !S.done[item.id]) return failedPart(r, acc, () => startVocab(item, bit));
