@@ -47,3 +47,49 @@ test("bass note and scales", () => {
   assert.deepEqual(scaleNotes(60), [60, 62, 64, 65, 67, 69, 71, 72]);
   assert.deepEqual(scaleNotes(57, "minor"), [57, 59, 60, 62, 64, 65, 67, 69]);
 });
+
+// ---------- the course (app/js/music.js) ----------
+import { readFileSync } from "node:fs";
+import * as M from "../app/js/music.js";
+import { mergeStates } from "../app/js/merge.js";
+
+const content = JSON.parse(readFileSync(new URL("../app/data/piano.json", import.meta.url), "utf8"));
+
+test("a note name matches any octave, a note with a number only that key", () => {
+  assert.ok(M.noteMatches("C", 60)); assert.ok(M.noteMatches("C", 72)); assert.ok(!M.noteMatches("C", 62));
+  assert.ok(M.noteMatches("C5", 72)); assert.ok(!M.noteMatches("C5", 60));
+});
+test("tap timing: one tap counts for one beat", () => {
+  assert.equal(M.tapHits([1, 2, 3], [1.1, 2.2, 3.5]), 2);
+  assert.equal(M.tapHits([1, 1.2], [1.1]), 1);
+  assert.equal(M.tapHits([1, 2], []), 0);
+});
+test("a chord counts only when every note is in the window", () => {
+  const play = t => [60, 64, 67].map(midi => ({ midi, t }));
+  assert.ok(M.chordInTime("C", play(10), 10, 1));
+  assert.ok(M.chordInTime("C", play(9.6), 10, 1));
+  assert.ok(!M.chordInTime("C", play(9.4), 10, 1));
+  assert.ok(!M.chordInTime("C", play(12.1), 10, 1));
+  assert.ok(!M.chordInTime("C", play(10).slice(0, 2), 10, 1));
+});
+test("lessons unlock in order, a low score does not pass", () => {
+  const m = M.ensureMusic({}), [a, b] = content.lessons;
+  assert.ok(M.unlocked(m, content, a.id)); assert.ok(!M.unlocked(m, content, b.id));
+  assert.equal(M.finishLesson(m, a, 0.4), false); assert.equal(M.nextLesson(m, content).id, a.id);
+  assert.equal(M.finishLesson(m, a, 0.8), true); assert.equal(M.nextLesson(m, content).id, b.id);
+});
+test("review items come back the next day and move later when right", () => {
+  const m = M.ensureMusic({}), lesson = content.lessons[1];
+  M.finishLesson(m, lesson, 1, new Set(), "2026-01-01");
+  assert.deepEqual(M.dueItems(m, "2026-01-01"), []);
+  const ids = M.dueItems(m, "2026-01-02");
+  assert.ok(ids.includes("find:C"));
+  M.gradeItem(m, "find:C", true, "2026-01-02"); assert.ok(m.items["find:C"].due > "2026-01-03");
+  M.gradeItem(m, "find:C", false, "2026-01-10"); assert.equal(m.items["find:C"].due, "2026-01-11");
+});
+test("merge keeps lessons from both devices and the latest review", () => {
+  const mk = (updated, done, last) => ({ updated, music: { done: { [done]: {} }, items: { "find:C": { last } }, set: {} } });
+  const m = mergeStates(mk(2, "s1l1", "2026-01-01"), mk(1, "s1l2", "2026-01-05")).music;
+  assert.deepEqual(Object.keys(m.done).sort(), ["s1l1", "s1l2"]);
+  assert.equal(m.items["find:C"].last, "2026-01-05");
+});

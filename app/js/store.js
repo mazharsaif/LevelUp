@@ -155,7 +155,7 @@ const ls = {
 const cacheKey = (u, cid = COURSE) => `a1.state.${u}@${cid}`;
 export const lastCourse = u => ls.get(`a1.course.${u}`);
 // Has this learner started course cid? (course picker: "Continue" for every started course, not only the open one)
-const startedState = st => !!st && !!(st.setup || Object.keys(st.done || {}).length || Object.keys(st.tree || {}).length || Object.keys(st.tracks || {}).length || (st.log || []).length);
+const startedState = st => !!st && !!(st.setup || Object.keys(st.done || {}).length || Object.keys(st.tree || {}).length || Object.keys(st.tracks || {}).length || (st.log || []).length || Object.keys((st.music || {}).done || {}).length);
 export function startedLocal(u, cid) {
   try { return startedState(JSON.parse(ls.get(cacheKey(u, cid)) || "null")); } catch { return false; }
 }

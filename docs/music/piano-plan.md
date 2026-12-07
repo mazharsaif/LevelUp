@@ -1,6 +1,6 @@
 # Piano track: plan (version 3)
 
-Status: plan only. Nothing is built.
+Status (12-07): version 1 is built (Stages 1 and 2, free play, play along). The staff drawing, Stage 3 and later are not built.
 
 ## 0. Decisions so far (owner, 12-06)
 

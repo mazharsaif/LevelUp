@@ -130,6 +130,11 @@ export function mergeStates(local, server) {
     for (const id of Object.keys(out.gone)) if (out.tracks) delete out.tracks[id];
   }
   if (local.hunter || server.hunter) out.hunter = mergeHunter(local.hunter, server.hunter, bNewer);
+  if (local.music || server.music) {                                   // piano: lessons from both; per item, the copy reviewed last
+    const a = n.music || {}, b = o.music || {}, items = { ...b.items };
+    for (const [k, r] of Object.entries(a.items || {})) { const x = items[k]; if (!x || (r.last || "") >= (x.last || "")) items[k] = r; }
+    out.music = { ...b, ...a, items, done: unionMap(a.done, b.done) };
+  }
   out.merged = (out.merged || 0) + 1;
   return out;
 }
