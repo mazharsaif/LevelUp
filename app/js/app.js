@@ -12,7 +12,7 @@ import { gamesCard, gamesSummary, wireGames, openGame, gameOn, stopGame, weakWor
 import { markFrom, goBack } from "./nav.js";
 import { practiceView } from "./practice.js";
 import { installBugButton } from "./bugreport.js";
-import { rankEmblem, applyAura, aura, auraInfo, auraName } from "./hero.js";
+import { rankEmblem, applyAura, aura, auraInfo, auraName, GLOW } from "./hero.js";
 import { RANKS, pctOfLevel } from "./store.js";
 import { avatarSvg, avId, AV_CLASSES, AV_ANIMALS, AV_SYMBOLS, AV_NAMES } from "./avatars.js";
 import { L } from "./lang.js";
@@ -2873,7 +2873,7 @@ function widgetSnapshot() {
     revDone: S.reviews[t] || 0, revGoal: Math.min(20, due.length + (S.reviews[t] || 0)), questCleared: qs.all,
     missedPenalty: (S.pen || {})[addDays(t, -1)] || null,
     level: Lv.lv, a1Pct: Math.round(pc.total * 10) / 10, rank: rk.r, rankName: info.name || "", rankCan: info.can || "",
-    rankFromPct: rkFrom, nextRank: rk.next, nextRankPct: rk.nextPct, aura: aura(Lv.lv), auraName: auraName(Lv.lv),
+    rankFromPct: rkFrom, nextRank: rk.next, nextRankPct: rk.nextPct, aura: aura(Lv.lv) * GLOW, auraName: auraName(Lv.lv),
     nextRankEta: eta != null ? (eta <= 1 ? "~1 day" : `~${eta} days`) : null, rankUp: lastRank !== rk.r && Lv.lv > lastLv,
     next, review: due.slice(0, 4).map(id => wCard(C.word[id], lessonOf)).filter(Boolean),
     dueTomorrow: Object.values(S.words).filter(s => s.due === tomorrow).length,
