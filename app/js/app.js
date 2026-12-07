@@ -1835,8 +1835,8 @@ function questStatus(due) {
   const revDone = S.reviews[t] || 0, revGoal = Math.min(20, due.length + revDone);
   const q = [
     { ok: x >= g, txt: `Earn ${g} XP`, v: `${x}/${g}` },
-    { ok: newToday >= pg, txt: `Finish ${pg} short part${pg > 1 ? "s" : ""} of any lesson`, v: `${Math.min(newToday, pg)}/${pg}` },
-    { ok: revGoal === 0 || revDone >= revGoal, txt: revGoal ? `Review all ${revGoal} words to remember` : "Review words (none due yet)", v: revGoal ? `${Math.min(revDone, revGoal)}/${revGoal}` : "✓" },
+    { ok: newToday >= pg, txt: `Finish ${pg} short part${pg > 1 ? "s" : ""} of any lesson`, v: `${newToday}/${pg}` },
+    { ok: revGoal === 0 || revDone >= revGoal, txt: revGoal ? `Review all ${revGoal} words to remember` : "Review words (none due yet)", v: revGoal ? `${revDone}/${revGoal}` : "✓" },
   ];
   return { q, all: q.every(i => i.ok), x, g };
 }
