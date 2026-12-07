@@ -5,7 +5,7 @@ import { C, S, USERS, USER, SYNC, userInfo, loadUsers, switchUser, signOut, COUR
 import { setAskHost, loadQuota, askOn, askCap, askLimited, openAsk, mountReasons } from "./ask.js";
 import { setRemindHost, remindOn, remindersSheet, pushStatus, getList, moveReminders } from "./remind.js";
 import * as ct from "./cardtime.js";
-import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, colorRegister, startPhrases, abortLesson, inLesson, speakAvailable, confirmQuit, setNextHook, setAfterHook, startAddedWords, shuffle } from "./lesson.js";
+import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, colorRegister, startPhrases, abortLesson, inLesson, speakAvailable, confirmQuit, setNextHook, setAfterHook, setBeforeHook, startAddedWords, shuffle } from "./lesson.js";
 import { extraView, hasExtra, loadExtra, EXTRA } from "./extra.js";
 import { play, stopAudio } from "./audio.js";
 import { mountTranslator, closeTranslator } from "./translate.js";
@@ -452,7 +452,7 @@ const KCOL = { vocab: "var(--kv)", grammar: "var(--kg)", phrases: "var(--kp)" };
 function skillGroups() {
   const P = C.content.path, words = new Map();
   P.filter(i => i.kind === "vocab").sort((a, b) => a.n - b.n).forEach(i => {
-    const t = i.title.split(" · ")[0].replace(/ [IVXL]+$/, "");
+    const t = i.title.split(" · ")[0].replace(/ [IVXL]+$| \(\d\)$/, "");
     if (!words.has(t)) words.set(t, { key: "v:" + t, kind: "vocab", title: t, items: [] });
     words.get(t).items.push(i);
   });
@@ -2808,9 +2808,13 @@ function treeCompare(box, people, all) {
   applyTheme();
   startTimeTracking();
   setAfterHook(it => {
-    if (!hasExtra() || !EXTRA) return "";
+    if (!hasExtra() || !EXTRA || C.item[it.id + "2"]) return "";   // a split lesson: after its second half
     const d = EXTRA.dialogues.find(x => x.lesson === it.n), w = EXTRA.writing.find(x => x.lesson === it.n);
     return (d ? `<button class="btn ghost" data-go="#/story/${d.id}">🎧 Hear it in a dialogue</button>` : "") + (w ? `<button class="btn ghost" data-go="#/extra/write/${w.id}">✍️ ${esc(w.title)}</button>` : "");
+  });
+  setBeforeHook(it => {   // hear the lesson's dialogue before its first words
+    const d = hasExtra() && EXTRA && !it.split && EXTRA.dialogues.find(x => x.lesson === it.n);
+    return d ? { t: "preview", d } : null;
   });
   setNextHook(() => { // finish screen "Next part": alternate lessons in Quest Mode
     if (!questMode()) return null;
