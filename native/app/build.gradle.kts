@@ -21,6 +21,14 @@ android {
         manifestPlaceholders["cleartext"] = "false"
     }
 
+    // Two ways to get the app, each with its own update code (src/<flavor>/.../AppUpdate.kt):
+    // direct = the APK from levelrise.org, updates itself; play = Google Play, updates only through Google Play.
+    flavorDimensions += "store"
+    productFlavors {
+        create("direct") { dimension = "store"; isDefault = true }
+        create("play") { dimension = "store" }
+    }
+
     buildTypes {
         debug {
             // installs next to the current app; talks to the local test server from the emulator (10.0.2.2 = the Mac)
@@ -58,4 +66,6 @@ dependencies {
     // home-screen widgets (app/src/main/java/.../widget, designs in docs/design/widgets)
     implementation("androidx.glance:glance-appwidget:1.1.1")
     implementation("androidx.work:work-runtime-ktx:2.9.1")   // party-gate nudges checked in the background
+    "playImplementation"("com.google.android.play:app-update:2.1.0")   // Google Play's in-app update popup
+    "playImplementation"("androidx.fragment:fragment:1.8.6")   // newer than the one that library brings (lint needs 1.3+)
 }
