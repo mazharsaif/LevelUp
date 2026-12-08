@@ -1614,7 +1614,19 @@ body.theme-sl .lq,body.theme-sl .gtile,body.theme-sl .stile,body.theme-sl .laler
 .mus-big{font-size:calc(24px*var(--fs));font-weight:800;min-width:90px;white-space:pre}
 .btn.mus-tap{min-width:160px;padding:18px;touch-action:none}
 .mus-rotate{display:none;position:absolute;inset:44px 0 0 0;z-index:5;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
-@media (orientation:portrait) and (pointer:coarse){ .mus-stage:not(.upright) .mus-rotate{display:flex} }
+@media (orientation:portrait) and (pointer:coarse){ .mus-stage.dev-phone:not(.upright) .mus-rotate{display:flex} }
+/* tablet mode: larger buttons and text */
+.mus-stage.dev-tablet .mus-bar .x{font-size:32px;min-width:60px;min-height:56px}
+.mus-stage.dev-tablet .mus-main .btn{font-size:calc(22px*var(--fs));padding:18px 26px;min-height:64px}
+.mus-stage.dev-tablet .mus-choices .btn{min-width:170px}
+.mus-stage.dev-tablet .btn.mus-tap{min-width:280px;min-height:110px}
+.mus-stage.dev-tablet .mus-row{gap:14px;margin:10px 0}
+.mus-stage.dev-tablet .mus-q,.mus-stage.dev-tablet .mus-card{font-size:calc(22px*var(--fs))}
+.mus-stage.dev-tablet .mus-card h2{font-size:calc(26px*var(--fs))}
+.mus-stage.dev-tablet .pk-w .pk-t{font-size:18px;bottom:12px}.mus-stage.dev-tablet .pk-b .pk-t{font-size:14px}
+/* computer mode: the typing key of each piano key */
+.pk-key{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font:700 11px/16px system-ui,sans-serif;min-width:16px;text-align:center;border:1px solid currentColor;border-radius:4px;opacity:.65;pointer-events:none}
+.pk-w .pk-key{color:#3a3f4d}.pk-b .pk-key{color:#c9cfdd;bottom:20px}
 body.mus-play #bugbtn{top:2px;height:34px}
 .musrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .musrow b,.musrow span span{display:block}

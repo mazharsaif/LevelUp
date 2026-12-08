@@ -1,5 +1,5 @@
 // Piano course screens: course home, and the full-screen stage (lesson, review, free play, play along).
-// The stage is made for a phone held sideways. Logic and grading are in music.js; sound and keys in piano.js.
+// The stage has three modes: phone (held sideways), tablet (large buttons) and computer (the typing keys play). Logic and grading are in music.js; sound and keys in piano.js.
 import { S, C, save } from "./store.js";
 import * as M from "./music.js";
 import { Synth, Backing, createKeyboard } from "./piano.js";
@@ -21,11 +21,26 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const shuffle = a => { const o = [...a]; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
 const later = (ms, fn) => { const el = stage; timers.push(setTimeout(() => el && el === stage && el.isConnected && fn(), ms)); };
 
+// ---------- device mode ----------
+// Kept on this device only: synced progress would carry a computer setting to the phone.
+const DEVICES = { phone: "Phone (sideways)", tablet: "Tablet (large buttons)", computer: "Computer (typing keys)" };
+const DEVICE_KEY = "a1.pianoDevice";
+const detected = () => (matchMedia("(pointer: fine) and (hover: hover)").matches ? "computer" : Math.min(screen.width, screen.height) >= 600 ? "tablet" : "phone");
+const chosen = () => { try { const d = localStorage.getItem(DEVICE_KEY); return DEVICES[d] ? d : ""; } catch { return ""; } };
+const device = () => chosen() || detected();
+// computer mode: Space taps the beat, Enter goes on (the piano keys are in piano.js)
+addEventListener("keydown", e => {
+  if (!stage || !stage.isConnected || device() !== "computer" || e.repeat || e.target.closest?.("button, input, textarea, select")) return;
+  const tap = stage.querySelector("#mtap"), on = stage.querySelector("#mnext");
+  if (e.code === "Space" && tap) { e.preventDefault(); tap.onpointerdown(); }
+  else if (e.code === "Enter" && on) { e.preventDefault(); on.click(); }
+});
+
 // ---------- landscape ----------
 // Browsers allow an orientation lock only in full screen, and only after a tap. The native app has no full screen:
 // there the phone's own rotation is used, and the stage asks the learner to turn the phone.
 function goLandscape() {
-  if (!matchMedia("(pointer: coarse)").matches || !document.fullscreenEnabled || document.fullscreenElement) return;
+  if (device() !== "phone" || !matchMedia("(pointer: coarse)").matches || !document.fullscreenEnabled || document.fullscreenElement) return;
   document.documentElement.requestFullscreen({ navigationUI: "hide" })
     .then(() => screen.orientation.lock("landscape")).catch(() => { /* not allowed here: the learner turns the phone */ });
 }
@@ -78,9 +93,11 @@ function home() {
       return `<button class="card musrow" data-go="#/play/${l.id}" ${on ? "" : "disabled"}><span class="mi">${done ? "✅" : on ? "▶" : "🔒"}</span>
         <span class="grow"><b>${esc(l.title)}</b><span class="tiny muted">You can ${esc(l.can)}${done ? ` · best ${Math.round(done.score * 100)}%` : ""}</span></span></button>`; }).join("")}`).join("")}
     <div class="card"><label class="row"><span class="grow">Note names on the keys</span><select id="mlab">${LABELS.map(([v, t]) => `<option value="${v}" ${m.set.labels === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
-      <p class="tiny muted" style="margin-bottom:0">Chord names always use letters. Hold the phone sideways for the keyboard.</p></div>`;
+      <label class="row" style="margin-top:8px"><span class="grow">Screen</span><select id="mdev"><option value="">Automatic: ${DEVICES[detected()]}</option>${Object.entries(DEVICES).map(([v, t]) => `<option value="${v}" ${chosen() === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+      <p class="tiny muted" style="margin-bottom:0">Chord names always use letters. ${device() === "computer" ? "Keys: Z to M play the low notes, Q to I the high notes. Space taps the beat. Enter goes on." : device() === "phone" ? "Hold the phone sideways for the keyboard." : ""}</p></div>`;
   view.querySelectorAll("[data-go]").forEach(b => (b.onclick = () => open(b.dataset.go)));
   view.querySelector("#mlab").onchange = e => { m.set.labels = e.target.value; save(); };
+  view.querySelector("#mdev").onchange = e => { try { localStorage.setItem(DEVICE_KEY, e.target.value); } catch { /* storage blocked */ } home(); };
   host.wireTop();
   window.scrollTo(0, 0);
 }
@@ -89,7 +106,7 @@ function home() {
 function openStage(hash, title) {
   stopMusic();
   document.body.classList.add("in-lesson", "mus-play");
-  host.view().innerHTML = `<div class="mus-stage">
+  host.view().innerHTML = `<div class="mus-stage dev-${device()}">
     <div class="mus-bar"><button class="x" id="mx" aria-label="Close">✕</button><b class="mus-title">${esc(title)}</b><div class="bar"><div id="mprog"></div></div></div>
     <div class="mus-main" id="mmain"></div>
     <div class="mus-kb" id="mkb"></div>
@@ -108,7 +125,7 @@ function clearStep() {
 /** a keyboard in the stage. onKey(midi, time) is called for every press. */
 function keyboard({ labels, from = LOW, whites = WHITES, onKey } = {}) {
   const box = stage.querySelector("#mkb"); box.hidden = false;
-  kb = createKeyboard(box, { from, whites, label: labels ?? S.music.set.labels,
+  kb = createKeyboard(box, { from, whites, label: labels ?? S.music.set.labels, keys: device() === "computer",
     onDown: m => { const t = heardNow(); voices.set(m, synth.noteOn(m)); onKey && onKey(m, t); },
     onUp: m => { if (voices.has(m)) synth.noteOff(voices.get(m)); voices.delete(m); } });
   return kb;

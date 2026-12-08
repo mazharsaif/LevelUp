@@ -158,6 +158,14 @@ export class Backing {
  *        onDown(midi), onUp(midi).
  *  Returns {press, release, setLabel, setHighlight, setRange, destroy, held}. Several fingers work at once (multi-touch),
  *  and sliding a finger from key to key plays each key. */
+// computer keyboard: semitones above the first Do. Two rows give two octaves, with the black keys on the row above.
+// `code` is the place of a key, so the layout is the same on a QWERTZ or AZERTY keyboard.
+export const COMPUTER_KEYS = {
+  KeyZ: 0, KeyS: 1, KeyX: 2, KeyD: 3, KeyC: 4, KeyV: 5, KeyG: 6, KeyB: 7, KeyH: 8, KeyN: 9, KeyJ: 10, KeyM: 11,
+  KeyQ: 12, Digit2: 13, KeyW: 14, Digit3: 15, KeyE: 16, KeyR: 17, Digit5: 18, KeyT: 19, Digit6: 20, KeyY: 21, Digit7: 22, KeyU: 23, KeyI: 24,
+};
+const keyCap = Object.fromEntries(Object.entries(COMPUTER_KEYS).map(([code, n]) => [n, code.slice(-1)]));
+
 export function createKeyboard(el, opts = {}) {
   let from = opts.from ?? 60, whites = opts.whites ?? 8, label = opts.label ?? "solfege";
   const down = new Map();       // pointer id -> midi
@@ -182,6 +190,7 @@ export function createKeyboard(el, opts = {}) {
         k.className = "pk-k pk-w"; k.style.left = `${wi * W}%`; k.style.width = `${W}%`; wi++;
       }
       const t = document.createElement("span"); t.className = "pk-t"; k.appendChild(t);
+      if (opts.keys && keyCap[m - from] !== undefined) { const c = document.createElement("kbd"); c.className = "pk-key"; c.textContent = keyCap[m - from]; k.appendChild(c); }
       root.appendChild(k);
     }
     paint();
@@ -221,6 +230,16 @@ export function createKeyboard(el, opts = {}) {
   root.addEventListener("pointerup", onUp);
   root.addEventListener("pointercancel", onUp);
   root.addEventListener("contextmenu", e => e.preventDefault());
+  const typed = new Map();      // key code -> midi, while the computer key is held
+  const keyDown = e => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.("input, textarea, select")) return;
+    const step = COMPUTER_KEYS[e.code];
+    if (step === undefined || !root.offsetParent || !keysOf().includes(from + step)) return;
+    e.preventDefault(); typed.set(e.code, from + step); press(from + step);
+  };
+  const keyUp = e => { if (typed.has(e.code)) { release(typed.get(e.code)); typed.delete(e.code); } };
+  const letGo = () => { typed.forEach(release); typed.clear(); };   // the window lost focus: no key-up will come
+  if (opts.keys) { addEventListener("keydown", keyDown); addEventListener("keyup", keyUp); addEventListener("blur", letGo); }
   build();
 
   return {
@@ -233,7 +252,10 @@ export function createKeyboard(el, opts = {}) {
     setHighlight(midis, cls = "hl") { for (const [m, c] of [...hl]) if (c === cls) hl.delete(m); for (const m of midis) hl.set(m, cls); paint(); },
     setRange(f, w = whites) { from = f; whites = w; for (const m of [...lit]) release(m); down.clear(); build(); },
     get range() { return { from, whites }; },
-    destroy() { for (const m of [...lit]) release(m); root.remove(); },
+    destroy() {
+      removeEventListener("keydown", keyDown); removeEventListener("keyup", keyUp); removeEventListener("blur", letGo);
+      for (const m of [...lit]) release(m); root.remove();
+    },
   };
 }
 
