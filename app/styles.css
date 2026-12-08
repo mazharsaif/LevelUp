@@ -1668,3 +1668,49 @@ input.gap.ex-no { border-color: #ff7f97; }
 /* a gap sits inside its sentence; the general text-field rule made it a full-width box (feedback taha-894e) */
 .gaptext input.gap{display:inline-block;width:auto;max-width:100%;border:0;border-bottom:2px solid var(--blue);border-radius:6px 6px 0 0;padding:2px 6px;margin:0 2px}
 .gaptext input.gap.ex-ok{border-color:#3ecf8e}.gaptext input.gap.ex-no{border-color:#ff7f97}
+
+/* home layout (design 12-09): one layout for all themes; each theme keeps its colours, font and corners */
+.hs{display:block;width:100%;box-sizing:border-box;padding:10px 4px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.hs-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.hs-c{display:flex;flex-direction:column;gap:4px;min-width:0;padding:0 8px}
+.hs-c+.hs-c{border-left:1px solid var(--line)}
+.hs-c small{font-size:min(calc(13px*var(--fs)),3.8vw);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hs-c b{font-size:min(calc(20px*var(--fs)),6vw);line-height:1.1;white-space:nowrap}
+.hs-c i{display:block;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--c) var(--p),var(--line) 0)}
+.hs-foot{display:block;padding:8px 8px 0;font-size:min(calc(13px*var(--fs)),4vw);color:var(--muted)}
+.hg-h{margin:12px 2px 6px;font-size:calc(15px*var(--fs));font-weight:800}
+.hg{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:8px}
+.hg .hub-t{flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:98px;padding:8px 4px;text-align:center;border-style:solid;border-color:var(--line)}
+.hg .hub-tx{flex:0 0 auto;overflow-wrap:normal;max-width:100%}
+.hg .hub-tx>b{font-size:min(calc(15px*var(--fs)),4.2vw);line-height:1.15}
+.hg .hub-sub{font-size:min(calc(13px*var(--fs)),3.5vw);line-height:1.2}
+.hg .hub-sub:empty{display:none}
+.hg.small .hub-t{min-height:76px}
+.hg.small .hub-sub{display:none}
+.hg.small .hub-tx>b{font-size:min(calc(13px*var(--fs)),3.4vw)}
+.hg .hub-t>.pbadge{top:4px;right:4px}
+.hg.use .hub-ic svg{stroke:var(--n)}
+.hg.you .hub-ic svg{stroke:var(--muted)}
+.hg .hub-t.hot{border-color:var(--pl);background:color-mix(in srgb,var(--pl) 12%,var(--card))}
+.hg .hub-t.hot .hub-ic svg{stroke:var(--pl)}
+.hg.br .bcard{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:6px;min-width:0;min-height:78px;margin:0;padding:8px 6px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:none;cursor:pointer}
+.hg.br .bc-t{margin:0;font-size:min(calc(14px*var(--fs)),3.8vw);font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.hg.br .bc-bar{display:block;height:4px;background:var(--line)}.hg.br .bc-bar i{display:block;height:100%;background:var(--c)}
+.hg.br .bcard.soon{align-items:center;justify-content:center;text-align:center;border-style:dashed;color:var(--muted);font-size:min(calc(13px*var(--fs)),3.6vw);background:none}
+body #view:has(.home-cta){padding-bottom:calc(100px*var(--fs) + env(safe-area-inset-bottom))}
+body.theme-sl .hs,body.theme-sl .hg .hub-t,body.theme-sl .hg.br .bcard{border-radius:2px;border-color:rgba(90,170,255,.38);background:#0a1325;box-shadow:none}
+body.theme-sl .hs-c+.hs-c{border-left-color:rgba(90,170,255,.38)}
+body.theme-sl .hg-h{display:flex;align-items:center;gap:10px;font-family:"Rajdhani",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.18em;color:#8fc4ff}
+body.theme-sl .hg-h::after{content:"";flex:1;height:1px;background:rgba(90,170,255,.38)}
+body.theme-sl .hg .hub-tx>b{text-transform:uppercase;letter-spacing:.02em}
+body.theme-sl .hg .hub-t.hot{border-color:var(--pl);background:#171433;box-shadow:0 0 16px color-mix(in srgb,var(--pl) 40%,transparent)}
+body.theme-sl .hg.br .bcard.soon{background:none}
+body.theme-sl .home-cta .btn{position:relative;border-radius:2px}
+body.theme-sl .hg .hub-t.hot::before,body.theme-sl .hg .hub-t.hot::after,body.theme-sl .home-cta .btn::before,body.theme-sl .home-cta .btn::after{content:"";position:absolute;width:12px;height:12px;pointer-events:none;border:0 solid var(--pl)}
+body.theme-sl .home-cta .btn::before,body.theme-sl .home-cta .btn::after{border-color:#fff}
+body.theme-sl .hg .hub-t.hot::before,body.theme-sl .home-cta .btn::before{top:-1px;left:-1px;border-width:2px 0 0 2px}
+body.theme-sl .hg .hub-t.hot::after,body.theme-sl .home-cta .btn::after{right:-1px;bottom:-1px;border-width:0 2px 2px 0}
+/* the guide banner stays one small row, so the home still fits on one screen */
+#view .guidecard{padding:8px 10px;margin-bottom:8px;gap:8px}
+#view .guidecard .muted{display:none}
+#view .guidecard b{font-size:calc(14px*var(--fs))}
