@@ -5,7 +5,7 @@ import * as M from "./music.js";
 import { Synth, Backing, createKeyboard } from "./piano.js";
 import { parseNote, chordNotes, noteName, parseProgression, isBlack, octaveOf } from "./notes.js";
 
-let host = null;   // {view, header, wireTop, toast} from app.js
+let host = null;   // view, header, wireTop, toast and the home pieces, from app.js
 export function setMusicHost(h) { host = h; }
 
 const LOW = 60, WHITES = 15;   // lesson keyboard: C4 to C6
@@ -68,38 +68,67 @@ export function musicRoute(h) {
   if (nm === "free") return freePlay(h);
   if (nm === "along") return playAlong(h);
   leaveLandscape();
+  if (nm === "lessons") return lessonList();
+  if (nm === "settings") return settings();
   home();
 }
-function open(hash) { goLandscape(); if (location.hash === hash) musicRoute(hash); else location.hash = hash; }
-const goHome = () => { stopMusic(); leaveLandscape(); if (location.hash === "#/home") home(); else location.hash = "#/home"; };
+let backTo = "#/home";   // the stage closes to the page that opened it: the home or the lesson list
+function open(hash) {
+  backTo = location.hash === "#/lessons" ? "#/lessons" : "#/home";
+  goLandscape(); if (location.hash === hash) musicRoute(hash); else location.hash = hash;
+}
+const goHome = () => { stopMusic(); leaveLandscape(); if (location.hash === backTo) musicRoute(backTo); else location.hash = backTo; };
 
 // ---------- course home ----------
+const nextButton = next => next ? `<div class="home-cta"><button class="btn" data-go="#/play/${next.id}"><span class="cta-t">Continue: ${esc(next.title)}</span>
+  <span class="cta-s">Lesson ${C.content.lessons.indexOf(next) + 1} of ${C.content.lessons.length}</span></button></div>` : "";
+const wireGo = view => view.querySelectorAll("[data-go]").forEach(b => (b.onclick = () => open(b.dataset.go)));
 function home() {
   const m = S.music, content = C.content, next = M.nextLesson(m, content), due = M.dueItems(m).length;
   const min = M.practiceMin(S), learned = content.lessons.filter(l => m.done[l.id]).length, n = M.practiceStreak(S);
-  const view = host.view();
-  view.innerHTML = `${host.header()}
-    <div class="card"><div class="row"><div class="grow"><b>${min} of ${M.GOAL_MIN} min today</b>
-      <div class="tiny muted">${n ? `🔥 ${n} day${n > 1 ? "s" : ""} in a row` : "Practice time on the keyboard screens"}</div></div>
-      <div style="text-align:right"><b>${learned} of ${content.lessons.length}</b><div class="tiny muted">lessons done</div></div></div>
-      <div class="bar" style="margin-top:8px"><div style="width:${Math.min(100, (100 * min) / M.GOAL_MIN)}%"></div></div></div>
-    ${due ? `<button class="btn blue" data-go="#/review">🔁 Warm up: review ${Math.min(due, M.REVIEW_SIZE)}</button>` : ""}
-    ${next ? `<button class="btn" data-go="#/play/${next.id}">▶ ${esc(next.title)}</button>`
-      : `<div class="card">🎉 You finished Stages 1 and 2. Reading music is the next stage. It is not built yet.</div>`}
-    <div class="row" style="margin:12px 0"><button class="btn ghost" data-go="#/free" style="margin:0">🎹 Free play</button>
-      <button class="btn ghost" data-go="#/along" style="margin:0">🥁 Play along</button></div>
-    ${content.stages.map((st, i) => `<h3>Stage ${i + 1}. ${esc(st.title)}</h3>${content.lessons.filter(l => l.stage === i).map(l => {
-      const done = m.done[l.id], on = M.unlocked(m, content, l.id);
-      return `<button class="card musrow" data-go="#/play/${l.id}" ${on ? "" : "disabled"}><span class="mi">${done ? "✅" : on ? "▶" : "🔒"}</span>
-        <span class="grow"><b>${esc(l.title)}</b><span class="tiny muted">You can ${esc(l.can)}${done ? ` · best ${Math.round(done.score * 100)}%` : ""}</span></span></button>`; }).join("")}`).join("")}
-    <div class="card"><label class="row"><span class="grow">Note names on the keys</span><select id="mlab">${LABELS.map(([v, t]) => `<option value="${v}" ${m.set.labels === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
-      <label class="row" style="margin-top:8px"><span class="grow">Screen</span><select id="mdev"><option value="">Automatic: ${DEVICES[detected()]}</option>${Object.entries(DEVICES).map(([v, t]) => `<option value="${v}" ${chosen() === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
-      <p class="tiny muted" style="margin-bottom:0">Chord names always use letters. ${device() === "computer" ? "Keys: Z to M play the low notes, Q to I the high notes. Space taps the beat. Enter goes on." : device() === "phone" ? "Hold the phone sideways for the keyboard." : ""}</p></div>`;
-  view.querySelectorAll("[data-go]").forEach(b => (b.onclick = () => open(b.dataset.go)));
-  view.querySelector("#mlab").onchange = e => { m.set.labels = e.target.value; save(); };
-  view.querySelector("#mdev").onchange = e => { try { localStorage.setItem(DEVICE_KEY, e.target.value); } catch { /* storage blocked */ } home(); };
+  const view = host.view(), total = content.lessons.length;
+  document.body.classList.add("home-page");
+  view.innerHTML = host.header()
+    + host.hubStrip([["Minutes today", `${min} / ${M.GOAL_MIN}`, min / M.GOAL_MIN, "var(--n)"], ["Lessons done", `${learned} / ${total}`, learned / total, "var(--blue)"], ["Days in a row", n, n ? 1 : 0, "var(--amber)"]])
+    + (next ? "" : `<div class="card">🎉 You finished Stages 1 and 2. Reading music is the next stage. It is not built yet.</div>`)
+    + host.hubGroup("Learn", [
+      host.hubTile("path", "Lessons", `${total} lessons`, { href: "#/lessons" }),
+      host.hubTile("review", "Warm up", due ? `Review ${Math.min(due, M.REVIEW_SIZE)}` : "Nothing due", { hot: !!due }),
+    ])
+    + host.hubGroup("Play", [host.hubTile("games", "Free play", "All the keys"), host.hubTile("practice", "Play along", "With a beat")], "use")
+    + host.hubGroup("You", [
+      host.hubTile("party", "Party", host.partySub(), { href: "#/party", badge: host.partyRequests() }),
+      host.hubTile("settings", "Settings", "", { href: "#/settings" }),
+    ], "small you")
+    + nextButton(next);
+  wireGo(view);
+  const tile = id => view.querySelector(`[data-tile="${id}"]`);
+  tile("review").onclick = () => (due ? open("#/review") : host.toast("Nothing to review now."));
+  tile("games").onclick = () => open("#/free");
+  tile("practice").onclick = () => open("#/along");
   host.wireTop();
   window.scrollTo(0, 0);
+}
+function lessonList() {
+  const m = S.music, content = C.content, view = host.view();
+  host.homeBar(true, "#/home");
+  view.innerHTML = `<h1>Lessons</h1>${content.stages.map((st, i) => `<h3>Stage ${i + 1}. ${esc(st.title)}</h3>${content.lessons.filter(l => l.stage === i).map(l => {
+    const done = m.done[l.id], on = M.unlocked(m, content, l.id);
+    return `<button class="card musrow" data-go="#/play/${l.id}" ${on ? "" : "disabled"}><span class="mi">${done ? "✅" : on ? "▶" : "🔒"}</span>
+      <span class="grow"><b>${esc(l.title)}</b><span class="tiny muted">You can ${esc(l.can)}${done ? ` · best ${Math.round(done.score * 100)}%` : ""}</span></span></button>`; }).join("")}`).join("")}`;
+  wireGo(view);
+  window.scrollTo(0, 0);
+}
+function settings() {
+  const m = S.music, view = host.view();
+  host.homeBar(true, "#/home");
+  view.innerHTML = `<h1>Settings</h1><div class="card"><label class="row"><span class="grow">Note names on the keys</span><select id="mlab">${LABELS.map(([v, t]) => `<option value="${v}" ${m.set.labels === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+    <label class="row" style="margin-top:8px"><span class="grow">Screen</span><select id="mdev"><option value="">Automatic: ${DEVICES[detected()]}</option>${Object.entries(DEVICES).map(([v, t]) => `<option value="${v}" ${chosen() === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+    <p class="tiny muted" style="margin-bottom:0">Chord names always use letters. ${device() === "computer" ? "Keys: Z to M play the low notes, Q to I the high notes. Space taps the beat. Enter goes on." : device() === "phone" ? "Hold the phone sideways for the keyboard." : ""}</p></div>
+    <button class="btn ghost" id="mtheme">Theme and text size</button>`;
+  view.querySelector("#mlab").onchange = e => { m.set.labels = e.target.value; save(); };
+  view.querySelector("#mdev").onchange = e => { try { localStorage.setItem(DEVICE_KEY, e.target.value); } catch { /* storage blocked */ } settings(); };
+  view.querySelector("#mtheme").onclick = host.themeSheet;
 }
 
 // ---------- the stage ----------

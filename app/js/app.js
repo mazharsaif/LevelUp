@@ -132,7 +132,7 @@ function route() {
   page();
   window.scrollTo(0, 0);
 }
-setMusicHost({ view, wireTop: () => wireTop(), toast,
+setMusicHost({ view, wireTop: () => wireTop(), toast, hubTile, hubGroup, hubStrip, partySub: () => partySub(), partyRequests: () => partyRequests(), themeSheet: () => themeSheet(), homeBar,
   header: () => `<div class="row home-head" style="gap:8px">${courseChip()}<span class="grow"></span><span class="tiny muted" id="syncst">${syncText()}</span>${userChip()}</div>` });
 // pages that get the "‹ Home" button (the others have their own back link)
 const HOMEBAR = ["quests", "games", "practice", "path", "words", "progress", "settings", "stories", "notes", "extra"];
@@ -267,53 +267,62 @@ function homeHead() {
     <span class="home-streak" title="Day streak">🔥 ${streak()}</span>${userChip()}</div>`;
 }
 // one tile: a link or a button
-function hubTile(id, label, sub, { href, badge = 0, wide = false } = {}) {
-  const cls = `hub-t t-${id}${wide ? " wide" : ""}`;
+function hubTile(id, label, sub, { href, badge = 0, wide = false, hot = false } = {}) {
+  const cls = `hub-t t-${id}${wide ? " wide" : ""}${hot ? " hot" : ""}`;
   const inner = `<span class="hub-ic">${HUB_IC[id]}</span><span class="hub-tx"><b>${esc(label)}</b>
     <span class="hub-sub">${esc(sub)}</span></span>
     <span class="pbadge" ${badge ? "" : "hidden"}>${badge || ""}</span>`;
   return href ? `<a class="${cls}" href="${href}" data-tile="${id}">${inner}</a>`
     : `<button type="button" class="${cls}" data-tile="${id}">${inner}</button>`;
 }
-function todayTile(due) {
+// home layout (design 12-09): today's numbers in one box, then tiles in named groups, so every page is on one screen
+function hubGroup(title, tiles, kind = "") {
+  const t = tiles.filter(Boolean);
+  return `<div class="hg-h" role="heading" aria-level="2">${title}</div><nav class="hg ${kind}" style="--cols:${t.length}" aria-label="${title}">${t.join("")}</nav>`;
+}
+// cells: [label, value, share 0..1, colour]
+function hubStrip(cells, { foot = "", href = "", tile = "" } = {}) {
+  const inner = `<span class="hs-row">${cells.map(([label, value, share, c]) => `<span class="hs-c" style="--c:${c};--p:${Math.round(100 * Math.min(1, share || 0))}%"><small>${label}</small><b>${value}</b><i></i></span>`).join("")}</span>
+    ${foot ? `<span class="hs-foot">${foot}</span>` : ""}`;
+  return href ? `<a class="hs" href="${href}"${tile ? ` data-tile="${tile}"` : ""}>${inner}</a>` : `<div class="hs">${inner}</div>`;
+}
+// today's numbers on the language home; a tap opens the Today page
+function todayStrip(due) {
   const gifts = unopened().length, gift = gifts ? `<span class="giftbadge">🎁${gifts > 1 ? gifts : ""}</span>` : "";
-  if (!questMode()) {
-    const it = nextItem();
-    return `<a class="hub-t t-today wide" href="#/quests" data-tile="today"><span class="hub-ic">${HUB_IC.today}</span><span class="hub-tx"><b>Today</b>
-      <span class="hub-sub">${it ? `Up next: ${esc(itemName(it))}` : "All lessons done"}</span>
-      <span class="hub-sub">${due.length ? `${due.length} word${due.length > 1 ? "s" : ""} to review` : "No words to review"}</span></span></a>`;
-  }
-  const { q, all, x, g } = questStatus(due), st = streak(), hit = (S.hit || {})[today()];
-  return `<a class="hub-t t-today wide" href="#/quests" data-tile="today">
-    <span class="hub-ring" style="--p:${Math.min(100, Math.round(100 * x / g))}"><span><b>${x}</b><small>of ${g} XP</small></span></span>
-    <span class="hub-tx"><b>Today ${gift}</b>
-      <span class="hub-line"><span>Lesson parts</span><span>${q[1].v}</span></span><span class="hub-line"><span>Reviews</span><span>${q[2].v}</span></span>
-      <span class="hub-sub">${all ? "Quest complete ✓" : `<b id="tleft">${leftToday()}</b> left${!hit && st > 0 ? " to keep your streak" : ""}`}</span></span></a>`;
+  const share = v => (v === "✓" ? 1 : +v.split("/")[0] / (+v.split("/")[1] || 1));
+  const x = xpToday(), g = goalFor();
+  if (!questMode()) return hubStrip([["XP today", x, x / g, "var(--n)"], ["Lesson parts", partsToday(), partsToday() ? 1 : 0, "var(--blue)"], ["Words due", due.length, due.length ? 0 : 1, "var(--pl)"]],
+    { href: "#/quests", tile: "today", foot: gift });
+  const { q, all } = questStatus(due), st = streak(), hit = (S.hit || {})[today()];
+  return hubStrip([["XP today", `${x} / ${g}`, x / g, "var(--n)"], ["Lesson parts", q[1].v, share(q[1].v), "var(--blue)"], ["Reviews", q[2].v, share(q[2].v), "var(--pl)"]],
+    { href: "#/quests", tile: "today", foot: `${all ? "Quest complete ✓" : `<b id="tleft">${leftToday()}</b> left${!hit && st > 0 ? " to keep your streak" : ""}`} ${gift}` });
 }
 const partyRequests = () => (partyOK() && PARTY && PARTY.mine ? PARTY.mine.requests.length : 0);
 const partySub = () => { const n = partyRequests(); return n ? `${n} request${n > 1 ? "s" : ""}` : (partyOK() && PARTY && PARTY.mine && PARTY.mine.name) || "Learn with friends"; };
 function reviewTileSub(due) { const g = dueGrammar().length; return due.length || g ? [due.length && `${due.length} word${due.length > 1 ? "s" : ""}`, g && `${g} grammar`].filter(Boolean).join(" · ") + " due" : practiceIds().length >= 2 ? "Practise words" : "No words yet"; }
 function homeView() {
   const quest = questMode(), due = dueWords(), it = quest ? nextPick() : nextItem();
-  const pr = progress(), lv = level(pr.total).lv, week = quest ? thisWeek() : 0;
-  view().innerHTML = homeHead() + apkBanner() + guideCard() + `<nav class="hub" aria-label="Pages">
-    ${todayTile(due)}
-    ${hubTile("path", quest ? "Path" : "Skills", !quest ? "Pick any skill" : week >= 1 && week <= weekPlan().nWeeks ? `Week ${week}` : "Your lessons", { href: "#/path" })}
-    ${hubTile("review", "Review", reviewTileSub(due))}
-    ${hubTile("practice", "Practice", practiceTileSub(), { wide: true, href: "#/practice" })}
-    ${hasExtra() && addedWords().length ? hubTile("added", "New words", `${addedWords().length} added to lessons you finished`, { wide: true }) : ""}
-    ${hasExtra() ? hubTile("extra", "Use your German", "Dialogues, exam, writing, sounds", { href: "#/extra", wide: true }) : ""}
-    ${hubTile("words", "Words", `${retention().learned} learned`, { href: "#/words" })}
-    ${hubTile("games", "Games", gamesSummary(), { href: "#/games" })}
-    ${noteCards().length ? hubTile("notes", "Good to know", `${noteCards().length} tip${noteCards().length === 1 ? "" : "s"} from your lessons`, { href: "#/notes", wide: true }) : ""}
-    ${hubTile("progress", "Progress", `${RANK_TITLE[rank(pr.total).r]}, level ${lv}`, { href: "#/progress" })}
-    ${hubTile("party", "Party", partySub(), { href: "#/party", badge: partyRequests() })}
-    ${hubTile("settings", "Settings", "Daily goal, theme, sound", { href: "#/settings", wide: true })}
-  </nav>
-  ${it ? lessonCTA(it) : allDoneCard()}`;
+  const week = quest ? thisWeek() : 0, added = hasExtra() ? addedWords().length : 0;
+  view().innerHTML = homeHead() + apkBanner() + (courseStarted() ? "" : guideCard()) + todayStrip(due)
+    + hubGroup("Study", [
+      hubTile("path", quest ? "Path" : "Skills", !quest ? "Any skill" : week >= 1 && week <= weekPlan().nWeeks ? `Week ${week}` : "Lessons", { href: "#/path" }),
+      hubTile("review", "Review", reviewTileSub(due), { hot: !!(due.length || dueGrammar().length) }),
+      hubTile("practice", "Practice", practiceTileSub(), { href: "#/practice" }),
+    ])
+    + hubGroup("Use it", [
+      hasExtra() && hubTile("extra", "Use your German", "", { href: "#/extra" }),
+      hubTile("words", "Words", added ? `${added} new` : `${retention().learned} learned`, { href: "#/words", badge: added }),
+      hubTile("games", "Games", gamesSummary(), { href: "#/games" }),
+    ], "use")
+    + hubGroup("You", [
+      hubTile("progress", "Progress", "", { href: "#/progress" }),
+      hubTile("party", "Party", partySub(), { href: "#/party", badge: partyRequests() }),
+      noteCards().length && hubTile("notes", "Good to know", "", { href: "#/notes" }),
+      hubTile("settings", "Settings", "", { href: "#/settings" }),
+    ], "small you")
+    + (it ? lessonCTA(it) : allDoneCard());
   const nb = view().querySelector("#next"); if (nb) nb.onclick = () => startItem(it);
   view().querySelector('[data-tile="review"]').onclick = () => reviewOrPractise(due);
-  const added = view().querySelector('[data-tile="added"]'); if (added) added.onclick = () => startAddedWords(addedWords());
   if (hasExtra()) loadExtra();   // ready for the finish screen of the next lesson
   wireGuideCard();
   todayWatch(due);
@@ -323,7 +332,7 @@ const lessonWhat = it => (it.kind === "vocab" ? `${bitsOf(it)[nextBit(it)].lengt
 const lessonCTA = it => `<div class="home-cta"><button class="btn" id="next"><span class="cta-t">${bitsDone(it) ? "Continue" : "Start"}: ${esc(it.title)}</span>
   <span class="cta-s">${esc([partLabel(it), lessonWhat(it)].filter(Boolean).join(" · "))}</span></button></div>`;
 // Practice on demand: the Practice page lets you pick the types, the focus and the size. No change to review dates, XP or penalties
-const practiceTileSub = () => weakWords(10).length >= 3 ? "Choose types and focus" : "Learn a few words first";
+const practiceTileSub = () => weakWords(10).length >= 3 ? "Choose focus" : "Learn words first";
 function reviewOrPractise(due) {
   if (due.length || dueGrammar().length) startReview(due.slice(0, 20));
   else if (practiceIds().length >= 2) startPractice(practiceIds());
@@ -748,14 +757,17 @@ function sortWords(list) {
 }
 function wordsView() {
   const r = retention(), PT = phraseTopics(), pAll = PT.flatMap(t => t.items), pN = pAll.filter(p => p.learned).length;
+  const added = hasExtra() ? addedWords() : [];   // words added to lessons you finished
   view().innerHTML = `<h1>Words</h1><p class="muted small">${r.learned} of ${r.total} words learned · ${r.mastered} mastered${pAll.length ? ` · 💬 ${pN} of ${pAll.length} phrases learned` : ""}</p>
     ${C.content && C.content.words && (L.code === "de" || L.code === "fr") ? `<div id="trhost"></div>` : ""}
+    ${added.length ? `<button class="btn" id="addw">Learn ${added.length} new word${added.length > 1 ? "s" : ""}</button>` : ""}
     <input class="search" id="q" placeholder="Search ${L.name} or English…" value="${esc(wf.q)}">
     <div class="seg" id="seg">${[["all", "All"], ["due", "Due"], ["learning", "Learning"], ["known", "Known"], ["mastered", "Mastered"], ["new", "New"], ["core", "★ Core"]]
       .map(([k, l]) => `<button data-f="${k}" class="${wf.f === k ? "on" : ""}">${l}</button>`).join("")}</div>
     <div class="row wtools"><label class="small muted" for="ws">Sort</label><select id="ws" class="wsort">${WORD_SORTS.map(([v, l]) => `<option value="${v}" ${wf.sort === v ? "selected" : ""}>${l}</option>`).join("")}</select>
       <span class="grow"></span><button class="link small" id="wx" hidden></button></div>
     <div class="wl" id="wl"></div>`;
+  const aw = view().querySelector("#addw"); if (aw) aw.onclick = () => startAddedWords(added);
   const cls = { new: "", learning: "l", known: "k", mastered: "m" };
   const row = w => `<div class="wrow" data-id="${w.id}">
       <span class="dot ${cls[wordStatus(w.id)]}"></span><div class="t"><div>${esc(w.de)}</div><div>${esc(w.en)}</div></div>
@@ -1210,29 +1222,29 @@ function seHome() {
   S.tree = S.tree || {};
   const T = C.content, brs = openBranches(), soon = [...T.branches].filter(b => b.status !== "open").sort((a, b) => a.order - b.order);
   const all = brs.flatMap(b => treeNodes(b.id)), done = all.filter(n => nodeDone(n.id)).length, ct = continueTarget();
-  let cont = "";
-  if (ct) {
-    const { br, n } = ct, lbl = readLabel(n, "open").replace(/^📖 /, "");
-    cont = `<div class="contcard" style="--c:${br.color}"><div class="tiny" style="opacity:.85">${ct.fresh ? "Start here" : "Continue"} · ${br.icon} ${esc(br.title)}</div>
-      <div class="ct-t">Skill ${n.n} · ${esc(n.title)}</div><div class="tiny muted">${esc(lbl)} · about ${n.mins} min</div>
-      <button class="btn" id="cont" style="margin:10px 0 0">${ct.fresh || /^Start/.test(lbl) ? "Start" : "Continue"}</button></div>`;
-  } else if (brs.length) cont = `<div class="contcard" style="--c:#57e3a0"><div class="ct-t">👑 Every open branch is complete</div><div class="tiny muted">New branches are on the way.</div></div>`;
-  view().innerHTML = topRow() + guideCard() + `<div style="margin:2px 2px 10px"><div style="font-size:calc(21px*var(--fs));font-weight:800">${esc(T.title)}</div>
-      <div class="muted small">${brs.length} branches open · ${done} of ${all.length} skills learned${all.some(nodeMastered) ? ` · ⭐ ${all.filter(nodeMastered).length} mastered` : ""}</div></div>${cont}${reviewCard()}
-    <div class="sec-h">Your branches</div>
-    <div class="bgrid">${brs.map(b => { const ns = treeNodes(b.id), d = ns.filter(n => nodeDone(n.id)).length, nx = nextNode(b);
-      return `<button class="bcard" data-b="${b.id}" style="--c:${b.color}" aria-label="${esc(b.title)}: ${d} of ${ns.length} skills"><div class="row" style="justify-content:space-between">${ringSVG(branchFrac(b), b.color, b.icon)}<span class="tiny muted">${d}/${ns.length}</span></div>
-        <div class="bc-t">${esc(b.title)}</div><div class="tiny muted">${nx ? `Next: ${esc(nx.title)}` : d === ns.length ? "👑 Complete" : ""}</div></button>`; }).join("")}</div>
-    <button class="card partylink" id="gop" style="margin-top:14px"><span style="font-size:calc(26px*var(--fs))">👥</span><span class="grow"><b>Party</b><div class="tiny muted">Compare progress with your party</div></span><span class="pbadge" hidden></span><span>›</span></button>
-    ${soon.length ? `<div class="sec-h">Coming soon</div><div class="soontags">${soon.map(b => `<button class="soontag" data-s="${b.id}">${b.icon} ${esc(b.title)}</button>`).join("")}</div>` : ""}`;
+  const cta = ct ? `<div class="home-cta"><button class="btn" id="cont"><span class="cta-t">${ct.fresh ? "Start" : "Continue"}: ${esc(ct.n.title)}</span>
+    <span class="cta-s">${esc(`${ct.br.title} · skill ${ct.n.n} · about ${ct.n.mins} min`)}</span></button></div>` : "";
+  const revN = reviewOn() ? reviewDue().length : 0;
+  const branch = b => { const ns = treeNodes(b.id), d = ns.filter(n => nodeDone(n.id)).length;
+    return `<button class="bcard" data-b="${b.id}" style="--c:${b.color}" aria-label="${esc(b.title)}: ${d} of ${ns.length} skills"><span class="bc-t">${esc(b.title)}</span><span class="bc-bar"><i style="width:${Math.round(100 * branchFrac(b))}%"></i></span></button>`; };
+  document.body.classList.add("home-page");
+  view().innerHTML = topRow() + guideCard() + `<div class="muted small" style="margin:2px">${brs.length} branches open · ${done} of ${all.length} skills learned${all.some(nodeMastered) ? ` · ⭐ ${all.filter(nodeMastered).length} mastered` : ""}</div>`
+    + (!ct && brs.length ? `<div class="card">👑 Every open branch is complete. New branches are on the way.</div>` : "")
+    + hubGroup("Study", [
+      hubTile("review", "Review", revN ? `${revN} due` : "Nothing due", { hot: !!revN }),
+      hubTile("party", "Party", partySub(), { href: "#/party", badge: partyRequests() }),
+      hubTile("settings", "Settings", "Theme, text"),
+    ])
+    + `<div class="hg-h" role="heading" aria-level="2">Your branches</div><div class="hg br" style="--cols:3">${brs.map(branch).join("")}
+      ${soon.length ? `<button class="bcard soon" id="soon">Coming soon: ${soon.length}</button>` : ""}</div>` + cta;
   wireTop(); maybeTour(); wireGuideCard();
-  view().querySelectorAll(".bcard").forEach(b => (b.onclick = () => (location.hash = "#/branch/" + b.dataset.b)));
-  view().querySelector("#gop").onclick = () => (location.hash = "#/party");
-  const rv = view().querySelector("#rev"); if (rv) rv.onclick = () => openReview();
-  if (PARTY && PARTY.mine && PARTY.mine.requests.length) { const pb = view().querySelector("#gop .pbadge"); pb.textContent = PARTY.mine.requests.length; pb.hidden = false; }
-  view().querySelectorAll(".soontag").forEach(b => (b.onclick = () => { const s = T.branches.find(x => x.id === b.dataset.s);
-    sheet(`<div style="font-size:calc(20px*var(--fs));font-weight:800">${s.icon} ${esc(s.title)}</div><p class="muted small" style="margin:4px 0 0">Coming soon. Planned skills:</p>
-      <ol class="planned">${(s.planned || []).map(p => `<li>${esc(p)}</li>`).join("")}</ol><button class="btn ghost" id="close">Close</button>`, el => (el.querySelector("#close").onclick = closeSheet)); }));
+  view().querySelectorAll(".bcard[data-b]").forEach(b => (b.onclick = () => (location.hash = "#/branch/" + b.dataset.b)));
+  view().querySelector('[data-tile="review"]').onclick = () => (revN ? openReview() : toast("Nothing to review now."));
+  view().querySelector('[data-tile="settings"]').onclick = themeSheet;
+  const sn = view().querySelector("#soon");
+  if (sn) sn.onclick = () => sheet(`<div style="font-size:calc(20px*var(--fs));font-weight:800">Coming soon</div>
+    ${soon.map(s => `<p style="margin:12px 0 0"><b>${s.icon} ${esc(s.title)}</b></p><ol class="planned">${(s.planned || []).map(p => `<li>${esc(p)}</li>`).join("")}</ol>`).join("")}
+    <button class="btn ghost" id="close">Close</button>`, el => (el.querySelector("#close").onclick = closeSheet));
   const cb = view().querySelector("#cont");
   if (cb) cb.onclick = () => { pendingRead = ct.n.id; location.hash = "#/branch/" + ct.br.id; };
   window.scrollTo(0, 0);
@@ -3056,8 +3068,8 @@ function treeSteps() {
     { title: `Welcome to ${esc(C.content.title || "LevelUp")} 👋`, text: "A quick look at how skill-tree courses work. Tap <b>Show me</b>, or anywhere on the screen to go on." },
     { sel: "#uc", title: "Your profile", text: "Your account: invite friends, text size, password, log out, and the app version." },
     { sel: "#cc", title: "Your course", text: "Tap to switch courses. Each one keeps its own progress." },
-    { sel: ".contcard", title: "Continue", text: "Picks up exactly where you stopped. Each skill is a few short parts to read, then practice questions." },
-    { sel: ".bcard", title: "Branches", text: "Each branch is a skill tree. The ring shows how much you've done; skills unlock as you finish the ones before them." },
+    { sel: ".home-cta", title: "Continue", text: "Picks up exactly where you stopped. Each skill is a few short parts to read, then practice questions." },
+    { sel: ".bcard", title: "Branches", text: "Each branch is a skill tree. The bar shows how much you've done; skills unlock as you finish the ones before them." },
     { sel: "button.aa[data-aa]", title: "Text size", text: "Make the reading text bigger or smaller, on every page." },
     { sel: "#bugbtn", title: "Tell us anything", text: "Found a problem or have an idea? Tap 🐞 on any screen." },
     { title: "You're ready 🎉", text: `Open a branch and start with its first skill.<br><button class="link" data-guide style="padding:0;margin-top:6px">📘 Read the 2-minute guide</button>` },
@@ -3340,15 +3352,13 @@ function noQuestLine() {
   if (soon) return `No quests today · ${esc(LF.shown(soon))} starts ${soon.start === addDays(today(), 1) ? "tomorrow" : fmtDate(soon.start)}`;
   return LF.active().length ? "Rest day · no quests today" : "No quests today";
 }
-function lifeTodayTile(list) {
+function lifeStrip(list, openN) {
   const doneN = list.filter(tr => LF.doneToday(tr)).length, open = list.filter(isOpen), pens = penaltyList().length, back = yesterdayList().length;
   const names = open.slice(0, 3).map(tr => esc(LF.shown(tr))).join(", ") + (open.length > 3 ? ` +${open.length - 3}` : "");
-  const ring = list.length ? `<span class="hub-ring" style="--p:${Math.round(100 * doneN / list.length)}"><span><b>${doneN}/${list.length}</b><small>quests</small></span></span>` : `<span class="hub-ic">${HUB_IC.today}</span>`;
-  const state = !list.length ? noQuestLine() : doneN === list.length ? "All quests complete ✓" : open.length ? `Open: ${names}` : "Nothing left to answer";
-  return `<a class="hub-t t-today t-life wide" href="#/quests" data-tile="today">${ring}<span class="hub-tx"><b>Today</b>
-    <span class="hub-line">${state}</span>
-    ${back ? `<span class="hub-alert">❓ ${back} question${back > 1 ? "s" : ""} about yesterday</span>` : ""}${pens ? `<span class="hub-alert bad">⚡ ${pens} penalty quest${pens > 1 ? "s" : ""}</span>` : ""}
-    ${list.length && doneN < list.length ? `<span class="hub-sub"><b id="tleft">${leftToday()}</b> left</span>` : ""}</span></a>`;
+  const state = !list.length ? noQuestLine() : doneN === list.length ? "All quests complete ✓" : open.length ? `Open: ${names} · <b id="tleft">${leftToday()}</b> left` : "Nothing left to answer";
+  const alerts = `${back ? `<span class="hub-alert">❓ ${back} question${back > 1 ? "s" : ""} about yesterday</span>` : ""}${pens ? `<span class="hub-alert bad">⚡ ${pens} penalty quest${pens > 1 ? "s" : ""}</span>` : ""}`;
+  return hubStrip([["Quests today", list.length ? `${doneN} / ${list.length}` : "0", list.length ? doneN / list.length : 0, "var(--n)"], ["Day streak", streak(), streak() ? 1 : 0, "var(--amber)"], ["Gates open", openN, openN ? 1 : 0, "var(--blue)"]],
+    { href: "#/quests", foot: state + alerts });
 }
 // the fixed button at the bottom of the home page: the next quest, or the first gate
 function lifeCTA(list) {
@@ -3363,16 +3373,22 @@ function lifeHome() {
   const nudges = PG.nudges.length, rems = remindOn() ? getList().length : 0, cta = lifeCTA(list);
   homeBar(false);
   document.body.classList.toggle("home-page", !!cta);
-  view().innerHTML = `${homeHead()}${guideCard()}${nudgeBanner()}${endTiles()}<nav class="hub" aria-label="Pages">
-    ${lifeTodayTile(list)}
-    ${hubTile("gates", "Gates", openN || !laterN ? `${openN} open${laterN ? ` · ${laterN} later` : ""}` : `${laterN} start later`, { href: "#/gates" })}
-    ${hubTile("new", "New gate", "Make your own", { href: "#/new" })}
-    ${hubTile("license", "License", `${hu.rk}-rank, level ${hu.lv}`, { href: "#/hunter" })}
-    ${hubTile("record", "Record", `${cleared} cleared`, { href: "#/record" })}
-    ${hubTile("party", "Party", nudges ? `${nudges} nudge${nudges > 1 ? "s" : ""}` : partySub(), { href: "#/party", badge: nudges + partyRequests() })}
-    ${remindOn() ? hubTile("reminders", "Reminders", rems ? `${rems} set` : "None set") : hubTile("guide", "Guide", "How it works", { href: "#/guide" })}
-    ${hubTile("settings", "Settings", "System mode, theme", { href: "#/settings", wide: true })}
-  </nav>${cta}`;
+  const open = list.filter(isOpen).length, due = open || yesterdayList().length || penaltyList().length;
+  view().innerHTML = homeHead() + guideCard() + nudgeBanner() + endTiles() + lifeStrip(list, openN)
+    + hubGroup("Quests", [
+      hubTile("today", "Today", open ? `${open} open` : list.length ? "Done ✓" : "Rest day", { href: "#/quests", hot: !!due }),
+      hubTile("gates", "Gates", openN || !laterN ? `${openN} open${laterN ? ` · ${laterN} later` : ""}` : `${laterN} start later`, { href: "#/gates" }),
+      hubTile("new", "New gate", "Make your own", { href: "#/new" }),
+    ])
+    + hubGroup("Hunter", [
+      hubTile("license", "License", `${hu.rk}-rank, level ${hu.lv}`, { href: "#/hunter" }),
+      hubTile("record", "Record", `${cleared} cleared`, { href: "#/record" }),
+    ], "use")
+    + hubGroup("You", [
+      hubTile("party", "Party", nudges ? `${nudges} nudge${nudges > 1 ? "s" : ""}` : partySub(), { href: "#/party", badge: nudges + partyRequests() }),
+      remindOn() ? hubTile("reminders", "Reminders", rems ? `${rems} set` : "None set") : hubTile("guide", "Guide", "", { href: "#/guide" }),
+      hubTile("settings", "Settings", "", { href: "#/settings" }),
+    ], "small you") + cta;
   wireTop(); wireGuideCard(); maybeTour();
   const rm = view().querySelector('[data-tile="reminders"]'); if (rm) rm.onclick = () => remindersSheet();
   clearInterval(tleftTimer); tleftTimer = setInterval(tickLeft, 30000);
