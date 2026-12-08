@@ -205,7 +205,7 @@ German content comes from `../German Learning/legacy/Data/Iteration_v3/_source` 
 
 ## Changelog (newest first, one line per session)
 - 12-08: `uv run tools/dashboard.py` now shows app health, usage, learners and feedback (collector: `tools/dashboard_collect.py`). No app change.
-- 12-08: A task opened from a unit check (dialogue, exercise, writing) now goes back to the unit check. Not yet deployed.
+- 12-08: A task opened from a unit check (dialogue, exercise, writing) now goes back to the unit check. SW v165.
 - 12-08: German A1 in 12 units (new order) with a unit check at the end of each (dialogue, exercise, writing, test). SW v163.
 - 12-08: German A1 workbook, exam trainer, dialogues, sounds, tips, word sheets, 228 typed questions. SW v161.
 - 12-08: German A1 grammar gaps: 11 new lessons at their places, 250 words, split pinned. SW v160.
