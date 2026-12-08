@@ -207,6 +207,7 @@ German content comes from `../German Learning/legacy/Data/Iteration_v3/_source` 
 - **Python 3.13** everywhere (repo `.python-version`, droplet via uv). Server code: `X | None`, typed helpers, was ruff E,F,W,UP,I,B clean (11-26: 39 E501 at 130 and 6 findings with Ruff 0.17's bigger default set) (`uvx ruff check --target-version py313 --line-length 130 server_fastapi/`).
 
 ## Changelog (newest first, one line per session)
+- 12-09: feedback (taha-eeb1, c906, c5b5): strong glow only from the page edges, boxes have a thin line. SW v172. Notification test (taha-8f9e) still open: it needs a party nudge or a reminder set on the phone.
 - 12-09: PRDs & Scoping: added Mid, Senior, Lead and Capstone (19 skills). SW v171.
 - 12-09: new SE branch PRDs & Scoping, Junior level. SW v170.
 - 12-09: new home layout for all courses and themes (grouped tiles, all on one screen). Added orange and rosa; days, seasons and colours have their own groups on the Words page (taha-78ee). SW v169.
