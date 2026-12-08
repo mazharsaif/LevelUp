@@ -1,0 +1,44 @@
+[
+ {
+  "t": "num",
+  "q": "Three-point estimate: O 2, M 4, P 12. Expected?",
+  "a": 5,
+  "why": "(2 + 16 + 12) / 6 = 5."
+ },
+ {
+  "t": "mc",
+  "q": "'It must be done by Friday' is …",
+  "o": [
+   "an estimate",
+   "a target",
+   "a spike",
+   "a risk response"
+  ],
+  "a": 1,
+  "why": "It says what someone wants."
+ },
+ {
+  "t": "mc",
+  "q": "A spike is …",
+  "o": [
+   "a traffic peak in this context",
+   "a time-limited experiment to answer a question",
+   "a final release",
+   "a bug list"
+  ],
+  "a": 1,
+  "why": "Its result is knowledge."
+ },
+ {
+  "t": "mc",
+  "q": "The best milestone is …",
+  "o": [
+   "Backend 80% done",
+   "A user can upload and read a transcript",
+   "Good progress",
+   "Almost ready"
+  ],
+  "a": 1,
+  "why": "It can be checked."
+ }
+]

@@ -1,0 +1,44 @@
+[
+ {
+  "t": "mc",
+  "q": "What changes most from mid to senior?",
+  "o": [
+   "Typing speed",
+   "Handling unclear problems that others depend on",
+   "Number of meetings",
+   "Document length"
+  ],
+  "a": 1,
+  "why": "Scope and judgment grow."
+ },
+ {
+  "t": "mc",
+  "q": "A strong impact note names …",
+  "o": [
+   "your own action and the result",
+   "only the team name",
+   "private customer data",
+   "the tools you used"
+  ],
+  "a": 0,
+  "why": "Use facts that you can defend."
+ },
+ {
+  "t": "mf",
+  "q": "Finishing a course gives you a senior salary.",
+  "a": false,
+  "why": "Myth. Pay follows scope, results, company and place."
+ },
+ {
+  "t": "mc",
+  "q": "Before a pay talk you should …",
+  "o": [
+   "rely on one old number",
+   "collect current data from several sources",
+   "avoid naming a range ever",
+   "wait for them to guess"
+  ],
+  "a": 1,
+  "why": "Pay differs by role, level and country."
+ }
+]

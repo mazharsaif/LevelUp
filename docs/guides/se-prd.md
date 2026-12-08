@@ -14,7 +14,15 @@ The running example is **Echo**, a meeting-transcription product that runs on ha
 | Requirements | Write requirements that a person can test |
 | Acceptance tests | Say exactly how to prove that each one works |
 
-The Mid, Senior and Lead levels are planned and not written yet.
+
+### Mid, Senior and Lead levels
+
+| Level | Skills |
+|---|---|
+| Mid | Discovery, scoping, prioritisation, success metrics, PRD types, design docs, estimate and plan |
+| Senior | AI requirements, build and ship, stakeholders |
+| Lead | Product strategy, lead others, career proof |
+| Final | Capstone: repair a weak PRD, then write your own |
 
 ### Order
 
@@ -499,3 +507,1214 @@ An instruction to a model is a request, not a guarantee. The check makes it real
 3. Given the language model is switched off. When a user sends a recording. Then the job completes and the plain transcript is available.
 4. V, valuable. An endpoint alone gives the customer nothing.
 5. There is no single answer. A different person must be able to run both without asking you.
+
+## 6. Discovery
+
+This skill covers how to learn about a problem before you write requirements. Discovery is cheap. A wrong feature is not.
+
+### What discovery is for
+
+**Discovery** is the work that reduces what you do not know. It ends when you can state the problem, the user and the evidence, and when the biggest risks have a first answer.
+
+It is not a long research phase that must finish before any person writes code. A small experiment is also discovery.
+
+Four questions cover most risks.
+
+| Risk | Question |
+|---|---|
+| Value | Does anyone want this enough to use it? |
+| Usability | Can they work out how to use it? |
+| Feasibility | Can we build it with our people, time and tools? |
+| Viability | Does it work for the business: cost, law, support? |
+
+### Sources of evidence
+
+Start with what you already have. Read support tickets, search logs, usage data and sales notes. Then talk to people about the gaps.
+
+| Method | Good for | Cost |
+|---|---|---|
+| Read tickets and logs | Real failures | Low |
+| Usage data | How often and how many | Low, if it is recorded |
+| Interview | Reasons and context | Medium |
+| Watch a person work | Things that people do not report | Medium |
+| Prototype test | Usability before code | Medium |
+| Release to a few users | Real behaviour | High |
+
+Use two methods that can disagree. For example, data shows that few people download a transcript. Interviews can show why: they copy the text from the screen.
+
+### Interviews that give facts
+
+Ask about real past events. Let the person talk. Do not describe your solution first.
+
+| Weak question | Better question |
+|---|---|
+| Would you like automatic summaries? | What did you do after your last long meeting? |
+| Is speed important? | When did you last wait for a transcript? What did you do? |
+| Do you worry about privacy? | Which recordings are you not allowed to send out? |
+
+Write down the words that the person uses. Separate **what they said** from **what you think it means**.
+
+A handful of interviews can show you problems that you did not think of. It cannot tell you what share of all users has them. For a share, you need data.
+
+### List your assumptions
+
+An **assumption** is something that must be true for your plan to work, and that you have not checked. Write each one down. Then sort by two things: how bad it is if it is wrong, and how little you know.
+
+| Assumption for Echo | If wrong | Known? | Action |
+|---|---|---|---|
+| Users cannot use cloud vendors | The product has no reason to exist | Inferred only | Check first |
+| One operator uses the system | Access control is missing | Not decided | Ask the owner |
+| Users want summaries | Wasted work | Not checked | Interview |
+| Users read on a computer | Small layout problem | Not checked | Check later |
+
+Work on the line that is both dangerous and unknown.
+
+### The smallest useful test
+
+For each large assumption, name the cheapest test that can show that you are wrong. Say **before the test** which result changes your plan.
+
+> We believe that people who miss meetings need the list of decisions. We are wrong if fewer than half of the people that we ask used or wanted such a list for their last missed meeting.
+
+The number here is a choice of the team. The point is to choose it before you see the answers. After that, people find reasons to like any result.
+
+### Stop
+
+Stop discovery when new interviews repeat what you know and when the next answer would not change the plan. Write the open questions in the PRD with an owner.
+
+### Self-check
+
+1. Name the four risks.
+2. Why is "Would you use this?" a weak question?
+3. You have ten assumptions. Which do you test first?
+4. Write one assumption of your practice feature and the result that would show that it is wrong.
+
+**Answers.**
+1. Value, usability, feasibility and viability.
+2. It asks about an imagined future, and people want to be polite.
+3. The one that does the most damage if it is wrong and that you know least about.
+4. There is no single answer. The result must be something that you can observe.
+
+## 7. Scoping
+
+This skill covers how to decide what to build first and what to leave out. Scoping is the skill that managers notice most, because it decides if a team ships.
+
+### Scope is a decision
+
+**Scope** is the work that is in. Everything else is out, even if it is a good idea. A scope with no "out" list is not a scope.
+
+Three things pull against each other: **time**, **scope** and **people**. If the date and the team are fixed, only the scope can move. Say this early.
+
+### Appetite
+
+The Shape Up method from Basecamp uses an **appetite**: the time that you want to spend on a problem. It is not an estimate. Basecamp writes it like this: estimates start with a design and end with a number; appetites start with a number and end with a design.
+
+| Estimate | Appetite |
+|---|---|
+| "How long will this take?" | "How much is this worth to us?" |
+| The scope is fixed, the time grows | The time is fixed, the scope shrinks |
+
+Basecamp uses two sizes: a batch of one or two weeks, and a six-week project, each for a small team. Your team can use other sizes. Decide the size before you design.
+
+### The minimum viable product
+
+An **MVP** (minimum viable product) is the smallest thing that lets you learn if the idea works, or that solves the core problem for a first group of users. It is not a bad version of everything.
+
+| Wrong MVP | Better MVP |
+|---|---|
+| All features, with no quality | One complete path, with good quality |
+| Only the database | Upload, transcript and download for one file type |
+| A demo that only works on your machine | A real job for one real user |
+
+### Slicing
+
+Cut work in **thin vertical slices**. Each slice goes through all layers and gives something that a user can use.
+
+| Way to slice | Echo example |
+|---|---|
+| By user | First the operator, later a team |
+| By case | First clean audio, later people who speak at the same time |
+| By step | First plain transcript, then speaker labels, then summary |
+| By quality | First a manual check, later an automatic one |
+| By platform | First the web page, later other clients |
+
+Put the **riskiest** slice early. If speaker labels might not work, learn that in week one and not in week six.
+
+### Scope creep
+
+**Scope creep** is growth that nobody decided. It arrives as small, reasonable requests.
+
+Use a simple rule for each new request during the build:
+
+1. Write it down.
+2. Ask: does the release fail without it?
+3. If yes, name what moves out in exchange.
+4. If no, put it in the "later" list.
+
+You do not need to say "no". You can say: "Yes. Which of these two should wait?" The person then sees the price.
+
+### Rabbit holes and no-gos
+
+A Shape Up pitch names **rabbit holes**: details that can eat all the time. It also names **no-gos**: things that are left out on purpose. Both are worth a place in any PRD.
+
+For Echo, naming speakers by their voice is a no-go. Joining two speaker labels by hand could be a rabbit hole: it sounds small, and it needs screens, storage and undo.
+
+### Self-check
+
+1. The date and team are fixed. A new requirement arrives. What can change?
+2. What is the difference between an estimate and an appetite?
+3. "Sprint 1: database. Sprint 2: API. Sprint 3: screens." What is wrong?
+4. Write the in list, the out list and one rabbit hole for your practice feature.
+
+**Answers.**
+1. The scope. Something else moves out.
+2. An estimate predicts the time for a fixed scope. An appetite fixes the time and shapes the scope.
+3. The slices are horizontal. No user can use anything until the end, and risks appear late.
+4. There is no single answer. The out list should contain things that a reader would otherwise expect.
+
+## 8. Prioritisation
+
+This skill covers how to choose between good ideas. Each method is an aid for discussion. None of them makes the decision for you.
+
+### MoSCoW
+
+| Group | Meaning |
+|---|---|
+| Must | The release fails without it |
+| Should | Important, and a work-around exists |
+| Could | Nice if time remains |
+| Won't | Not this time |
+
+It is fast and clear. Its weakness: all people want their item in Must. Test each Must with "Would we really stop the release?"
+
+### RICE
+
+Intercom published **RICE**: Reach, Impact, Confidence and Effort.
+
+> Score = Reach × Impact × Confidence ÷ Effort
+
+| Part | How to fill it |
+|---|---|
+| Reach | People or events in a fixed period |
+| Impact | 3 massive, 2 high, 1 medium, 0.5 low, 0.25 minimal |
+| Confidence | 100% high, 80% medium, 50% low |
+| Effort | Person-months |
+
+Example with **invented** numbers for Echo, with reach in jobs per quarter:
+
+| Item | Reach | Impact | Confidence | Effort | Score |
+|---|---|---|---|---|---|
+| Keep jobs after restart | 200 | 2 | 0.8 | 2 | 160 |
+| Recover a stuck queue | 200 | 1 | 1.0 | 0.5 | 400 |
+| Access control | 50 | 3 | 0.5 | 1 | 75 |
+
+The first line is 200 × 2 × 0.8 = 320, and 320 ÷ 2 = 160.
+
+The numbers are guesses. A score of 160 against 150 means nothing. A score of 400 against 75 is worth a talk.
+
+### Cost of delay
+
+Some work loses value if it is late. **Cost of delay** is what you lose for each period that you wait.
+
+The SAFe framework uses **WSJF** (Weighted Shortest Job First): the relative cost of delay divided by the relative job duration.
+
+| Item | Cost of delay | Duration | WSJF |
+|---|---|---|---|
+| A | 8 | 2 | 4.0 |
+| B | 13 | 8 | 1.6 |
+
+Do A first, although B is worth more for each week. A is done soon, and then B starts.
+
+### Kano
+
+The **Kano model** looks at how a feature changes satisfaction.
+
+| Type | If present | If missing | Echo example |
+|---|---|---|---|
+| Must-be | Nobody notices | Strong anger | A job does not disappear |
+| One-dimensional | More is better | Less is worse | Accuracy, speed |
+| Attractive | Delight | Nobody complains | A list of actions from the meeting |
+| Indifferent | No effect | No effect | A choice of icon colour |
+| Reverse | Annoys some people | They are happy | A forced AI rewrite |
+
+The Echo examples are illustrations. Real Kano work asks users two questions for each feature: how do you feel if it is there, and if it is not. Over time, delights become expectations.
+
+### What no score shows
+
+Check these after you score.
+
+| Question | Why |
+|---|---|
+| Does another item depend on it? | Order can be forced |
+| Is it a legal or security duty? | It is not optional |
+| Does it remove a large unknown? | Early learning is worth much |
+| Does it fit the strategy? | A high score can still lead the wrong way |
+
+State the reason for the final order in two or three sentences. A reader should be able to disagree with your reason.
+
+### Self-check
+
+1. Reach 100, impact 2, confidence 50%, effort 4. What is the RICE score?
+2. A cost of delay of 20 and a duration of 10, or 9 and 3: which comes first with WSJF?
+3. Users do not notice backups, but they are furious when data is lost. Which Kano type?
+4. Order three items of your practice feature and write why.
+
+**Answers.**
+1. 100 × 2 × 0.5 = 100, and 100 ÷ 4 = 25.
+2. The second: 9 ÷ 3 = 3, which is more than 20 ÷ 10 = 2.
+3. Must-be.
+4. There is no single answer. Your reason must name value, cost or risk.
+
+## 9. Success metrics
+
+This skill covers how to say what success means before you build. If you choose the measure after the launch, you will choose the one that looks good.
+
+### Outcome, not output
+
+| Output | Outcome |
+|---|---|
+| We shipped summaries | People find decisions without reading the transcript |
+| We closed 40 tickets | Fewer jobs fail |
+
+Output is what you made. Outcome is what changed. Leaders pay for outcomes.
+
+### A full metric
+
+A metric needs six parts.
+
+| Part | Example |
+|---|---|
+| Name | Job completion rate |
+| Formula | Completed jobs ÷ accepted jobs |
+| Source | Service logs |
+| Baseline | Not measured yet |
+| Target | Decide after four weeks of data |
+| Owner and date | The operator, review after the next release |
+
+A **baseline** is the value today. Without it, you cannot say that anything became better. The Echo PRD states that most of its measures have no baseline, so it states no target. That is honest. The first work item is then to measure.
+
+### Leading, lagging and guard rails
+
+| Type | Meaning | Example |
+|---|---|---|
+| Leading | Moves early | Share of users who open the summary |
+| Lagging | Moves late | Users who still use the product after three months |
+| Guard rail | Must not become worse | Job failure rate, processing time |
+
+A **guard rail** stops you from winning one number by damaging another. A faster transcript that is less accurate is not a success.
+
+### Service levels
+
+Google's site reliability book gives three terms for non-functional measures.
+
+| Term | Meaning | Example |
+|---|---|---|
+| SLI | A defined measure of service | Share of jobs that complete |
+| SLO | A target for an SLI | 99.5% of jobs complete in a month |
+| SLA | A contract with a result if the target is missed | A refund |
+
+An SLO of 99.5% leaves an **error budget** of 0.5%. With 1,000 jobs in a month, 5 may fail. If the budget is used up, the team works on reliability before new features. The numbers here are examples, not Echo targets.
+
+### Experiments
+
+An **A/B test** shows version A to one random group and version B to another, and compares one measure.
+
+| Rule | Why |
+|---|---|
+| Choose the measure before the test | Prevents picking a winner afterwards |
+| Choose the sample size before the test | Small samples show noise |
+| Do not stop at the first good day | The result can reverse |
+| Check the guard rails | A win can hide a loss |
+
+With few users, an A/B test does not work. Watch users, count simple events or compare before and after, and say that the evidence is weak.
+
+### Bad metrics
+
+| Problem | Example | Better |
+|---|---|---|
+| Only goes up | Total jobs ever | Jobs per active user per week |
+| Easy to game | Tickets closed | Tickets that stay closed |
+| Too far away | Company revenue for one button | A measure of the step that the button changes |
+
+### Self-check
+
+1. "We will launch search in June." Is this a success metric?
+2. What is a guard rail metric?
+3. An SLO is 99% over 2,000 requests. How many may fail?
+4. Write one metric with its six parts for your practice feature.
+
+**Answers.**
+1. No. It is an output with a date.
+2. A measure that must not become worse while you improve another.
+3. 1% of 2,000 is 20.
+4. There is no single answer. If you have no baseline, write that and say how you get one.
+
+## 10. PRD types
+
+This skill covers the common shapes of requirement documents and how to choose. The useful question is not "which box is this?" but "whose agreement do I need, and about what?"
+
+### Seven patterns
+
+These are patterns in common use, not official categories.
+
+| Pattern | Use it when | It stresses | Danger |
+|---|---|---|---|
+| Executive or business | The question is whether to invest | Market, return, strategy | A sales pitch that hides risks |
+| Product or feature | The team must agree what ships | User problem, use cases, scope | A feature list with no problem |
+| Engineering | System behaviour is the hard part | Limits, edge cases, states | A design document in disguise |
+| UX or design | Interaction is the hard part | Flows, states, task success | Screen design too early |
+| Platform | Other teams build on it | Interfaces, limits, quality needs | Text that outsiders cannot read |
+| AI or ML | Model behaviour creates risk | Evaluation, failures, limits | Text that assumes certainty |
+| Formal or enterprise | A contract or rule needs proof | Numbered, traceable lines, sign-off | Ceremony with no value |
+
+### Hybrids are normal
+
+Most real products ask more than one question. Echo needs three patterns: **product** (what ships), **platform** (limits and recovery) and **AI** (a model step can change words). It uses one document with an AI section. It does not use the formal pattern, because it has one operator and no contract.
+
+### PR/FAQ
+
+Amazon's **working backwards** method starts with a short press release for the finished product, followed by questions and answers.
+
+| Part | Content |
+|---|---|
+| Heading and subheading | The product, the customer and the benefit |
+| Problem | The difficulty, from the customer's side |
+| Solution | How it solves the problem and how it differs |
+| External questions | What a customer would ask: how it works, price |
+| Internal questions | What leaders ask: cost, law, technical risk |
+
+If the press release is not interesting, the product is probably not interesting. The answer to a PR/FAQ can be yes, no or not yet.
+
+Echo example of a heading: "Meeting notes that never leave your own computer."
+
+### The Shape Up pitch
+
+A **pitch** has five parts.
+
+| Part | Content |
+|---|---|
+| Problem | The reason to do anything |
+| Appetite | The time that you want to spend |
+| Solution | The main elements, easy to grasp |
+| Rabbit holes | Details to avoid |
+| No-gos | What is left out on purpose |
+
+It is short and leaves room for the team to design. It suits small teams that control their own scope. It is a poor fit where a contract needs each line to be traced.
+
+### Choose
+
+| Live question | Start with |
+|---|---|
+| Why should we invest? | PR/FAQ or business case |
+| What should we build? | Product PRD |
+| How must the system behave? | Engineering or platform PRD |
+| Can we trust the model? | Add AI requirements |
+| Can we prove that we comply? | Formal, traceable requirements |
+| What fits in six weeks? | Pitch |
+
+Start with the smallest shape that gets the agreement. Add a section only when a real risk needs it.
+
+### Traceability
+
+In regulated work, each requirement links to its source, its design and its test. This is a **traceability** table.
+
+| Requirement | Source | Test |
+|---|---|---|
+| No data leaves by default | Customer privacy rule | Network check during a job |
+
+It costs time to maintain. Use it when a person will really ask for proof.
+
+### Self-check
+
+1. A leader asks if the company should enter a new market. Which shape?
+2. What are the five parts of a pitch?
+3. Why does Echo need an AI section?
+4. Write a one-line press release heading for your practice feature.
+
+**Answers.**
+1. A PR/FAQ or a business case.
+2. Problem, appetite, solution, rabbit holes and no-gos.
+3. An optional model step can change the recorded words.
+4. There is no single answer. A customer must understand the benefit without knowing your system.
+
+## 11. Design docs
+
+This skill covers the step from "what" to "how". A senior engineer is expected to write the technical design and to explain its trade-offs.
+
+### From PRD to design
+
+A **design document** says how the team will meet the requirements. It points back to requirement IDs. It does not repeat the PRD.
+
+| Section | Content |
+|---|---|
+| Context | The PRD link and the part that this design covers |
+| Goals and non-goals | What this design must achieve |
+| Design | Main parts, data flow, interfaces |
+| Alternatives | Other designs and why you did not choose them |
+| Risks | Failure, security, privacy, cost |
+| Rollout | How it ships and how you go back |
+| Open questions | With owners |
+
+The **alternatives** section shows your judgment. A design with one option looks like a decision that was never examined.
+
+### Requirements drive the design
+
+Take FR-006 of Echo: job records survive a restart.
+
+| Option | Good | Bad |
+|---|---|---|
+| One file for each job | Simple, no new service | Hard to search, risk of half-written files |
+| Embedded database | Safe writes, easy to query | One machine only |
+| Database server | Many machines | One more service to run and back up |
+
+The best choice depends on an open decision: who is Echo for? For one operator, an embedded database is probably enough. For a hosted service, it is not. A good design says this clearly and shows what would change the choice.
+
+### Quality needs shape the architecture
+
+Non-functional requirements often matter more than features.
+
+| Requirement | Design effect |
+|---|---|
+| No data leaves the machine | Models must run locally |
+| Any graphics card | Detect memory and size the work at run time |
+| An AI failure does not fail the job | The AI step is separate and optional |
+| Recover a stuck job | Time limits and a restart of the worker |
+
+If a requirement changes nothing in the design, ask if it is real. If a design part serves no requirement, ask why it exists.
+
+### Decision records
+
+An **architecture decision record** (ADR) is a short file for one important choice. Michael Nygard described a simple form.
+
+| Field | Content |
+|---|---|
+| Title | A short name |
+| Context | The forces at that time |
+| Decision | What you will do |
+| Status | Proposed, accepted, replaced |
+| Consequences | Good and bad results |
+
+Keep the records with the code. Do not edit an old decision to change history. Write a new one that replaces it.
+
+### Reversible and not reversible
+
+| Kind | Example | How to decide |
+|---|---|---|
+| Easy to undo | Name of a setting | Decide fast, one person |
+| Hard to undo | Data model, public API, vendor | Write it down, get a review |
+
+Spend review time on the choices that are hard to undo.
+
+### Review
+
+Ask reviewers a clear question. "Please check the failure cases in section 4" gets better answers than "thoughts?". Answer each comment: change the text, or say why not.
+
+### Self-check
+
+1. Why does a design document list alternatives?
+2. Which fields does an ADR have?
+3. Which needs more review: a button label or a public API?
+4. For one requirement of your feature, write two options with one good and one bad point each.
+
+**Answers.**
+1. It shows the trade-offs and lets a reviewer check your reasoning.
+2. Title, context, decision, status and consequences.
+3. The public API. It is hard to undo.
+4. There is no single answer. Say what would make you choose the other option.
+
+## 12. Estimate and plan
+
+This skill covers how to give a useful estimate, and how to plan around risk. People trust a senior person who says what can go wrong before it does.
+
+### An estimate is a range
+
+An **estimate** is a prediction with uncertainty. One number hides the uncertainty. Give a range and say what widens it.
+
+> Two to four weeks. The wide part is that we do not know if the queue library can restart a stuck worker.
+
+Do not mix three things.
+
+| Word | Meaning |
+|---|---|
+| Estimate | What you predict |
+| Target | What someone wants |
+| Commitment | What you promise |
+
+### Three points
+
+A simple method uses an optimistic (O), most likely (M) and pessimistic (P) value.
+
+> Expected = (O + 4 × M + P) ÷ 6
+
+For O = 3, M = 5 and P = 13 days: (3 + 20 + 13) ÷ 6 = 6 days. The result is above the most likely value, because the bad case is far away. The formula does not make weak inputs strong.
+
+### Break the work down
+
+| Step | Question |
+|---|---|
+| List slices | What can a user use after each one? |
+| List hidden work | Tests, data migration, documents, monitoring, review |
+| Compare | How long did similar work really take? |
+| Mark unknowns | Which item could be five times bigger? |
+
+Past results beat opinions. Keep a note of estimate and real time.
+
+For a large unknown, do a **spike**: a short, time-limited experiment that answers one question. The result is knowledge, not product code.
+
+### Risks
+
+Write each risk as cause and effect.
+
+| Risk | Chance | Damage | Response | Owner |
+|---|---|---|---|---|
+| Speaker labels are wrong for noisy audio | High | Medium | Test with real audio in week one | ML engineer |
+| A model update changes results | Medium | High | Fix the model version | Operator |
+
+You can **avoid** a risk, **reduce** it, **move** it to another party or **accept** it. An accepted risk has a name next to it.
+
+### Dependencies
+
+A **dependency** is something that you need from outside your control: another team, a vendor, a decision.
+
+| Do | Why |
+|---|---|
+| Name a person for each one | A team name does not answer |
+| Ask for a date, not "soon" | You can see a delay |
+| Plan what you do if it is late | The project does not stop |
+
+Echo cannot start its speed test until a person names the reference graphics card. A one-line decision can block weeks of work.
+
+### Milestones
+
+A **milestone** is a point that you can check. "Backend 80% done" cannot be checked. "A user can upload a file and read the transcript" can.
+
+Report progress with three lines: what works now, what is next, what is at risk. If the date moves, say it as soon as you know it, with the options: cut scope, add time, or accept a risk.
+
+### Self-check
+
+1. O = 2, M = 4, P = 12. What is the expected value?
+2. A manager says: "It must be done by Friday." Is that an estimate?
+3. What is a spike?
+4. Write two risks for your practice feature with a response and an owner.
+
+**Answers.**
+1. (2 + 16 + 12) ÷ 6 = 5.
+2. No. It is a target.
+3. A short, time-limited experiment to answer one question.
+4. There is no single answer. Each risk needs a cause, an effect and a person.
+
+## 13. AI requirements
+
+This skill covers requirements for features that use a model. A model can give different results for the same input, and it can be wrong with confidence.
+
+### What changes
+
+Normal software: for this input, give that output. A model feature: for inputs like these, give output that is good enough, often enough.
+
+An AI requirement is not complete until it states five things.
+
+| Part | Question |
+|---|---|
+| Behaviour | What does good output look like? |
+| Evaluation | How do you measure it? |
+| Failure modes | In which ways does it go wrong? |
+| Threshold | What result is good enough? |
+| Fallback | What happens if it is not? |
+
+### The evaluation set
+
+An **evaluation set** is a fixed group of example inputs with known good answers or scoring rules. It lets you compare two models or two prompts.
+
+| Rule | Why |
+|---|---|
+| Use real, typical inputs | Clean examples hide problems |
+| Include hard cases on purpose | Noise, accents, people who speak together |
+| Score groups separately | A good average can hide a bad group |
+| Keep it apart from training and prompt tuning | Otherwise you measure memory |
+| Version it | Results stay comparable |
+
+Echo has no accuracy measure yet. So it cannot know if a new model is better. That is why "create a method that gives a number" is a Must requirement.
+
+### Failure modes and thresholds
+
+Name how it fails, not if it fails.
+
+| Failure | Harm | Check | Fallback |
+|---|---|---|---|
+| A word is replaced by another | A person is quoted wrongly | Compare word sequences | Keep the original text |
+| An action item is invented | Someone does work nobody asked for | Link each item to a transcript line | Mark as not verified |
+| The model is not available | No summary | Time limit | Deliver the transcript |
+
+Set a threshold from the **cost of an error**. A wrong colour suggestion is cheap. A wrong name in meeting notes is not. If you have no number yet, write "to be decided", who decides and after which measurement.
+
+### Instruction is not enforcement
+
+A prompt that says "do not change the words" is a request. It does not guarantee anything. If a behaviour matters, write a **check** that can see the violation, and decide before the release what happens when it fires.
+
+### Data, privacy and law
+
+Under the GDPR, Article 25 requires **data protection by design and by default**. In short: build protection in from the start, and by default process only the personal data that is needed for each purpose. This covers the amount, the use, the storage period and who can see it.
+
+For a meeting product, write requirements for these.
+
+| Topic | Question |
+|---|---|
+| Consent | Do people know that the meeting is recorded? |
+| Retention | When is audio deleted? |
+| Access | Who can read a transcript? |
+| Location | Where is data processed? |
+| Training | Is user data used to improve a model? |
+
+The law also depends on the country and the use. Ask a legal specialist. Do not guess in a PRD.
+
+### A risk frame
+
+The US institute NIST publishes an **AI Risk Management Framework** with four functions.
+
+| Function | Meaning |
+|---|---|
+| Govern | Set the rules and who is responsible |
+| Map | Understand the context and the risks |
+| Measure | Assess and monitor the risks |
+| Manage | Act on them |
+
+It is not a checklist. Use it to find questions that you forgot.
+
+### Cost, speed and operation
+
+Add requirements for time per request, cost per request, model version, monitoring and a switch that turns the feature off. A model that is updated without notice can change your product's behaviour.
+
+### Self-check
+
+1. "The summaries must be high quality." What is missing?
+2. Why do you score groups separately?
+3. What is the difference between an instruction and a check?
+4. Choose one AI idea. Write its failure mode, check and fallback.
+
+**Answers.**
+1. The measure, the evaluation set, the threshold, the failure modes and the fallback.
+2. A good average can hide very bad results for one group.
+3. An instruction asks the model. A check detects when the model did not obey.
+4. There is no single answer. The fallback must work without the model.
+
+## 14. Build and ship
+
+This skill covers what happens to requirements during the build and the release. A PRD that stops at "approved" has not finished its job.
+
+### Keep the document true
+
+During the build, people learn things. Update the PRD when a requirement changes. Keep a short change log.
+
+| Date | Change | Reason | Decided by |
+|---|---|---|---|
+| Week 3 | Maximum file size lowered | Memory limit on small cards | Product owner |
+
+This is **change control** in its lightest form. In regulated work it is stricter, with sign-off for each change.
+
+### Work with the team
+
+| Habit | Result |
+|---|---|
+| Review acceptance criteria before the work starts | Fewer surprises at the end |
+| Show working software often | Wrong ideas appear early |
+| Answer questions in the document, not only in chat | The next person finds the answer |
+| Test the failure cases, not only the normal path | Fewer incidents |
+
+### Feature flags
+
+A **feature flag** (or toggle) changes behaviour without a new release of code. Pete Hodgson's article on Martin Fowler's site names four kinds.
+
+| Kind | Use | Life |
+|---|---|---|
+| Release | Ship unfinished code that is switched off | Short |
+| Experiment | A/B tests | As long as the test |
+| Ops | Control behaviour in production, such as a kill switch | Mostly short |
+| Permission | Give a feature to some users | Can be years |
+
+Each flag adds a path that you must test. Remove it when its job is done.
+
+Echo's AI clean-up is off unless the operator turns it on. That is a safe default for a risky feature.
+
+### Rollout in steps
+
+| Step | Who gets it | Look for |
+|---|---|---|
+| Internal | Your team | Obvious failures |
+| Small group | A few friendly users | Real use, real data |
+| Wider | A larger share | Load and support requests |
+| All | Every user | The success metrics |
+
+Before each step, write what must be true to continue and what makes you stop.
+
+### Rollback
+
+A **rollback** returns to the old state. Plan it before the release.
+
+| Question | Why |
+|---|---|
+| Can the old code read the new data? | Data changes often block a return |
+| Who may decide to roll back? | No time for a meeting during a failure |
+| How long does it take? | It limits the damage |
+| Did you try it? | An untested plan is a hope |
+
+### Launch checklist
+
+Acceptance criteria passed. Monitoring shows the success and guard rail measures. Support knows what changes. Users can find help. Known limits are written. A person watches after the release.
+
+### Review after launch
+
+Come back on a set date. Compare the metrics with the targets. Then decide: keep, change or remove.
+
+When something breaks, write a **blameless review**, as Google's site reliability book describes: what happened, the impact, the actions taken, the causes and the follow-up work. Assume that people acted well with the information that they had. If people fear blame, they hide facts, and the problem returns.
+
+### Self-check
+
+1. A requirement changed in a chat. What do you do?
+2. Which flag kind is a kill switch?
+3. Why is a data change a rollback risk?
+4. Write the stop condition for the first rollout step of your feature.
+
+**Answers.**
+1. Update the PRD and write the change, the reason and who decided.
+2. Ops.
+3. The old code may not be able to read the new data.
+4. There is no single answer. It must be a signal that you can see.
+
+## 15. Stakeholders
+
+This skill covers the people around the document. Many projects fail because of a disagreement that nobody spoke about, not because of code.
+
+### Find the stakeholders
+
+A **stakeholder** is a person who is affected or who can change the result.
+
+| Question | Typical person |
+|---|---|
+| Who pays? | A manager or customer |
+| Who uses it? | End users |
+| Who runs it? | Operations |
+| Who can stop it? | Security, legal, privacy |
+| Who must support it? | Support staff |
+
+Talk to the people who can stop the work **early**. A privacy objection in week one changes a paragraph. In week ten it changes the product.
+
+### One decider for each decision
+
+For each open decision, write one person who decides, who gives advice and who must be told. If two people both think that they decide, nobody does.
+
+| Decision | Decides | Advises | Informed |
+|---|---|---|---|
+| Is AI clean-up on by default? | Product owner | ML engineer, legal | Support |
+
+### Run a useful review
+
+| Step | Action |
+|---|---|
+| Before | Send the document with two or three clear questions |
+| Start | Give people time to read, or ask for comments first |
+| During | Discuss open points, not typing errors |
+| End | Say what is decided and who does what |
+| After | Write the decisions into the document the same day |
+
+Silence is not agreement. Ask the quiet person by name.
+
+### Handle disagreement
+
+1. Say the other view back until its owner agrees with your words.
+2. Find the real difference: facts, goals or risk taste.
+3. For facts, find evidence. For goals, ask the person who owns the goal. For risk, name who accepts it.
+4. Decide, write it down and move.
+
+You can disagree and still support a decision. Say your concern clearly once, record it, and then help it succeed. This does not apply if the decision breaks a law or puts people in danger. Then you escalate.
+
+### Say no with a price
+
+| Instead of | Say |
+|---|---|
+| "No." | "We can do it if we move X to the next release." |
+| "That is impossible." | "It needs about this much work and this new risk." |
+| "Engineering will not like it." | "It conflicts with the requirement that data stays local." |
+
+Link your "no" to a goal that the other person also holds.
+
+### Tell the news in the right order
+
+When you write to leaders, put the point first.
+
+> We recommend that we delay access control by one release. The risk is low while there is one operator. We need your decision on who Echo is for.
+
+State the recommendation, the reason, the risk and what you need. Details come after.
+
+Escalation is not a failure. Escalate with both sides, the options and your view, and tell the other person that you do it.
+
+### Self-check
+
+1. Name two people who can stop a project, other than the manager.
+2. Two people argue about a number. What kind of difference is it, and what settles it?
+3. Rewrite "No, we have no time" as an answer with a price.
+4. List the stakeholders of your practice feature and the one decider for its biggest question.
+
+**Answers.**
+1. For example, security and legal.
+2. A difference about facts. Evidence settles it.
+3. One good answer: "We can add it if the export format waits until the next release."
+4. There is no single answer. There must be exactly one decider.
+
+## 16. Product strategy
+
+This skill covers how single features connect to a direction. At lead level, you are asked why this work and not other work.
+
+### Vision, strategy, roadmap
+
+| Level | Question | Echo illustration |
+|---|---|---|
+| Vision | Which future do we want? | Meeting records with no third party |
+| Strategy | How do we get there, and what do we refuse? | Serve teams with strict privacy rules first |
+| Roadmap | What comes in which order? | Durable storage, then measurement, then access |
+| PRD | What exactly is this piece? | Keep jobs after a restart |
+
+The Echo vision is inferred from its design. The strategy line above is an illustration for this lesson. A real owner must confirm both.
+
+A **strategy** is a choice. If it refuses nothing, it is a list of wishes.
+
+### Goals with OKRs
+
+**OKRs** are Objectives and Key Results. The objective says what you want. The key results are measurable proof, often three to five for each objective.
+
+| Part | Illustration |
+|---|---|
+| Objective | Operators can trust Echo with real meetings |
+| Key result 1 | A job made before a restart is readable after it, in every test |
+| Key result 2 | An accuracy number exists for a fixed set of recordings |
+| Key result 3 | A stuck job recovers with no manual action in every test |
+
+A key result is not a task. "Write the test script" is a task.
+
+### Roadmaps
+
+A roadmap shows order and intent. It is not a promise of dates for work that nobody has studied.
+
+| Horizon | Certainty |
+|---|---|
+| Now | Defined, with owners |
+| Next | Understood, not yet designed |
+| Later | A direction only |
+
+The Echo PRD uses a similar form: current, next and future not committed.
+
+### Build, buy or use open source
+
+| Question | If yes |
+|---|---|
+| Is it the thing that makes you different? | Consider building |
+| Is it a common need with good products? | Consider buying |
+| Is there a healthy open-source project? | Consider using it and plan the upkeep |
+| Do rules forbid an outside service? | Buying a cloud service is out |
+
+Count the full cost: build, run, update, support and the cost to leave.
+
+### The business case
+
+A short business case states the problem, the options (including "do nothing"), the cost, the benefit, the risks and your recommendation.
+
+Example with **invented** numbers: a feature costs 60,000 euros to build. It saves 40,000 euros each year. The **payback** time is 60,000 ÷ 40,000 = 1.5 years. If it also costs 10,000 euros each year to run, the net saving is 30,000, and payback is 2 years.
+
+Show which guess changes the answer most.
+
+### Think in portfolios
+
+A lead balances different kinds of work.
+
+| Kind | Examples |
+|---|---|
+| New value | Features |
+| Keep it running | Reliability, security, upgrades |
+| Reduce debt | Remove what slows each change |
+| Explore | Spikes and experiments |
+
+If all time goes to features, the other three arrive later as emergencies.
+
+### Self-check
+
+1. What makes a strategy different from a wish list?
+2. "Ship the new screen" is offered as a key result. What is wrong?
+3. A build costs 90,000 euros and saves 45,000 each year, with 15,000 each year to run. What is the payback time?
+4. Write one objective and two key results for your practice feature.
+
+**Answers.**
+1. It says what you will not do.
+2. It is a task. A key result measures a change.
+3. The net saving is 30,000 each year, so 90,000 ÷ 30,000 = 3 years.
+4. There is no single answer. Each key result must be measurable.
+
+## 17. Lead others
+
+This skill covers the change from writing good documents to making a team write good ones. A lead is measured by what other people can do.
+
+### Review other people's PRDs
+
+Review the thinking first and the words last.
+
+| Order | Question |
+|---|---|
+| 1 | Is the problem real and clear? |
+| 2 | Is the user named, with evidence? |
+| 3 | Is the scope clear, with non-goals? |
+| 4 | Can each requirement be tested? |
+| 5 | Are risks and open decisions visible? |
+| 6 | Is the text easy to read? |
+
+If question 1 fails, do not comment on commas.
+
+### Give feedback that teaches
+
+| Weak comment | Useful comment |
+|---|---|
+| Unclear | I read "fast" as under one second. A colleague could read one minute. Which do you mean? |
+| Wrong | What happens if the file is empty? |
+| Rewrite this | The problem sentence names a solution. What difficulty is behind it? |
+
+Mark each comment as **blocking** or **suggestion**. Say what is good, so that the writer keeps it. Do not rewrite their document. If you do, they learn that you will.
+
+### Make a light process
+
+| Item | Purpose |
+|---|---|
+| One short template | A common start |
+| A size rule | Small work needs no PRD |
+| A named reviewer | Reviews do not wait |
+| A time limit for review | Work moves |
+| A place to find old documents | Decisions are not repeated |
+
+Check the process after some projects. Remove each step that never changed a decision.
+
+### Delegate
+
+Give a person a problem, not a list of steps. Agree on the result, the limits, when you talk again and what they must ask about.
+
+| Level of trust | You say |
+|---|---|
+| New | Propose, and we decide together |
+| Growing | Decide, and tell me before you act |
+| Strong | Decide and act, and tell me after |
+
+Raise the level for each kind of work separately.
+
+### Leadership without a title
+
+You can lead before you have the job.
+
+- Write the document that nobody wants to write.
+- Make an unclear decision visible and ask who owns it.
+- Help a colleague turn a vague ticket into testable criteria.
+- Follow up after the launch and report the result.
+
+Will Larson describes four shapes of the staff engineer role.
+
+| Shape | Focus |
+|---|---|
+| Tech lead | Guides one team or a few teams |
+| Architect | Owns direction in an important area |
+| Solver | Goes deep into hard problems |
+| Right hand | Extends the reach of a senior leader |
+
+The names differ between companies. Ask what your company expects.
+
+### Common traps
+
+| Trap | Result |
+|---|---|
+| You write all hard documents | Nobody else learns |
+| You approve everything fast | Problems arrive in the build |
+| You require perfect text | People stop asking you |
+| You decide in private chats | The team cannot follow your reasons |
+
+### Self-check
+
+1. In which order do you review a PRD?
+2. Rewrite "this is vague" as a useful comment.
+3. Why do you not rewrite a junior's document?
+4. Name one leadership action that you can take this week without a new title.
+
+**Answers.**
+1. Problem, user, scope, requirements, risks and decisions, then the text.
+2. One good answer: "Which user does this line serve, and how would a tester know that it works?"
+3. The writer learns less and depends on you.
+4. There is no single answer. Choose an action with a visible result.
+
+## 18. Career proof
+
+This skill covers how to show your level to an employer. No course gives a salary. A salary follows the scope that you can own, proof of results, the company and the place.
+
+### What changes by level
+
+Titles and rules differ between companies. This table is a general guide, not a standard.
+
+| Level | Typical scope | What people trust you to do |
+|---|---|---|
+| Junior | A task | Finish it with some help |
+| Mid | A feature | Own it from requirements to release |
+| Senior | A system or a large project | Handle unclear problems and raise others |
+| Lead or staff | Several teams or an area | Choose which problems matter |
+
+The change is not more pages or more code. It is more unclear problems and more people who depend on your judgment. Most companies give a promotion after you already work at the next level.
+
+### Keep an impact record
+
+Write a short note each week or each month. Memory is weak at review time.
+
+| Field | Content |
+|---|---|
+| Situation | The problem and why it mattered |
+| Your action | What **you** decided and did |
+| Result | The change, with a number if you have one |
+| Evidence | Link to a document, metric or thank-you |
+
+Weak: "Worked on the transcription service."
+
+Better: "Found that job history was lost at each restart. Wrote the requirement and two design options, and led the change. A job now survives a restart in each test."
+
+This example is invented. Use only facts that you can defend. Do not publish private company data.
+
+### A portfolio
+
+Show your thinking on a project that you may share.
+
+- One PRD with problem, evidence, non-goals and metrics.
+- One design document with alternatives.
+- One short review after launch: what you got wrong and what you changed.
+
+### Interviews
+
+Product and system interviews often start with a vague task: "Design a meeting transcript product."
+
+| Step | Say or ask |
+|---|---|
+| 1 | Who is the user, and what is the problem? |
+| 2 | Which limits exist: privacy, scale, budget? |
+| 3 | What is in the first version, and what is out? |
+| 4 | Main requirements, including failures |
+| 5 | A design with one trade-off |
+| 6 | How you measure success and what could go wrong |
+
+For experience questions, use the four fields of your impact record. Include one failure and what you changed after it.
+
+### Pay talks
+
+| Step | Action |
+|---|---|
+| Research | Collect pay data for your role, level, country and company type from several current sources |
+| Compare | Separate base pay, bonus, shares and benefits |
+| Show proof | Bring the scope and results from your record |
+| Ask | Name a number or range and the reason, then wait |
+| Plan | Know what you do if the answer is no |
+
+This lesson gives no pay numbers. They change, and they differ much between countries. For a goal such as 100,000 euros, check which employers, countries and levels really pay it, and then read what they require. In many places it needs senior scope and strong skill in engineering or product, not documents alone.
+
+Tax and living costs also matter. A higher number in another city can mean less money for you.
+
+### A one-year plan
+
+| Months | Aim |
+|---|---|
+| 1 to 3 | Own the requirements of one feature and measure its result |
+| 4 to 6 | Lead a project with a design document and a rollout plan |
+| 7 to 9 | Own a decision across two teams and review others' documents |
+| 10 to 12 | Collect the proof, compare the market, ask for the level or apply |
+
+### Self-check
+
+1. What changes most from mid to senior?
+2. Rewrite "I helped with the release" with the four fields.
+3. Why collect pay data from several sources?
+4. Write your first impact note today.
+
+**Answers.**
+1. The problems are less clear, and more people depend on your judgment.
+2. There is no single answer. It must name your own action and a result.
+3. One source can be old, narrow or wrong.
+4. There is no single answer. Use real facts only.
+
+## 19. Capstone
+
+This skill brings the track together. First you repair a weak PRD. Then you write a full one.
+
+### A weak PRD
+
+Read this document. Find as many problems as you can before you read on.
+
+> **Smart Share.** Everybody wants to share transcripts, so we will build a sharing feature with a React popup and a new PostgreSQL table. It should be fast, secure and intuitive. Users can share with anyone by link. It will increase engagement by 40%. Everything is a must. AI will pick the best parts to share. Launch is Friday. Owner: the team.
+
+### Review it
+
+| Problem | Why it hurts |
+|---|---|
+| No problem statement | "Everybody wants" is not evidence |
+| No named user | Nobody can be asked |
+| Names React and PostgreSQL | These are design choices |
+| "Fast, secure, intuitive" | Cannot be tested |
+| Share with anyone by link | A large privacy risk with no rule |
+| 40% with no baseline | An invented number |
+| Everything is a must | No priority |
+| AI picks parts | No evaluation, failure mode or fallback |
+| No non-goals | The scope can grow without limit |
+| A date with no estimate | A target, not a plan |
+| Owner is "the team" | Nobody owns it |
+
+The link line is the most serious. Echo exists so that recordings stay private. A public link works against the main promise of the product.
+
+### Repair it
+
+> **Problem (assumption, to check).** People who attend a meeting cannot give the decisions to a colleague who has no access, without copying text by hand.
+>
+> **User.** A meeting participant who sends notes to colleagues inside the same company.
+>
+> **Non-goals.** No public links. No choice of parts by AI in this release.
+>
+> **REQ-1 (Must).** A user can export the decisions and actions of one meeting as one file.
+> Accept: the file contains each listed decision and action, and no transcript text.
+>
+> **REQ-2 (Must).** If a meeting has no decisions or actions, the system says so and makes no file.
+>
+> **Success.** Share of completed meetings with an export. Baseline: none. Target: decide after four weeks.
+>
+> **Open.** Who may export? Owner: product owner.
+
+It is shorter, and it is better. The export idea is an invented example. It is not part of the real Echo plan.
+
+### Your final project
+
+Write a PRD for your practice feature. Keep it between two and five pages.
+
+| Part | Skill |
+|---|---|
+| Problem, user, evidence | 3 and 6 |
+| Scope and non-goals | 7 |
+| Requirements and priority | 4 and 8 |
+| Acceptance criteria | 5 |
+| Metrics and guard rails | 9 |
+| Design options | 11 |
+| Risks, estimate, rollout | 12 and 14 |
+| Decisions and owners | 15 |
+
+### Check it
+
+Give it to a person who was not part of the work. Ask them to answer without your help.
+
+1. What problem does it solve, and for whom?
+2. What is not included?
+3. How would you test the first requirement?
+4. What happens when it fails?
+5. How do we know that it worked?
+
+Each wrong or slow answer shows you where to improve the document.
+
+### Self-check
+
+1. Which problem in the weak PRD is the most serious, and why?
+2. Why is the repaired document better although it is shorter?
+3. Who must be able to answer the five questions?
+
+**Answers.**
+1. The public link, because it can expose private meetings. It also works against the main promise of the product.
+2. Each line can be checked, and the unknowns are visible.
+3. A reader who did not write the document.

@@ -1,0 +1,44 @@
+[
+ {
+  "t": "mc",
+  "q": "Which risk asks 'does anyone want this'?",
+  "o": [
+   "Value",
+   "Usability",
+   "Feasibility",
+   "Viability"
+  ],
+  "a": 0,
+  "why": "Value is about wanting and using it."
+ },
+ {
+  "t": "mc",
+  "q": "Which interview question is best?",
+  "o": [
+   "Would you like summaries?",
+   "What did you do after your last long meeting?",
+   "Is speed important?",
+   "Do you like our idea?"
+  ],
+  "a": 1,
+  "why": "A real past event gives facts."
+ },
+ {
+  "t": "mc",
+  "q": "Which assumption do you test first?",
+  "o": [
+   "The easiest one",
+   "The most dangerous and least known one",
+   "The oldest one",
+   "The boss's favourite"
+  ],
+  "a": 1,
+  "why": "That is where a mistake costs the most."
+ },
+ {
+  "t": "mf",
+  "q": "Five interviews tell you what share of all users has a problem.",
+  "a": false,
+  "why": "Myth. Interviews find problems. A share needs data."
+ }
+]

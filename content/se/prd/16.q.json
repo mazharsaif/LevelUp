@@ -1,0 +1,38 @@
+[
+ {
+  "t": "mc",
+  "q": "A strategy must say …",
+  "o": [
+   "every wish",
+   "what you will not do",
+   "each ticket",
+   "the exact release day"
+  ],
+  "a": 1,
+  "why": "It is a choice."
+ },
+ {
+  "t": "mc",
+  "q": "Which is a key result?",
+  "o": [
+   "Write a script",
+   "Hold a meeting",
+   "A stuck job recovers with no manual action in every test",
+   "Improve things"
+  ],
+  "a": 2,
+  "why": "It is measurable proof."
+ },
+ {
+  "t": "num",
+  "q": "Build cost 90000, saving 45000 a year, running cost 15000 a year. Payback in years?",
+  "a": 3,
+  "why": "Net saving is 30000, and 90000 / 30000 = 3."
+ },
+ {
+  "t": "mf",
+  "q": "A roadmap should give exact dates for work nobody has studied.",
+  "a": false,
+  "why": "Myth. Certainty falls with distance."
+ }
+]

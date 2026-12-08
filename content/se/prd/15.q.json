@@ -1,0 +1,44 @@
+[
+ {
+  "t": "mc",
+  "q": "When do you talk to people who can stop the project?",
+  "o": [
+   "Early",
+   "After launch",
+   "Only if asked",
+   "At the last review"
+  ],
+  "a": 0,
+  "why": "A late objection costs much more."
+ },
+ {
+  "t": "mc",
+  "q": "How many deciders for one decision?",
+  "o": [
+   "One",
+   "Two",
+   "The whole team",
+   "None"
+  ],
+  "a": 0,
+  "why": "Advice can come from many."
+ },
+ {
+  "t": "mf",
+  "q": "Silence in a review means agreement.",
+  "a": false,
+  "why": "Myth. Ask people by name."
+ },
+ {
+  "t": "mc",
+  "q": "The best way to refuse a request is to …",
+  "o": [
+   "say no and leave",
+   "name the price and the trade",
+   "accept and ignore it",
+   "blame another team"
+  ],
+  "a": 1,
+  "why": "The person can then choose."
+ }
+]

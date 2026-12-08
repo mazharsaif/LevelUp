@@ -1,0 +1,44 @@
+[
+ {
+  "t": "mc",
+  "q": "A design document answers mainly …",
+  "o": [
+   "how it is built",
+   "why the user cares",
+   "when sales start",
+   "who is hired"
+  ],
+  "a": 0,
+  "why": "The PRD holds what and why."
+ },
+ {
+  "t": "mc",
+  "q": "Which is an ADR field?",
+  "o": [
+   "Consequences",
+   "Sprint velocity",
+   "Salary",
+   "Click rate"
+  ],
+  "a": 0,
+  "why": "Title, context, decision, status, consequences."
+ },
+ {
+  "t": "mc",
+  "q": "Which choice needs the most review?",
+  "o": [
+   "A button label",
+   "A log message",
+   "A public API",
+   "A variable name"
+  ],
+  "a": 2,
+  "why": "It is hard to undo."
+ },
+ {
+  "t": "mf",
+  "q": "A design with only one option shows strong judgment.",
+  "a": false,
+  "why": "Myth. Alternatives let a reviewer check the trade-off."
+ }
+]

@@ -1,30 +1,566 @@
 {
-  "branch": {"id": "prd", "title": "PRDs & Scoping", "icon": "📋", "color": "#F2E86D"},
+  "branch": {
+    "id": "prd",
+    "title": "PRDs & Scoping",
+    "icon": "📋",
+    "color": "#F2E86D"
+  },
   "nodes": [
-    {"key": "what", "level": 0, "col": 1, "req": [], "icon": "📋", "chapter": 1,
-     "title": "What a PRD is", "short": "Five jobs, one owner",
-     "learn": ["Say what a PRD is and is not", "Name the five jobs of a PRD", "Decide when a PRD is worth its cost", "Name the owner and the readers"],
-     "concepts": ["PRD", "Alignment", "Owner", "Living document"],
-     "exercises": ["Concept check", "Myth or fact", "Scenario"]},
-    {"key": "anatomy", "level": 1, "col": 1, "req": ["what"], "icon": "🧩", "chapter": 2,
-     "title": "PRD anatomy", "short": "Ten blocks, right document",
-     "learn": ["Find the ten blocks in a PRD", "Put each fact in the right document", "Tell a constraint from a technical choice", "Write non-goals and mark unknowns"],
-     "concepts": ["Non-goal", "Constraint", "Technical design", "Open question"],
-     "exercises": ["Match the terms", "Concept check", "Design decision"]},
-    {"key": "problem", "level": 2, "col": 0, "req": ["anatomy"], "icon": "🔎", "chapter": 3,
-     "title": "Problem & users", "short": "Evidence before solutions",
-     "learn": ["State a problem without a solution", "Name a user group that you can ask", "Write a job to be done", "Label assumptions and check them"],
-     "concepts": ["Problem statement", "Jobs to be done", "Evidence", "Assumption"],
-     "exercises": ["Spot the bug", "Scenario", "Concept check"]},
-    {"key": "reqs", "level": 2, "col": 2, "req": ["anatomy"], "icon": "✏️", "chapter": 4,
-     "title": "Requirements", "short": "Clear, testable, ranked",
-     "learn": ["Write one testable idea per line", "Cover non-functional needs", "Rank with must, should and may", "Use the EARS sentence shapes"],
-     "concepts": ["Functional", "Non-functional", "MoSCoW", "RFC 2119", "EARS"],
-     "exercises": ["Fix the code", "Concept check", "Design decision"]},
-    {"key": "accept", "level": 3, "col": 1, "req": ["problem", "reqs"], "icon": "✅", "chapter": 5,
-     "title": "Acceptance tests", "short": "Prove that it works",
-     "learn": ["Write acceptance criteria before the build", "Use Given, When, Then", "Find the edge cases", "Check a user story with INVEST"],
-     "concepts": ["Acceptance criteria", "Definition of Done", "Gherkin", "User story", "INVEST"],
-     "exercises": ["Scenario", "Spot the bug", "Concept check"]}
+    {
+      "key": "what",
+      "level": 0,
+      "col": 1,
+      "req": [],
+      "icon": "📋",
+      "chapter": 1,
+      "title": "What a PRD is",
+      "short": "Five jobs, one owner",
+      "learn": [
+        "Say what a PRD is and is not",
+        "Name the five jobs of a PRD",
+        "Decide when a PRD is worth its cost",
+        "Name the owner and the readers"
+      ],
+      "concepts": [
+        "PRD",
+        "Alignment",
+        "Owner",
+        "Living document"
+      ],
+      "exercises": [
+        "Concept check",
+        "Myth or fact",
+        "Scenario"
+      ]
+    },
+    {
+      "key": "anatomy",
+      "level": 1,
+      "col": 1,
+      "req": [
+        "what"
+      ],
+      "icon": "🧩",
+      "chapter": 2,
+      "title": "PRD anatomy",
+      "short": "Ten blocks, right document",
+      "learn": [
+        "Find the ten blocks in a PRD",
+        "Put each fact in the right document",
+        "Tell a constraint from a technical choice",
+        "Write non-goals and mark unknowns"
+      ],
+      "concepts": [
+        "Non-goal",
+        "Constraint",
+        "Technical design",
+        "Open question"
+      ],
+      "exercises": [
+        "Match the terms",
+        "Concept check",
+        "Design decision"
+      ]
+    },
+    {
+      "key": "problem",
+      "level": 2,
+      "col": 0,
+      "req": [
+        "anatomy"
+      ],
+      "icon": "🔎",
+      "chapter": 3,
+      "title": "Problem & users",
+      "short": "Evidence before solutions",
+      "learn": [
+        "State a problem without a solution",
+        "Name a user group that you can ask",
+        "Write a job to be done",
+        "Label assumptions and check them"
+      ],
+      "concepts": [
+        "Problem statement",
+        "Jobs to be done",
+        "Evidence",
+        "Assumption"
+      ],
+      "exercises": [
+        "Spot the bug",
+        "Scenario",
+        "Concept check"
+      ]
+    },
+    {
+      "key": "reqs",
+      "level": 2,
+      "col": 2,
+      "req": [
+        "anatomy"
+      ],
+      "icon": "✏️",
+      "chapter": 4,
+      "title": "Requirements",
+      "short": "Clear, testable, ranked",
+      "learn": [
+        "Write one testable idea per line",
+        "Cover non-functional needs",
+        "Rank with must, should and may",
+        "Use the EARS sentence shapes"
+      ],
+      "concepts": [
+        "Functional",
+        "Non-functional",
+        "MoSCoW",
+        "RFC 2119",
+        "EARS"
+      ],
+      "exercises": [
+        "Fix the code",
+        "Concept check",
+        "Design decision"
+      ]
+    },
+    {
+      "key": "accept",
+      "level": 3,
+      "col": 1,
+      "req": [
+        "problem",
+        "reqs"
+      ],
+      "icon": "✅",
+      "chapter": 5,
+      "title": "Acceptance tests",
+      "short": "Prove that it works",
+      "learn": [
+        "Write acceptance criteria before the build",
+        "Use Given, When, Then",
+        "Find the edge cases",
+        "Check a user story with INVEST"
+      ],
+      "concepts": [
+        "Acceptance criteria",
+        "Definition of Done",
+        "Gherkin",
+        "User story",
+        "INVEST"
+      ],
+      "exercises": [
+        "Scenario",
+        "Spot the bug",
+        "Concept check"
+      ]
+    },
+    {
+      "key": "discovery",
+      "level": 4,
+      "col": 1,
+      "req": [
+        "accept"
+      ],
+      "icon": "🧭",
+      "chapter": 6,
+      "title": "Discovery",
+      "short": "Learn before you write",
+      "learn": [
+        "Name the four product risks",
+        "Ask questions that give facts",
+        "Rank assumptions",
+        "Design the smallest useful test"
+      ],
+      "concepts": [
+        "Discovery",
+        "Assumption",
+        "Interview",
+        "Experiment"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ]
+    },
+    {
+      "key": "scoping",
+      "level": 5,
+      "col": 0,
+      "req": [
+        "discovery"
+      ],
+      "icon": "✂️",
+      "chapter": 7,
+      "title": "Scoping",
+      "short": "Decide what stays out",
+      "learn": [
+        "Set an appetite",
+        "Define a real MVP",
+        "Cut vertical slices",
+        "Stop scope creep with a trade"
+      ],
+      "concepts": [
+        "Appetite",
+        "MVP",
+        "Vertical slice",
+        "Scope creep"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ]
+    },
+    {
+      "key": "priority",
+      "level": 5,
+      "col": 2,
+      "req": [
+        "discovery"
+      ],
+      "icon": "⚖️",
+      "chapter": 8,
+      "title": "Prioritisation",
+      "short": "RICE, Kano, cost of delay",
+      "learn": [
+        "Use MoSCoW honestly",
+        "Calculate a RICE score",
+        "Use cost of delay",
+        "Know what no score shows"
+      ],
+      "concepts": [
+        "MoSCoW",
+        "RICE",
+        "WSJF",
+        "Kano"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ]
+    },
+    {
+      "key": "metrics",
+      "level": 6,
+      "col": 1,
+      "req": [
+        "scoping",
+        "priority"
+      ],
+      "icon": "📈",
+      "chapter": 9,
+      "title": "Success metrics",
+      "short": "Define success first",
+      "learn": [
+        "Tell outcome from output",
+        "Define a metric with a baseline",
+        "Add guard rails",
+        "Use SLIs and SLOs"
+      ],
+      "concepts": [
+        "Baseline",
+        "Guard rail",
+        "SLO",
+        "A/B test"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ]
+    },
+    {
+      "key": "types",
+      "level": 7,
+      "col": 0,
+      "req": [
+        "metrics"
+      ],
+      "icon": "🗂️",
+      "chapter": 10,
+      "title": "PRD types",
+      "short": "Pick the right shape",
+      "learn": [
+        "Choose among seven patterns",
+        "Write a hybrid",
+        "Use a PR/FAQ",
+        "Use a Shape Up pitch"
+      ],
+      "concepts": [
+        "PR/FAQ",
+        "Pitch",
+        "Hybrid",
+        "Traceability"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ]
+    },
+    {
+      "key": "design",
+      "level": 7,
+      "col": 2,
+      "req": [
+        "metrics"
+      ],
+      "icon": "📐",
+      "chapter": 11,
+      "title": "Design docs",
+      "short": "From what to how",
+      "learn": [
+        "Structure a design document",
+        "Compare real alternatives",
+        "Write a decision record",
+        "Spend review on hard-to-undo choices"
+      ],
+      "concepts": [
+        "Design doc",
+        "Trade-off",
+        "ADR",
+        "Reversibility"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ]
+    },
+    {
+      "key": "estimate",
+      "level": 8,
+      "col": 1,
+      "req": [
+        "types",
+        "design"
+      ],
+      "icon": "🗓️",
+      "chapter": 12,
+      "title": "Estimate & plan",
+      "short": "Ranges, risks, milestones",
+      "learn": [
+        "Give an estimate as a range",
+        "Use three-point estimates",
+        "Manage risks and dependencies",
+        "Set checkable milestones"
+      ],
+      "concepts": [
+        "Estimate",
+        "Spike",
+        "Risk",
+        "Milestone"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ]
+    },
+    {
+      "key": "ai",
+      "level": 9,
+      "col": 0,
+      "req": [
+        "estimate"
+      ],
+      "icon": "🤖",
+      "chapter": 13,
+      "title": "AI requirements",
+      "short": "Evaluate, check, fall back",
+      "learn": [
+        "State the five parts of an AI requirement",
+        "Build an evaluation set",
+        "Write checks and fallbacks",
+        "Cover privacy early"
+      ],
+      "concepts": [
+        "Evaluation set",
+        "Failure mode",
+        "Fallback",
+        "GDPR art. 25"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ]
+    },
+    {
+      "key": "ship",
+      "level": 9,
+      "col": 2,
+      "req": [
+        "estimate"
+      ],
+      "icon": "🚀",
+      "chapter": 14,
+      "title": "Build and ship",
+      "short": "Flags, rollout, review",
+      "learn": [
+        "Keep the PRD true during the build",
+        "Use feature flags",
+        "Plan rollout and rollback",
+        "Run a blameless review"
+      ],
+      "concepts": [
+        "Change log",
+        "Feature flag",
+        "Rollback",
+        "Postmortem"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ]
+    },
+    {
+      "key": "people",
+      "level": 10,
+      "col": 1,
+      "req": [
+        "ai",
+        "ship"
+      ],
+      "icon": "🤝",
+      "chapter": 15,
+      "title": "Stakeholders",
+      "short": "Reviews and decisions",
+      "learn": [
+        "Find who can stop the work",
+        "Name one decider",
+        "Handle disagreement",
+        "Say no with a price"
+      ],
+      "concepts": [
+        "Stakeholder",
+        "Decider",
+        "Escalation",
+        "Trade-off"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ]
+    },
+    {
+      "key": "strategy",
+      "level": 11,
+      "col": 0,
+      "req": [
+        "people"
+      ],
+      "icon": "♟️",
+      "chapter": 16,
+      "title": "Product strategy",
+      "short": "Vision, OKRs, business case",
+      "learn": [
+        "Link vision, strategy and roadmap",
+        "Write OKRs",
+        "Decide build or buy",
+        "Make a short business case"
+      ],
+      "concepts": [
+        "Vision",
+        "OKR",
+        "Roadmap",
+        "Payback"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ]
+    },
+    {
+      "key": "lead",
+      "level": 11,
+      "col": 2,
+      "req": [
+        "people"
+      ],
+      "icon": "🧑‍🏫",
+      "chapter": 17,
+      "title": "Lead others",
+      "short": "Review, delegate, grow",
+      "learn": [
+        "Review a PRD in the right order",
+        "Give feedback that teaches",
+        "Make a light process",
+        "Delegate a problem"
+      ],
+      "concepts": [
+        "Review",
+        "Delegation",
+        "Process",
+        "Staff roles"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ]
+    },
+    {
+      "key": "career",
+      "level": 12,
+      "col": 1,
+      "req": [
+        "strategy",
+        "lead"
+      ],
+      "icon": "💼",
+      "chapter": 18,
+      "title": "Career proof",
+      "short": "Impact, interviews, pay",
+      "learn": [
+        "See what changes by level",
+        "Keep an impact record",
+        "Answer a design interview",
+        "Prepare a pay talk"
+      ],
+      "concepts": [
+        "Scope",
+        "Impact record",
+        "Portfolio",
+        "Negotiation"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ]
+    },
+    {
+      "key": "capstone",
+      "level": 13,
+      "col": 1,
+      "req": [
+        "career"
+      ],
+      "icon": "🏆",
+      "chapter": 19,
+      "title": "Capstone",
+      "short": "Repair one, write one",
+      "learn": [
+        "Find the faults in a weak PRD",
+        "Repair it",
+        "Write a full PRD",
+        "Test it on a new reader"
+      ],
+      "concepts": [
+        "Review",
+        "Testability",
+        "Non-goal",
+        "Owner"
+      ],
+      "exercises": [
+        "Capstone review",
+        "Scenario"
+      ],
+      "boss": true
+    }
   ]
 }

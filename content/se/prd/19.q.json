@@ -1,0 +1,56 @@
+[
+ {
+  "t": "mc",
+  "q": "'Users can share with anyone by link' is mainly a …",
+  "o": [
+   "privacy risk",
+   "style problem",
+   "typing error",
+   "test result"
+  ],
+  "a": 0,
+  "why": "Private meetings could be exposed."
+ },
+ {
+  "t": "mc",
+  "q": "'It will increase engagement by 40%' with no baseline is …",
+  "o": [
+   "a good target",
+   "an invented number",
+   "a non-goal",
+   "a constraint"
+  ],
+  "a": 1,
+  "why": "There is nothing to compare with."
+ },
+ {
+  "t": "mc",
+  "q": "Which line belongs in the design, not the PRD?",
+  "o": [
+   "A user can export decisions",
+   "Add a PostgreSQL table",
+   "No public links",
+   "Baseline: none"
+  ],
+  "a": 1,
+  "why": "It is an implementation choice."
+ },
+ {
+  "t": "mc",
+  "q": "The best test of a PRD is that …",
+  "o": [
+   "it is long",
+   "a new reader can answer the key questions alone",
+   "the author likes it",
+   "it has many diagrams"
+  ],
+  "a": 1,
+  "why": "The document must work without the author."
+ },
+ {
+  "t": "mf",
+  "q": "A shorter PRD can be a better PRD.",
+  "a": true,
+  "why": "Fact: clear and testable lines matter, not length."
+ }
+]

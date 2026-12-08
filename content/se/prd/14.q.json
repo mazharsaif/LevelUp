@@ -1,0 +1,44 @@
+[
+ {
+  "t": "mc",
+  "q": "A kill switch is which kind of flag?",
+  "o": [
+   "Release",
+   "Experiment",
+   "Ops",
+   "Permission"
+  ],
+  "a": 2,
+  "why": "It controls behaviour in production."
+ },
+ {
+  "t": "mc",
+  "q": "When do you plan the rollback?",
+  "o": [
+   "After a failure",
+   "Before the release",
+   "Never",
+   "At the next quarter"
+  ],
+  "a": 1,
+  "why": "There is no time to design it during a failure."
+ },
+ {
+  "t": "mc",
+  "q": "A blameless review looks for …",
+  "o": [
+   "the guilty person",
+   "causes and follow-up actions",
+   "a way to hide the incident",
+   "new features"
+  ],
+  "a": 1,
+  "why": "Fear of blame hides facts."
+ },
+ {
+  "t": "mf",
+  "q": "Old feature flags cost nothing.",
+  "a": false,
+  "why": "Myth. Each one is a path to test."
+ }
+]

@@ -1,0 +1,44 @@
+[
+ {
+  "t": "mc",
+  "q": "What do you review first in a PRD?",
+  "o": [
+   "Spelling",
+   "The problem",
+   "The font",
+   "The appendix"
+  ],
+  "a": 1,
+  "why": "If the problem is wrong, the rest does not matter."
+ },
+ {
+  "t": "mc",
+  "q": "When you delegate, you give …",
+  "o": [
+   "a list of key presses",
+   "a problem, a result and limits",
+   "nothing",
+   "only a date"
+  ],
+  "a": 1,
+  "why": "The person learns to decide."
+ },
+ {
+  "t": "mc",
+  "q": "Which is a Larson staff shape?",
+  "o": [
+   "Solver",
+   "Closer",
+   "Seller",
+   "Auditor"
+  ],
+  "a": 0,
+  "why": "Tech lead, architect, solver and right hand."
+ },
+ {
+  "t": "mf",
+  "q": "Rewriting a junior's document is the best way to teach.",
+  "a": false,
+  "why": "Myth. Ask questions and let them fix it."
+ }
+]
