@@ -2350,6 +2350,7 @@ function reinstallSheet(r) {
 async function checkNativeUpdate() {
   const N = window.LevelUpNative;
   if (!N || !N.version) return;
+  if (onPlay()) return playUpdate();
   let mine = 0;
   try { mine = (N.deviceInfo && JSON.parse(N.deviceInfo()).appVersionCode) || verCode(N.version()); } catch { mine = verCode(N.version()); }
   if (!mine) return;
@@ -2367,6 +2368,35 @@ async function checkNativeUpdate() {
   browserUpdateSheet(r);
 }
 let askedUpdate = 0;
+// The Google Play build updates only through Google Play: no native.json, no APK download. Google shows its own popup
+// first; these sheets finish the update, or lead to the Play Store page when the popup or the download failed.
+const onPlay = () => !!(window.LevelUpNative?.updateChannel && window.LevelUpNative.updateChannel() === "play");
+function openStore() {
+  const N = window.LevelUpNative;
+  N.openExternal("market://details?id=" + JSON.parse(N.deviceInfo()).appId);
+}
+function playUpdate() {
+  const st = updateState(), open = document.querySelector("#upd-root[data-play]");
+  if (!st || (st.state !== "ready" && st.state !== "error") || inLesson()) return;
+  if (open?.dataset.play === st.state) return;
+  const key = `${st.state}:${st.versionCode}`;
+  try { if (!open && sessionStorage.getItem("a1.nativeUpd") === key) return; sessionStorage.setItem("a1.nativeUpd", key); } catch { /* ignore */ }
+  playSheet(st.state);
+}
+function playSheet(state) {
+  const ready = state === "ready";
+  document.getElementById("upd-root")?.remove();
+  const box = document.createElement("div");
+  box.id = "upd-root"; box.dataset.play = state;
+  box.innerHTML = `<div class="sheet-bg"><div class="sheet"><h2 style="margin-top:0">🚀 Update ${ready ? "ready" : "available"}</h2>
+    <p>${ready ? "The new LevelUp is downloaded. Restart the app to finish." : "A new version of LevelUp is on Google Play."} Your progress stays.</p>
+    <button class="btn" id="upd">${ready ? "Restart now" : "Open Google Play"}</button><button class="btn ghost" id="later" style="margin-top:8px">Later</button></div></div>`;
+  document.body.appendChild(box);
+  const close = () => box.remove();
+  box.querySelector("#upd").onclick = () => { if (ready) window.LevelUpNative.installUpdate(); else openStore(); close(); };
+  box.querySelector("#later").onclick = close;
+  box.querySelector(".sheet-bg").onclick = e => { if (e.target === e.currentTarget) close(); };
+}
 // what the app's own updater is doing; null in older apps (they update through the browser)
 function updateState() {
   const N = window.LevelUpNative;
@@ -2392,6 +2422,7 @@ function readySheet(r) {
 }
 // the app's updater reported a change: keep an open "Update ready" sheet right, or offer the version that just arrived
 window.addEventListener("a1:update", () => {
+  if (onPlay()) return playUpdate();
   const box = document.querySelector("#upd-root[data-ready]"), st = updateState();
   if (!st) return;
   if (!box) return void checkNativeUpdate();
@@ -2438,8 +2469,11 @@ async function fillVersions(root = document, force = false) {
   if (N && N.version) {
     let mineCode = 0;
     try { mineName = String(N.version()).replace(/-native.*$/, ""); mineCode = (N.deviceInfo && JSON.parse(N.deviceInfo()).appVersionCode) || verCode(mineName); } catch { mineCode = verCode(mineName); }
-    const r = await fetch("download/native.json", { cache: "no-store" }).then(x => (x.ok ? x.json() : null)).catch(() => null);
-    appOld = !!(r && r.versionCode > mineCode); appNew = r ? String(r.versionName).replace(/-native.*$/, "") : "";
+    if (onPlay()) appOld = !["none", undefined].includes(updateState()?.state);   // Play gives no version name
+    else {
+      const r = await fetch("download/native.json", { cache: "no-store" }).then(x => (x.ok ? x.json() : null)).catch(() => null);
+      appOld = !!(r && r.versionCode > mineCode); appNew = r ? String(r.versionName).replace(/-native.*$/, "") : "";
+    }
     more.push(`📱 Android app ${esc(mineName)}`);
   }
   // the release this page runs (from start-up) vs the one the server has now: differ = new lessons/screens are out
@@ -2457,7 +2491,11 @@ async function fillVersions(root = document, force = false) {
     b.innerHTML = `<div>${main}</div><div>Last checked <span data-verwhen>${server ? verWhen(checked) : `${verWhen(checked)} (offline)`}</span> · <button class="link" data-vercheck style="padding:0">Check again</button></div>`
       + (more.length > 1 ? `<details class="verdet"><summary>details</summary>${more.map(x => `<div>${x}</div>`).join("")}</details>` : "");
     const u = b.querySelector("[data-verupd]");
-    if (u) u.onclick = async () => { const r = await fetch("download/native.json", { cache: "no-store" }).then(x => x.json()).catch(() => null);
+    if (u) u.onclick = async () => {
+      if (onPlay()) { const s = updateState()?.state;
+        if (s === "ready") { closeSheet(); return playSheet("ready"); }
+        return s === "error" ? openStore() : N.checkUpdate(); }
+      const r = await fetch("download/native.json", { cache: "no-store" }).then(x => x.json()).catch(() => null);
       let mine = 0; try { mine = (N.deviceInfo && JSON.parse(N.deviceInfo()).appVersionCode) || verCode(N.version()); } catch { mine = verCode(N.version()); }
       if (needsReinstall(r, mine)) return reinstallSheet(r);
       const st = updateState();

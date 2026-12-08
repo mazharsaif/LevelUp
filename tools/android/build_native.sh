@@ -15,9 +15,9 @@ VER="${VERSION:-$("$ROOT/tools/next_version.sh" 2>/dev/null | sed 's/^v//' || da
 CODE="$(echo "$VER" | tr -d . )"
 "$ROOT/tools/android/launcher_icons.sh" || echo "launcher icons: renderer is Mac-only, using the committed ones"   # full-bleed launcher icon, no white edges
 cd "$ROOT/native"
-./gradlew -q clean :app:assembleRelease -Plu.versionCode="$CODE" -Plu.versionName="$VER-native"
-OUT="app/build/outputs/apk/release"
-"$BT/zipalign" -f -p 4 "$OUT/app-release-unsigned.apk" "$OUT/aligned.apk"
+./gradlew -q clean :app:assembleDirectRelease -Plu.versionCode="$CODE" -Plu.versionName="$VER-native"
+OUT="app/build/outputs/apk/direct/release"
+"$BT/zipalign" -f -p 4 "$OUT/app-direct-release-unsigned.apk" "$OUT/aligned.apk"
 "$BT/apksigner" sign --ks "$T/levelup-release.keystore" --ks-key-alias levelup \
   --ks-pass "pass:$PW" --key-pass "pass:$PW" --v4-signing-enabled false --out "$ROOT/app/download/levelup-native.apk" "$OUT/aligned.apk"
 "$BT/apksigner" verify "$ROOT/app/download/levelup-native.apk"

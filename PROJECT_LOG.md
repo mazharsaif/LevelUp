@@ -133,6 +133,7 @@ German content comes from `../German Learning/legacy/Data/Iteration_v3/_source` 
 - Demo deck (Slides artifact): https://claude.ai/artifact/3yvVK1M9tscXwQdgLz1Ewn (13 slides, Hunter style, level-100 version; still shows the OLD hooded hero and the "Deutsch A1" name).
 
 ## Pending / ideas
+- **Google Play (12-09, not committed):** two builds, `direct` and `play` (`native/README.md` App updates); the play popup is tested in Node only, never on a phone. Before an upload: targetSdk 36, remove `USE_EXACT_ALARM`, decide on the full-screen alarm, privacy policy, account deletion, sign the `.aab`, back up the key, Play account + 12 testers for 14 days.
 - **PRD track:** skills 6 to 19 are mostly under the planned 800 words. Keep the two PDFs in `docs/product/` out of git (public repo). `tree_check.mjs` expects the old home screen (card count, Continue card).
 - **German A1 units (12-08):** order and units = `content/de-los/plan.md` (`== title | goal`). Build the extras BEFORE the course (`build_los_extra.py`, then `build_los_content.py`). The data field is `sections`; never rename it to `units` (that field resets saved progress, `roadmapReset`). Unit checks are path items made in the app (`store.js` `addChecks`), not in the data file, because the Android core cannot weigh them. New workbook exercises go at the end of `workbook.md`.
 - **German A1 gap plan (12-08, live):** try the new screens on a phone (tested in Node only, never seen); microphone recording on Android; native speaker check of all new German and Hindi; "sein" voice choice; refresh the Android golden files (needs Kotlin changes first); about 100 exam words still have no card.
@@ -207,6 +208,7 @@ German content comes from `../German Learning/legacy/Data/Iteration_v3/_source` 
 - **Python 3.13** everywhere (repo `.python-version`, droplet via uv). Server code: `X | None`, typed helpers, was ruff E,F,W,UP,I,B clean (11-26: 39 E501 at 130 and 6 findings with Ruff 0.17's bigger default set) (`uvx ruff check --target-version py313 --line-length 130 server_fastapi/`).
 
 ## Changelog (newest first, one line per session)
+- 12-09: Android build split into `direct` (updates itself, as before) and `play` (Google Play in-app update, store-page fallback); SW v173; not deployed.
 - 12-09: feedback (taha-eeb1, c906, c5b5): strong glow only from the page edges, boxes have a thin line. SW v172. Notification test (taha-8f9e) still open: it needs a party nudge or a reminder set on the phone.
 - 12-09: feedback (taha-8720): PRD track audit. New About pages, PRD and AI templates, quality checklist, better quiz options. Renamed to Product Thinking; Echo is now a generic example. SW v172.
 - 12-09: PRDs & Scoping: added Mid, Senior, Lead and Capstone (19 skills). SW v171.

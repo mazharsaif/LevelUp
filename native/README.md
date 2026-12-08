@@ -30,7 +30,7 @@ replaces the first version's hand-built Compose screens, which looked different 
 | `deviceInfo()` | JSON for bug reports: APK version/code/id, manufacturer, brand, model, Android, SDK, WebView version, mic, speech, locale. |
 | `setWidgetData(json)` | Stores a progress summary (see core `WidgetSnapshot`) in SharedPreferences `levelup.widget` for widgets/reminders. Not called by the web yet. |
 | `retry()` | Used by the offline page. |
-| `updateState()`, `checkUpdate()`, `installUpdate()` | App updates (`Updater.kt`): the app downloads a newer APK, the page shows "Update now". See App updates below. |
+| `updateChannel()`, `updateState()`, `checkUpdate()`, `installUpdate()` | App updates (`AppUpdate.kt` of each build: `direct` or `play`). See App updates below. |
 | `getReminders()`, `setReminders(json)` | ⏰ The learner's reminder list (js/remind.js ↔ widget/Reminders.kt). Saving it re-arms every alarm. |
 | `setReminderStatus(json)` | The open course's status (`{course, day, done, open, streak, lastHit, due}`), sent after every save, so a reminder that isn't needed stays quiet. |
 | `testReminder(json)` | "Try it now" in the editor: shows the reminder at once. |
@@ -44,7 +44,8 @@ File inputs (backup import) open Android's file picker.
 
 ```sh
 export JAVA_HOME=<~/.levelup-android/jdk/…/Contents/Home> ANDROID_HOME=~/.levelup-android/sdk
-./gradlew :app:assembleDebug        # de.com.levelup.app.dev, "LevelUp dev", installs next to everything
+./gradlew :app:assembleDirectDebug  # de.com.levelup.app.dev, "LevelUp dev", installs next to everything
+./gradlew :app:bundlePlayRelease    # Google Play file (.aab), NOT signed yet
 ./gradlew test                      # core golden + engine tests (server tests skip without LU_TEST_SERVER)
 LU_TEST_SERVER=http://127.0.0.1:8899 ./gradlew test   # with the scratch server (never the live site)
 ../tools/android/build_native.sh    # signed beta → app/download/levelup-native.apk (de.com.levelup.app.native, "LevelUp")
@@ -57,14 +58,23 @@ Regenerate the goldens after changing web logic: `cd tools/golden && npm install
 * 🎤 Speak it uses Android's speech recognition (Google's, usually online); the phone needs the course language (de-DE, fr-FR) available in voice typing. Debug builds over plain http hide it (the web requires a secure context).
 * The `speechSynthesis` fallback (only for clips without an mp3) may be silent; mp3 audio plays normally.
 
-## App updates (12-01)
+## App updates (12-01; two builds from 12-09)
+
+Build flavors: **`direct`** (APK from levelrise.org, `build_native.sh`) and **`play`** (Google Play). Each has its own
+`AppUpdate.kt` in `src/<flavor>/`.
+
+**`play`:** Google Play's flexible in-app update. Google shows the popup and downloads. The page then shows "Restart now".
+If Play reports a new version but the popup or the download fails, the page shows "Open Google Play". No `native.json`,
+no APK download, no install permissions. It works only for an app installed from Google Play (test it with a Play test track).
+
+**`direct`:**
 
 * `Updater.kt` reads `download/native.json` at app start and every 6 hours (WorkManager, any network). A newer version is
   downloaded to the app's own storage and checked: SHA-256 from `native.json`, package name, version code, our host only.
 * "Update now" installs it with `PackageInstaller`. The first time, Android asks to allow "Install unknown apps". On
   Android 12+ the confirmation can be skipped (Android decides). The app closes after the install.
 * `state`: none, downloading, ready, installing, error. On error, and in older apps, the page offers the browser download.
-* Android accepts only the same signing key. Not allowed on Google Play: remove before publishing there.
+* Android accepts only the same signing key.
 
 ## Reminders (11-29)
 

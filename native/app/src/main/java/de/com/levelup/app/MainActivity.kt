@@ -66,6 +66,9 @@ class MainActivity : ComponentActivity() {
     }
 
     @SuppressLint("SetJavaScriptEnabled")
+    lateinit var updates: AppUpdate
+        private set
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
@@ -138,21 +141,13 @@ class MainActivity : ComponentActivity() {
         if (route != null || savedInstanceState == null || web.restoreState(savedInstanceState) == null) load(route)
         de.com.levelup.app.widget.Widgets.schedule(this); de.com.levelup.app.widget.Reminders.schedule(this)
         runCatching { de.com.levelup.app.widget.NudgeWorker.schedule(this) }
-        runCatching { UpdateWorker.schedule(this) }
-        Updater.onChange = { runOnUiThread { web.evaluateJavascript("window.dispatchEvent(new Event('a1:update'))", null) } }
-        Updater.checkInBackground(this)
+        // made here, not as a property: the play build needs the app context and registers for a result
+        updates = AppUpdate(this) { runOnUiThread { web.evaluateJavascript("window.dispatchEvent(new Event('a1:update'))", null) } }
+        updates.start()
     }
 
     // a confirmation left unanswered, or a version downloaded while the app was in the background: let the page look again
-    override fun onResume() { super.onResume(); Updater.resumed(); Updater.onChange?.invoke() }
-
-    /** "Update now": Android first needs "Install unknown apps" allowed for LevelUp (once) */
-    fun installUpdate() {
-        if (Updater.allowed(this)) return Updater.install(this)
-        toast("Allow LevelUp to install apps, go back, then tap Update now again")
-        runCatching { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))) }
-            .onFailure { toast("Open Settings › Apps › LevelUp › Install unknown apps") }
-    }
+    override fun onResume() { super.onResume(); updates.resumed() }
 
     /** widget tap: levelup://open/<route> → the web route #/<route> (e.g. go/next, go/review, ranks) */
     private fun routeOf(i: Intent?): String? = i?.data?.takeIf { it.scheme == "levelup" }?.path?.trim('/')?.takeIf { it.isNotBlank() }
@@ -216,7 +211,7 @@ class MainActivity : ComponentActivity() {
     private fun speechEvent(id: String, type: String, json: String) =
         web.evaluateJavascript("window.__luSpeech && __luSpeech(${JSONObject.quote(id)}, \"$type\", $json)", null)
 
-    override fun onDestroy() { Updater.onChange = null; recognizer?.destroy(); recognizer = null; super.onDestroy() }
+    override fun onDestroy() { updates.destroy(); recognizer?.destroy(); recognizer = null; super.onDestroy() }
 
     override fun onSaveInstanceState(out: Bundle) { super.onSaveInstanceState(out); web.saveState(out) }
     override fun onPause() { super.onPause(); CookieManager.getInstance().flush() }
@@ -285,10 +280,12 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun openExternal(url: String) = a.runOnUiThread { a.openExternal(url) }
         @JavascriptInterface fun saveFile(name: String, text: String) = a.runOnUiThread { a.save(name, text) }
         @JavascriptInterface fun retry() = a.runOnUiThread { a.retry() }
-        /** app updates (Updater.kt): {state, versionCode, error}; checkUpdate() downloads a newer version; installUpdate() installs it */
-        @JavascriptInterface fun updateState(): String = Updater.state(a)
-        @JavascriptInterface fun checkUpdate() = Updater.checkInBackground(a)
-        @JavascriptInterface fun installUpdate() = a.runOnUiThread { a.installUpdate() }
+        /** app updates (AppUpdate.kt of this build): updateChannel() "direct" | "play"; updateState() {state, versionCode};
+         *  checkUpdate() looks for a newer version; installUpdate() installs the downloaded one */
+        @JavascriptInterface fun updateChannel(): String = a.updates.channel
+        @JavascriptInterface fun updateState(): String = a.updates.state()
+        @JavascriptInterface fun checkUpdate() = a.runOnUiThread { a.updates.check() }
+        @JavascriptInterface fun installUpdate() = a.runOnUiThread { a.updates.install() }
         @JavascriptInterface fun speechAvailable(): Boolean = SpeechRecognizer.isRecognitionAvailable(a)
         @JavascriptInterface fun micGranted(): Boolean = ContextCompat.checkSelfPermission(a, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         /** asked after picking a language course, so Speak it doesn't interrupt a lesson with the dialog */

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- the app updates itself from our server (Updater.kt). Google Play does not allow this: not in the play build. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <application>
+        <!-- install result of an app update -->
+        <receiver android:name=".UpdateReceiver" android:exported="false" />
+    </application>
+</manifest>
