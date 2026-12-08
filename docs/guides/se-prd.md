@@ -2,35 +2,27 @@
 
 This track teaches **product requirements**: how a team agrees what to build, for whom and why, before the expensive work starts. A **PRD** (Product Requirements Document) is the usual place to write that agreement. The track is for engineers and product managers (PMs).
 
-The running example is **Echo**, a meeting-transcription product that runs on hardware that the operator controls. Audio goes in. A transcript with speaker labels and meeting notes come out. No recording goes to an outside service. Echo already works, and its PRD records both what exists and what is missing.
+The running example is **Echo**: a team plans a product for meeting transcripts. Echo runs on hardware that the operator controls. Audio goes in. A transcript with speaker labels and meeting notes come out. No recording goes to an outside service.
 
-### Junior level
+### The 19 skills
 
-| Skill | You can |
-|---|---|
-| What a PRD is | Say what it is for, and when not to write one |
-| PRD anatomy | Put each fact in the right document |
-| Problem and users | State a problem without a solution in it |
-| Requirements | Write requirements that a person can test |
-| Acceptance tests | Say exactly how to prove that each one works |
+| Level | Skills | After it you can |
+|---|---|---|
+| Junior | What a PRD is, anatomy, problem and users, requirements, acceptance tests | Read a PRD well and write testable lines |
+| Mid | Discovery, scoping, prioritisation, success metrics, PRD types, design docs, estimate and plan | Own one feature from problem to plan |
+| Senior | AI requirements, build and ship, stakeholders | Handle risk, release and disagreement |
+| Lead | Product strategy, lead others, career proof | Choose which problems matter |
+| Final | Capstone | Repair a weak PRD and write your own |
 
+### How to study
 
-### Mid, Senior and Lead levels
+Start at the top of the tree. A skill opens when the skills before it are done. Each skill is a few short parts of reading, then practice questions.
 
-| Level | Skills |
-|---|---|
-| Mid | Discovery, scoping, prioritisation, success metrics, PRD types, design docs, estimate and plan |
-| Senior | AI requirements, build and ship, stakeholders |
-| Lead | Product strategy, lead others, career proof |
-| Final | Capstone: repair a weak PRD, then write your own |
+Pick one small feature from your own work. After each skill, write the part of its PRD that the skill covers. At the end you have a PRD that you can show to a colleague.
 
-### Order
+### Templates and checklist
 
-Read **What a PRD is** and then **PRD anatomy**. You can read **Problem and users** and **Requirements** in any order. Finish with **Acceptance tests**.
-
-### How to practise
-
-Pick one small feature from your own work. After each skill, write the part of its PRD that the skill covers. At the end you have a short PRD that you can show to a colleague.
+Three skills hold something to copy into your work. The **feature PRD template** is in PRD anatomy. The **AI requirements template** is in AI requirements. The **quality checklist** is in the Capstone.
 
 ## 1. What a PRD is
 
@@ -42,7 +34,9 @@ A **PRD** is a shared, written agreement. It says what a team builds, who it is 
 
 A PRD is a **decision record**. It is not a specification of how to build. Its job is to make people disagree early, in writing, while a change of direction is still cheap.
 
-A PRD has **no standard format**. Standards exist for requirements engineering: your PRD Playbook cites ISO/IEC/IEEE 29148:2018. The PRD itself is a habit of product teams. Each company has its own template, and no template is the official one. Use any template as a start. Do not treat it as a form that you must fill.
+A PRD has **no standard format**. A standard exists for requirements engineering: ISO/IEC/IEEE 29148:2018. The PRD itself is a habit of product teams. Each company has its own template, and no template is the official one. Use any template as a start. Do not treat it as a form that you must fill.
+
+The PRD sits in the middle of the work: idea or problem, product decision, **PRD**, design and engineering, build, measure, learn. What you learn goes back into the PRD.
 
 ### Five jobs of a PRD
 
@@ -67,16 +61,17 @@ Write a PRD **after** you understand the problem and **before** you start the ex
 | A big change to how users work | Dependency upgrades |
 | A risky change that is hard to undo | A refactor that users cannot see |
 | An AI feature | A small internal change with one clear owner |
+| People do not yet agree what to do | The team already agrees and the risk is low |
 
 A PRD that nobody needs has a real cost: the attention of the people who read it.
 
 Match the length to the risk. These bands are a rule of thumb, not a standard.
 
-| Level | Length | Typical case |
-|---|---|---|
-| Light | 1 to 2 pages | One clear feature, one team, low risk |
-| Standard | 3 to 8 pages | A large feature or work across teams |
-| High risk | 8 pages or more, or annexes | New product, regulated area, AI or safety risk |
+| Level | Length | Typical case | You can leave out |
+|---|---|---|---|
+| Light | 1 to 2 pages | One clear feature, one team, low risk | Risk register, long limits, appendix |
+| Standard | 3 to 8 pages | A large feature or work across teams | Full traceability, deep technical study |
+| High risk | 8 pages or more, or annexes | New product, regulated area, AI or safety risk | Very little. Split it if it is hard to read |
 
 ### One owner, many readers
 
@@ -105,7 +100,7 @@ A good middle way: keep the core stable (problem, users, goals, non-goals, succe
 
 ### Example: why Echo has a PRD
 
-Echo is already built, so its risk is not "we will build the wrong thing". Its risk is that **gaps stay invisible** until they cause harm. Nobody has measured its accuracy. Its job history is lost when the service restarts. The Echo PRD names what exists, what does not exist and what a stakeholder must decide.
+Echo looks simple: audio goes in and text comes out. But important points can **stay invisible** until they cause harm. How accurate must the transcript be? What happens to a job when the service restarts? Who may read the result? The Echo PRD puts these questions in writing before the build, and names who must decide each one.
 
 ### Self-check
 
@@ -172,7 +167,7 @@ The test protects two things. Engineers keep the freedom to choose. The PRD does
 
 A **non-goal** is something that you decide not to solve. It is not a failure and not a "later, maybe" list. It is a clear border.
 
-Echo has these non-goals:
+The Echo PRD has these non-goals:
 
 - It does not say **who** spoke. Speakers are only "speaker 1", "speaker 2" and so on.
 - It is not a hosted service for many customers.
@@ -186,12 +181,12 @@ A strong PRD marks its unknowns. The Echo PRD gives labels to its claims.
 
 | Label | Meaning |
 |---|---|
-| Verified | Confirmed in the product as built |
-| Gap | Needed but not built |
+| Verified | Checked with evidence |
+| Assumption | Believed, but not checked |
 | Open | Not known from the evidence |
 | Decision | Waits for a stakeholder |
 
-For example, Echo's users are marked **open**: nobody has decided if Echo is for one operator, a small team or a product for others. That one answer changes access control, storage and about half of the non-functional requirements. A PRD that invents a user would hide this problem.
+For example, the users of Echo are marked **open**: nobody has decided if Echo is for one operator, a small team or a product for others. That one answer changes access control, storage and about half of the non-functional requirements. A PRD that invents a user would hide this problem.
 
 ### Strong and weak
 
@@ -199,8 +194,31 @@ For example, Echo's users are marked **open**: nobody has decided if Echo is for
 |---|---|
 | Says what it does not know | Quotes numbers that nobody measured |
 | Gives each requirement a test | Says "fast" or "easy to use" with no limit |
-| Separates built from proposed | Calls implementation a requirement |
+| Separates facts from proposals | Calls implementation a requirement |
 | Names open decisions and who owes them | Argues for a decision that is already made |
+
+### Template: a feature PRD
+
+Copy this list for a new feature. Delete a section that does not apply. An empty heading is worse than no heading.
+
+| Section | What to write |
+|---|---|
+| 1. Document information | Owner, status, date, stakeholders, version |
+| 2. Problem | What is difficult today, with no solution in it |
+| 3. User | Who has the problem, and how you know |
+| 4. Context | Why now: what changed |
+| 5. Goals | What is different afterwards, for the user and the business |
+| 6. Non-goals | What you do not solve, and why |
+| 7. Use cases | What users do, from start to end |
+| 8. Requirements | Numbered lines. Each states an outcome |
+| 9. Acceptance criteria | The test for each requirement |
+| 10. Constraints | Technical, business, legal and operating limits |
+| 11. Success metrics | What you measure, how, and the value today or "none yet" |
+| 12. Risks | What can go wrong, how likely, what you do then |
+| 13. Open questions | What nobody knows yet |
+| 14. Decisions needed | Who decides what, and by when |
+| 15. Dependencies | Other teams, systems, vendors or work |
+| 16. Appendix | Research, data and other support |
 
 ### Self-check
 
@@ -251,7 +269,7 @@ Ask "**So that what?**" until you reach a human difficulty. "We need an export b
 
 The **user**, the **buyer** and the **operator** can be different people. In a company, one person pays, another installs and a third reads the transcript. Write which of them has the problem.
 
-Echo states its problem like this: teams need meeting transcripts, but they cannot or will not send recordings to a cloud vendor, because of confidentiality, rules or cost. The Echo PRD also admits that this statement is **inferred** from the architecture. No person wrote it down before the build. Treat such a sentence as a guess until someone confirms it.
+Echo states its problem like this: teams need meeting transcripts, but they cannot or will not send recordings to a cloud vendor, because of confidentiality, rules or cost. The team has not checked this with users yet, so the Echo PRD marks it as an **assumption**. Treat such a sentence as a guess until evidence confirms it.
 
 ### Jobs to be done
 
@@ -454,7 +472,7 @@ The normal case is easy. Defects live at the edges. For each requirement, ask th
 | Interrupted? | The network drops at half of the upload |
 | Not allowed? | A person without access sends a file |
 
-You do not need to solve all of them. You must **decide** each one: handle it, refuse it, or name it as a known limit. Echo names a known limit: when people speak at the same time, the transcript and the speaker labels get worse.
+You do not need to solve all of them. You must **decide** each one: handle it, refuse it, or name it as a known limit. The Echo PRD names a known limit: when people speak at the same time, the transcript and the speaker labels get worse.
 
 ### User stories
 
@@ -489,7 +507,7 @@ Cut stories through all layers. "Build the database tables" has no value for a u
 
 AI features can give a different result for the same input. "The summary is good" is not a criterion. You need a set of examples, a measure and a limit. The Senior level covers this.
 
-Sometimes an exact check is possible. Echo has an optional grammar clean-up. Its requirement: the clean-up must not change the spoken words. The criterion: after you remove punctuation and capital letters, the words before and after are the same. If a passage fails, the system keeps the original.
+Sometimes an exact check is possible. Echo plans an optional grammar clean-up. Its requirement: the clean-up must not change the spoken words. The criterion: after you remove punctuation and capital letters, the words before and after are the same. If a passage fails, the system keeps the original.
 
 An instruction to a model is a request, not a guarantee. The check makes it real.
 
@@ -562,7 +580,7 @@ An **assumption** is something that must be true for your plan to work, and that
 
 | Assumption for Echo | If wrong | Known? | Action |
 |---|---|---|---|
-| Users cannot use cloud vendors | The product has no reason to exist | Inferred only | Check first |
+| Users cannot use cloud vendors | The product has no reason to exist | A guess | Check first |
 | One operator uses the system | Access control is missing | Not decided | Ask the owner |
 | Users want summaries | Wasted work | Not checked | Interview |
 | Users read on a computer | Small layout problem | Not checked | Check later |
@@ -790,7 +808,7 @@ A metric needs six parts.
 | Target | Decide after four weeks of data |
 | Owner and date | The operator, review after the next release |
 
-A **baseline** is the value today. Without it, you cannot say that anything became better. The Echo PRD states that most of its measures have no baseline, so it states no target. That is honest. The first work item is then to measure.
+A **baseline** is the value today. Without it, you cannot say that anything became better. For most measures, the Echo PRD has no baseline yet, so it states no target. That is honest. The first work item is then to measure.
 
 ### Leading, lagging and guard rails
 
@@ -812,7 +830,7 @@ Google's site reliability book gives three terms for non-functional measures.
 | SLO | A target for an SLI | 99.5% of jobs complete in a month |
 | SLA | A contract with a result if the target is missed | A refund |
 
-An SLO of 99.5% leaves an **error budget** of 0.5%. With 1,000 jobs in a month, 5 may fail. If the budget is used up, the team works on reliability before new features. The numbers here are examples, not Echo targets.
+An SLO of 99.5% leaves an **error budget** of 0.5%. With 1,000 jobs in a month, 5 may fail. If the budget is used up, the team works on reliability before new features. The numbers here are only examples.
 
 ### Experiments
 
@@ -868,7 +886,7 @@ These are patterns in common use, not official categories.
 
 ### Hybrids are normal
 
-Most real products ask more than one question. Echo needs three patterns: **product** (what ships), **platform** (limits and recovery) and **AI** (a model step can change words). It uses one document with an AI section. It does not use the formal pattern, because it has one operator and no contract.
+Most real products ask more than one question. Echo needs three patterns: **product** (what ships), **platform** (limits and recovery) and **AI** (a model step can change words). It uses one document with an AI section. It does not use the formal pattern: it runs on the operator's own hardware, and no contract asks for proof.
 
 ### PR/FAQ
 
@@ -907,6 +925,7 @@ It is short and leaves room for the team to design. It suits small teams that co
 | Why should we invest? | PR/FAQ or business case |
 | What should we build? | Product PRD |
 | How must the system behave? | Engineering or platform PRD |
+| How will people use it? | UX or design PRD |
 | Can we trust the model? | Add AI requirements |
 | Can we prove that we comply? | Formal, traceable requirements |
 | What fits in six weeks? | Pitch |
@@ -958,7 +977,7 @@ The **alternatives** section shows your judgment. A design with one option looks
 
 ### Requirements drive the design
 
-Take FR-006 of Echo: job records survive a restart.
+Take one Echo requirement: job records survive a restart.
 
 | Option | Good | Bad |
 |---|---|---|
@@ -1081,7 +1100,7 @@ A **dependency** is something that you need from outside your control: another t
 | Ask for a date, not "soon" | You can see a delay |
 | Plan what you do if it is late | The project does not stop |
 
-Echo cannot start its speed test until a person names the reference graphics card. A one-line decision can block weeks of work.
+In the Echo plan, the speed test cannot start until a person names the reference graphics card. A one-line decision can block weeks of work.
 
 ### Milestones
 
@@ -1132,7 +1151,7 @@ An **evaluation set** is a fixed group of example inputs with known good answers
 | Keep it apart from training and prompt tuning | Otherwise you measure memory |
 | Version it | Results stay comparable |
 
-Echo has no accuracy measure yet. So it cannot know if a new model is better. That is why "create a method that gives a number" is a Must requirement.
+Suppose that the Echo team has no accuracy measure. Then it cannot know if a new model is better. That is why "create a method that gives a number" is a Must requirement.
 
 ### Failure modes and thresholds
 
@@ -1183,6 +1202,39 @@ It is not a checklist. Use it to find questions that you forgot.
 
 Add requirements for time per request, cost per request, model version, monitoring and a switch that turns the feature off. A model that is updated without notice can change your product's behaviour.
 
+### Template: AI requirements
+
+Add this to the feature PRD when a model is part of the feature.
+
+| Section | What to write |
+|---|---|
+| 1. Problem and outcome | What changes for the user |
+| 2. Model task | What the model is asked to do |
+| 3. Inputs and outputs | Data in, data out, formats |
+| 4. Expected behaviour | What good output looks like |
+| 5. Failure modes | How it goes wrong |
+| 6. Safety and privacy | Data handling, storage time, consent |
+| 7. Evaluation set | The examples that you score against |
+| 8. Quality measures | Measure and threshold, or "to be decided" |
+| 9. Time and cost | For each use |
+| 10. Human fallback | What a person can do |
+| 11. Versions | Model version and a record of changes |
+| 12. Monitoring | What you watch after release |
+| 13. Acceptance | The test that settles it |
+| 14. Rollback | How you turn it off safely |
+
+### A worked AI requirement
+
+> **AI-001.** The grammar clean-up improves punctuation and sentence structure. It does not change the words of the speaker.
+
+| Part | Content |
+|---|---|
+| Acceptance | Without punctuation and capital letters, the words before and after are the same |
+| Failure mode | The model puts a similar word in place of the spoken one |
+| Fallback | A passage that fails keeps the original. The feature stays off until the check exists |
+
+"Improve the grammar" looks complete. Without the check, the model can change what a person said, and nobody sees it.
+
 ### Self-check
 
 1. "The summaries must be high quality." What is missing?
@@ -1232,7 +1284,7 @@ A **feature flag** (or toggle) changes behaviour without a new release of code. 
 
 Each flag adds a path that you must test. Remove it when its job is done.
 
-Echo's AI clean-up is off unless the operator turns it on. That is a safe default for a risky feature.
+In the Echo plan, the AI clean-up is off unless the operator turns it on. That is a safe default for a risky feature.
 
 ### Rollout in steps
 
@@ -1369,10 +1421,10 @@ This skill covers how single features connect to a direction. At lead level, you
 |---|---|---|
 | Vision | Which future do we want? | Meeting records with no third party |
 | Strategy | How do we get there, and what do we refuse? | Serve teams with strict privacy rules first |
-| Roadmap | What comes in which order? | Durable storage, then measurement, then access |
+| Roadmap | What comes in which order? | Next: durable storage and measurement. Later, not committed: access control |
 | PRD | What exactly is this piece? | Keep jobs after a restart |
 
-The Echo vision is inferred from its design. The strategy line above is an illustration for this lesson. A real owner must confirm both.
+These lines are only examples. A real team must choose and agree its own.
 
 A **strategy** is a choice. If it refuses nothing, it is a list of wishes.
 
@@ -1399,7 +1451,7 @@ A roadmap shows order and intent. It is not a promise of dates for work that nob
 | Next | Understood, not yet designed |
 | Later | A direction only |
 
-The Echo PRD uses a similar form: current, next and future not committed.
+Some teams name the three columns current, next and not committed.
 
 ### Build, buy or use open source
 
@@ -1608,7 +1660,7 @@ For experience questions, use the four fields of your impact record. Include one
 | Ask | Name a number or range and the reason, then wait |
 | Plan | Know what you do if the answer is no |
 
-This lesson gives no pay numbers. They change, and they differ much between countries. For a goal such as 100,000 euros, check which employers, countries and levels really pay it, and then read what they require. In many places it needs senior scope and strong skill in engineering or product, not documents alone.
+This lesson gives no pay numbers. They change, and they differ much between countries. For a salary goal, check which employers, countries and levels really pay it, and then read what they require. In many places it needs senior scope and strong skill in engineering or product, not documents alone.
 
 Tax and living costs also matter. A higher number in another city can mean less money for you.
 
@@ -1660,7 +1712,7 @@ Read this document. Find as many problems as you can before you read on.
 | A date with no estimate | A target, not a plan |
 | Owner is "the team" | Nobody owns it |
 
-The link line is the most serious. Echo exists so that recordings stay private. A public link works against the main promise of the product.
+The link line is the most serious. The main promise of Echo is that recordings stay private. A public link works against the main promise of the product.
 
 ### Repair it
 
@@ -1679,7 +1731,7 @@ The link line is the most serious. Echo exists so that recordings stay private. 
 >
 > **Open.** Who may export? Owner: product owner.
 
-It is shorter, and it is better. The export idea is an invented example. It is not part of the real Echo plan.
+It is shorter, and it is better. The export idea is only an example.
 
 ### Your final project
 
@@ -1707,6 +1759,22 @@ Give it to a person who was not part of the work. Ask them to answer without you
 5. How do we know that it worked?
 
 Each wrong or slow answer shows you where to improve the document.
+
+### The quality checklist
+
+Use these questions before a PRD is approved.
+
+| Area | Ask |
+|---|---|
+| Problem | Is it clear, with no solution in it? Is the user named? |
+| Outcome | Is the wanted result clear? Can you measure the goals? |
+| Scope | Are non-goals written? Can a reader see what is in and out? |
+| Requirements | Can each one be tested? Does each have acceptance criteria? |
+| Limits | Are constraints written? Does the text avoid technical choices? |
+| Honesty | Are risks named? Are unknowns marked as unknown? |
+| People | Does each open decision have an owner? Do the right people agree? |
+| Measure | Is success defined and measurable? |
+| AI | Is there an evaluation method and a fallback? |
 
 ### Self-check
 

@@ -1,4 +1,4 @@
-# Plan: PRD track (Software Engineering, branch `prd`)
+# Plan: Product Thinking track (Software Engineering, branch `prd`)
 
 Status: all 19 skills are built (guide `docs/guides/se-prd.md`).
 
@@ -14,7 +14,7 @@ This track does not give a salary of 100K EUR by itself. Pay depends on the scop
 
 ## Running example
 
-Echo, from `Echo_PRD_Product_Requirements_Guide.pdf`. The reader also writes a PRD for one feature of their own.
+Echo, a planned product for meeting transcripts. The course never says that it exists. The reader also writes a PRD for one feature of their own.
 
 ## Skills
 

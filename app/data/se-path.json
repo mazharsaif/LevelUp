@@ -215,7 +215,7 @@
     },
     {
       "id": "prd",
-      "title": "PRDs & Scoping",
+      "title": "Product Thinking",
       "icon": "📋",
       "color": "#F2E86D",
       "status": "open",
@@ -7967,15 +7967,15 @@
             "Five jobs of a PRD"
           ],
           "a": 0,
-          "b": 2
+          "b": 3
         },
         {
           "t": [
             "When to write one",
             "One owner, many readers"
           ],
-          "a": 3,
-          "b": 5
+          "a": 4,
+          "b": 6
         },
         {
           "t": [
@@ -7983,8 +7983,8 @@
             "Example: why Echo has a PRD",
             "Self-check"
           ],
-          "a": 6,
-          "b": 8
+          "a": 7,
+          "b": 9
         }
       ],
       "quiz": 5
@@ -8024,27 +8024,28 @@
         {
           "t": [
             "Ten building blocks",
-            "Five documents, five questions"
+            "Five documents, five questions",
+            "The line between what and how"
           ],
           "a": 0,
-          "b": 2
+          "b": 3
         },
         {
           "t": [
-            "The line between what and how",
-            "Non-goals"
-          ],
-          "a": 3,
-          "b": 4
-        },
-        {
-          "t": [
+            "Non-goals",
             "Say what you do not know",
-            "Strong and weak",
+            "Strong and weak"
+          ],
+          "a": 4,
+          "b": 6
+        },
+        {
+          "t": [
+            "Template: a feature PRD",
             "Self-check"
           ],
-          "a": 5,
-          "b": 7
+          "a": 7,
+          "b": 9
         }
       ],
       "quiz": 5
@@ -8444,26 +8445,26 @@
         {
           "t": [
             "Outcome, not output",
-            "A full metric"
+            "A full metric",
+            "Leading, lagging and guard rails"
           ],
           "a": 0,
-          "b": 2
+          "b": 3
         },
         {
           "t": [
-            "Leading, lagging and guard rails",
-            "Service levels"
+            "Service levels",
+            "Experiments"
           ],
-          "a": 3,
-          "b": 4
+          "a": 4,
+          "b": 5
         },
         {
           "t": [
-            "Experiments",
             "Bad metrics",
             "Self-check"
           ],
-          "a": 5,
+          "a": 6,
           "b": 7
         }
       ],
@@ -8685,28 +8686,30 @@
         {
           "t": [
             "What changes",
-            "The evaluation set"
+            "The evaluation set",
+            "Failure modes and thresholds"
           ],
           "a": 0,
-          "b": 2
+          "b": 3
         },
         {
           "t": [
-            "Failure modes and thresholds",
             "Instruction is not enforcement",
-            "Data, privacy and law"
+            "Data, privacy and law",
+            "A risk frame",
+            "Cost, speed and operation"
           ],
-          "a": 3,
-          "b": 5
+          "a": 4,
+          "b": 7
         },
         {
           "t": [
-            "A risk frame",
-            "Cost, speed and operation",
+            "Template: AI requirements",
+            "A worked AI requirement",
             "Self-check"
           ],
-          "a": 6,
-          "b": 8
+          "a": 8,
+          "b": 11
         }
       ],
       "quiz": 5
@@ -9009,7 +9012,7 @@
             "Self-check"
           ],
           "a": 5,
-          "b": 8
+          "b": 7
         }
       ],
       "quiz": 4
@@ -9056,19 +9059,20 @@
         },
         {
           "t": [
-            "Repair it"
+            "Repair it",
+            "Your final project"
           ],
           "a": 4,
-          "b": 4
+          "b": 5
         },
         {
           "t": [
-            "Your final project",
             "Check it",
+            "The quality checklist",
             "Self-check"
           ],
-          "a": 5,
-          "b": 7
+          "a": 6,
+          "b": 8
         }
       ],
       "quiz": 5

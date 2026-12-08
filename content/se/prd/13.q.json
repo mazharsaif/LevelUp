@@ -4,9 +4,9 @@
   "q": "Which belongs in every AI requirement?",
   "o": [
    "A fallback",
-   "A programming language",
-   "A logo",
-   "A sprint number"
+   "The name of the model vendor",
+   "The prompt text",
+   "A promise of 100% accuracy"
   ],
   "a": 0,
   "why": "Say what happens when quality falls short."
@@ -34,9 +34,9 @@
   "q": "GDPR Article 25 is about …",
   "o": [
    "data protection by design and by default",
-   "pricing",
-   "accessibility colours",
-   "open-source licences"
+   "the right to delete your data",
+   "reporting a data breach",
+   "consent from children"
   ],
   "a": 0,
   "why": "Build protection in from the start."
@@ -45,9 +45,9 @@
   "t": "mc",
   "q": "The four NIST AI RMF functions are Govern, Map, Measure and …",
   "o": [
-   "Market",
+   "Monitor",
    "Manage",
-   "Merge",
+   "Mitigate",
    "Model"
   ],
   "a": 1,

@@ -16,9 +16,9 @@
   "q": "Which is an ADR field?",
   "o": [
    "Consequences",
-   "Sprint velocity",
-   "Salary",
-   "Click rate"
+   "Test coverage",
+   "Sprint length",
+   "Release date"
   ],
   "a": 0,
   "why": "Title, context, decision, status, consequences."
