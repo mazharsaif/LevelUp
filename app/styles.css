@@ -1714,3 +1714,23 @@ body.theme-sl .hg .hub-t.hot::after,body.theme-sl .home-cta .btn::after{right:-1
 #view .guidecard{padding:8px 10px;margin-bottom:8px;gap:8px}
 #view .guidecard .muted{display:none}
 #view .guidecard b{font-size:calc(14px*var(--fs))}
+
+/* glow only from the page edges (feedback taha-eeb1, c906, c5b5): boxes keep a thin line, with no blur.
+   The main button, the "due" tile and the right / wrong answer states keep their glow. */
+body.theme-sl{--glow:0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}
+body.theme-sl .card::before,body.theme-sl .card::after{filter:none}
+body.theme-sl .next-card{box-shadow:0 0 0 1px #6fb8ff}
+body.theme-sl .course,body.theme-sl .gemchip,body.theme-sl .tile-w,body.theme-sl .av,body.theme-sl .answer-box,body.theme-sl .gr.sug,
+body.theme-sl .pill.green,body.theme-sl .pill.amber,body.theme-sl .spk,body.theme-sl .aa,body.theme-sl .tr-swap,body.theme-sl .seg button.on{box-shadow:none}
+body.theme-sl .course{box-shadow:var(--glow)}
+body.theme-sl .course.cur{box-shadow:0 0 0 1.5px var(--c)}
+body.theme-sl .kicon{box-shadow:0 0 0 1.5px var(--c)}
+body.theme-sl .node.avail::before{box-shadow:0 0 0 1.5px #5aa9ff}
+body.theme-sl .node.grammar.avail::before{box-shadow:0 0 0 1.5px #b39bff}
+body.theme-sl .node.phrases.avail::before{box-shadow:0 0 0 1.5px #57e3a0}
+body.theme-sl .node.done::before{box-shadow:0 0 0 1.5px #8a5cff}
+/* the edge glow shows on every page that is not an exercise; particles stay on the home page */
+body.theme-sl:not(.in-lesson) #aura-fx,body.theme-sl.home-page #aura-fx{display:block}
+body.theme-sl:not(.home-page) #aura-fx .pt{display:none}
+body.theme-sl:not(.home-page) #aura-fx::before{animation:none}
+body.theme-sl #aura-fx::before{box-shadow:inset 0 0 calc(46px + var(--a,0)*40px) calc(6px + var(--a,0)*8px) color-mix(in srgb,var(--rk,#8a9bb5) calc(38% + var(--a,0)*20%),transparent)}
