@@ -3,10 +3,10 @@
   "t": "mc",
   "q": "What do you review first in a PRD?",
   "o": [
-   "Spelling",
+   "The requirement numbers",
    "The problem",
-   "The font",
-   "The appendix"
+   "The technical design",
+   "The release date"
   ],
   "a": 1,
   "why": "If the problem is wrong, the rest does not matter."
@@ -28,9 +28,9 @@
   "q": "Which is a Larson staff shape?",
   "o": [
    "Solver",
-   "Closer",
-   "Seller",
-   "Auditor"
+   "Mentor",
+   "Product owner",
+   "Scrum master"
   ],
   "a": 0,
   "why": "Tech lead, architect, solver and right hand."

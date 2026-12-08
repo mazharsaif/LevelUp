@@ -16,9 +16,9 @@
   "q": "A guard rail metric is one that …",
   "o": [
    "must not become worse",
-   "is always the goal",
-   "only goes up",
-   "is secret"
+   "is the main goal of the release",
+   "moves before the main goal moves",
+   "is promised to customers"
   ],
   "a": 0,
   "why": "It stops a win that damages something else."
