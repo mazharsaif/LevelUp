@@ -717,17 +717,23 @@ function conjStep(anchors) {
 let R = null; // current run
 const view = () => document.getElementById("view");
 
-export function runLesson({ title, steps, kind, onFinish, practice, noSched }) {
+export function runLesson({ title, steps, kind, onFinish, practice, noSched, toCaller }) {
   document.body.classList.add("in-lesson");
   document.body.classList.remove("home-page");   // route() returns early for #/lesson and left it on (feedback taha-dcc4: particles during lessons)
   if (location.hash !== "#/lesson") history.pushState(null, "", "#/lesson");
   prefetch(clipIds(steps));   // fire and forget
   R = { title, steps: [...steps], i: 0, done: 0, total: steps.length, right: 0, answered: 0, wrongIds: new Set(),
-        retried: new Set(), firstTry: {}, grades: [0, 0, 0, 0, 0], combo: 0, best: 0, words: new Set(), kind, onFinish, practice: !!practice, noSched: !!noSched, t0: Date.now() };
+        retried: new Set(), firstTry: {}, grades: [0, 0, 0, 0, 0], combo: 0, best: 0, words: new Set(), kind, onFinish, practice: !!practice, noSched: !!noSched, toCaller: !!toCaller, t0: Date.now() };
   render();
 }
 export function abortLesson() { ct.stop(); stopAudio(); R = null; document.body.classList.remove("in-lesson"); }
 export const inLesson = () => !!R;
+/** close the lesson screen. toCaller: go back to the page that started the lesson, else go home */
+function leaveLesson(toCaller) {
+  document.body.classList.remove("in-lesson");
+  if (toCaller) history.back();   // removes the #/lesson entry, so the phone's back button stays right
+  else location.hash = "#/today";
+}
 // Snapshot of the current exercise for bug reports (no answers needed, just what was on screen).
 export function lessonDebug() {
   if (!R) return null;
@@ -792,7 +798,7 @@ export function confirmQuit() {
     <p class="muted">Your answers in this lesson won't be saved.</p>
     <button class="btn" id="stay">Keep learning</button><button class="btn ghost" id="leave">Quit</button></div></div>`;
   root.querySelector("#stay").onclick = () => (root.innerHTML = "");
-  root.querySelector("#leave").onclick = () => { root.innerHTML = ""; abortLesson(); location.hash = "#/today"; };
+  root.querySelector("#leave").onclick = () => { const toCaller = R && R.toCaller; root.innerHTML = ""; abortLesson(); leaveLesson(toCaller); };
 }
 
 function foot(html) {
@@ -1640,7 +1646,7 @@ function finish() {
   const ft = foot(goNext ? `<div class="row"><button class="btn ghost grow" id="home" style="margin-top:0">Later</button><button class="btn grow" id="nb" style="margin-top:0">Next part ›</button></div>
       ${nx ? `<div class="muted tiny" style="text-align:center;margin-top:6px">Next: ${esc(nx.label)}</div>` : ""}`
     : `<button class="btn" id="go">Continue</button>`);
-  const home = () => { document.body.classList.remove("in-lesson"); location.hash = "#/today"; };
+  const home = () => leaveLesson(r.toCaller);
   (ft.querySelector("#go") || ft.querySelector("#home")).onclick = home;
   const nb = ft.querySelector("#nb"); if (nb) nb.onclick = goNext;
 }
@@ -1833,7 +1839,7 @@ export function startSoundDrill(d) {
 /** a mixed test of one block of lessons: words (no change to review dates) and typed grammar questions */
 export function startBlockTest(title, ids, qs, onFinish = () => 0) {
   const gram = qs.map((q, i) => ({ t: "gq", label: `Grammar ${i + 1}/${qs.length}`, q }));
-  runLesson({ title, kind: "review", practice: true, noSched: true, steps: [...mixedReviewSteps(ids, { practice: true }), ...gram], onFinish });
+  runLesson({ title, kind: "review", practice: true, noSched: true, toCaller: true, steps: [...mixedReviewSteps(ids, { practice: true }), ...gram], onFinish });
 }
 /** learn words that were added to finished lessons, one part at a time */
 export function startAddedWords(ids) {
