@@ -945,6 +945,19 @@ function heardCheck(alts, target) {
 const shownTarget = (target, hit) => { let k = 0; return esc(target).split(/(\s+)/).map(t => /\S/.test(t) && words(t).length ? `<span class="${hit[k++] ? "w-ok" : "w-miss"}">${t}</span>` : t).join(""); };
 const MIC_ERRORS = { "app-denied": "Microphone blocked: allow it for LevelUp in Android Settings → Apps → Permissions.", "language-not-supported": "Your phone's speech recognition doesn't support this language. Install it in Google voice typing settings, or skip.", "not-allowed": "Microphone blocked: allow it for this site in the browser settings.", "service-not-allowed": "Microphone blocked: allow it for this site in the browser settings.",
   "no-speech": "I didn't hear anything. Tap and speak again.", "audio-capture": "No microphone found.", network: "Speech recognition needs an internet connection." };
+/** a microphone button that writes what it heard into a text field. It does not grade. */
+export function wireMic(mic, input, note, before) {
+  mic.onclick = () => {
+    before();
+    const rec = new SpeechRec();
+    rec.lang = L.bcp; rec.interimResults = false; rec.maxAlternatives = 1;
+    mic.disabled = true; mic.textContent = "Listening…"; note.textContent = "";
+    rec.onresult = e => { input.value = e.results[0][0].transcript; };
+    rec.onerror = e => { note.textContent = MIC_ERRORS[e.error] || "Couldn't listen just now. Try again or type it."; };
+    rec.onend = () => { mic.disabled = false; mic.textContent = "🎤 Tap and speak"; };
+    try { rec.start(); } catch { mic.disabled = false; }
+  };
+}
 function speak(s, lb) {
   lb.innerHTML = `<div class="q-title">🎤 Say it out loud</div>${enPrompt(s.p.en)}
     <div class="card speakcard"><button class="spk" data-a="${s.p.a || ""}" data-t="${esc(s.p.de)}">🔊</button><div class="de">${esc(s.p.de)}</div></div>
@@ -1007,16 +1020,38 @@ function note(s, lb) {
 
 // hear the dialogue of the lesson before its words: no text on screen, nothing to answer
 function preview(s, lb) {
-  const d = s.d;
+  const d = s.d, n = d.lines.length, src = i => `audio/${d.lines[i].a}.mp3`, GAP = 0.3;
   lb.innerHTML = `<div class="q-title">Listen first</div><div class="card"><h3 style="margin-top:0">${esc(d.titleEn)}</h3>
     <p class="muted">You will not understand every word. Listen for the ones you know.</p>
-    <button class="btn ghost" id="pv">▶ Play the dialogue</button></div>`;
-  const player = new Audio();
-  let k = 0;
-  const line = () => { if (k < d.lines.length && lb.isConnected) { player.src = `audio/${d.lines[k++].a}.mp3`; player.play().catch(() => {}); } else player.pause(); };
-  player.onended = () => setTimeout(line, 300);
-  lb.querySelector("#pv").onclick = () => { stopAudio(); k = 0; line(); };
-  foot(`<button class="btn" id="go">Learn the words</button>`).querySelector("#go").onclick = () => { k = d.lines.length; player.pause(); next(); };
+    <button class="btn ghost" id="pv">▶ Play the dialogue</button>
+    <input type="range" id="seek" class="seek" min="0" max="${n - 1}" step="1" value="0" aria-label="Line of the dialogue">
+    <div class="tiny muted" id="pos"></div></div>`;
+  const player = new Audio(), btn = lb.querySelector("#pv"), seek = lb.querySelector("#seek"), pos = lb.querySelector("#pos");
+  const len = new Array(n).fill(0);
+  let k = 0, on = false, loaded = -1, timer = 0;
+  const show = () => {
+    seek.value = k;
+    btn.textContent = on ? "⏸ Pause" : "▶ Play the dialogue";
+    const left = len.slice(k).reduce((a, x) => a + x, 0) - (loaded === k ? player.currentTime : 0);
+    pos.textContent = `Line ${k + 1} of ${n}` + (len.every(Boolean) ? ` · ${Math.max(0, Math.round(left))} s left` : "");
+  };
+  const stop = () => { on = false; clearTimeout(timer); player.pause(); };
+  const from = i => { stopAudio(); clearTimeout(timer); k = loaded = i; on = true; player.src = src(i); player.play().catch(() => {}); show(); };
+  player.onended = () => {
+    if (!on || !lb.isConnected) return;
+    if (k + 1 < n) timer = setTimeout(() => from(k + 1), GAP * 1000);
+    else { on = false; k = 0; loaded = -1; show(); }
+  };
+  player.ontimeupdate = () => (lb.isConnected ? show() : stop());
+  btn.onclick = () => {
+    if (on) { stop(); return show(); }
+    if (loaded === k && !player.ended) { on = true; player.play().catch(() => {}); return show(); }
+    from(k);
+  };
+  seek.oninput = () => { const i = +seek.value; if (on) return from(i); k = i; loaded = -1; show(); };
+  d.lines.forEach((_, i) => { const a = new Audio(); a.preload = "metadata"; a.onloadedmetadata = () => { len[i] = a.duration + GAP; show(); }; a.src = src(i); });
+  show();
+  foot(`<button class="btn" id="go">Learn the words</button>`).querySelector("#go").onclick = () => { stop(); next(); };
 }
 
 function intro(s, lb) {

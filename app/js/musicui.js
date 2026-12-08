@@ -3,7 +3,7 @@
 import { S, C, save } from "./store.js";
 import * as M from "./music.js";
 import { Synth, Backing, createKeyboard } from "./piano.js";
-import { parseNote, chordNotes, noteName, parseProgression, isBlack } from "./notes.js";
+import { parseNote, chordNotes, noteName, parseProgression, isBlack, octaveOf } from "./notes.js";
 
 let host = null;   // {view, header, wireTop, toast} from app.js
 export function setMusicHost(h) { host = h; }
@@ -198,14 +198,19 @@ const playRow = (midis, gap = 0.6, dur = 0.55, vels = []) => { const t = synth.n
 const STEPS = {
   card(s, { run }) {
     const midis = s.chord ? chordNotes(s.chord, LOW) : (s.show || []).map(n => parseNote(n));
-    const sound = () => (s.chord ? synth.playChord(midis, 1.4) : playRow(midis, 0.4, 0.4));
+    const press = (m, at, ms) => { later(at, () => kb && kb.show(m, true)); later(at + ms, () => kb && kb.show(m, false)); };
+    const sound = () => {
+      if (s.chord) { synth.playChord(midis, 1.4); midis.forEach(m => press(m, 50, 1200)); }
+      else { playRow(midis, 0.4, 0.4); midis.forEach((m, i) => press(m, 50 + i * 400, 330)); }
+    };
     const el = main(`<div class="mus-card"><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p></div>
       <div class="mus-row">${midis.length ? `<button class="btn ghost sm" id="mplay">🔊 Listen</button>` : ""}<button class="btn sm" id="mnext">Continue</button></div>`);
     el.querySelector("#mnext").onclick = () => next(run);
     if (midis.length) { keyboard().setHighlight(midis); el.querySelector("#mplay").onclick = sound; }
   },
   find(s, { help, labels, done }) {
-    ask(`Tap <b>${esc(M.noteLabel(s.note, S.music.set.labels))}</b>`);
+    const octave = /\d$/.test(s.note) ? (octaveOf(parseNote(s.note)) > 4 ? "high " : "low ") : "";
+    ask(`Tap ${octave ? "the " : ""}<b>${octave}${esc(M.noteLabel(s.note.replace(/\d$/, ""), S.music.set.labels))}</b>`);
     const k = keyboard({ labels: help && s.labels ? labels : "none", onKey: m => {
       if (s.answered) return;
       const right = M.noteMatches(s.note, m);

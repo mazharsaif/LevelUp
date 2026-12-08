@@ -8,10 +8,10 @@
 
 ## gaps | 6 | An email about you
 Hallo Mia,
-ich {heiße} Sam und ich {komme} aus Indien.
-Ich {wohne} jetzt in Berlin und {lerne} Deutsch.
+ich {heiße/bin} Sam und ich {komme} aus Indien.
+Ich {wohne/lebe} jetzt in Berlin und {lerne/spreche} Deutsch.
 Meine Hobbys {sind} Lesen und Kochen.
-Und du? Wo {wohnst} du? Was {machst} du gern?
+Und du? Wo {wohnst/lebst} du? Was {machst/tust} du gern?
 Viele Grüße, Sam
 
 ## table | 14 | Regular verbs
@@ -67,7 +67,7 @@ gemacht = haben; gefahren = sein; gegessen = haben; gegangen = sein; gelesen = h
 
 ## gaps | 46 | A postcard
 Liebe Oma,
-wir sind gut in Hamburg {angekommen}. Gestern haben wir den Hafen {gesehen} und Fisch {gegessen}.
+wir sind gut in Hamburg {angekommen}. Gestern haben wir den Hafen {gesehen/besucht/besichtigt} und Fisch {gegessen}.
 Am Abend {sind} wir spazieren gegangen. Ich {habe} viele Fotos gemacht.
 Liebe Grüße, Lea
 
@@ -96,7 +96,7 @@ Samstag Geburtstag von Max
 
 ## gaps | 67 | What can you do?
 Ich {kann} gut kochen, aber ich {kann} nicht singen.
-Mein Freund {will} Gitarre lernen.
+Mein Freund {will/möchte} Gitarre lernen.
 {Kannst} du am Samstag kommen? Wir {wollen} eine Party machen.
 
 ## table | 68 | Modal verbs
@@ -139,7 +139,7 @@ behind | Wo ist der Ball? | hinter der Kiste | vor der Kiste | zwischen den Kist
 between | Wo ist der Ball? | zwischen den Kisten | unter den Kisten | auf den Kisten
 
 ## gaps | 71 | My room
-Mein Bett steht {am} Fenster. {Über} dem Bett hängt ein Bild. (above)
+Mein Bett steht {am/beim} Fenster. {Über} dem Bett hängt ein Bild. (above)
 Der Computer steht {auf} dem Schreibtisch. (on top)
 {Zwischen} dem Schrank und der Tür ist ein Regal. (between)
 Die Schuhe stehen {unter} dem Stuhl. (under)

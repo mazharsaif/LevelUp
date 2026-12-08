@@ -1647,3 +1647,12 @@ input.gap.ex-no { border-color: #ff7f97; }
 .sheetlist { margin-top: 10px; }
 .sheetrow { display: flex; justify-content: space-between; gap: 12px; width: 100%; text-align: left; font: inherit; color: inherit; }
 .sheetlist[data-hide="de"] .sheetrow:not(.open) .s-de, .sheetlist[data-hide="en"] .sheetrow:not(.open) .s-en { visibility: hidden; }
+
+/* a hidden button stays hidden (feedback taha-bf08: "Checking…" stayed after the result) */
+.btn[hidden]{display:none}
+.storyrow[data-done]{border-color:#3ecf8e}
+.exend{text-align:center;margin-top:14px}.exend a.btn{text-decoration:none;box-sizing:border-box;margin-top:10px}.exend button.btn{margin-top:10px}
+.seek{width:100%;margin-top:12px}
+/* a gap sits inside its sentence; the general text-field rule made it a full-width box (feedback taha-894e) */
+.gaptext input.gap{display:inline-block;width:auto;max-width:100%;border:0;border-bottom:2px solid var(--blue);border-radius:6px 6px 0 0;padding:2px 6px;margin:0 2px}
+.gaptext input.gap.ex-ok{border-color:#3ecf8e}.gaptext input.gap.ex-no{border-color:#ff7f97}
