@@ -18,7 +18,7 @@ content/de-los/plan.md lists every unit ("== title | goal") and lesson of the co
   tip: heading | text | at=German        teaching card right after the card of this word (a word of this lesson)
   tip> German example | English          an example with audio for the tip above it
   ## Section name                        for the reader of this file only
-  German | English | type | pronunciation | hi=Hindi; note=when to use it; alt=a, b; senses=1; pl=die ...
+  German | English | type | pronunciation | hi=Hindi; note=when to use it; alt=a, b; senses=1; pl=die ...; topic=Words page group
                                          (every noun:m/f/n needs pl=; "pl=-" = no plural in use)
     > German example | English           (2 per item)
   ## Practice | chapter title
@@ -109,7 +109,7 @@ def parse_item(line: str, where: str, ident: str, topic: str) -> dict[str, Any] 
     base, _, gender = kind.partition(":")
     if base not in TYPES:
         ERRORS.append(f"{where}: unknown type {kind}")
-    word: dict[str, Any] = {"id": ident, "de": de, "en": en, "type": base, "topic": topic, "core": True,
+    word: dict[str, Any] = {"id": ident, "de": de, "en": en, "type": base, "topic": extra.get("topic", topic), "core": True,
                             "hint": hint, "hintHi": extra.get("hi", ""), "type_ans": de, "a": say(de), "ex": []}
     if base == "noun":
         if gender == "name":  # a country or language name: no article, so no gender
