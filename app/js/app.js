@@ -126,7 +126,7 @@ function route() {
   if (!S.setup) return setupView();
   const [, name, arg] = h.split("/");
   const page = { today: homeView, quests: questsView, games: gamesView, practice: practiceView, path: pathView, lessons: lessonsView, settings: settingsView, words: wordsView, progress: progressView, ranks: ranksView, grammar: () => grammarView(arg), game: () => openGame(arg),
-    stories: storiesView, story: () => storyView(arg), notes: notesView, extra: () => extraView(arg, h.split("/")[3]) }[name] || homeView;
+    stories: storiesView, story: () => storyView(arg, h.split("/")[3]), notes: notesView, extra: () => extraView(arg, ...h.split("/").slice(3)) }[name] || homeView;
   homeBar(HOMEBAR.includes(name) && !(name === "extra" && arg));   // the sub-pages have their own back link
   document.body.classList.toggle("home-page", page === homeView || (page === questsView && questMode()));
   page();
@@ -2626,7 +2626,7 @@ async function storiesView() {
   view().querySelectorAll("[data-s]").forEach(b => (b.onclick = () => (location.hash = "#/story/" + b.dataset.s)));
   wireTop();
 }
-async function storyView(id) {
+async function storyView(id, from) {
   const st = await loadStories(), x = st.find(y => y.id === id);
   if (!x || !storyOpen(x)) { location.hash = "#/stories"; return; }
   document.body.classList.add("in-lesson");
@@ -2642,7 +2642,7 @@ async function storyView(id) {
     step();
   };
   const top = (pct, label) => `<div class="lesson-top"><button class="x" id="sx" aria-label="Close">✕</button><div class="bar"><div style="width:${pct}%"></div></div><span class="tiny muted" style="min-width:52px;text-align:right">${label}</span>${aaBtn()}</div>`;
-  const leave = () => { stopPlay(); location.hash = "#/stories"; };
+  const leave = () => { stopPlay(); location.hash = /^u\d+$/.test(from || "") ? "#/extra/unit/" + from.slice(1) : "#/stories"; };
   const wireX = () => (view().querySelector("#sx").onclick = leave);
   // 1. scene + new words
   const intro = () => {

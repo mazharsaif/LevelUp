@@ -3,7 +3,7 @@
 import { C, S, save, today, COURSE, checkTasks, syncChecks } from "./store.js";
 import { esc, shuffle, startSoundDrill, startBlockTest, PASS_ACC } from "./lesson.js";
 import { askOn } from "./ask.js";
-import { workbook, speaking, mock, tips, sheets, questions } from "./workbook.js";
+import { workbook, speaking, mock, tips, sheets, questions, taskBack } from "./workbook.js";
 
 const view = () => document.getElementById("view");
 export const hasExtra = () => COURSE === "de-a1-core";
@@ -34,13 +34,13 @@ const row = (attrs, icon, title, sub) => `<button class="card storyrow" ${attrs}
   <span class="grow"><b>${esc(title)}</b><div class="tiny muted">${esc(sub)}</div></span><span>›</span></button>`;
 const head = (title, back) => `${back ? `<a class="link" href="${back}">‹ Use your German</a>` : ""}<h1>${esc(title)}</h1>`;
 
-export async function extraView(section, id) {
+export async function extraView(section, id, from) {
   if (!hasExtra()) { location.replace("#/today"); return; }
   const x = await loadExtra();
   if (!location.hash.startsWith("#/extra")) return;   // the learner left while the file loaded
   if (!x) { view().innerHTML = head("Use your German") + `<p class="muted">This needs the internet once. Connect and open it again.</p>`; return; }
   const pages = { unit, tests, exam, write, sounds, why, workbook, tips, sheets: (_, i) => sheets(i) };
-  if (pages[section]) return pages[section](x, id);
+  if (pages[section]) return pages[section](x, id, from);
   view().innerHTML = head("Use your German") + SECTIONS.map(([k, icon, title, sub]) => row(`data-k="${k}"`, icon, title, sub)).join("");
   view().querySelectorAll("[data-k]").forEach(b => (b.onclick = () => (location.hash = b.dataset.k === "dialogues" ? "#/stories" : "#/extra/" + b.dataset.k)));
 }
@@ -62,7 +62,7 @@ function unit(x, id) {
     + tasks.map(([kind, key, ok]) => row(`data-t="${kind}"`, ok ? "✅" : about[kind][0], about[kind][1], about[kind][2](key) || "")).join("");
   view().querySelectorAll("[data-t]").forEach(b => (b.onclick = () => {
     const [kind, key] = tasks.find(t => t[0] === b.dataset.t);
-    if (about[kind][3]) location.hash = about[kind][3](key);
+    if (about[kind][3]) location.hash = `${about[kind][3](key)}/u${n}`;   // the end tells the task where "back" goes
     else if (!unitTest(n)) b.querySelector(".tiny").textContent = "Learn 6 words of this unit first";
   }));
 }
@@ -145,7 +145,7 @@ function form(f) {
 }
 
 // ---------- write: the study helper checks the points; without it, the learner ticks them ----------
-function write(x, id) {
+function write(x, id, from) {
   const t = x.writing.find(w => w.id === id);
   if (!t) {
     const done = S.writing || {};
@@ -153,7 +153,7 @@ function write(x, id) {
     view().querySelectorAll("[data-i]").forEach(b => (b.onclick = () => (location.hash = "#/extra/write/" + b.dataset.i)));
     return;
   }
-  view().innerHTML = `<a class="link" href="#/extra/write">‹ Write</a><h1>${esc(t.title)}</h1><p>${esc(t.task)}</p>
+  view().innerHTML = `${taskBack(from, "#/extra/write", "Write")}<h1>${esc(t.title)}</h1><p>${esc(t.task)}</p>
     <textarea id="wa" rows="5" lang="de" maxlength="600" spellcheck="false" placeholder="Write in German"></textarea>
     <div class="uml">${["ä", "ö", "ü", "ß"].map(c => `<button data-c="${c}">${c}</button>`).join("")}</div>
     <div id="out"></div><button class="btn" id="chk" disabled>Check</button>`;

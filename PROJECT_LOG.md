@@ -204,6 +204,7 @@ German content comes from `../German Learning/legacy/Data/Iteration_v3/_source` 
 - **Python 3.13** everywhere (repo `.python-version`, droplet via uv). Server code: `X | None`, typed helpers, was ruff E,F,W,UP,I,B clean (11-26: 39 E501 at 130 and 6 findings with Ruff 0.17's bigger default set) (`uvx ruff check --target-version py313 --line-length 130 server_fastapi/`).
 
 ## Changelog (newest first, one line per session)
+- 12-08: A task opened from a unit check (dialogue, exercise, writing) now goes back to the unit check. Not yet deployed.
 - 12-08: German A1 in 12 units (new order) with a unit check at the end of each (dialogue, exercise, writing, test). SW v163.
 - 12-08: German A1 workbook, exam trainer, dialogues, sounds, tips, word sheets, 228 typed questions. SW v161.
 - 12-08: German A1 grammar gaps: 11 new lessons at their places, 250 words, split pinned. SW v160.

@@ -101,7 +101,13 @@ export function questions(list, box, { plays = 0, onDone } = {}) {
   })));
 }
 
-export function workbook(x, id) {
+/** the back link of a task: to the unit check that opened it (from = "u3"), else to the list of the task */
+export function taskBack(from, href, label) {
+  const n = /^u(\d+)$/.exec(from || "")?.[1];
+  return n ? back(`#/extra/unit/${n}`, `Unit ${n} check`) : back(href, label);
+}
+
+export function workbook(x, id, from) {
   const all = x.workbook || [], item = all.find(w => w.id === id);
   if (!item) {
     const places = [...new Set(all.map(w => w.lesson))].sort((a, b) => a - b);
@@ -111,7 +117,7 @@ export function workbook(x, id) {
     return;
   }
   stopAudio();
-  view().innerHTML = back("#/extra/workbook", "Workbook") + `<h1>${esc(item.title)}</h1><p class="muted tiny">${KIND[item.t][1]} · lesson ${item.lesson}</p>
+  view().innerHTML = taskBack(from, "#/extra/workbook", "Workbook") + `<h1>${esc(item.title)}</h1><p class="muted tiny">${KIND[item.t][1]} · lesson ${item.lesson}</p>
     ${item.ex ? `<div class="card" lang="de">${item.ex.map(t => `<div>${esc(t)}</div>`).join("")}</div>` : ""}
     ${item.text ? `<div class="card" lang="de">${item.text.map(t => `<div>${esc(t)}</div>`).join("")}</div>` : ""}<div id="ex"></div>`;
   const box = view().querySelector("#ex");
