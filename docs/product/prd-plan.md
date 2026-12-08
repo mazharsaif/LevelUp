@@ -1,6 +1,6 @@
 # Plan: PRD track (Software Engineering, branch `prd`)
 
-Status: Junior (skills 1 to 5) is built (guide `docs/guides/se-prd.md`). Mid, Senior, Lead and Boss are not written.
+Status: all 19 skills are built (guide `docs/guides/se-prd.md`).
 
 ## Goal
 

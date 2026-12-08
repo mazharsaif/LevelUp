@@ -1,0 +1,44 @@
+[
+ {
+  "t": "mc",
+  "q": "'Why should we invest?' calls for …",
+  "o": [
+   "a backlog",
+   "a PR/FAQ or business case",
+   "a UX specification",
+   "a runbook"
+  ],
+  "a": 1,
+  "why": "The live question is investment."
+ },
+ {
+  "t": "mc",
+  "q": "Which is not part of a Shape Up pitch?",
+  "o": [
+   "Appetite",
+   "No-gos",
+   "Sprint estimates for each ticket",
+   "Rabbit holes"
+  ],
+  "a": 2,
+  "why": "The five parts are problem, appetite, solution, rabbit holes, no-gos."
+ },
+ {
+  "t": "mc",
+  "q": "A PR/FAQ starts with …",
+  "o": [
+   "the database design",
+   "a press release for the finished product",
+   "a test plan",
+   "the budget table"
+  ],
+  "a": 1,
+  "why": "It works backwards from the customer."
+ },
+ {
+  "t": "mf",
+  "q": "A product must fit exactly one PRD pattern.",
+  "a": false,
+  "why": "Myth. Hybrids are normal."
+ }
+]

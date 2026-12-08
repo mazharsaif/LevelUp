@@ -1,0 +1,32 @@
+[
+ {
+  "t": "num",
+  "q": "RICE: reach 100, impact 2, confidence 50%, effort 4. Score?",
+  "a": 25,
+  "why": "100 x 2 x 0.5 = 100, then 100 / 4 = 25."
+ },
+ {
+  "t": "num",
+  "q": "WSJF: cost of delay 9, duration 3. Score?",
+  "a": 3,
+  "why": "9 / 3 = 3."
+ },
+ {
+  "t": "mc",
+  "q": "A feature that nobody notices when present but angers people when missing is …",
+  "o": [
+   "attractive",
+   "must-be",
+   "indifferent",
+   "reverse"
+  ],
+  "a": 1,
+  "why": "This is the Kano must-be type."
+ },
+ {
+  "t": "mf",
+  "q": "A prioritisation score makes the decision for you.",
+  "a": false,
+  "why": "Myth. The inputs are guesses; the score helps a discussion."
+ }
+]

@@ -8228,6 +8228,850 @@
         }
       ],
       "quiz": 6
+    },
+    {
+      "id": "prd.discovery",
+      "branch": "prd",
+      "n": 6,
+      "level": 4,
+      "col": 1,
+      "icon": "🧭",
+      "req": [
+        "prd.accept"
+      ],
+      "mins": 5,
+      "chapter": 6,
+      "title": "Discovery",
+      "short": "Learn before you write",
+      "learn": [
+        "Name the four product risks",
+        "Ask questions that give facts",
+        "Rank assumptions",
+        "Design the smallest useful test"
+      ],
+      "concepts": [
+        "Discovery",
+        "Assumption",
+        "Interview",
+        "Experiment"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "What discovery is for",
+            "Sources of evidence"
+          ],
+          "a": 0,
+          "b": 2
+        },
+        {
+          "t": [
+            "Interviews that give facts",
+            "List your assumptions"
+          ],
+          "a": 3,
+          "b": 5
+        },
+        {
+          "t": [
+            "The smallest useful test",
+            "Stop",
+            "Self-check"
+          ],
+          "a": 6,
+          "b": 8
+        }
+      ],
+      "quiz": 4
+    },
+    {
+      "id": "prd.scoping",
+      "branch": "prd",
+      "n": 7,
+      "level": 5,
+      "col": 0,
+      "icon": "✂️",
+      "req": [
+        "prd.discovery"
+      ],
+      "mins": 5,
+      "chapter": 7,
+      "title": "Scoping",
+      "short": "Decide what stays out",
+      "learn": [
+        "Set an appetite",
+        "Define a real MVP",
+        "Cut vertical slices",
+        "Stop scope creep with a trade"
+      ],
+      "concepts": [
+        "Appetite",
+        "MVP",
+        "Vertical slice",
+        "Scope creep"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "Scope is a decision",
+            "Appetite"
+          ],
+          "a": 0,
+          "b": 2
+        },
+        {
+          "t": [
+            "The minimum viable product",
+            "Slicing"
+          ],
+          "a": 3,
+          "b": 4
+        },
+        {
+          "t": [
+            "Scope creep",
+            "Rabbit holes and no-gos",
+            "Self-check"
+          ],
+          "a": 5,
+          "b": 7
+        }
+      ],
+      "quiz": 4
+    },
+    {
+      "id": "prd.priority",
+      "branch": "prd",
+      "n": 8,
+      "level": 5,
+      "col": 2,
+      "icon": "⚖️",
+      "req": [
+        "prd.discovery"
+      ],
+      "mins": 5,
+      "chapter": 8,
+      "title": "Prioritisation",
+      "short": "RICE, Kano, cost of delay",
+      "learn": [
+        "Use MoSCoW honestly",
+        "Calculate a RICE score",
+        "Use cost of delay",
+        "Know what no score shows"
+      ],
+      "concepts": [
+        "MoSCoW",
+        "RICE",
+        "WSJF",
+        "Kano"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "MoSCoW",
+            "RICE"
+          ],
+          "a": 0,
+          "b": 3
+        },
+        {
+          "t": [
+            "Cost of delay",
+            "Kano"
+          ],
+          "a": 4,
+          "b": 5
+        },
+        {
+          "t": [
+            "What no score shows",
+            "Self-check"
+          ],
+          "a": 6,
+          "b": 7
+        }
+      ],
+      "quiz": 4
+    },
+    {
+      "id": "prd.metrics",
+      "branch": "prd",
+      "n": 9,
+      "level": 6,
+      "col": 1,
+      "icon": "📈",
+      "req": [
+        "prd.scoping",
+        "prd.priority"
+      ],
+      "mins": 5,
+      "chapter": 9,
+      "title": "Success metrics",
+      "short": "Define success first",
+      "learn": [
+        "Tell outcome from output",
+        "Define a metric with a baseline",
+        "Add guard rails",
+        "Use SLIs and SLOs"
+      ],
+      "concepts": [
+        "Baseline",
+        "Guard rail",
+        "SLO",
+        "A/B test"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "Outcome, not output",
+            "A full metric"
+          ],
+          "a": 0,
+          "b": 2
+        },
+        {
+          "t": [
+            "Leading, lagging and guard rails",
+            "Service levels"
+          ],
+          "a": 3,
+          "b": 4
+        },
+        {
+          "t": [
+            "Experiments",
+            "Bad metrics",
+            "Self-check"
+          ],
+          "a": 5,
+          "b": 7
+        }
+      ],
+      "quiz": 4
+    },
+    {
+      "id": "prd.types",
+      "branch": "prd",
+      "n": 10,
+      "level": 7,
+      "col": 0,
+      "icon": "🗂️",
+      "req": [
+        "prd.metrics"
+      ],
+      "mins": 5,
+      "chapter": 10,
+      "title": "PRD types",
+      "short": "Pick the right shape",
+      "learn": [
+        "Choose among seven patterns",
+        "Write a hybrid",
+        "Use a PR/FAQ",
+        "Use a Shape Up pitch"
+      ],
+      "concepts": [
+        "PR/FAQ",
+        "Pitch",
+        "Hybrid",
+        "Traceability"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "Seven patterns",
+            "Hybrids are normal"
+          ],
+          "a": 0,
+          "b": 2
+        },
+        {
+          "t": [
+            "PR/FAQ",
+            "The Shape Up pitch"
+          ],
+          "a": 3,
+          "b": 4
+        },
+        {
+          "t": [
+            "Choose",
+            "Traceability",
+            "Self-check"
+          ],
+          "a": 5,
+          "b": 7
+        }
+      ],
+      "quiz": 4
+    },
+    {
+      "id": "prd.design",
+      "branch": "prd",
+      "n": 11,
+      "level": 7,
+      "col": 2,
+      "icon": "📐",
+      "req": [
+        "prd.metrics"
+      ],
+      "mins": 5,
+      "chapter": 11,
+      "title": "Design docs",
+      "short": "From what to how",
+      "learn": [
+        "Structure a design document",
+        "Compare real alternatives",
+        "Write a decision record",
+        "Spend review on hard-to-undo choices"
+      ],
+      "concepts": [
+        "Design doc",
+        "Trade-off",
+        "ADR",
+        "Reversibility"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "From PRD to design",
+            "Requirements drive the design"
+          ],
+          "a": 0,
+          "b": 2
+        },
+        {
+          "t": [
+            "Quality needs shape the architecture",
+            "Decision records"
+          ],
+          "a": 3,
+          "b": 4
+        },
+        {
+          "t": [
+            "Reversible and not reversible",
+            "Review",
+            "Self-check"
+          ],
+          "a": 5,
+          "b": 7
+        }
+      ],
+      "quiz": 4
+    },
+    {
+      "id": "prd.estimate",
+      "branch": "prd",
+      "n": 12,
+      "level": 8,
+      "col": 1,
+      "icon": "🗓️",
+      "req": [
+        "prd.types",
+        "prd.design"
+      ],
+      "mins": 5,
+      "chapter": 12,
+      "title": "Estimate & plan",
+      "short": "Ranges, risks, milestones",
+      "learn": [
+        "Give an estimate as a range",
+        "Use three-point estimates",
+        "Manage risks and dependencies",
+        "Set checkable milestones"
+      ],
+      "concepts": [
+        "Estimate",
+        "Spike",
+        "Risk",
+        "Milestone"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "An estimate is a range",
+            "Three points"
+          ],
+          "a": 0,
+          "b": 2
+        },
+        {
+          "t": [
+            "Break the work down",
+            "Risks",
+            "Dependencies"
+          ],
+          "a": 3,
+          "b": 5
+        },
+        {
+          "t": [
+            "Milestones",
+            "Self-check"
+          ],
+          "a": 6,
+          "b": 7
+        }
+      ],
+      "quiz": 4
+    },
+    {
+      "id": "prd.ai",
+      "branch": "prd",
+      "n": 13,
+      "level": 9,
+      "col": 0,
+      "icon": "🤖",
+      "req": [
+        "prd.estimate"
+      ],
+      "mins": 5,
+      "chapter": 13,
+      "title": "AI requirements",
+      "short": "Evaluate, check, fall back",
+      "learn": [
+        "State the five parts of an AI requirement",
+        "Build an evaluation set",
+        "Write checks and fallbacks",
+        "Cover privacy early"
+      ],
+      "concepts": [
+        "Evaluation set",
+        "Failure mode",
+        "Fallback",
+        "GDPR art. 25"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "What changes",
+            "The evaluation set"
+          ],
+          "a": 0,
+          "b": 2
+        },
+        {
+          "t": [
+            "Failure modes and thresholds",
+            "Instruction is not enforcement",
+            "Data, privacy and law"
+          ],
+          "a": 3,
+          "b": 5
+        },
+        {
+          "t": [
+            "A risk frame",
+            "Cost, speed and operation",
+            "Self-check"
+          ],
+          "a": 6,
+          "b": 8
+        }
+      ],
+      "quiz": 5
+    },
+    {
+      "id": "prd.ship",
+      "branch": "prd",
+      "n": 14,
+      "level": 9,
+      "col": 2,
+      "icon": "🚀",
+      "req": [
+        "prd.estimate"
+      ],
+      "mins": 5,
+      "chapter": 14,
+      "title": "Build and ship",
+      "short": "Flags, rollout, review",
+      "learn": [
+        "Keep the PRD true during the build",
+        "Use feature flags",
+        "Plan rollout and rollback",
+        "Run a blameless review"
+      ],
+      "concepts": [
+        "Change log",
+        "Feature flag",
+        "Rollback",
+        "Postmortem"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "Keep the document true",
+            "Work with the team"
+          ],
+          "a": 0,
+          "b": 2
+        },
+        {
+          "t": [
+            "Feature flags",
+            "Rollout in steps",
+            "Rollback"
+          ],
+          "a": 3,
+          "b": 5
+        },
+        {
+          "t": [
+            "Launch checklist",
+            "Review after launch",
+            "Self-check"
+          ],
+          "a": 6,
+          "b": 8
+        }
+      ],
+      "quiz": 4
+    },
+    {
+      "id": "prd.people",
+      "branch": "prd",
+      "n": 15,
+      "level": 10,
+      "col": 1,
+      "icon": "🤝",
+      "req": [
+        "prd.ai",
+        "prd.ship"
+      ],
+      "mins": 5,
+      "chapter": 15,
+      "title": "Stakeholders",
+      "short": "Reviews and decisions",
+      "learn": [
+        "Find who can stop the work",
+        "Name one decider",
+        "Handle disagreement",
+        "Say no with a price"
+      ],
+      "concepts": [
+        "Stakeholder",
+        "Decider",
+        "Escalation",
+        "Trade-off"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "Find the stakeholders",
+            "One decider for each decision",
+            "Run a useful review"
+          ],
+          "a": 0,
+          "b": 3
+        },
+        {
+          "t": [
+            "Handle disagreement",
+            "Say no with a price"
+          ],
+          "a": 4,
+          "b": 5
+        },
+        {
+          "t": [
+            "Tell the news in the right order",
+            "Self-check"
+          ],
+          "a": 6,
+          "b": 7
+        }
+      ],
+      "quiz": 4
+    },
+    {
+      "id": "prd.strategy",
+      "branch": "prd",
+      "n": 16,
+      "level": 11,
+      "col": 0,
+      "icon": "♟️",
+      "req": [
+        "prd.people"
+      ],
+      "mins": 5,
+      "chapter": 16,
+      "title": "Product strategy",
+      "short": "Vision, OKRs, business case",
+      "learn": [
+        "Link vision, strategy and roadmap",
+        "Write OKRs",
+        "Decide build or buy",
+        "Make a short business case"
+      ],
+      "concepts": [
+        "Vision",
+        "OKR",
+        "Roadmap",
+        "Payback"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "Vision, strategy, roadmap",
+            "Goals with OKRs"
+          ],
+          "a": 0,
+          "b": 2
+        },
+        {
+          "t": [
+            "Roadmaps",
+            "Build, buy or use open source",
+            "The business case"
+          ],
+          "a": 3,
+          "b": 5
+        },
+        {
+          "t": [
+            "Think in portfolios",
+            "Self-check"
+          ],
+          "a": 6,
+          "b": 7
+        }
+      ],
+      "quiz": 4
+    },
+    {
+      "id": "prd.lead",
+      "branch": "prd",
+      "n": 17,
+      "level": 11,
+      "col": 2,
+      "icon": "🧑‍🏫",
+      "req": [
+        "prd.people"
+      ],
+      "mins": 5,
+      "chapter": 17,
+      "title": "Lead others",
+      "short": "Review, delegate, grow",
+      "learn": [
+        "Review a PRD in the right order",
+        "Give feedback that teaches",
+        "Make a light process",
+        "Delegate a problem"
+      ],
+      "concepts": [
+        "Review",
+        "Delegation",
+        "Process",
+        "Staff roles"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "Review other people's PRDs",
+            "Give feedback that teaches"
+          ],
+          "a": 0,
+          "b": 2
+        },
+        {
+          "t": [
+            "Make a light process",
+            "Delegate",
+            "Leadership without a title"
+          ],
+          "a": 3,
+          "b": 5
+        },
+        {
+          "t": [
+            "Common traps",
+            "Self-check"
+          ],
+          "a": 6,
+          "b": 7
+        }
+      ],
+      "quiz": 4
+    },
+    {
+      "id": "prd.career",
+      "branch": "prd",
+      "n": 18,
+      "level": 12,
+      "col": 1,
+      "icon": "💼",
+      "req": [
+        "prd.strategy",
+        "prd.lead"
+      ],
+      "mins": 5,
+      "chapter": 18,
+      "title": "Career proof",
+      "short": "Impact, interviews, pay",
+      "learn": [
+        "See what changes by level",
+        "Keep an impact record",
+        "Answer a design interview",
+        "Prepare a pay talk"
+      ],
+      "concepts": [
+        "Scope",
+        "Impact record",
+        "Portfolio",
+        "Negotiation"
+      ],
+      "exercises": [
+        "Concept check",
+        "Scenario",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "What changes by level"
+          ],
+          "a": 0,
+          "b": 1
+        },
+        {
+          "t": [
+            "Keep an impact record",
+            "A portfolio",
+            "Interviews"
+          ],
+          "a": 2,
+          "b": 4
+        },
+        {
+          "t": [
+            "Pay talks",
+            "A one-year plan",
+            "Self-check"
+          ],
+          "a": 5,
+          "b": 8
+        }
+      ],
+      "quiz": 4
+    },
+    {
+      "id": "prd.capstone",
+      "branch": "prd",
+      "n": 19,
+      "level": 13,
+      "col": 1,
+      "icon": "🏆",
+      "req": [
+        "prd.career"
+      ],
+      "mins": 5,
+      "chapter": 19,
+      "title": "Capstone",
+      "short": "Repair one, write one",
+      "learn": [
+        "Find the faults in a weak PRD",
+        "Repair it",
+        "Write a full PRD",
+        "Test it on a new reader"
+      ],
+      "concepts": [
+        "Review",
+        "Testability",
+        "Non-goal",
+        "Owner"
+      ],
+      "exercises": [
+        "Capstone review",
+        "Scenario"
+      ],
+      "boss": true,
+      "parts": [
+        {
+          "t": [
+            "A weak PRD",
+            "Review it"
+          ],
+          "a": 0,
+          "b": 3
+        },
+        {
+          "t": [
+            "Repair it"
+          ],
+          "a": 4,
+          "b": 4
+        },
+        {
+          "t": [
+            "Your final project",
+            "Check it",
+            "Self-check"
+          ],
+          "a": 5,
+          "b": 7
+        }
+      ],
+      "quiz": 5
     }
   ]
 }

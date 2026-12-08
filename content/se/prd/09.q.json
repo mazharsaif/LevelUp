@@ -1,0 +1,44 @@
+[
+ {
+  "t": "mc",
+  "q": "Which is an outcome?",
+  "o": [
+   "We shipped summaries",
+   "Fewer jobs fail",
+   "We closed 40 tickets",
+   "We wrote a PRD"
+  ],
+  "a": 1,
+  "why": "An outcome is a change, not a thing you made."
+ },
+ {
+  "t": "mc",
+  "q": "A guard rail metric is one that …",
+  "o": [
+   "must not become worse",
+   "is always the goal",
+   "only goes up",
+   "is secret"
+  ],
+  "a": 0,
+  "why": "It stops a win that damages something else."
+ },
+ {
+  "t": "num",
+  "q": "SLO 99% on 2000 requests. How many may fail?",
+  "a": 20,
+  "why": "1% of 2000 is 20."
+ },
+ {
+  "t": "mc",
+  "q": "An SLA differs from an SLO because it …",
+  "o": [
+   "has a result if the target is missed",
+   "has no number",
+   "is only internal",
+   "measures latency only"
+  ],
+  "a": 0,
+  "why": "It is a contract with consequences."
+ }
+]

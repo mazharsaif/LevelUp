@@ -1,0 +1,56 @@
+[
+ {
+  "t": "mc",
+  "q": "Which belongs in every AI requirement?",
+  "o": [
+   "A fallback",
+   "A programming language",
+   "A logo",
+   "A sprint number"
+  ],
+  "a": 0,
+  "why": "Say what happens when quality falls short."
+ },
+ {
+  "t": "mc",
+  "q": "Why score groups of examples separately?",
+  "o": [
+   "It is faster",
+   "An average can hide a bad group",
+   "It needs less data",
+   "The law forbids averages"
+  ],
+  "a": 1,
+  "why": "One group can fail badly."
+ },
+ {
+  "t": "mf",
+  "q": "A prompt that forbids a behaviour guarantees it will not happen.",
+  "a": false,
+  "why": "Myth. Write a check that detects it."
+ },
+ {
+  "t": "mc",
+  "q": "GDPR Article 25 is about …",
+  "o": [
+   "data protection by design and by default",
+   "pricing",
+   "accessibility colours",
+   "open-source licences"
+  ],
+  "a": 0,
+  "why": "Build protection in from the start."
+ },
+ {
+  "t": "mc",
+  "q": "The four NIST AI RMF functions are Govern, Map, Measure and …",
+  "o": [
+   "Market",
+   "Manage",
+   "Merge",
+   "Model"
+  ],
+  "a": 1,
+  "why": "Manage acts on the risks."
+ }
+]

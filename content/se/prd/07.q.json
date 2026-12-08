@@ -1,0 +1,44 @@
+[
+ {
+  "t": "mc",
+  "q": "The date and the team are fixed. What can move?",
+  "o": [
+   "Nothing",
+   "Scope",
+   "The date",
+   "Quality only"
+  ],
+  "a": 1,
+  "why": "Something else moves out."
+ },
+ {
+  "t": "mc",
+  "q": "An appetite is …",
+  "o": [
+   "an estimate",
+   "the time you want to spend",
+   "a list of tickets",
+   "a risk"
+  ],
+  "a": 1,
+  "why": "The time is fixed and the scope shapes to it."
+ },
+ {
+  "t": "mc",
+  "q": "Which is a vertical slice?",
+  "o": [
+   "All database tables",
+   "All API routes",
+   "A user can upload a file and read the transcript",
+   "All screens"
+  ],
+  "a": 2,
+  "why": "It goes through all layers and gives value."
+ },
+ {
+  "t": "mf",
+  "q": "An MVP is a low-quality version of every feature.",
+  "a": false,
+  "why": "Myth. It is a small, complete path."
+ }
+]
