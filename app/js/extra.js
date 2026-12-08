@@ -3,7 +3,7 @@
 import { C, S, save, today, COURSE, checkTasks, syncChecks } from "./store.js";
 import { esc, shuffle, startSoundDrill, startBlockTest, PASS_ACC } from "./lesson.js";
 import { askOn } from "./ask.js";
-import { workbook, speaking, mock, tips, sheets, questions, taskBack } from "./workbook.js";
+import { workbook, speaking, mock, tips, sheets, questions, taskBack, endPanel } from "./workbook.js";
 
 const view = () => document.getElementById("view");
 export const hasExtra = () => COURSE === "de-a1-core";
@@ -59,7 +59,7 @@ function unit(x, id) {
   };
   const all = tasks.every(t => t[2]);
   view().innerHTML = `<a class="link" href="#/path">‹ Path</a><h1>Unit ${n} check</h1><p class="muted small">I can ${esc(s.cando)}. Do all four tasks. ${all ? "All done ✓" : `${tasks.filter(t => t[2]).length} of 4 done.`}</p>`
-    + tasks.map(([kind, key, ok]) => row(`data-t="${kind}"`, ok ? "✅" : about[kind][0], about[kind][1], about[kind][2](key) || "")).join("");
+    + tasks.map(([kind, key, ok]) => row(`data-t="${kind}"${ok ? " data-done" : ""}`, ok ? "✅" : about[kind][0], about[kind][1], (ok ? "Done · " : "") + (about[kind][2](key) || ""))).join("");
   view().querySelectorAll("[data-t]").forEach(b => (b.onclick = () => {
     const [kind, key] = tasks.find(t => t[0] === b.dataset.t);
     if (about[kind][3]) location.hash = `${about[kind][3](key)}/u${n}`;   // the end tells the task where "back" goes
@@ -70,11 +70,13 @@ function unit(x, id) {
 // ---------- unit tests: words and grammar of one unit ----------
 const unitWords = n => C.content.path.filter(it => it.kind === "vocab" && it.sec === n)
   .flatMap(it => it.words).filter(id => S.words[id]).map(id => C.word[id]);
+/** "Wie ___ Sie? (heißen)": the answer is the word in brackets. Such a question teaches in a lesson, but tests nothing. */
+const givesAway = q => (/\(([^)]*)\)/.exec(q.q)?.[1] || "").trim().toLowerCase() === String(q.a).toLowerCase();
 /** start the test of unit n; false = not enough words learned yet */
 export function unitTest(n) {
   const s = C.content.sections.find(u => u.n === n), words = unitWords(n);
   if (!s || words.length < 6) return false;
-  const qs = C.content.grammar.filter(g => g.num >= s.from && g.num <= s.to && S.words[`l${g.id.slice(1)}w1`]).flatMap(g => g.q.filter(q => q.strict));
+  const qs = C.content.grammar.filter(g => g.num >= s.from && g.num <= s.to && S.words[`l${g.id.slice(1)}w1`]).flatMap(g => g.q.filter(q => q.strict && !givesAway(q)));
   startBlockTest(`Unit ${n} test: ${s.title}`, shuffle(words).slice(0, 12).map(w => w.id), shuffle(qs).slice(0, 8), (r, acc) => {
     if (acc >= PASS_ACC) { S.utest = S.utest || {}; S.utest[n] = today(); save(); syncChecks(); }
     return 0;
@@ -162,7 +164,11 @@ function write(x, id, from) {
   ta.oninput = () => (chk.disabled = words() < 3);
   view().querySelectorAll(".uml button").forEach(b => (b.onclick = () => { ta.value += b.dataset.c; ta.focus(); ta.oninput(); }));
   const model = `<div class="wrmodel"><b>A model answer</b><div lang="de">${esc(t.model)}</div></div>`;
-  const finish = () => { S.writing = S.writing || {}; S.writing[t.id] = today(); save(); chk.hidden = true; };
+  const finish = () => {
+    S.writing = S.writing || {}; S.writing[t.id] = today(); save(); syncChecks(); chk.hidden = true;
+    const end = document.createElement("div"); chk.after(end);
+    endPanel(end, { passed: true, from, list: ["#/extra/write", "Write"] });
+  };
   const selfCheck = why => {
     out.innerHTML = `${why ? `<p class="tiny muted">${esc(why)}</p>` : ""}${model}<p><b>Check your text</b></p>${t.checks.map(c => `<label class="wrchk"><input type="checkbox"> <span>${esc(c)}</span></label>`).join("")}`;
     finish();

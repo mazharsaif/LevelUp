@@ -5,7 +5,7 @@ import { C, S, USERS, USER, SYNC, userInfo, loadUsers, switchUser, signOut, COUR
 import { setAskHost, loadQuota, askOn, askCap, askLimited, openAsk, mountReasons } from "./ask.js";
 import { setRemindHost, remindOn, remindersSheet, pushStatus, getList, moveReminders } from "./remind.js";
 import * as ct from "./cardtime.js";
-import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, colorRegister, startPhrases, abortLesson, inLesson, speakAvailable, confirmQuit, setNextHook, setAfterHook, setBeforeHook, startAddedWords, shuffle } from "./lesson.js";
+import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, colorRegister, startPhrases, abortLesson, inLesson, speakAvailable, confirmQuit, setNextHook, setAfterHook, setBeforeHook, startAddedWords, shuffle, speakOn, wireMic } from "./lesson.js";
 import { extraView, hasExtra, loadExtra, EXTRA, unitTest } from "./extra.js";
 import { play, stopAudio } from "./audio.js";
 import { mountTranslator, closeTranslator } from "./translate.js";
@@ -1870,7 +1870,7 @@ function ranksView() {
     <div class="card"><div class="row" style="gap:14px">${rankEmblem(L.lv, "md", cur)}<div class="grow" style="min-width:0">
       <div style="font-size:calc(20px*var(--fs));font-weight:700">${cur}-Rank · ${esc(RANK_INFO[cur].name)}</div>
       <div class="small muted">Level ${L.lv} · ${pr.total.toFixed(1)}% of A1 · Aura: ${auraName(L.lv)}</div></div></div>
-      <p class="small muted" style="margin:10px 0 0"><b>Each course has its own rank</b>, so this one is only for ${esc(C.course.title)}. Your rank is how much of ${esc(lang)} A1 you know: words you still remember (${(C.content.shares || WEIGHTS).vocab}%)${C.content.shares ? ` and practice (${C.content.shares.grammar}%)` : ", grammar (30%) and phrases (15%)"}. It climbs from E to S and the purple aura grows with every level. Forgotten words lower your %, so reviews keep your rank.</p></div>
+      <p class="small muted" style="margin:10px 0 0"><b>Each course has its own rank</b>, so this one is only for ${esc(C.course.title)}. Your rank is how much of ${esc(lang)} A1 you know: words you still remember (${(C.content.shares || WEIGHTS).vocab}%)${C.content.shares ? ` and practice (${C.content.shares.grammar}%)` : ", grammar (30%) and phrases (15%)"}. It climbs from E to S and each rank has its own aura, which grows with every level. Forgotten words lower your %, so reviews keep your rank.</p></div>
     <div class="rladder">${rows}</div>`;
   view().querySelector("#rback").onclick = () => { if (window.history.length > 1) window.history.back(); else location.hash = "#/progress"; };
 }
@@ -2715,11 +2715,14 @@ async function storyView(id, from) {
     view().innerHTML = top(100 * k / x.lines.length, "🎭") + `<div class="reader story">
       <div class="tlines" style="margin-bottom:12px">${x.lines.slice(Math.max(0, k - 2), k).map(l => `<div class="tline"><span class="tiny muted">${esc(l.sp)}</span><div>${esc(l.de)}</div></div>`).join("")}</div>
       <div class="tiny muted">${esc(ln.sp)}${ln.you ? " (you)" : ""}</div>
-      ${ln.you ? `<div class="q-title">${esc(ln.en)}</div><p class="muted small">Say it in German, or type it.</p>
+      ${ln.you ? `<div class="q-title">${esc(ln.en)}</div><p class="muted small">${speakOn() ? "Say it in German, or type it." : "Type it in German."} Then tap “Show the line”.</p>
+        ${speakOn() ? `<button class="btn ghost" id="mic">🎤 Tap and speak</button><p class="small" id="heard" aria-live="polite"></p>` : ""}
         <input class="type" id="inp" lang="de" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your line"><div id="ans"></div>`
         : `<div class="q-title">${esc(ln.de)}</div><div class="muted">${esc(ln.en)}</div>`}</div>
       <div class="lesson-foot"><button class="btn" id="go" style="margin:0">${ln.you ? "Show the line" : "Next ›"}</button></div>`;
     const go = view().querySelector("#go"), next = () => { stopPlay(); turn(k + 1); };
+    const mic = view().querySelector("#mic");
+    if (mic) wireMic(mic, view().querySelector("#inp"), view().querySelector("#heard"), stopPlay);
     if (!ln.you) { playLines([k]); go.onclick = next; }
     else go.onclick = () => {
       view().querySelector("#ans").innerHTML = `<div class="answer-box"><span class="tiny muted">One good answer</span><div>${esc(ln.de)}</div></div>`;

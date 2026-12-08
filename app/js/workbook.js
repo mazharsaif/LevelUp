@@ -1,8 +1,10 @@
 // German A1 workbook, exam trainer, tips and word sheets (pages under #/extra, see extra.js).
 // Data: data/de-los-extra.json (tools/build_los_extra.py). A passed workbook exercise is saved in S.wb (unit checks).
-import { C, S, save, today, syncChecks } from "./store.js";
+import { C, S, COURSE, save, today, syncChecks } from "./store.js";
 import { esc, shuffle, wireSpeakers, deHTML } from "./lesson.js";
 import { play, stopAudio } from "./audio.js";
+import { mountBefore, mountExplain } from "./ask.js";
+import { L } from "./lang.js";
 
 const view = () => document.getElementById("view");
 const plain = s => String(s).toLowerCase().normalize("NFC").replace(/ß/g, "ss").replace(/[.,!?;:]/g, " ").replace(/\s+/g, " ").trim();
@@ -107,23 +109,41 @@ export function taskBack(from, href, label) {
   return n ? back(`#/extra/unit/${n}`, `Unit ${n} check`) : back(href, label);
 }
 
+/** after a task: the result, the next step, and the way back */
+export function endPanel(el, { passed, score = "", from, list, next = "", again = null }) {
+  const n = /^u(\d+)$/.exec(from || "")?.[1];
+  const [href, label] = n ? [`#/extra/unit/${n}`, `Unit ${n} check`] : list;
+  el.innerHTML = `<div class="card exend"><b>${passed ? "🎉 Passed" : "Not yet. You need 60%."}</b>${score ? `<div class="tiny muted">${esc(score)}</div>` : ""}
+    ${next ? `<a class="btn" href="${next}">Next exercise ›</a>` : ""}${again ? `<button class="btn" id="again">Try again</button>` : ""}
+    <a class="btn ${next || again ? "ghost" : ""}" href="${href}">Back to ${esc(label)}</a></div>`;
+  if (again) el.querySelector("#again").onclick = again;
+}
+
 export function workbook(x, id, from) {
   const all = x.workbook || [], item = all.find(w => w.id === id);
   if (!item) {
     const places = [...new Set(all.map(w => w.lesson))].sort((a, b) => a - b);
     view().innerHTML = back("#/extra", "Use your German") + `<h1>Workbook</h1>` + places.map(n => `<div class="sys-h" style="margin-top:12px">Lesson ${n}</div>` +
-      all.filter(w => w.lesson === n).map(w => row(`data-i="${w.id}"`, KIND[w.t][0], w.title, KIND[w.t][1])).join("")).join("");
+      all.filter(w => w.lesson === n).map(w => { const ok = !!(S.wb || {})[w.id];
+        return row(`data-i="${w.id}"${ok ? " data-done" : ""}`, ok ? "✅" : KIND[w.t][0], w.title, (ok ? "Done · " : "") + KIND[w.t][1]); }).join("")).join("");
     go("[data-i]", b => "#/extra/workbook/" + b.dataset.i);
     return;
   }
   stopAudio();
   view().innerHTML = taskBack(from, "#/extra/workbook", "Workbook") + `<h1>${esc(item.title)}</h1><p class="muted tiny">${KIND[item.t][1]} · lesson ${item.lesson}</p>
     ${item.ex ? `<div class="card" lang="de">${item.ex.map(t => `<div>${esc(t)}</div>`).join("")}</div>` : ""}
-    ${item.text ? `<div class="card" lang="de">${item.text.map(t => `<div>${esc(t)}</div>`).join("")}</div>` : ""}<div id="ex"></div>`;
-  const box = view().querySelector("#ex");
+    ${item.text ? `<div class="card" lang="de">${item.text.map(t => `<div>${esc(t)}</div>`).join("")}</div>` : ""}<div id="ex"></div><div id="end"></div><div id="help"></div>`;
+  const box = view().querySelector("#ex"), help = view().querySelector("#help");
+  const ask = phase => () => ({ course: COURSE, card: `${COURSE}:wb:${item.id}`, target_lang: L.name, ui_lang: "en", lesson: item.title, step_type: item.t, phase,
+    item: { text: item.title, meaning: "", kind: "exercise" }, screen_text: box.innerText.replace(/\s+/g, " ").slice(0, 480), _options: [] });
+  mountBefore(help, ask("before"));
   const done = (right, of) => {   // 60% passes, like a lesson part
-    if (right < 0.6 * of) return;
-    S.wb = S.wb || {}; S.wb[item.id] = today(); save(); syncChecks();
+    const passed = right >= 0.6 * of;
+    if (passed) { S.wb = S.wb || {}; S.wb[item.id] = today(); save(); syncChecks(); }
+    const after = all[all.indexOf(item) + 1];
+    endPanel(view().querySelector("#end"), { passed, score: of > 1 ? `${right} of ${of} right` : "", from, list: ["#/extra/workbook", "Workbook"],
+      next: passed && !from && after ? "#/extra/workbook/" + after.id : "", again: passed ? null : () => workbook(x, id, from) });
+    help.innerHTML = ""; mountExplain(help, ask("after"), "💬 Ask about this exercise");
   };
   if (item.t === "gaps" || item.t === "table") blanks(item, box, done);
   else if (item.t === "sort") sortWords(item, box, done);

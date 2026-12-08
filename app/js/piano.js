@@ -162,6 +162,7 @@ export function createKeyboard(el, opts = {}) {
   let from = opts.from ?? 60, whites = opts.whites ?? 8, label = opts.label ?? "solfege";
   const down = new Map();       // pointer id -> midi
   const lit = new Set();        // midi numbers shown as pressed
+  const heard = new Set();      // keys that the app plays now: they look pressed
   const hl = new Map();         // midi -> css class (target, ok, bad)
   const root = document.createElement("div");
   root.className = "pk"; root.style.touchAction = "none";
@@ -188,7 +189,7 @@ export function createKeyboard(el, opts = {}) {
   function paint() {
     for (const k of root.children) {
       const m = +k.dataset.m;
-      k.classList.toggle("on", lit.has(m));
+      k.classList.toggle("on", lit.has(m) || heard.has(m));
       k.classList.remove("hl", "ok", "bad"); if (hl.has(m)) k.classList.add(hl.get(m));
       k.firstChild.textContent = noteName(m, label, false);
     }
@@ -226,6 +227,8 @@ export function createKeyboard(el, opts = {}) {
     press, release,
     get held() { return [...lit]; },
     setLabel(s) { label = s; paint(); },
+    /** show a key as pressed while the app plays it (no sound, no onDown) */
+    show(m, down) { if (down) heard.add(m); else heard.delete(m); paint(); },
     /** mark keys: setHighlight([60, 64, 67], "hl"); an empty list clears them */
     setHighlight(midis, cls = "hl") { for (const [m, c] of [...hl]) if (c === cls) hl.delete(m); for (const m of midis) hl.set(m, cls); paint(); },
     setRange(f, w = whites) { from = f; whites = w; for (const m of [...lit]) release(m); down.clear(); build(); },
