@@ -1,0 +1,56 @@
+[
+ {
+  "t": "mc",
+  "q": "Which is a problem statement?",
+  "o": [
+   "We need a dashboard",
+   "Add AI summaries",
+   "Managers cannot see which meetings have open actions",
+   "Move jobs to a database"
+  ],
+  "a": 2,
+  "why": "It names a person and a difficulty, not a solution."
+ },
+ {
+  "t": "mc",
+  "q": "Which interview question gives the best evidence?",
+  "o": [
+   "Would you use this?",
+   "Do you like the idea?",
+   "Tell me about the last time you needed the notes",
+   "Would you pay 10 euros?"
+  ],
+  "a": 2,
+  "why": "Past events give facts. Future questions get polite answers."
+ },
+ {
+  "t": "mf",
+  "q": "Usage data shows why people act as they do.",
+  "a": false,
+  "why": "Myth. It shows what they do. Talk to them to learn why."
+ },
+ {
+  "t": "mc",
+  "q": "Jobs to be done looks first at …",
+  "o": [
+   "the user's age",
+   "the progress a person wants in a situation",
+   "the screen design",
+   "the price"
+  ],
+  "a": 1,
+  "why": "People hire a product to make progress."
+ },
+ {
+  "t": "mc",
+  "q": "You have no proof for a claim in your PRD. You should …",
+  "o": [
+   "delete the PRD",
+   "add a number to make it strong",
+   "label it as an assumption and say how to check it",
+   "leave it as a fact"
+  ],
+  "a": 2,
+  "why": "Weak evidence is allowed. Hidden weak evidence is not."
+ }
+]

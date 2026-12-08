@@ -1,0 +1,30 @@
+{
+  "branch": {"id": "prd", "title": "PRDs & Scoping", "icon": "📋", "color": "#F2E86D"},
+  "nodes": [
+    {"key": "what", "level": 0, "col": 1, "req": [], "icon": "📋", "chapter": 1,
+     "title": "What a PRD is", "short": "Five jobs, one owner",
+     "learn": ["Say what a PRD is and is not", "Name the five jobs of a PRD", "Decide when a PRD is worth its cost", "Name the owner and the readers"],
+     "concepts": ["PRD", "Alignment", "Owner", "Living document"],
+     "exercises": ["Concept check", "Myth or fact", "Scenario"]},
+    {"key": "anatomy", "level": 1, "col": 1, "req": ["what"], "icon": "🧩", "chapter": 2,
+     "title": "PRD anatomy", "short": "Ten blocks, right document",
+     "learn": ["Find the ten blocks in a PRD", "Put each fact in the right document", "Tell a constraint from a technical choice", "Write non-goals and mark unknowns"],
+     "concepts": ["Non-goal", "Constraint", "Technical design", "Open question"],
+     "exercises": ["Match the terms", "Concept check", "Design decision"]},
+    {"key": "problem", "level": 2, "col": 0, "req": ["anatomy"], "icon": "🔎", "chapter": 3,
+     "title": "Problem & users", "short": "Evidence before solutions",
+     "learn": ["State a problem without a solution", "Name a user group that you can ask", "Write a job to be done", "Label assumptions and check them"],
+     "concepts": ["Problem statement", "Jobs to be done", "Evidence", "Assumption"],
+     "exercises": ["Spot the bug", "Scenario", "Concept check"]},
+    {"key": "reqs", "level": 2, "col": 2, "req": ["anatomy"], "icon": "✏️", "chapter": 4,
+     "title": "Requirements", "short": "Clear, testable, ranked",
+     "learn": ["Write one testable idea per line", "Cover non-functional needs", "Rank with must, should and may", "Use the EARS sentence shapes"],
+     "concepts": ["Functional", "Non-functional", "MoSCoW", "RFC 2119", "EARS"],
+     "exercises": ["Fix the code", "Concept check", "Design decision"]},
+    {"key": "accept", "level": 3, "col": 1, "req": ["problem", "reqs"], "icon": "✅", "chapter": 5,
+     "title": "Acceptance tests", "short": "Prove that it works",
+     "learn": ["Write acceptance criteria before the build", "Use Given, When, Then", "Find the edge cases", "Check a user story with INVEST"],
+     "concepts": ["Acceptance criteria", "Definition of Done", "Gherkin", "User story", "INVEST"],
+     "exercises": ["Scenario", "Spot the bug", "Concept check"]}
+  ]
+}

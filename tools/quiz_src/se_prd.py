@@ -1,0 +1,31 @@
+from _q import MC, MF, save
+
+PRD = {
+1: [MC("A PRD is mainly …", ["a technical specification", "a written agreement on what to build, for whom and why", "a list of tickets", "a release plan"], 1, "It records decisions about what and why, not how."),
+    MC("Which work most needs a PRD?", ["A small bug fix", "A dependency upgrade", "A feature that three teams must build", "A refactor that users cannot see"], 2, "Work across teams is where private ideas differ most."),
+    MF("There is one official PRD template.", False, "Myth. The PRD is a team habit, and each company has its own template."),
+    MC("A PRD that any person changes at any time is …", ["frozen", "liquid: there is no agreement to point to", "complete", "a roadmap"], 1, "Keep the core stable and record each change."),
+    MC("How many owners should a PRD have?", ["One", "One for each team", "None", "All readers"], 0, "A document with several owners often has none.")],
+2: [MC("Where does the data model belong?", ["PRD", "Technical design", "Roadmap", "Backlog"], 1, "The data model is how it is built."),
+    MC("Which line belongs in a PRD?", ["Use a local Ollama server", "Store jobs in PostgreSQL", "No recording leaves the operator's machine", "Use a worker queue"], 2, "It is a constraint that decides what the product is."),
+    MC("A non-goal is …", ["a failed goal", "something you decide not to solve", "a low-priority ticket", "a risk"], 1, "It is a clear border for readers, testers and sales."),
+    MF("An open question in a PRD is a sign of weak work.", False, "Myth. A named unknown is safer than an invented answer."),
+    MC("To find implementation in a PRD, ask …", ["Is the line short?", "Would a better engineering method force this line to change?", "Did a manager write it?", "Is it a Must?"], 1, "If yes, move it to the technical design.")],
+3: [MC("Which is a problem statement?", ["We need a dashboard", "Add AI summaries", "Managers cannot see which meetings have open actions", "Move jobs to a database"], 2, "It names a person and a difficulty, not a solution."),
+    MC("Which interview question gives the best evidence?", ["Would you use this?", "Do you like the idea?", "Tell me about the last time you needed the notes", "Would you pay 10 euros?"], 2, "Past events give facts. Future questions get polite answers."),
+    MF("Usage data shows why people act as they do.", False, "Myth. It shows what they do. Talk to them to learn why."),
+    MC("Jobs to be done looks first at …", ["the user's age", "the progress a person wants in a situation", "the screen design", "the price"], 1, "People hire a product to make progress."),
+    MC("You have no proof for a claim in your PRD. You should …", ["delete the PRD", "add a number to make it strong", "label it as an assumption and say how to check it", "leave it as a fact"], 2, "Weak evidence is allowed. Hidden weak evidence is not.")],
+4: [MC("Which requirement can be tested?", ["The app is intuitive", "Upload is fast", "With the language model off, the job still completes", "The system is robust"], 2, "A tester can switch the model off and look."),
+    MC("A line with 'and' is probably …", ["two requirements", "a non-goal", "a risk", "a constraint"], 0, "One requirement, one idea."),
+    MC("Which is non-functional?", ["A user can upload a file", "A user can download a transcript", "No data leaves the deployment by default", "The system labels speakers"], 2, "It is a privacy limit on how the product works."),
+    MC("In RFC 2119, SHOULD means …", ["always required", "good reasons to skip it can exist, but think first", "never do it", "the same as MAY"], 1, "MUST is absolute and MAY is optional."),
+    MC("Which EARS shape covers a failure?", ["While …", "Where …", "If …, then …", "The system shall …"], 2, "The unwanted event shape makes you write what happens on failure.")],
+5: [MC("When do you write acceptance criteria?", ["After release", "Before the build", "Only when a test fails", "Never for small items"], 1, "If you cannot write them, you do not yet know what you want."),
+    MC("In Gherkin, 'Given' states …", ["the starting state", "the action", "the result", "the priority"], 0, "Given sets the state, When acts, Then observes."),
+    MC("The Definition of Done applies to …", ["one story", "all work", "only bugs", "only releases"], 1, "Acceptance criteria belong to one item."),
+    MC("The V in INVEST means …", ["Verified", "Valuable", "Visible", "Versioned"], 1, "A story must give value to the customer."),
+    MC("The three Cs of a user story are Card, Conversation and …", ["Code", "Cost", "Confirmation", "Criteria list"], 2, "Confirmation is the tests that show it is done."),
+    MF("An instruction to a model guarantees that the model obeys it.", False, "Myth. Write a check that detects the failure and decide what happens then.")],
+}
+save("se", "prd", PRD)
