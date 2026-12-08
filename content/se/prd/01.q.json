@@ -1,0 +1,56 @@
+[
+ {
+  "t": "mc",
+  "q": "A PRD is mainly …",
+  "o": [
+   "a technical specification",
+   "a written agreement on what to build, for whom and why",
+   "a list of tickets",
+   "a release plan"
+  ],
+  "a": 1,
+  "why": "It records decisions about what and why, not how."
+ },
+ {
+  "t": "mc",
+  "q": "Which work most needs a PRD?",
+  "o": [
+   "A small bug fix",
+   "A dependency upgrade",
+   "A feature that three teams must build",
+   "A refactor that users cannot see"
+  ],
+  "a": 2,
+  "why": "Work across teams is where private ideas differ most."
+ },
+ {
+  "t": "mf",
+  "q": "There is one official PRD template.",
+  "a": false,
+  "why": "Myth. The PRD is a team habit, and each company has its own template."
+ },
+ {
+  "t": "mc",
+  "q": "A PRD that any person changes at any time is …",
+  "o": [
+   "frozen",
+   "liquid: there is no agreement to point to",
+   "complete",
+   "a roadmap"
+  ],
+  "a": 1,
+  "why": "Keep the core stable and record each change."
+ },
+ {
+  "t": "mc",
+  "q": "How many owners should a PRD have?",
+  "o": [
+   "One",
+   "One for each team",
+   "None",
+   "All readers"
+  ],
+  "a": 0,
+  "why": "A document with several owners often has none."
+ }
+]

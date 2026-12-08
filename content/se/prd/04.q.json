@@ -1,0 +1,62 @@
+[
+ {
+  "t": "mc",
+  "q": "Which requirement can be tested?",
+  "o": [
+   "The app is intuitive",
+   "Upload is fast",
+   "With the language model off, the job still completes",
+   "The system is robust"
+  ],
+  "a": 2,
+  "why": "A tester can switch the model off and look."
+ },
+ {
+  "t": "mc",
+  "q": "A line with 'and' is probably …",
+  "o": [
+   "two requirements",
+   "a non-goal",
+   "a risk",
+   "a constraint"
+  ],
+  "a": 0,
+  "why": "One requirement, one idea."
+ },
+ {
+  "t": "mc",
+  "q": "Which is non-functional?",
+  "o": [
+   "A user can upload a file",
+   "A user can download a transcript",
+   "No data leaves the deployment by default",
+   "The system labels speakers"
+  ],
+  "a": 2,
+  "why": "It is a privacy limit on how the product works."
+ },
+ {
+  "t": "mc",
+  "q": "In RFC 2119, SHOULD means …",
+  "o": [
+   "always required",
+   "good reasons to skip it can exist, but think first",
+   "never do it",
+   "the same as MAY"
+  ],
+  "a": 1,
+  "why": "MUST is absolute and MAY is optional."
+ },
+ {
+  "t": "mc",
+  "q": "Which EARS shape covers a failure?",
+  "o": [
+   "While …",
+   "Where …",
+   "If …, then …",
+   "The system shall …"
+  ],
+  "a": 2,
+  "why": "The unwanted event shape makes you write what happens on failure."
+ }
+]

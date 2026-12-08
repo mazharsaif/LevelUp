@@ -212,6 +212,16 @@
       "reading": "data/se/lusys/",
       "intro": 0,
       "order": 18
+    },
+    {
+      "id": "prd",
+      "title": "PRDs & Scoping",
+      "icon": "📋",
+      "color": "#F2E86D",
+      "status": "open",
+      "reading": "data/se/prd/",
+      "intro": 0,
+      "order": 19
     }
   ],
   "nodes": [
@@ -7917,6 +7927,304 @@
           ],
           "a": 7,
           "b": 10
+        }
+      ],
+      "quiz": 6
+    },
+    {
+      "id": "prd.what",
+      "branch": "prd",
+      "n": 1,
+      "level": 0,
+      "col": 1,
+      "icon": "📋",
+      "req": [],
+      "mins": 5,
+      "chapter": 1,
+      "title": "What a PRD is",
+      "short": "Five jobs, one owner",
+      "learn": [
+        "Say what a PRD is and is not",
+        "Name the five jobs of a PRD",
+        "Decide when a PRD is worth its cost",
+        "Name the owner and the readers"
+      ],
+      "concepts": [
+        "PRD",
+        "Alignment",
+        "Owner",
+        "Living document"
+      ],
+      "exercises": [
+        "Concept check",
+        "Myth or fact",
+        "Scenario"
+      ],
+      "parts": [
+        {
+          "t": [
+            "A written agreement",
+            "Five jobs of a PRD"
+          ],
+          "a": 0,
+          "b": 2
+        },
+        {
+          "t": [
+            "When to write one",
+            "One owner, many readers"
+          ],
+          "a": 3,
+          "b": 5
+        },
+        {
+          "t": [
+            "A living document",
+            "Example: why Echo has a PRD",
+            "Self-check"
+          ],
+          "a": 6,
+          "b": 8
+        }
+      ],
+      "quiz": 5
+    },
+    {
+      "id": "prd.anatomy",
+      "branch": "prd",
+      "n": 2,
+      "level": 1,
+      "col": 1,
+      "icon": "🧩",
+      "req": [
+        "prd.what"
+      ],
+      "mins": 5,
+      "chapter": 2,
+      "title": "PRD anatomy",
+      "short": "Ten blocks, right document",
+      "learn": [
+        "Find the ten blocks in a PRD",
+        "Put each fact in the right document",
+        "Tell a constraint from a technical choice",
+        "Write non-goals and mark unknowns"
+      ],
+      "concepts": [
+        "Non-goal",
+        "Constraint",
+        "Technical design",
+        "Open question"
+      ],
+      "exercises": [
+        "Match the terms",
+        "Concept check",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "Ten building blocks",
+            "Five documents, five questions"
+          ],
+          "a": 0,
+          "b": 2
+        },
+        {
+          "t": [
+            "The line between what and how",
+            "Non-goals"
+          ],
+          "a": 3,
+          "b": 4
+        },
+        {
+          "t": [
+            "Say what you do not know",
+            "Strong and weak",
+            "Self-check"
+          ],
+          "a": 5,
+          "b": 7
+        }
+      ],
+      "quiz": 5
+    },
+    {
+      "id": "prd.problem",
+      "branch": "prd",
+      "n": 3,
+      "level": 2,
+      "col": 0,
+      "icon": "🔎",
+      "req": [
+        "prd.anatomy"
+      ],
+      "mins": 5,
+      "chapter": 3,
+      "title": "Problem & users",
+      "short": "Evidence before solutions",
+      "learn": [
+        "State a problem without a solution",
+        "Name a user group that you can ask",
+        "Write a job to be done",
+        "Label assumptions and check them"
+      ],
+      "concepts": [
+        "Problem statement",
+        "Jobs to be done",
+        "Evidence",
+        "Assumption"
+      ],
+      "exercises": [
+        "Spot the bug",
+        "Scenario",
+        "Concept check"
+      ],
+      "parts": [
+        {
+          "t": [
+            "A problem is not a solution",
+            "Name the user"
+          ],
+          "a": 0,
+          "b": 4
+        },
+        {
+          "t": [
+            "Jobs to be done",
+            "Bring evidence"
+          ],
+          "a": 5,
+          "b": 8
+        },
+        {
+          "t": [
+            "A template",
+            "Self-check"
+          ],
+          "a": 9,
+          "b": 10
+        }
+      ],
+      "quiz": 5
+    },
+    {
+      "id": "prd.reqs",
+      "branch": "prd",
+      "n": 4,
+      "level": 2,
+      "col": 2,
+      "icon": "✏️",
+      "req": [
+        "prd.anatomy"
+      ],
+      "mins": 5,
+      "chapter": 4,
+      "title": "Requirements",
+      "short": "Clear, testable, ranked",
+      "learn": [
+        "Write one testable idea per line",
+        "Cover non-functional needs",
+        "Rank with must, should and may",
+        "Use the EARS sentence shapes"
+      ],
+      "concepts": [
+        "Functional",
+        "Non-functional",
+        "MoSCoW",
+        "RFC 2119",
+        "EARS"
+      ],
+      "exercises": [
+        "Fix the code",
+        "Concept check",
+        "Design decision"
+      ],
+      "parts": [
+        {
+          "t": [
+            "What a requirement is",
+            "Five rules"
+          ],
+          "a": 0,
+          "b": 3
+        },
+        {
+          "t": [
+            "Functional and non-functional",
+            "Must, should, may"
+          ],
+          "a": 4,
+          "b": 5
+        },
+        {
+          "t": [
+            "A sentence pattern",
+            "Self-check"
+          ],
+          "a": 6,
+          "b": 7
+        }
+      ],
+      "quiz": 5
+    },
+    {
+      "id": "prd.accept",
+      "branch": "prd",
+      "n": 5,
+      "level": 3,
+      "col": 1,
+      "icon": "✅",
+      "req": [
+        "prd.problem",
+        "prd.reqs"
+      ],
+      "mins": 5,
+      "chapter": 5,
+      "title": "Acceptance tests",
+      "short": "Prove that it works",
+      "learn": [
+        "Write acceptance criteria before the build",
+        "Use Given, When, Then",
+        "Find the edge cases",
+        "Check a user story with INVEST"
+      ],
+      "concepts": [
+        "Acceptance criteria",
+        "Definition of Done",
+        "Gherkin",
+        "User story",
+        "INVEST"
+      ],
+      "exercises": [
+        "Scenario",
+        "Spot the bug",
+        "Concept check"
+      ],
+      "parts": [
+        {
+          "t": [
+            "Acceptance criteria",
+            "Given, When, Then"
+          ],
+          "a": 0,
+          "b": 4
+        },
+        {
+          "t": [
+            "Look for the edges",
+            "User stories"
+          ],
+          "a": 5,
+          "b": 8
+        },
+        {
+          "t": [
+            "When the result is not exact",
+            "Self-check"
+          ],
+          "a": 9,
+          "b": 11
         }
       ],
       "quiz": 6

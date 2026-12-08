@@ -1,0 +1,68 @@
+[
+ {
+  "t": "mc",
+  "q": "When do you write acceptance criteria?",
+  "o": [
+   "After release",
+   "Before the build",
+   "Only when a test fails",
+   "Never for small items"
+  ],
+  "a": 1,
+  "why": "If you cannot write them, you do not yet know what you want."
+ },
+ {
+  "t": "mc",
+  "q": "In Gherkin, 'Given' states …",
+  "o": [
+   "the starting state",
+   "the action",
+   "the result",
+   "the priority"
+  ],
+  "a": 0,
+  "why": "Given sets the state, When acts, Then observes."
+ },
+ {
+  "t": "mc",
+  "q": "The Definition of Done applies to …",
+  "o": [
+   "one story",
+   "all work",
+   "only bugs",
+   "only releases"
+  ],
+  "a": 1,
+  "why": "Acceptance criteria belong to one item."
+ },
+ {
+  "t": "mc",
+  "q": "The V in INVEST means …",
+  "o": [
+   "Verified",
+   "Valuable",
+   "Visible",
+   "Versioned"
+  ],
+  "a": 1,
+  "why": "A story must give value to the customer."
+ },
+ {
+  "t": "mc",
+  "q": "The three Cs of a user story are Card, Conversation and …",
+  "o": [
+   "Code",
+   "Cost",
+   "Confirmation",
+   "Criteria list"
+  ],
+  "a": 2,
+  "why": "Confirmation is the tests that show it is done."
+ },
+ {
+  "t": "mf",
+  "q": "An instruction to a model guarantees that the model obeys it.",
+  "a": false,
+  "why": "Myth. Write a check that detects the failure and decide what happens then."
+ }
+]

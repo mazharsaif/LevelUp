@@ -1,0 +1,56 @@
+[
+ {
+  "t": "mc",
+  "q": "Where does the data model belong?",
+  "o": [
+   "PRD",
+   "Technical design",
+   "Roadmap",
+   "Backlog"
+  ],
+  "a": 1,
+  "why": "The data model is how it is built."
+ },
+ {
+  "t": "mc",
+  "q": "Which line belongs in a PRD?",
+  "o": [
+   "Use a local Ollama server",
+   "Store jobs in PostgreSQL",
+   "No recording leaves the operator's machine",
+   "Use a worker queue"
+  ],
+  "a": 2,
+  "why": "It is a constraint that decides what the product is."
+ },
+ {
+  "t": "mc",
+  "q": "A non-goal is …",
+  "o": [
+   "a failed goal",
+   "something you decide not to solve",
+   "a low-priority ticket",
+   "a risk"
+  ],
+  "a": 1,
+  "why": "It is a clear border for readers, testers and sales."
+ },
+ {
+  "t": "mf",
+  "q": "An open question in a PRD is a sign of weak work.",
+  "a": false,
+  "why": "Myth. A named unknown is safer than an invented answer."
+ },
+ {
+  "t": "mc",
+  "q": "To find implementation in a PRD, ask …",
+  "o": [
+   "Is the line short?",
+   "Would a better engineering method force this line to change?",
+   "Did a manager write it?",
+   "Is it a Must?"
+  ],
+  "a": 1,
+  "why": "If yes, move it to the technical design."
+ }
+]
