@@ -52,8 +52,10 @@ function leaveLandscape() {
 // ---------- routing ----------
 /** a sync or a return to the app calls route() again: the open stage must stay */
 export const musicBusy = h => !!stage && stage.isConnected && h === stageHash;
+let freeResizeFn = null;
 /** stop all sound and timers of the open stage */
 export function stopMusic() {
+  if (freeResizeFn) { window.removeEventListener("resize", freeResizeFn); freeResizeFn = null; }
   if (!stage) return;
   clearStep();
   stage = null; stageHash = "";
@@ -62,6 +64,7 @@ export function stopMusic() {
 export function musicRoute(h) {
   M.ensureMusic(S);
   const [, nm, arg] = h.split("/");
+  if (nm === "guide") { leaveLandscape(); return host.showGuide ? host.showGuide() : home(); }
   const lesson = nm === "play" && C.content.lessons.find(l => l.id === arg);
   if (lesson && M.unlocked(S.music, C.content, lesson.id)) return runLesson(h, lesson);
   if (nm === "review" && M.dueItems(S.music).length) return runReview(h);
@@ -74,7 +77,7 @@ export function musicRoute(h) {
 }
 let backTo = "#/home";   // the stage closes to the page that opened it: the home or the lesson list
 function open(hash) {
-  backTo = location.hash === "#/lessons" ? "#/lessons" : "#/home";
+  if (!/^#\/(play|review)\//.test(location.hash)) backTo = location.hash === "#/lessons" ? "#/lessons" : "#/home";
   goLandscape(); if (location.hash === hash) musicRoute(hash); else location.hash = hash;
 }
 const goHome = () => { stopMusic(); leaveLandscape(); if (location.hash === backTo) musicRoute(backTo); else location.hash = backTo; };
@@ -276,7 +279,7 @@ const STEPS = {
     // the lit keys only play their sound; the answer is a button, so the learner can compare first
     const style = S.music.set.labels === "none" ? "solfege" : S.music.set.labels, midi = parseNote(s.note);
     const lit = (s.choices || M.earChoices(s.note)).map(n => parseNote(n));
-    choose("Do plays, then one of the lit notes. Which one?", lit.map(m => noteName(m, style)), noteName(midi, style), { done }, () => playRow([LOW, midi], 0.9));
+    choose(`${esc(noteName(LOW, style))} plays, then one of the lit notes. Which one?`, lit.map(m => noteName(m, style)), noteName(midi, style), { done }, () => playRow([LOW, midi], 0.9));
     keyboard({ labels: style }).setHighlight(lit);
   },
   echo(s, { done }) {
@@ -295,7 +298,7 @@ const STEPS = {
         if (++misses >= 2) return done(false, `It was ${s.notes.map(n => M.noteLabel(n, style)).join(" ")}`);
         el.querySelector("#mfb").textContent = "Not quite. Listen once more.";
         at = 0;
-        return later(700, sound);
+        return later(700, () => { if (!s.answered && at === 0) sound(); });
       }
       k.setHighlight([m], "ok");
       if (++at === midis.length) done(true);
@@ -391,11 +394,13 @@ function freePlay(hash) {
   const el = main(`<div class="mus-row">${LABELS.map(([v, t]) => `<button class="btn ghost sm" data-l="${v}">${t}</button>`).join("")}
     <button class="btn ghost sm" id="mdn">Octave −</button><button class="btn ghost sm" id="mup">Octave +</button></div>`);
   const whites = () => (innerWidth > innerHeight ? WHITES : 8);
-  let base = LOW;
-  const k = keyboard({ whites: whites() });
+  let base = LOW, lastW = whites();
+  const k = keyboard({ whites: lastW });
   const mark = () => el.querySelectorAll("[data-l]").forEach(b => b.classList.toggle("mus-on", b.dataset.l === m.set.labels));
   el.querySelectorAll("[data-l]").forEach(b => (b.onclick = () => { m.set.labels = b.dataset.l; save(); k.setLabel(m.set.labels); mark(); }));
-  const shift = d => { base = Math.min(72, Math.max(36, base + d)); k.setRange(base, whites()); };
+  const shift = d => { base = Math.min(72, Math.max(36, base + d)); lastW = whites(); k.setRange(base, lastW); };
+  freeResizeFn = () => { const w = whites(); if (w !== lastW && stage) { lastW = w; k.setRange(base, w); } };
+  window.addEventListener("resize", freeResizeFn);
   el.querySelector("#mdn").onclick = () => shift(-12);
   el.querySelector("#mup").onclick = () => shift(12);
   mark();

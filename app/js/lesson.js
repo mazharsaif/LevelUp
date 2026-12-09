@@ -610,7 +610,8 @@ export function mixedReviewSteps(ids, { practice = false } = {}) {
 }
 // "Write the plural" for nouns the learner knows well. Not graded for the schedule (it asks for a second form).
 function pluralCards(ids, { max, practice }) {
-  const cand = ids.map(id => C.word[id]).filter(w => w && w.pl && (practice || repsOf(S.words[w.id] || {}, "recall") >= 2));
+  if (L.code !== "de") return [];
+  const cand = ids.map(id => C.word[id]).filter(w => w && /^die\s+/i.test(w.pl || "") && (practice || repsOf(S.words[w.id] || {}, "recall") >= 2));
   return shuffle(cand).slice(0, max).map(w => ({ t: "gq", label: "Write the plural", key: "pl:" + w.id, q: { q: `${w.de} (${w.en}). Plural, with "die":`, a: w.pl, strict: true } }));
 }
 // 1-3 sentence cards in the middle of a review or practice: dictation, German to English, put the words in order (D2),
@@ -745,6 +746,7 @@ function saveRun() {
     localStorage.setItem(RUN_KEY, JSON.stringify({
       user: USER, course: COURSE, title: R.title, kind: R.kind, practice: R.practice, noSched: R.noSched, toCaller: R.toCaller,
       meta: R.meta, i: R.i, done: R.done, total: R.total, mainTotal: R.mainTotal, right: R.right, answered: R.answered,
+      gramRight: R.gramRight || 0, gramTotal: R.gramTotal || 0, retryIntro: !!R.retryIntro, past: (R.past || []).slice(-10),
       wrongIds: [...R.wrongIds], retried: [...R.retried], firstTry: R.firstTry, grades: R.grades,
       combo: R.combo, best: R.best, words: [...R.words], say: R.say || {}, steps: R.steps, t0: R.t0, noListen: !!R.noListen,
     }));
@@ -782,6 +784,7 @@ export function restoreLesson() {
   document.body.classList.add("in-lesson");
   document.body.classList.remove("home-page");
   R = { title: d.title, steps, i: d.i, done: d.done, total: d.total, mainTotal: d.mainTotal || steps.filter(x => !x.retry).length || d.total, right: d.right, answered: d.answered,
+    gramRight: d.gramRight || 0, gramTotal: d.gramTotal || 0, retryIntro: !!d.retryIntro, past: Array.isArray(d.past) ? d.past : [],
     wrongIds: new Set(d.wrongIds || []), retried: new Set(d.retried || []), firstTry: d.firstTry || {},
     grades: d.grades || [0, 0, 0, 0, 0], combo: d.combo || 0, best: d.best || 0, words: new Set(d.words || []),
     say: d.say || {}, kind: d.kind, onFinish, practice: !!d.practice, noSched: !!d.noSched, toCaller: !!d.toCaller,
@@ -795,7 +798,7 @@ export function runLesson({ title, steps, kind, onFinish, practice, noSched, toC
   document.body.classList.remove("home-page");   // route() returns early for #/lesson and left it on (feedback taha-dcc4: particles during lessons)
   if (location.hash !== "#/lesson") history.pushState(null, "", "#/lesson");
   prefetch(clipIds(steps));   // fire and forget
-  R = { title, steps: [...steps], i: 0, done: 0, total: steps.length, mainTotal: steps.length, right: 0, answered: 0, wrongIds: new Set(),
+  R = { title, steps: [...steps], i: 0, done: 0, total: steps.length, mainTotal: steps.length, right: 0, answered: 0, gramRight: 0, gramTotal: 0, wrongIds: new Set(),
         retried: new Set(), firstTry: {}, grades: [0, 0, 0, 0, 0], combo: 0, best: 0, words: new Set(), kind, onFinish, practice: !!practice, noSched: !!noSched, toCaller: !!toCaller, t0: Date.now(), meta };
   saveRun();
   render();
@@ -947,15 +950,15 @@ function answered(s, ok, { correctHTML = "", note = "", allowOverride = false, g
   const revG = wasRev ? (g || (ok ? 3 : 1)) : 0;
   if (wasRev) gradeReview(s.w.id, revG, s.rv);   // mixed review: the app grades the answer
   R.combo = ok ? R.combo + 1 : 0; R.best = Math.max(R.best, R.combo);
-  if (s.gkey && !s.retry) markGrammar(s.gkey, ok);
+  if (s.gkey && !s.retry) { markGrammar(s.gkey, ok); R.gramTotal = (R.gramTotal || 0) + 1; if (ok) R.gramRight = (R.gramRight || 0) + 1; }
   const comboMsg = ok && COMBO[R.combo] ? COMBO[R.combo].replace("{lang}", L.name) : "";
   if (!ok && s.w) R.wrongIds.add(s.w.id);
   const sayKey = s.t === "say" ? s.de : s.sayDe;
   if (sayKey && !s.retry) (R.say = R.say || {})[sayKey] = ok;
   let pushedRetry = false;
-  if (!ok && (s.w || sayKey) && !s.retry && !R.retried.has(key)) {
+  if (!ok && (s.w || sayKey || s.gkey || s.t === "gq" || s.t === "gmc" || s.t === "gpair") && !s.retry && !R.retried.has(key)) {
     R.retried.add(key);
-    R.steps.push(s.t === "say" ? { ...s, retry: true, mode: "tiles" } : s.sayDe ? { ...s, retry: true } : { ...s, retry: true, t: s.t === "type" ? "mc" : s.t, dir: s.dir || "en_de" });
+    R.steps.push(s.t === "say" ? { ...s, retry: true, mode: "tiles" } : s.sayDe ? { ...s, retry: true } : s.w ? { ...s, retry: true, t: s.t === "type" ? "mc" : s.t, dir: s.dir || "en_de" } : { ...s, retry: true });
     R.total++;
     pushedRetry = true;
   }
@@ -1232,7 +1235,7 @@ function slisten(s, lb) {
   playSoon(e.a, e.de);
   options(lb, opts.map(esc), opts.indexOf(e.en), ok => answered(s, ok, { correctHTML: esc(e.en), note: e.de }));
   lb.insertAdjacentHTML("beforeend", `<button class="link nolisten" id="nolisten" style="display:block;margin:14px auto 0">🔇 Can't listen now? Skip hearing exercises</button>`);
-  lb.querySelector("#nolisten").onclick = () => { stopAudio(); R.noListen = true; R.steps[R.i] = { t: "mc", w: s.w, dir: "en_de", sub: "listen", ph: s.ph }; render(); };
+  lb.querySelector("#nolisten").onclick = () => { stopAudio(); R.noListen = true; R.steps[R.i] = { t: "mc", w: s.w, dir: "en_de", sub: "listen", ph: s.ph, key: s.key, rv: s.rv, _orig: s }; saveRun(); render(); };
 }
 function listen(s, lb) {
   const w = s.w;
@@ -1242,7 +1245,7 @@ function listen(s, lb) {
   playSoon(w.a, w.de);
   options(lb, opts.map(o => esc(o.de)), opts.indexOf(w), ok => answered(s, ok, { correctHTML: `${esc(w.de)} = ${esc(w.en)}`, note: ok ? w.en : "" }));
   lb.insertAdjacentHTML("beforeend", `<button class="link nolisten" id="nolisten" style="display:block;margin:14px auto 0">🔇 Can't listen now? Skip hearing exercises</button>`);
-  lb.querySelector("#nolisten").onclick = () => { stopAudio(); R.noListen = true; R.steps[R.i] = { t: "mc", w: s.w, dir: s.rv === "recog" ? "de_en" : "en_de", sub: "listen", rv: s.rv, key: s.key }; render(); };
+  lb.querySelector("#nolisten").onclick = () => { stopAudio(); R.noListen = true; R.steps[R.i] = { t: "mc", w: s.w, dir: s.rv === "recog" ? "de_en" : "en_de", sub: "listen", ph: s.ph, rv: s.rv, key: s.key, _orig: s }; saveRun(); render(); };
 }
 
 function gender(s, lb) {
@@ -1943,7 +1946,7 @@ export function startMixedPractice(ids, onDone) {
 // Groups of types for the Practice page: [group id, group name, [[type id, name], ...]]
 export const PRACTICE_TYPES = [
   ["words", "Words", [["mc", "Pick the meaning"], ["type", "Type the word"], ["listen", "Listen and pick"], ["match", "Match pairs"]]],
-  ["sentences", "Sentences", [["dictate", "Dictation"], ["trans", "Translate to English"], ["scramble", "Put the words in order"], ["errspot", "Find the mistake"], ["say", "Type it in German"]]],
+  ["sentences", "Sentences", [["dictate", "Dictation"], ["trans", "Translate to English"], ["scramble", "Put the words in order"], ["errspot", "Find the mistake"], ["say", "Say / type the sentence"]]],
   ["groups", "Groups", [["conj", "Verb drill"]]],
 ];
 /** Steps for chosen exercise types only. `pool`: word ids, weakest first. `n`: how many words to practise.
@@ -1997,7 +2000,8 @@ const reviewFinish = ids => r => {
   const [, again, hard, good, easy] = r.grades, n = again + hard + good + easy || 1;
   const rate = (hard + good + easy) / n;
   // recalling earns a little (+0.2 per Good/Easy), forgetting costs more (−0.5 per Again), +1 at ≥80 % recalled; rounded once
-  const xp = Math.round(XPR.recall * (good + easy) + XPR.forgot * again + (rate >= 0.8 ? XPR.reviewBonus : 0));
+  const gramN = r.gramTotal || 0, gramR = r.gramRight || 0;
+  const xp = Math.round(XPR.recall * (good + easy + gramR) + XPR.forgot * (again + Math.max(0, gramN - gramR)) + (rate >= 0.8 ? XPR.reviewBonus : 0));
   const d = today(); S.reviews[d] = (S.reviews[d] || 0) + ids.length;
   if (xp >= 0) addXP(xp); else addPenalty(-xp, `Low review score (${Math.round(rate * 100)}% recalled)`);
   r.recallRate = Math.round(rate * 100);

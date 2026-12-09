@@ -15,7 +15,6 @@ if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => (voice 
 
 function tts(text, slow = false) {
   if (!("speechSynthesis" in window) || !text) return;
-  speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = L.bcp; u.rate = slow ? 0.6 : 0.9;
   if (voice && !voice.lang.toLowerCase().startsWith(L.code)) voice = null; // course switched language
@@ -53,7 +52,11 @@ export function play(aid, fallbackText, slow = false) {
   if (S && S.settings.sound === false) return;
   const my = ++token;
   if ("speechSynthesis" in window) speechSynthesis.cancel();
-  if (!aid) return tts(fallbackText, slow);
+  if (!aid) {
+    if (speakable()) tts(fallbackText, slow);
+    else failed();
+    return;
+  }
   player.pause();
   // the turtle button of the dictation exercise. Setting src reloads the element and resets playbackRate to the
   // default, so the default is set too (feedback taha-5fe4: the turtle played at normal speed)

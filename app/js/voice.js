@@ -32,11 +32,11 @@ export const SCENES = [
     goals: ["Say hello", "Share one short sentence", "Ask a simple question back"] },
 ];
 
-export function voiceView(sceneId) {
+export function voiceView(sceneId, opts = {}) {
   if (!sceneId) return listView();
   const sc = SCENES.find(x => x.id === sceneId);
   if (!sc) return listView();
-  return chatView(sc);
+  return chatView(sc, opts);
 }
 
 function listView() {
@@ -53,23 +53,36 @@ function listView() {
   view().querySelectorAll("[data-v]").forEach(b => (b.onclick = () => (location.hash = "#/talk/" + b.dataset.v)));
 }
 
-function chatView(sc) {
+function chatView(sc, { onLogin } = {}) {
   document.body.classList.add("in-lesson");
   const msgs = [{ role: "bot", de: sc.openDe, en: sc.openEn, fix: "", hint: sc.starterHint }];
   const hit = new Set();
-  let slow = false, busy = false, paid = !!(S.voice && S.voice[sc.id]), showEn = false, errMsg = "", needAuth = false;
-  let pendingText = "", draft = "", activeRec = null;
+  let slow = false, busy = false, paid = !!(S.voice && S.voice[sc.id]), justWon = false, showEn = false, errMsg = "", needAuth = false, audioWarn = "";
+  let pendingText = "", draft = "", activeRec = null, closed = false, reqTok = 0;
 
-  const stopRec = () => { if (activeRec) { try { activeRec.abort(); } catch { /* ignore */ } activeRec = null; } };
-  const onNav = () => { stopRec(); stopAudio(); window.removeEventListener("hashchange", onNav); };
+  const stopRec = () => { if (activeRec) { const r = activeRec; activeRec = null; try { r.abort(); } catch { /* ignore */ } } };
+  const cleanup = () => {
+    if (closed) return;
+    closed = true;
+    reqTok++;
+    stopRec();
+    stopAudio();
+    window.removeEventListener("hashchange", onNav);
+    window.removeEventListener("a1:audio-failed", onAudioFail);
+  };
+  const onNav = () => cleanup();
+  const onAudioFail = () => { if (!closed) { audioWarn = "No German voice on this device — read & tap words below."; const n = view().querySelector("#vaudio"); if (n) { n.textContent = audioWarn; n.hidden = false; } } };
   window.addEventListener("hashchange", onNav);
+  window.addEventListener("a1:audio-failed", onAudioFail);
 
   const speakBot = txt => {
+    if (closed) return;
     stopAudio();
     play("", txt, slow);
   };
 
   const render = () => {
+    if (closed) return;
     const v = view();
     const allHit = hit.size >= sc.goals.length;
     v.innerHTML = `<div class="lesson-top" style="margin-bottom:8px">
@@ -78,6 +91,7 @@ function chatView(sc) {
         <button type="button" class="link small" id="ven" style="padding:2px 6px">${showEn ? "Hide EN" : "EN"}</button>
         <label class="slowtog" style="margin:0"><input type="checkbox" id="vslow" ${slow ? "checked" : ""}> 🐢</label>
       </div>
+      <div class="tiny muted" id="vaudio" ${audioWarn ? "" : "hidden"} style="margin:-2px 0 6px">${esc(audioWarn)}</div>
       <div class="card" style="padding:10px 12px;margin-bottom:8px">
         <div class="tiny muted" style="font-weight:800;margin-bottom:4px">YOUR MISSION · ${esc(sc.level.toUpperCase())}</div>
         <div class="vc-goals">${sc.goals.map((g, i) => `<div class="tiny vc-goal ${hit.has(i) ? "ok" : "muted"}">${hit.has(i) ? "✅" : "○"} ${esc(g)}</div>`).join("")}</div>
@@ -94,12 +108,12 @@ function chatView(sc) {
         ${pendingText ? `<div class="vc-msg me"><div>${esc(pendingText)}</div></div>` : ""}
         ${busy ? `<div class="vc-msg bot muted small">Thinking…</div>` : ""}
         ${errMsg ? `<div class="card small">${esc(errMsg)} ${needAuth ? `<button type="button" class="link small" id="vlogin" style="padding:0 4px">Sign in ›</button>` : ""} <a href="#/stories" class="link">Try guided Dialogues ›</a></div>` : ""}
-        ${allHit ? `<div class="card next-card" style="text-align:center"><b>🎉 Mission complete!</b><div class="small" style="margin-top:4px">${paid ? "Great warm-up — keep chatting or pick another scene." : "+5 XP earned!"}</div></div>` : ""}
+        ${allHit ? `<div class="card next-card" style="text-align:center"><b>🎉 Mission complete!</b><div class="small" style="margin-top:4px">${justWon ? "+5 XP earned!" : "Great warm-up — keep chatting or pick another scene."}</div></div>` : ""}
       </div>
       <div style="margin-top:6px">
         ${msgs.at(-1)?.hint ? `<button type="button" class="link small" id="vhint" style="padding:2px 0;margin-bottom:4px">💡 Example reply: <b>${esc(msgs.at(-1).hint)}</b> (tap to use)</button>` : ""}
         <form id="vform" class="row" style="gap:6px">
-          ${SpeechRec && speakOn() ? `<button type="button" class="btn ghost sm" id="vmic" style="width:auto;margin:0">🎤</button>` : ""}
+          ${SpeechRec && speakOn() ? `<button type="button" class="btn ghost sm" id="vmic" style="width:auto;margin:0" ${busy ? "disabled" : ""}>🎤</button>` : ""}
           <input class="type grow" id="vinp" lang="de" autocomplete="off" placeholder="Say or type in German…" value="${esc(draft)}" ${busy ? "disabled" : ""}>
           <button class="btn sm" type="submit" style="width:auto;margin:0" ${busy ? "disabled" : ""}>Send</button>
         </form>
@@ -108,18 +122,20 @@ function chatView(sc) {
     if (log) { wireGloss(log); log.scrollTop = log.scrollHeight; }
     const inpEl = v.querySelector("#vinp");
     if (inpEl) inpEl.oninput = () => { draft = inpEl.value; };
-    v.querySelector("#vx").onclick = () => { stopRec(); stopAudio(); document.body.classList.remove("in-lesson"); location.hash = "#/talk"; };
+    v.querySelector("#vx").onclick = () => { cleanup(); document.body.classList.remove("in-lesson"); location.hash = "#/talk"; };
     v.querySelector("#vslow").onchange = e => { slow = e.target.checked; };
-    v.querySelector("#ven").onclick = () => { showEn = !showEn; render(); };
+    v.querySelector("#ven").onclick = () => { stopRec(); showEn = !showEn; render(); };
     v.querySelectorAll("[data-play]").forEach(b => (b.onclick = () => speakBot(msgs[+b.dataset.play].de)));
     const vlogBtn = v.querySelector("#vlogin");
-    if (vlogBtn) vlogBtn.onclick = () => { stopRec(); document.body.classList.remove("in-lesson"); document.querySelector("#uc")?.click(); };
+    if (vlogBtn) vlogBtn.onclick = () => { if (onLogin) onLogin(); else { cleanup(); document.body.classList.remove("in-lesson"); location.hash = "#/today"; } };
     const vh = v.querySelector("#vhint");
     if (vh) vh.onclick = () => { if (inpEl) { inpEl.value = draft = msgs.at(-1).hint; inpEl.focus(); } };
 
     const submitText = async txt => {
       const clean = String(txt || "").trim();
-      if (!clean || busy) return;
+      if (!clean || busy || closed) return;
+      stopRec();
+      const myTok = ++reqTok;
       errMsg = ""; needAuth = false;
       pendingText = clean;
       draft = "";
@@ -139,6 +155,7 @@ function chatView(sc) {
           }),
         });
         const j = await res.json().catch(() => null);
+        if (closed || myTok !== reqTok) return;
         if (!res.ok || !j || !j.ok) {
           draft = clean;
           if (res.status === 401) {
@@ -153,6 +170,7 @@ function chatView(sc) {
           if (j.done) sc.goals.forEach((_, i) => hit.add(i));
           if ((j.done || hit.size >= sc.goals.length) && !paid) {
             paid = true;
+            justWon = true;
             S.voice = S.voice || {};
             S.voice[sc.id] = today();
             addXP(5);
@@ -166,6 +184,7 @@ function chatView(sc) {
           return;
         }
       } catch {
+        if (closed || myTok !== reqTok) return;
         draft = clean;
         errMsg = "Offline right now. Reconnect to chat with the Voice partner.";
       }
@@ -182,25 +201,28 @@ function chatView(sc) {
     const micBtn = v.querySelector("#vmic");
     if (micBtn && SpeechRec) {
       micBtn.onclick = () => {
+        if (busy || closed) return;
         stopRec(); stopAudio();
         const r = activeRec = new SpeechRec();
         r.lang = "de-DE"; r.interimResults = false; r.maxAlternatives = 1;
         micBtn.disabled = true; micBtn.textContent = "🎙️…";
         errMsg = ""; needAuth = false;
         r.onresult = ev => {
+          if (closed || activeRec !== r) return;
           const said = ev.results?.[0]?.[0]?.transcript || "";
           const inp = view().querySelector("#vinp");
           if (inp && said) { inp.value = draft = said; }
         };
         r.onerror = ev => {
+          if (closed || activeRec !== r || !micBtn.isConnected) return;
           activeRec = null;
-          errMsg = MIC_ERRORS[ev?.error] || "Couldn't hear that. Try again or type below.";
-          if (micBtn.isConnected) { micBtn.disabled = false; micBtn.textContent = "🎤"; }
+          if (ev?.error !== "aborted") errMsg = MIC_ERRORS[ev?.error] || "Couldn't hear that. Try again or type below.";
+          micBtn.disabled = false; micBtn.textContent = "🎤";
           render();
         };
         r.onend = () => {
-          activeRec = null;
-          if (micBtn.isConnected) { micBtn.disabled = false; micBtn.textContent = "🎤"; }
+          if (activeRec === r) activeRec = null;
+          if (!closed && micBtn.isConnected) { micBtn.disabled = false; micBtn.textContent = "🎤"; }
         };
         try { r.start(); } catch { activeRec = null; micBtn.disabled = false; micBtn.textContent = "🎤"; }
       };

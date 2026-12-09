@@ -11,7 +11,7 @@
 // System mode: a miss also gives a penalty quest for the next day (XP when done).
 // Gate lengths (feedback bf7a, 11-24): E 7, D 14, C 30, B 45, A 60, S 90 (S was 120 until 11-30). A gate keeps the rank it was created with (`tr.rank`;
 // gates made before 11-24 have none and use LEGACY_GATES: B 60, A 90, S 180).
-import { S, save, today, addDays, daysBetween, parse } from "./store.js";
+import { S, save, today, addDays, daysBetween, parse, USER } from "./store.js";
 
 export const STATS = { body: ["💪", "Body"], mind: ["🧠", "Mind"], discipline: ["🛡", "Discipline"], health: ["❤️", "Health"] };
 export const GATES = [[7, "E"], [14, "D"], [30, "C"], [45, "B"], [60, "A"], [90, "S"]];
@@ -96,8 +96,9 @@ export const totalCount = tr => Object.values(tr.log).reduce((a, v) => a + (+v |
 // days you reached the daily goal in a language course (for the "Reach my LevelUp daily goal" track)
 function learnHits() {
   const out = new Set();
+  const pref = USER ? `a1.state.${USER}@` : "a1.state.";
   try {
-    for (const k of Object.keys(localStorage)) if (/^a1\.state\./.test(k)) {
+    for (const k of Object.keys(localStorage)) if (k.startsWith(pref)) {
       const st = JSON.parse(localStorage.getItem(k) || "null");
       if (st && st.hit) Object.keys(st.hit).forEach(d => out.add(d));
     }
@@ -221,16 +222,22 @@ export function checkIn(tr, d, v) {
   dailyAll(); save();
 }
 export function logUnits(tr, n, d = today()) {
-  const was = doneToday(tr, d);
-  tr.log[d] = Math.max(0, (+tr.log[d] || 0) + n);
-  if (n > 0) award(XP.unit * n, tr.stat, `${shown(tr)} +${n} ${tr.unit}`);
+  const was = doneToday(tr, d), prev = +tr.log[d] || 0;
+  const next = Math.max(0, prev + n), delta = next - prev;
+  tr.log[d] = next;
+  if (delta > 0) award(XP.unit * delta, tr.stat, `${shown(tr)} +${delta} ${tr.unit}`);
+  else if (delta < 0 && d === today()) award(XP.unit * delta, tr.stat);
   if (!was && doneToday(tr, d) && tr.period === "week") award(XP.week, tr.stat, `${shown(tr)}: week target reached`);
+  if (tr.kind === "target" && tr.period === "total" && totalCount(tr) >= tr.amount && tr.status === "active") settle(tr);
   dailyAll(); save();
 }
 export function toggleStep(tr, i) {
-  const s = tr.steps[i]; s.d = s.d ? null : today();
-  if (s.d) award(XP.step, tr.stat, `${shown(tr)}: ${s.t}`);
-  save();
+  const s = tr.steps[i], was = !!s.d;
+  s.d = was ? null : today();
+  if (!was) award(XP.step, tr.stat, `${shown(tr)}: ${s.t}`);
+  else award(-XP.step, tr.stat);
+  if (tr.kind === "milestone" && tr.steps.length && tr.steps.every(x => x.d) && tr.status === "active") settle(tr);
+  dailyAll(); save();
 }
 export function urgeBeaten(tr) { const t = today(); tr.urges[t] = (tr.urges[t] || 0) + 1; award(XP.urge, tr.stat, "Urge defeated"); save(); }
 export function penaltyDone(tr) {
