@@ -1736,3 +1736,6 @@ body.theme-sl:not(.in-lesson) #aura-fx,body.theme-sl.home-page #aura-fx{display:
 body.theme-sl:not(.home-page) #aura-fx .pt{display:none}
 body.theme-sl:not(.home-page) #aura-fx::before{animation:none}
 body.theme-sl #aura-fx::before{box-shadow:inset 0 0 calc(46px + var(--a,0)*40px) calc(6px + var(--a,0)*8px) color-mix(in srgb,var(--rk,#8a9bb5) calc(38% + var(--a,0)*20%),transparent)}
+/* aura glow belongs strictly to language tracks; keep SE/math/ds/life/music/picker clean without edge/ambient glow */
+body.no-aura #aura-fx,body.theme-sl.no-aura::before,body.theme-sl.no-aura::after{display:none !important;animation:none !important}
+body.theme-sl.no-aura{--g:0;--accent:#2f8cff;--accent-soft:rgba(47,140,255,.22)}

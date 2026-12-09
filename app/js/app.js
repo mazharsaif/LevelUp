@@ -115,7 +115,7 @@ function route() {
   onPicker = false;
   homeBar(false);
   applyTheme();
-  if (!USER) { applyAura(1); return whoView(); }   // no course here: no aura (feedback taha-fc79)
+  if (!USER) { document.body.classList.add("no-aura"); applyAura(1); return whoView(); }   // no course here: no aura (feedback taha-fc79)
   if (!COURSE && h !== "#/guide") return courseView();
   if (!COURSE) { document.body.classList.add("in-lesson"); return guideView(); }   // the guide from the picker before any course was opened
   if (!S) return whoView();
@@ -1144,7 +1144,7 @@ let askCourse = false;
 // and a sync can run applyTheme() while it is open, so the picker itself clears the aura and applyTheme() leaves it clear.
 let onPicker = false;
 function courseView() {
-  onPicker = true; applyAura(1);
+  onPicker = true; document.body.classList.add("no-aura"); applyAura(1);
   document.body.classList.add("in-lesson"); // full screen
   const groups = {};
   COURSES.filter(c => c.status !== "hidden").forEach(c => (groups[c.group || "Courses"] = groups[c.group || "Courses"] || []).push(c));
@@ -1810,7 +1810,9 @@ function applyTheme() {
   document.body.classList.toggle("theme-sl", t === "system");
   document.body.classList.toggle("theme-calm", t === "calm" || t === "ez"); // Eurozeit builds on Calm
   document.body.classList.toggle("theme-ez", t === "ez");
-  applyAura(S && S.setup && !onPicker && !["tree", "life", "music"].includes(courseInfo(COURSE).type) ? level(progress().total).lv : 1);
+  const hasAura = !!(USER && S && S.setup && !onPicker && COURSE && courseInfo(COURSE).type === "language");
+  document.body.classList.toggle("no-aura", !hasAura);
+  applyAura(hasAura ? level(progress().total).lv : 1);
   const m = document.querySelector('meta[name="theme-color"]');
   if (m) m.content = t === "system" ? "#0a0f1a" : t === "calm" ? "#f6f3ee" : t === "ez" ? "#000000" : "#58a700";
 }
