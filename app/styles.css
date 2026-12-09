@@ -228,7 +228,7 @@ button.fx-w{cursor:pointer}
 .stat-grid .tile b{font-size:calc(20px*var(--fs))}
 label.f{display:block;margin:10px 0 4px;font-size:calc(14px*var(--fs));font-weight:700}
 input[type=date],input[type=number],select,.authform input,#pf input{width:100%;border:2px solid var(--line);border-radius:10px;padding:10px;font-size:calc(16px*var(--fs));background:var(--card);color:var(--ink)}
-.toggle{display:flex;align-items:center;justify-content:space-between;padding:8px 0;font-size:calc(15px*var(--fs))}
+.toggle{display:flex;align-items:center;justify-content:space-between;padding:8px 0;font-size:calc(15px*var(--fs))}.toggle[hidden]{display:none}
 .toggle input{width:22px;height:22px}
 
 /* grammar reading */

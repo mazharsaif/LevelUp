@@ -1007,7 +1007,8 @@ function settingsView() {
     <p class="muted small" style="margin:6px 0 0">⚡ <b>1 XP ≈ one new word learned.</b> Each finished part adds +2 (+1 if perfect) and a whole lesson +5. Reviews give a little (+1 per 5 words recalled) and forgetting costs XP. 20 XP ≈ one new lesson a day.</p>
     <button class="link" id="xph">How is XP measured?</button></div>
   <div class="card"><div class="sys-h">Look & sound</div><div style="font-weight:800">🎨 Look & sound</div>
-    <label class="f">Theme</label><select id="th">${themeOptions(oneHunter(S.settings.theme) || "system")}</select>
+    <label class="f">Theme</label><select id="th">${themeOptions(oneHunter(themePref() || S.settings.theme) || "system")}</select>
+    ${auraToggleRow(oneHunter(themePref() || S.settings.theme) || "system")}
     <label class="f">Text size</label><button class="btn ghost sm" data-aa style="margin:0">Aa ${(FONT_SIZES.find(([f]) => f === fontScale()) || [0, "Custom"])[1]} ›</button>
     <label class="toggle">Show Hindi pronunciation hints <input type="checkbox" id="hi" ${S.settings.hindi ? "checked" : ""}></label>
     <label class="toggle">Play audio automatically <input type="checkbox" id="ap" ${S.settings.autoplay ? "checked" : ""}></label>
@@ -1059,7 +1060,7 @@ function settingsView() {
   const dg = v.querySelector("#dg"); if (dg) dg.onchange = e => setS("dailyGoal", Math.max(5, +e.target.value || 20));
   v.querySelector("#gm").onchange = e => { setS("goalMode", e.target.value); if (e.target.value === "manual" && !S.settings.dailyGoal) setS("dailyGoal", goalFor()); settingsView(); };
   v.querySelector("#qm").onchange = e => { setS("quest", e.target.checked); if (e.target.checked) S.penChecked = addDays(today(), -1), save(); toast(e.target.checked ? "Quest Mode on" : "Quest Mode off – skill map"); route(); };
-  v.querySelector("#th").onchange = e => { setS("theme", e.target.value); setThemePref(e.target.value); applyTheme(); settingsView(); };
+  wireThemeBox(v, "th", val => { setS("theme", val); setThemePref(val); applyTheme(); settingsView(); });
   v.querySelector("#hi").onchange = e => setS("hindi", e.target.checked);
   v.querySelector("#ap").onchange = e => setS("autoplay", e.target.checked);
   v.querySelector("#snd").onchange = e => setS("sound", e.target.checked);
@@ -1810,7 +1811,7 @@ function applyTheme() {
   document.body.classList.toggle("theme-sl", t === "system");
   document.body.classList.toggle("theme-calm", t === "calm" || t === "ez"); // Eurozeit builds on Calm
   document.body.classList.toggle("theme-ez", t === "ez");
-  const hasAura = !!(USER && S && S.setup && !onPicker && COURSE && courseInfo(COURSE).type === "language");
+  const hasAura = !!(auraGlowOn() && USER && S && S.setup && !onPicker && COURSE && courseInfo(COURSE).type === "language");
   document.body.classList.toggle("no-aura", !hasAura);
   applyAura(hasAura ? level(progress().total).lv : 1);
   const m = document.querySelector('meta[name="theme-color"]');
@@ -1820,6 +1821,20 @@ function applyTheme() {
 function oneHunter(t) { return t === "system2" || t === "system3" ? "system" : t; }
 const THEMES = [["system", "⚔️ Hunter System"], ["calm", "🌿 Calm"], ["ez", "🎓 Eurozeit"], ["classic", "🟢 Classic"]];
 const themeOptions = cur => THEMES.map(([v, l]) => `<option value="${v}" ${cur === v ? "selected" : ""}>${l}</option>`).join("");
+const auraPref = () => { try { const v = localStorage.getItem("a1.auraGlow"); return v === null ? null : v !== "0"; } catch { return null; } };
+const auraGlowOn = () => { const p = auraPref(); return p !== null ? p : (!S || S.settings.aura !== false); };
+const setAuraGlow = on => { try { localStorage.setItem("a1.auraGlow", on ? "1" : "0"); } catch { /* ignore */ } if (S) { S.settings.aura = !!on; save(); } };
+const auraToggleRow = theme => `<label class="toggle" id="aurarow"${theme === "system" ? "" : " hidden"}><span>✨ Aura glow <small class="muted" style="font-weight:400">· language tracks</small></span><input type="checkbox" id="ag" ${auraGlowOn() ? "checked" : ""}></label>`;
+function wireThemeBox(root, selectId, onThemeChange) {
+  const sel = root.querySelector("#" + selectId), row = root.querySelector("#aurarow"), cb = root.querySelector("#ag");
+  if (sel) sel.onchange = e => {
+    const val = e.target.value;
+    if (row) row.hidden = val !== "system";
+    if (cb) cb.checked = auraGlowOn();
+    onThemeChange(val);
+  };
+  if (cb) cb.onchange = e => { setAuraGlow(e.target.checked); applyTheme(); };
+}
 // text size (feedback 11-21): one setting on this device scales every font on every page (CSS var --fs);
 // reachable from Settings, the account sheet, the course picker gear and the Aa button on reading / practice screens
 const FONT_SIZES = [[0.9, "Small"], [1, "Normal"], [1.15, "Large"], [1.3, "Larger"], [1.5, "Largest"]];
@@ -1858,16 +1873,17 @@ new MutationObserver(() => {
 const deviceTheme = () => { try { return localStorage.getItem("a1.theme") || "system"; } catch { return "system"; } };
 // theme for screens without a learner (login / player picker); a learner's own theme applies after login
 function themeSheet() {
-  const mine = !!(S && USER); // logged in (course picker): change the learner's own theme
-  sheet(`<h2 style="margin-top:0">⚙️ Settings</h2><label class="f">Theme</label><select id="dth">${themeOptions(oneHunter(mine ? S.settings.theme : deviceTheme()))}</select>
+  const mine = !!(S && USER), cur = oneHunter(themePref() || (mine ? S.settings.theme : deviceTheme())) || "system"; // logged in (course picker): change the learner's own theme
+  sheet(`<h2 style="margin-top:0">⚙️ Settings</h2><label class="f">Theme</label><select id="dth">${themeOptions(cur)}</select>
+    ${auraToggleRow(cur)}
     <button class="btn ghost" data-aa style="margin-top:10px">Aa Text size</button>
     <p class="muted small" style="margin:6px 0 12px">${mine ? "Your theme. You can also change it later in Settings." : "Used on this screen. Inside a course, your own theme from Settings applies."}</p>
     ${verBox()}
     <button class="btn" id="ok">Done</button>`, el => {
-    el.querySelector("#dth").onchange = e => {
-      if (mine) { S.settings.theme = e.target.value; save(); } else try { localStorage.setItem("a1.theme", e.target.value); } catch { /* ignore */ }
-      setThemePref(e.target.value); applyTheme();
-    };
+    wireThemeBox(el, "dth", val => {
+      if (mine) { S.settings.theme = val; save(); } else try { localStorage.setItem("a1.theme", val); } catch { /* ignore */ }
+      setThemePref(val); applyTheme();
+    });
     el.querySelector("#ok").onclick = closeSheet;
   });
 }
@@ -3826,15 +3842,17 @@ function lifeLicense() {
   wireSwitches(lifeLicense);
 }
 function lifeSettings() {
+  const cur = oneHunter(themePref() || S.settings.theme) || "system";
   view().innerHTML = `<div class="row"><h1 class="grow">Settings</h1>${userChip()}</div>
   ${lifeSwitches()}
-  <div class="card"><label class="f" style="margin-top:0">Theme</label><select id="th">${themeOptions(oneHunter(S.settings.theme) || "system")}</select>
+  <div class="card"><label class="f" style="margin-top:0">Theme</label><select id="th">${themeOptions(cur)}</select>
+    ${auraToggleRow(cur)}
     <button type="button" class="btn ghost" data-aa style="margin-top:10px">Aa Text size</button></div>
   <div class="card"><button type="button" class="btn ghost" data-guide style="margin-top:0">📘 How Hunter's Path works</button><button type="button" class="btn ghost" data-tour>🧭 Take the tour</button>
     <p class="muted small">Account, password and log out: tap your picture at the top.</p>${verBox()}</div>`;
   wireTop();
   wireSwitches(lifeSettings);
-  view().querySelector("#th").onchange = e => { S.settings.theme = e.target.value; save(); setThemePref(e.target.value); applyTheme(); };
+  wireThemeBox(view(), "th", val => { S.settings.theme = val; save(); setThemePref(val); applyTheme(); });
 }
 // widget ticks made on the home screen (native app): applied when Hunter's Path opens
 function applyWidgetTicks() {
