@@ -1,5 +1,5 @@
 // Exercise engine: vocab lessons, reviews, grammar practice, phrase sections.
-import { C, S, USER, COURSE, save, today, addXP, xpToday, totalXP, level, rank, progress, learnWord, gradeWord, practiceMiss, nextIvl, recallDue, recogDue, schedOf, addPenalty, GRADES, completeItem, bitsOf, completeBit, goalFor, XPR, nameSpellQuestion, grammarKey, markGrammar, dueGrammar } from "./store.js";
+import { C, S, USER, COURSE, courseInfo, save, today, addXP, xpToday, totalXP, level, rank, progress, learnWord, gradeWord, practiceMiss, nextIvl, recallDue, recogDue, schedOf, addPenalty, GRADES, completeItem, bitsOf, completeBit, goalFor, XPR, nameSpellQuestion, grammarKey, markGrammar, dueGrammar } from "./store.js";
 import { play, blip, stopAudio, playSoon, prefetch } from "./audio.js";
 import { L } from "./lang.js";
 import { askOn, mountBefore, mountExplain, mountAfter } from "./ask.js";
@@ -1723,7 +1723,7 @@ function finish() {
   const before = xpToday(), lvBefore = level(progress().total).lv, rkBefore = rank(progress().total).r;
   const xp = r.onFinish ? r.onFinish(r, acc) : 0;
   const lvAfter = level(progress().total).lv, rkAfter = rank(progress().total).r;
-  applyAura(lvAfter);
+  if (courseInfo(COURSE).type === "language") applyAura(lvAfter);
   if (rkAfter !== rkBefore) window.dispatchEvent(new Event("a1:rank")); // the app updates the party avatar, widget and open page
   const goal = goalFor(); const goalHit = before < goal && xpToday() >= goal;
   const mins = Math.max(1, Math.round((Date.now() - r.t0) / 60000));

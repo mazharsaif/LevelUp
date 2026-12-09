@@ -1144,7 +1144,7 @@ let askCourse = false;
 // and a sync can run applyTheme() while it is open, so the picker itself clears the aura and applyTheme() leaves it clear.
 let onPicker = false;
 function courseView() {
-  onPicker = true; document.body.classList.add("no-aura"); applyAura(1);
+  onPicker = true; document.body.classList.add("no-aura"); document.body.classList.remove("home-page"); applyAura(1);
   document.body.classList.add("in-lesson"); // full screen
   const groups = {};
   COURSES.filter(c => c.status !== "hidden").forEach(c => (groups[c.group || "Courses"] = groups[c.group || "Courses"] || []).push(c));
