@@ -5,7 +5,7 @@ import { C, S, USERS, USER, SYNC, userInfo, loadUsers, switchUser, signOut, COUR
 import { setAskHost, loadQuota, askOn, askCap, askLimited, openAsk, mountReasons } from "./ask.js";
 import { setRemindHost, remindOn, remindersSheet, pushStatus, getList, moveReminders } from "./remind.js";
 import * as ct from "./cardtime.js";
-import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, colorRegister, startPhrases, abortLesson, inLesson, restoreLesson, speakAvailable, confirmQuit, setNextHook, setAfterHook, setBeforeHook, startAddedWords, shuffle, speakOn, wireMic } from "./lesson.js";
+import { esc, wordCard, wireSpeakers, wireGloss, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, colorRegister, startPhrases, abortLesson, inLesson, restoreLesson, speakAvailable, confirmQuit, setNextHook, setAfterHook, setBeforeHook, startAddedWords, shuffle, speakOn, wireMic } from "./lesson.js";
 import { extraView, hasExtra, loadExtra, EXTRA, unitTest } from "./extra.js";
 import { play, stopAudio } from "./audio.js";
 import { mountTranslator, closeTranslator } from "./translate.js";
@@ -20,6 +20,7 @@ import { L } from "./lang.js";
 import { startTour, tourRunning, endTour } from "./tour.js";
 import * as LF from "./life.js";
 import { setMusicHost, musicRoute, musicBusy, stopMusic } from "./musicui.js";
+import { voiceView } from "./voice.js";
 
 const view = () => document.getElementById("view");
 const sheetRoot = () => document.getElementById("sheet-root");
@@ -29,7 +30,7 @@ const kindName = k => (k === "grammar" ? chapterKind() : KIND[k]);
 // distinct glyphs per lesson type (inline SVG, coloured per theme via .k-vocab / .k-grammar / .k-phrases)
 const GLYPH = {
   practice: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="m12 2.8 2.8 5.8 6.4.8-4.7 4.4 1.2 6.3L12 17l-5.7 3.1 1.2-6.3-4.7-4.4 6.4-.8z"/></svg>`,
-  vocab: `<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="800" font-family="system-ui,sans-serif" fill="currentColor">Aa</text></svg>`,
+  vocab: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5a2.5 2.5 0 0 1 2.5 2z"/></svg>`,
   grammar: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="3" y="12" width="8" height="8" rx="1.6"/><rect x="13" y="12" width="8" height="8" rx="1.6"/><rect x="8" y="3" width="8" height="8" rx="1.6"/></svg>`,
   phrases: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z"/><circle cx="8.5" cy="9.5" r="1.3" fill="var(--kbg,#fff)"/><circle cx="12" cy="9.5" r="1.3" fill="var(--kbg,#fff)"/><circle cx="15.5" cy="9.5" r="1.3" fill="var(--kbg,#fff)"/></svg>`,
 };
@@ -140,7 +141,7 @@ function route() {
   if (!S.setup) return setupView();
   const [, name, arg] = h.split("/");
   const page = { today: homeView, quests: questsView, games: gamesView, practice: practiceView, path: pathView, lessons: lessonsView, settings: settingsView, words: wordsView, progress: progressView, ranks: ranksView, grammar: () => grammarView(arg), game: () => openGame(arg),
-    stories: storiesView, story: () => storyView(arg, h.split("/")[3]), notes: notesView, extra: () => extraView(arg, ...h.split("/").slice(3)) }[name] || homeView;
+    stories: storiesView, story: () => storyView(arg, h.split("/")[3]), talk: () => voiceView(arg), notes: notesView, extra: () => extraView(arg, ...h.split("/").slice(3)) }[name] || homeView;
   homeBar(HOMEBAR.includes(name) && !(name === "extra" && arg));   // the sub-pages have their own back link
   document.body.classList.toggle("home-page", page === homeView || (page === questsView && questMode()));
   page();
@@ -274,6 +275,7 @@ const HUB_IC = {
   reminders: svg(`<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M3 5l4-3M21 5l-4-3"/>`),
   guide: svg(`<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17v.5"/>`),
   extra: svg(`<path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/>`),
+  talk: svg(`<path d="M12 1a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8"/>`),
   added: svg(`<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>`),
 };
 function homeHead() {
@@ -325,6 +327,7 @@ function homeView() {
     ])
     + hubGroup("Use it", [
       hasExtra() && hubTile("extra", "Use your German", "", { href: "#/extra" }),
+      hasExtra() && hubTile("talk", "Voice talk", "AI partner", { href: "#/talk" }),
       hubTile("words", "Words", added ? `${added} new` : `${retention().learned} learned`, { href: "#/words", badge: added }),
       hubTile("games", "Games", gamesSummary(), { href: "#/games" }),
     ], "use")
@@ -683,7 +686,7 @@ function itemSheet(it, refresh = pathView) {
       full.textContent = open ? "‹ Short list" : "📖 Open full cards";
       list.classList.toggle("full", open);
       list.innerHTML = open ? words.map(w => `<div class="card">${wordCard(w)}</div>`).join("") : short;
-      list.scrollTop = 0; wireSpeakers(list); colorRegister(list);
+      list.scrollTop = 0; wireSpeakers(list); colorRegister(list); wireGloss(list);
     };
     s.querySelectorAll(".part").forEach(b => (b.onclick = () => startItem(it, +b.dataset.b)));
     const mk = s.querySelector("#mk"); if (mk) mk.onclick = () => { markDone(it); closeSheet(); toast("Marked as done"); refresh(); };
@@ -706,6 +709,149 @@ function colorEndings(root) {
       });
     });
   });
+}
+const ROW_TIP = {
+  ich: "Pattern: stem + -e (I)",
+  du: "Pattern: stem + -st (you, 1 friend)",
+  "er, sie, es": "Pattern: stem + -t (he / she / it)",
+  wir: "Pattern: stem + -en — same as infinitive (we)",
+  ihr: "Look! Same -t ending as er/sie/es (you all)",
+  "sie, Sie": "Same -en ending as wir / infinitive (they / formal you)",
+};
+const clipForText = txt => { const low = String(txt || "").trim().toLowerCase(); const w = (C.content.words || []).find(x => x.de.toLowerCase() === low); return (w && w.a) || ""; };
+function enhanceGrammarTables(root) {
+  if (!root || C.content.lang !== "de") return;
+  root.querySelectorAll("table").forEach(tbl => {
+    const bodyRows = [...tbl.querySelectorAll("tbody tr")];
+    if (!bodyRows.length) return;
+    // Tap-to-hear on German cells (rows 1+ non-English descriptive cells)
+    bodyRows.forEach(tr => [...tr.cells].forEach((td, ci) => {
+      const txt = td.textContent.trim();
+      if (!txt || (ci === 0 && !PRONOUN.test(txt) && txt.split(/\s+/).length > 3)) return;
+      if (!/[a-zäöüß]/i.test(txt)) return;
+      td.classList.add("gtbl-spk");
+      td.title = "Tap to hear";
+      td.addEventListener("click", () => {
+        if (td.classList.contains("gtbl-hide")) { td.classList.remove("gtbl-hide"); td.classList.add("gtbl-pop"); }
+        const clean = txt.replace(/[.,!?]+$/, "");
+        play(clipForText(clean), clean);
+      });
+    }));
+    if (bodyRows.length < 4) return;
+    let shown = Math.min(2, bodyRows.length), timer = 0, testing = false;
+    const bar = document.createElement("div"); bar.className = "gtbl-bar";
+    const tip = document.createElement("div"); tip.className = "gtbl-tip tiny";
+    tbl.parentNode.insertBefore(bar, tbl);
+    tbl.parentNode.insertBefore(tip, tbl);
+    const draw = (justShown = -1) => {
+      bodyRows.forEach((tr, idx) => {
+        const show = idx < shown;
+        tr.hidden = !show;
+        tr.classList.toggle("gtbl-in", show && idx === justShown);
+      });
+      const curRow = bodyRows[Math.max(0, shown - 1)];
+      const k = curRow ? curRow.cells[0]?.textContent.trim() : "";
+      tip.textContent = ROW_TIP[k] || `Showing ${shown} of ${bodyRows.length} rows — tap any cell to hear it`;
+      bar.innerHTML = `<span class="tiny muted"><b>${shown}/${bodyRows.length}</b> rows</span>
+        ${shown < bodyRows.length ? `<button type="button" class="btn ghost sm" data-a="step">+ Next row</button><button type="button" class="btn ghost sm" data-a="anim">${timer ? "⏸ Pause" : "▶ Build"}</button>` : `<button type="button" class="btn ghost sm" data-a="reset">↺ Reset</button>`}
+        ${shown < bodyRows.length ? `<button type="button" class="btn ghost sm" data-a="all">Show all</button>` : ""}
+        <button type="button" class="btn ghost sm ${testing ? "on" : ""}" data-a="test">${testing ? "👀 Reveal all" : "👁 Test me"}</button>`;
+      bar.querySelectorAll("button").forEach(b => (b.onclick = () => {
+        const a = b.dataset.a;
+        if (a === "step" && shown < bodyRows.length) { shown++; draw(shown - 1); const cell = bodyRows[shown - 1]?.cells[1] || bodyRows[shown - 1]?.cells[0]; if (cell) play(clipForText(cell.textContent), cell.textContent.trim()); }
+        else if (a === "anim") {
+          if (timer) { clearInterval(timer); timer = 0; return draw(); }
+          timer = setInterval(() => {
+            if (!tbl.isConnected || shown >= bodyRows.length) { clearInterval(timer); timer = 0; return draw(); }
+            shown++; draw(shown - 1);
+            const cell = bodyRows[shown - 1]?.cells[1] || bodyRows[shown - 1]?.cells[0];
+            if (cell) play(clipForText(cell.textContent), cell.textContent.trim());
+          }, 750);
+          draw();
+        } else if (a === "all") { clearInterval(timer); timer = 0; shown = bodyRows.length; draw(); }
+        else if (a === "reset") { clearInterval(timer); timer = 0; shown = 2; draw(); }
+        else if (a === "test") {
+          testing = !testing;
+          bodyRows.forEach(tr => [...tr.cells].forEach((td, ci) => { if (ci > 0 && td.classList.contains("gtbl-spk")) td.classList.toggle("gtbl-hide", testing); }));
+          draw();
+        }
+      }));
+    };
+    draw();
+  });
+}
+function mountSyntaxCard(root, g) {
+  if (!root || !g || C.content.lang !== "de") return;
+  if (g.id === "g1") {
+    const scenes = [
+      ["08:00 🌅", "Morning bakery", "Guten Morgen!", "GOO-ten MOR-gen", "Morning until ~11:00"],
+      ["14:00 🏢", "Office / Boss", "Guten Tag!", "GOO-ten TAHK", "Daytime formal"],
+      ["19:00 🌆", "Dinner invite", "Guten Abend!", "GOO-ten AH-bent", "From ~18:00 onward"],
+      ["22:30 🌙", "Bedtime", "Gute Nacht!", "GOO-te NAKHT", "Only when leaving to sleep"],
+      ["📞", "End phone call", "Auf Wiederhören!", "owf VEE-duh-hur-en", "Phone calls only"],
+      ["👋", "Leaving friends", "Tschüss!", "TCHYOOS", "Casual goodbye everywhere"],
+      ["🥨", "Bavaria / Austria", "Grüß Gott!", "GREWS GOT", "Polite southern greeting"],
+    ];
+    let cur = 0;
+    const card = document.createElement("div"); card.className = "card lego-card";
+    const draw = () => {
+      const [ic, label, de, hint, note] = scenes[cur];
+      card.innerHTML = `<div class="tiny muted" style="font-weight:800;letter-spacing:.08em">⚡ INTERACTIVE TIMELINE · TAP A MOMENT</div>
+        <div class="lego-pills">${scenes.map((s, i) => `<button type="button" class="chipx ${i === cur ? "on" : ""}" data-i="${i}">${s[0]}</button>`).join("")}</div>
+        <div class="lego-stage"><div class="small muted">${esc(label)}</div>
+          <div class="lego-big"><span>${esc(de)}</span> <button type="button" class="spk sm" data-t="${esc(de)}">🔊</button></div>
+          <div class="tiny muted">🗣 ${esc(hint)} · ${esc(note)}</div></div>`;
+      card.querySelectorAll("[data-i]").forEach(b => (b.onclick = () => { cur = +b.dataset.i; draw(); play(clipForText(scenes[cur][2].replace(/!$/, "")), scenes[cur][2]); }));
+      wireSpeakers(card);
+    };
+    draw(); root.prepend(card);
+  } else if (g.id === "g9" || g.id === "g67" || g.id === "g68" || g.id === "g26") {
+    const decks = {
+      g9: {
+        head: "⚡ VERB-SECOND (V2) RULE · TAP TO SWAP",
+        modes: [
+          ["Subject first", [{ t: "Ich", r: "Slot 1 · Subject" }, { t: "wohne", r: "Slot 2 · VERB", v: 1 }, { t: "heute", r: "Slot 3 · Time" }, { t: "in Berlin.", r: "Rest" }], "Ich wohne heute in Berlin.", "Verb sits in Slot 2."],
+          ["Time first", [{ t: "Heute", r: "Slot 1 · Time" }, { t: "wohne", r: "Slot 2 · VERB", v: 1 }, { t: "ich", r: "Slot 3 · Subject" }, { t: "in Berlin.", r: "Rest" }], "Heute wohne ich in Berlin.", "Time moved to Slot 1 -> Subject hops behind the verb!"],
+          ["Place first", [{ t: "In Berlin", r: "Slot 1 · Place" }, { t: "wohne", r: "Slot 2 · VERB", v: 1 }, { t: "ich", r: "Slot 3 · Subject" }, { t: "heute.", r: "Rest" }], "In Berlin wohne ich heute.", "Verb NEVER leaves Slot 2."],
+        ]
+      },
+      g67: {
+        head: "⚡ MODAL BRACKET · WATCH THE INFINITIVE FLY TO THE END",
+        modes: [
+          ["1 verb", [{ t: "Ich", r: "Slot 1" }, { t: "spreche", r: "Slot 2 · VERB", v: 1 }, { t: "gut Deutsch.", r: "Middle" }], "Ich spreche gut Deutsch.", "Normal single verb in Slot 2."],
+          ["+ Modal (kann)", [{ t: "Ich", r: "Slot 1" }, { t: "kann", r: "Slot 2 · MODAL", v: 1 }, { t: "gut Deutsch", r: "Middle" }, { t: "sprechen.", r: "END · Infinitive", end: 1 }], "Ich kann gut Deutsch sprechen.", "Modal takes Slot 2 and sends the main verb to the END!"],
+        ]
+      },
+      g68: {
+        head: "⚡ MODAL BRACKET · WATCH THE INFINITIVE FLY TO THE END",
+        modes: [
+          ["1 verb", [{ t: "Du", r: "Slot 1" }, { t: "lernst", r: "Slot 2 · VERB", v: 1 }, { t: "heute Wörter.", r: "Middle" }], "Du lernst heute Wörter.", "Normal single verb in Slot 2."],
+          ["+ Modal (musst)", [{ t: "Du", r: "Slot 1" }, { t: "musst", r: "Slot 2 · MODAL", v: 1 }, { t: "heute Wörter", r: "Middle" }, { t: "lernen.", r: "END · Infinitive", end: 1 }], "Du musst heute Wörter lernen.", "musst takes Slot 2; lernen goes unchanged to the END."],
+        ]
+      },
+      g26: {
+        head: "⚡ CASE RIBBON · ONLY MASCULINE CHANGES (der → den)",
+        modes: [
+          ["Normal order", [{ t: "Der Mann", r: "Subject (Nom)", m: 1 }, { t: "sieht", r: "Verb", v: 1 }, { t: "den Hund.", r: "Object (Acc)", acc: 1 }], "Der Mann sieht den Hund.", "Subject keeps 'der', direct object takes 'den'."],
+          ["Swapped for focus", [{ t: "Den Hund", r: "Object (Acc)", acc: 1 }, { t: "sieht", r: "Verb", v: 1 }, { t: "der Mann.", r: "Subject (Nom)", m: 1 }], "Den Hund sieht der Mann.", "Meaning stays 'The man sees the dog' because 'den' marks the object!"],
+        ]
+      },
+    };
+    const cfg = decks[g.id]; if (!cfg) return;
+    let m = 0;
+    const card = document.createElement("div"); card.className = "card lego-card";
+    const draw = () => {
+      const [label, blocks, de, note] = cfg.modes[m];
+      card.innerHTML = `<div class="tiny muted" style="font-weight:800;letter-spacing:.08em">${cfg.head}</div>
+        <div class="lego-pills">${cfg.modes.map((x, i) => `<button type="button" class="chipx ${i === m ? "on" : ""}" data-m="${i}">${esc(x[0])}</button>`).join("")}
+          <button type="button" class="spk sm" data-t="${esc(de)}" style="margin-left:auto">🔊</button></div>
+        <div class="lego-row">${blocks.map(b => `<div class="lego-slot ${b.v ? "verb" : b.end ? "endv" : b.acc ? "acc" : ""}"><b>${esc(b.t)}</b><small>${esc(b.r)}</small></div>`).join("")}</div>
+        <div class="tiny muted" style="margin-top:6px">💡 ${esc(note)}</div>`;
+      card.querySelectorAll("[data-m]").forEach(b => (b.onclick = () => { m = +b.dataset.m; draw(); play("", cfg.modes[m][2]); }));
+      wireSpeakers(card);
+    };
+    draw(); root.prepend(card);
+  }
 }
 function grammarView(id) {
   const it = C.item[id], g = it && grammarOf(it);
@@ -739,6 +885,8 @@ function grammarView(id) {
   ${nextPart && !questMode() ? `<button class="btn ghost" id="np">Next part · ${esc(gPart(nextPart).t)} ›</button>` : ""}`;
   wireSpeakers(view());
   colorArticles(view().querySelector(".gram")); colorRegister(view().querySelector(".gram")); colorEndings(view().querySelector(".gram"));
+  enhanceGrammarTables(view().querySelector(".gram"));
+  if (first) mountSyntaxCard(view().querySelector(".gram"), g);
   view().querySelector("#back").onclick = () => (location.hash = "#/path");
   view().querySelector("#prac").onclick = () => {
     if (nq) return startGrammarPractice(g, it);
@@ -1860,7 +2008,7 @@ document.addEventListener("click", e => { if (e.target.closest("[data-aa]")) { a
 const aaHintDone = () => { try { localStorage.setItem("a1.aaHint", "1"); } catch { /* ignore */ } document.querySelectorAll(".aa-tip").forEach(t => t.remove()); };
 new MutationObserver(() => {
   let seen = false; try { seen = !!localStorage.getItem("a1.aaHint"); } catch { seen = true; }
-  if (seen || document.querySelector(".aa-tip")) return;
+  if (seen || document.querySelector(".aa-tip") || tourRunning() || inLesson() || document.body.classList.contains("in-lesson")) return;
   const b = document.querySelector("button.aa[data-aa]"); if (!b || !b.offsetParent) return;
   const r = b.getBoundingClientRect(), tip = document.createElement("div");
   tip.className = "aa-tip"; tip.innerHTML = "Text size: tap to make the text bigger or smaller";
@@ -2691,7 +2839,10 @@ async function loadStories() {
   try { STORIES = (await (await fetch("data/stories.json")).json()).stories; } catch { STORIES = []; }
   return STORIES;
 }
-const storyOpen = x => x.lesson !== undefined || wordsKnown() >= x.minWords;
+let storyAll = false;
+const storyOpen = x => x.lesson !== undefined
+  ? (x.lesson <= 2 || storyAll || !!(S.words && S.words[`l${x.lesson}w1`]))
+  : wordsKnown() >= x.minWords;
 const wordsKnown = () => Object.keys(S.words || {}).length;
 async function appendStories() {
   if (C.course.id !== "de-a1-classic") return;
@@ -2706,12 +2857,15 @@ async function appendStories() {
 }
 async function storiesView() {
   const st = await loadStories(), n = wordsKnown(), done = S.stories || {};
-  view().innerHTML = `<div class="row"><h1 class="grow">🎧 ${hasExtra() ? "Dialogues" : "Stories"}</h1>${userChip()}</div>
-    <p class="muted small" style="margin-top:0">Short scenes to train your ear. Listen first without the text, answer a few questions, then read along. Optional: no XP, and your course progress doesn't change.</p>
+  view().innerHTML = `<div class="row"><h1 class="grow">🎧 ${hasExtra() ? "Dialogues" : "Stories"}</h1>${hasExtra() ? `<button class="btn ghost xs" id="st-all">${storyAll ? "🔒 Unlock by lesson" : "🔓 Preview all"}</button>` : ""}${userChip()}</div>
+    <p class="muted small" style="margin-top:0">${hasExtra() ? "Short scenes to train your ear. Listen first, answer, read along or role-play (+3 XP on first pass)." : "Short scenes to train your ear. Listen first without the text, answer a few questions, then read along. Optional: no XP, and your course progress doesn't change."}</p>
     ${st.map(x => { const open = storyOpen(x), r = done[x.id];
+      const lockWhy = x.lesson !== undefined ? `Unlocks at Lesson ${x.lesson}` : `Unlocks at ${x.minWords} words · ${x.minWords - n} to go`;
       return `<button class="card storyrow ${open ? "" : "locked"}" data-s="${x.id}" ${open ? "" : "disabled"}><span class="sc">${open ? x.scene : "🔒"}</span>
         <span class="grow"><b>${esc(x.title)}</b><div class="tiny muted">${esc(x.titleEn)} · ${x.lines.length} lines</div>
-        <div class="tiny ${open ? "muted" : ""}">${open ? (r ? `✓ Best ${r.best}/${r.of}` : x.lesson ? `Goes with lesson ${x.lesson}` : "New") : `Unlocks at ${x.minWords} words · ${x.minWords - n} to go`}</div></span>${open ? "<span>›</span>" : ""}</button>`; }).join("")}`;
+        <div class="tiny ${open ? "muted" : ""}">${open ? (r ? `✓ Best ${r.best}/${r.of}${r.xp ? ` · +${r.xp} XP` : ""}` : x.lesson ? `Goes with lesson ${x.lesson}` : "New") : lockWhy}</div></span>${open ? "<span>›</span>" : ""}</button>`; }).join("")}`;
+  const allBtn = view().querySelector("#st-all");
+  if (allBtn) allBtn.onclick = () => { storyAll = !storyAll; storiesView(); };
   view().querySelectorAll("[data-s]").forEach(b => (b.onclick = () => (location.hash = "#/story/" + b.dataset.s)));
   wireTop();
 }
@@ -2785,7 +2939,9 @@ async function storyView(id, from) {
   const transcript = res => {
     const got = res.filter(Boolean).length;
     S.stories = S.stories || {}; const r = S.stories[x.id] || { best: 0, of: x.q.length, plays: 0 };
-    r.best = Math.max(r.best, got); r.of = x.q.length; r.at = today(); r.plays += plays; S.stories[x.id] = r; save();
+    r.best = Math.max(r.best, got); r.of = x.q.length; r.at = today(); r.plays += plays;
+    if (hasExtra() && !r.xp && (got > 0 || !x.q.length)) { r.xp = 3; S.stories[x.id] = r; addXP(3); save(); toast("+3 XP · Dialogue complete"); }
+    else { S.stories[x.id] = r; save(); }
     view().innerHTML = top(100, "4 / 4") + `<div class="reader story"><div class="q-title">${got} of ${x.q.length} right ${got === x.q.length ? "🏆" : ""}</div>
       <div class="row" style="justify-content:space-between;align-items:center"><div class="muted small">Now read along. Tap a line to hear it again.</div><label class="slowtog" style="margin:0"><input type="checkbox" id="slow" ${slow ? "checked" : ""}> 🐢</label></div>
       <div class="tlines">${x.lines.map((l, i) => `<button class="tline" data-l="${i}"><span class="tiny muted">${esc(l.sp)}</span><div><b>${esc(l.de)}</b></div><div class="small muted">${esc(l.en)}</div></button>`).join("")}</div></div>
@@ -3182,7 +3338,7 @@ function maybeTour() {
   if (k === "lang" && !S.setup) return;
   setTimeout(() => {
     // wait for pop-ups (rewards, updates, sheets) to be gone; try again on the next render
-    if (tourRunning() || inLesson() || document.querySelector("#sheet-root .sheet-bg, #upd-root, .bug-bg")) return;
+    if (tourRunning() || inLesson() || document.body.classList.contains("in-lesson") || document.querySelector("#sheet-root .sheet-bg, #upd-root, .bug-bg")) return;
     const home = k === "life" ? /^#\/(home|today)?$/.test(location.hash || "#/home") : k === "tree" ? !location.hash.startsWith("#/branch") : /^#\/(today)?$/.test(location.hash || "#/today");
     if (!home) return;
     tourPending = false; tourMark(k);

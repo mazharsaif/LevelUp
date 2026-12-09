@@ -152,12 +152,29 @@ function wrongArticles(w) {
 // ---------- word card ----------
 /** the meanings of a word that is shown split in blocks (content flag `senses`: meaning N goes with example N), else null */
 export const sensesOf = w => { if (!w.senses) return null; const m = String(w.en).split(/\s+\/\s+/); return m.length > 1 && (w.ex || []).length >= m.length ? m : null; };
+export const glossLine = text => String(text ?? "").split(/(\s+)/).map((t, k) => (/^\s+$/.test(t) ? t : glossTok(t, k === 0))).join("");
 const exRow = e => `<div class="ex"><button class="spk sm" data-a="${e.a || ""}" data-t="${esc(e.de)}">🔊</button>
-    <div class="t"><div>${esc(e.de)}</div><div class="muted small">${esc(e.en)}</div></div></div>`;
+    <div class="t"><div>${glossLine(e.de)}</div><div class="muted small">${esc(e.en)}</div></div></div>`;
+function cardBadges(w) {
+  const txt = `${w.en || ""} ${(w.notes || []).join(" ")}`, out = [];
+  if (/\bformal\b/i.test(txt) && !/\binformal\b/i.test(txt)) out.push("🤝 Formal");
+  else if (/\binformal|casual\b/i.test(txt)) out.push("👋 Informal");
+  if (/bavaria|austria|southern/i.test(txt)) out.push("🥨 South DE / AT");
+  if (/on the phone/i.test(txt)) out.push("📞 Phone only");
+  return out;
+}
+function soundTip(w) {
+  const d = String(w.de || ""), tips = [];
+  if (/[üÜ]/.test(d)) tips.push('<b>ü</b>: say "ee" with round lips');
+  if (/[öÖ]/.test(d)) tips.push('<b>ö</b>: say "e" (bed) with round lips');
+  if (/ß/.test(d) && !(w.notes || []).some(n => n.includes("ß"))) tips.push('<b>ß</b> = sharp "ss"');
+  return tips.length ? `<div class="sound-tip tiny muted">👄 ${tips.join(" · ")}</div>` : "";
+}
 // the English side of a recall card: one line per meaning
 const enSide = w => { const m = sensesOf(w); return m ? m.map((x, i) => `<div class="sense-line">${i + 1}. ${esc(x)}</div>`).join("") : esc(w.en); };
 export function wordCard(w, { examples = 3 } = {}) {
   const g = w.g && L.gtag[w.g] ? `<span class="gtag ${w.g}">${L.gtag[w.g]}</span>` : "";
+  const badges = cardBadges(w);
   const meta = [];
   if (w.fem) meta.push(`<div><b>Feminine:</b> ${esc(w.fem)}</div>`);
   if (w.pl) meta.push(`<div><b>Plural:</b> ${esc(w.pl)}</div>`);
@@ -166,7 +183,8 @@ export function wordCard(w, { examples = 3 } = {}) {
   if (w.opt) meta.push(`<div class="muted tiny">Extra word: it does not come back in review.</div>`);
   if (w.forms) meta.push(`<div><b>Forms:</b> ${esc(w.forms)}</div>`);
   if (w.perf) meta.push(`<div><b>${L.perfLabel}:</b> ${esc(w.perf)}</div>`);
-  if (w.labels) meta.push(`<div class="chips">${w.labels.map(l => `<span class="chip">${esc(l)}</span>`).join("")}</div>`);
+  const allChips = [...badges, ...(w.labels || [])];
+  if (allChips.length) meta.push(`<div class="chips">${allChips.map(l => `<span class="chip">${esc(l)}</span>`).join("")}</div>`);
   const ex = (w.ex || []).slice(0, examples).map(exRow).join("");
   const senses = sensesOf(w);
   return `<div class="wcard">
@@ -174,6 +192,7 @@ export function wordCard(w, { examples = 3 } = {}) {
       <div class="de">${w.pic ? `<span class="wpic" aria-hidden="true">${w.pic}</span> ` : ""}${deHTML(w)}</div></div>
       <button class="spk" data-a="${w.a || ""}" data-t="${esc(w.de)}">🔊</button></div>
     <div class="hint">🗣 ${esc(w.hint || "")}${S.settings.hindi && w.hintHi ? ` · <span class="hi">${esc(w.hintHi)}</span>` : ""}</div>
+    ${soundTip(w)}
     ${senses ? "" : `<div class="en">${esc(w.en)}</div>`}
     ${meta.length ? `<div class="meta">${meta.join("")}</div>` : ""}
     ${senses ? senses.map((m, i) => `<div class="sense"><div class="en">${i + 1}. ${esc(m)}</div>${exRow(w.ex[i])}</div>`).join("") : ex}
@@ -725,7 +744,7 @@ function saveRun() {
   try {
     localStorage.setItem(RUN_KEY, JSON.stringify({
       user: USER, course: COURSE, title: R.title, kind: R.kind, practice: R.practice, noSched: R.noSched, toCaller: R.toCaller,
-      meta: R.meta, i: R.i, done: R.done, total: R.total, right: R.right, answered: R.answered,
+      meta: R.meta, i: R.i, done: R.done, total: R.total, mainTotal: R.mainTotal, right: R.right, answered: R.answered,
       wrongIds: [...R.wrongIds], retried: [...R.retried], firstTry: R.firstTry, grades: R.grades,
       combo: R.combo, best: R.best, words: [...R.words], say: R.say || {}, steps: R.steps, t0: R.t0, noListen: !!R.noListen,
     }));
@@ -762,7 +781,7 @@ export function restoreLesson() {
   const steps = d.steps.map(s => (s.w && s.w.id && C.word[s.w.id] ? { ...s, w: C.word[s.w.id] } : s));
   document.body.classList.add("in-lesson");
   document.body.classList.remove("home-page");
-  R = { title: d.title, steps, i: d.i, done: d.done, total: d.total, right: d.right, answered: d.answered,
+  R = { title: d.title, steps, i: d.i, done: d.done, total: d.total, mainTotal: d.mainTotal || steps.filter(x => !x.retry).length || d.total, right: d.right, answered: d.answered,
     wrongIds: new Set(d.wrongIds || []), retried: new Set(d.retried || []), firstTry: d.firstTry || {},
     grades: d.grades || [0, 0, 0, 0, 0], combo: d.combo || 0, best: d.best || 0, words: new Set(d.words || []),
     say: d.say || {}, kind: d.kind, onFinish, practice: !!d.practice, noSched: !!d.noSched, toCaller: !!d.toCaller,
@@ -776,7 +795,7 @@ export function runLesson({ title, steps, kind, onFinish, practice, noSched, toC
   document.body.classList.remove("home-page");   // route() returns early for #/lesson and left it on (feedback taha-dcc4: particles during lessons)
   if (location.hash !== "#/lesson") history.pushState(null, "", "#/lesson");
   prefetch(clipIds(steps));   // fire and forget
-  R = { title, steps: [...steps], i: 0, done: 0, total: steps.length, right: 0, answered: 0, wrongIds: new Set(),
+  R = { title, steps: [...steps], i: 0, done: 0, total: steps.length, mainTotal: steps.length, right: 0, answered: 0, wrongIds: new Set(),
         retried: new Set(), firstTry: {}, grades: [0, 0, 0, 0, 0], combo: 0, best: 0, words: new Set(), kind, onFinish, practice: !!practice, noSched: !!noSched, toCaller: !!toCaller, t0: Date.now(), meta };
   saveRun();
   render();
@@ -798,7 +817,8 @@ export function lessonDebug() {
 }
 
 function header() {
-  const pct = Math.min(100, 100 * R.done / R.total);
+  const mTotal = R.mainTotal || R.total;
+  const pct = Math.min(100, 100 * Math.min(R.done, mTotal) / Math.max(1, mTotal));
   const cb = R.combo >= 5 ? "c5" : R.combo >= 3 ? "c3" : ""; // the bar goes gold at 3 in a row, orange at 5+
   return `<div class="lesson-top">${R.combo >= 3 ? `<span class="combo-l ${cb}">COMBO ×${R.combo}</span>` : ""}<button class="x" id="quit">✕</button>${R.past && R.past.length ? `<button class="x lback" id="lback" aria-label="Previous cards" title="Previous cards">‹</button>` : ""}<div class="bar ${cb}"><div style="width:${pct}%"></div></div><button class="aa" data-aa aria-label="Text size" title="Text size"><span class="aa-s">A</span><span class="aa-l">A</span></button></div>`;
 }
@@ -828,7 +848,7 @@ function render() {
   if ((s.t === "listen" || s.t === "slisten") && ((S.settings && S.settings.noListen) || R.noListen)) { R.steps[R.i] = { t: "mc", w: s.w, dir: s.rv === "recog" ? "de_en" : "en_de", sub: "listen", ph: s.ph, rv: s.rv, key: s.key, _orig: s }; return render(); }
   if (s.w) R.words.add(s.w.id);
   ({ intro, preview, note, mc, listen, slisten, type, gender, match, gq, gmc, flip, read, recall, build, cloze, say, speak, dictate, trans, scramble, errspot, conj, gpair }[s.t])(s, lb);
-  lb.querySelectorAll(".gqtext").forEach(wireGloss);
+  if (!lb.dataset.gwWired) { lb.dataset.gwWired = 1; wireGloss(lb); }
   colorRegister(lb);
   if (s.ph && !s.retry) lb.insertAdjacentHTML("afterbegin", `<div class="phase">${s.ph}</div>`);
   if (s.retry) lb.insertAdjacentHTML("afterbegin", `<div class="retag">↻ Previous mistake · free</div>`);
@@ -889,7 +909,7 @@ function pastCards() {
   };
   draw(); document.body.appendChild(root);
 }
-function next() { keepCard(); R.i++; R.done++; saveRun(); render(); }
+function next() { keepCard(); const cur = R.steps[R.i]; R.i++; if (!cur?.retry) R.done++; saveRun(); render(); }
 
 // What the study helper may know about this step. The server decides what reaches the model: before you answer it never sees the
 // answer (only used to check that a hint doesn't give it away). Nothing here identifies the learner.
@@ -1085,30 +1105,42 @@ const noteClip = de => { for (const w of Object.values(C.word || {})) if (w.de =
 function note(s, lb) {
   const c = s.c;
   lb.innerHTML = `<div class="q-title">Good to know</div><div class="card note-card"><h3 style="margin-top:0">${esc(c.h)}</h3><p>${esc(c.p)}</p>
-    ${(c.ex || []).map(([de, en, a]) => `<div class="ex"><button class="spk sm" data-a="${a || noteClip(de)}" data-t="${esc(de)}">🔊</button><div class="t"><b>${esc(de)}</b><div class="muted small">${esc(en)}</div></div></div>`).join("")}</div>`;
+    ${(c.ex || []).map(([de, en, a]) => `<div class="ex"><button class="spk sm" data-a="${a || noteClip(de)}" data-t="${esc(de)}">🔊</button><div class="t"><div><b>${glossLine(de)}</b></div><div class="muted small">${esc(en)}</div></div></div>`).join("")}</div>`;
   colorArticles(lb.querySelector(".note-card"));
   wireSpeakers(lb);   // feedback d294: 🔊 on the note's examples (the word's own clip when the course has it, else the phone's voice)
   foot(`<button class="btn" id="go">Got it</button>`).querySelector("#go").onclick = next;
 }
 
-// hear the dialogue of the lesson before its words: no text on screen, nothing to answer
+// hear the dialogue of the lesson before its words: tune in first, optional peek & slow speed
 function preview(s, lb) {
   const d = s.d, n = d.lines.length, src = i => `audio/${d.lines[i].a}.mp3`, GAP = 0.3;
   const muted = S && S.settings && S.settings.sound === false;
   lb.innerHTML = `<div class="q-title">Listen first</div><div class="card"><h3 style="margin-top:0">${esc(d.titleEn)}</h3>
-    <p class="muted">You will not understand every word. Listen for the ones you know.</p>
+    <p class="muted">Hear how real German flows first. Tap <b>Peek line</b> any time to see the current line.</p>
     ${muted ? `<p class="warn-line">Sound is off in Settings. Turn it on to hear the dialogue.</p>` : ""}
-    <button class="btn ghost" id="pv" ${muted ? "disabled" : ""}>▶ Play the dialogue</button>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost grow" id="pv" ${muted ? "disabled" : ""}>▶ Play the dialogue</button>
+      <button class="btn ghost sm" id="pv-peek" type="button" style="width:auto">👀 Peek line</button></div>
+    <div class="row" style="align-items:center;justify-content:space-between;margin-top:8px">
+      <label class="slowtog" style="margin:0"><input type="checkbox" id="pv-slow"> 🐢 Slow</label>
+      <div class="tiny muted" id="pos"></div></div>
     <input type="range" id="seek" class="seek" min="0" max="${n - 1}" step="1" value="0" aria-label="Line of the dialogue">
-    <div class="tiny muted" id="pos"></div></div>`;
+    <div class="preview-peek card" id="peekbox" hidden style="margin:10px 0 0;padding:10px 12px"></div></div>`;
   const player = new Audio(), btn = lb.querySelector("#pv"), seek = lb.querySelector("#seek"), pos = lb.querySelector("#pos");
+  const peekBtn = lb.querySelector("#pv-peek"), peekBox = lb.querySelector("#peekbox"), slowEl = lb.querySelector("#pv-slow");
   const len = new Array(n).fill(0);
-  let k = 0, on = false, loaded = -1, timer = 0;
+  let k = 0, on = false, loaded = -1, timer = 0, peeking = false, slow = false;
+  const drawPeek = () => {
+    peekBox.hidden = !peeking;
+    if (!peeking) return;
+    const ln = d.lines[k];
+    peekBox.innerHTML = `<div class="tiny muted">Line ${k + 1} · ${esc(ln.sp || "")}</div><div style="font-weight:700;margin-top:2px">${glossLine(ln.de)}</div><div class="small muted">${esc(ln.en)}</div>`;
+  };
   const show = () => {
     seek.value = k;
     btn.textContent = on ? "⏸ Pause" : "▶ Play the dialogue";
     const left = len.slice(k).reduce((a, x) => a + x, 0) - (loaded === k ? player.currentTime : 0);
     pos.textContent = `Line ${k + 1} of ${n}` + (len.every(Boolean) ? ` · ${Math.max(0, Math.round(left))} s left` : "");
+    drawPeek();
   };
   const stop = () => { on = false; clearTimeout(timer); player.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel(); };
   if (R) R.cleanup = stop;
@@ -1120,7 +1152,7 @@ function preview(s, lb) {
   const speakLine = text => {
     if (!("speechSynthesis" in window) || !text) return advance();
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.lang = L.bcp; u.rate = 0.9;
+    const u = new SpeechSynthesisUtterance(text); u.lang = L.bcp; u.rate = slow ? 0.72 : 0.9;
     u.onend = advance; u.onerror = advance;
     speechSynthesis.speak(u);
   };
@@ -1129,6 +1161,8 @@ function preview(s, lb) {
     stopAudio(); clearTimeout(timer); k = loaded = i; on = true;
     player.onerror = () => speakLine(d.lines[i].de);
     player.src = src(i);
+    player.defaultPlaybackRate = slow ? 0.78 : 1;
+    player.playbackRate = slow ? 0.78 : 1;
     player.play().catch(err => { if (err && err.name !== "AbortError") speakLine(d.lines[i].de); });
     show();
   };
@@ -1136,9 +1170,11 @@ function preview(s, lb) {
   player.ontimeupdate = () => (lb.isConnected ? show() : stop());
   btn.onclick = () => {
     if (on) { stop(); return show(); }
-    if (loaded === k && !player.ended && player.src) { on = true; player.play().catch(() => speakLine(d.lines[k].de)); return show(); }
+    if (loaded === k && !player.ended && player.src) { on = true; player.playbackRate = slow ? 0.78 : 1; player.play().catch(() => speakLine(d.lines[k].de)); return show(); }
     from(k);
   };
+  peekBtn.onclick = () => { peeking = !peeking; peekBtn.textContent = peeking ? "🙈 Hide line" : "👀 Peek line"; drawPeek(); };
+  slowEl.onchange = e => { slow = e.target.checked; player.defaultPlaybackRate = player.playbackRate = slow ? 0.78 : 1; };
   seek.oninput = () => { const i = +seek.value; if (on) return from(i); k = i; loaded = -1; show(); };
   d.lines.forEach((_, i) => { const a = new Audio(); a.preload = "metadata"; a.onloadedmetadata = () => { len[i] = a.duration + GAP; show(); }; a.src = src(i); });
   show();
@@ -1458,7 +1494,7 @@ export function phraseBreakdown(de) {
   const rows = toks.map((t, i) => { const g = glossOf(t, i === 0), m = !g ? "" : g.includes(" = ") ? g.split(" = ").slice(1).join(" = ") : g; return { t: t.replace(/[.,!?…]+$/, ""), m }; });
   return { rows, known: rows.filter(r => r.m).length, total: rows.length };
 }
-function wireGloss(root) {
+export function wireGloss(root) {
   root.addEventListener("click", e => {
     const el = e.target.closest(".gw"); document.querySelectorAll(".gloss").forEach(x => x.remove());
     if (!el) return;

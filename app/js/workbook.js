@@ -24,15 +24,37 @@ const KIND = {
 function blanks(x, box, done) {
   let k = 0;
   const part = p => (typeof p === "string" ? esc(p) : `<input class="gap" data-k="${k++}" data-a="${esc(p.a)}" size="${Math.max(4, p.a.split("/")[0].length)}" autocomplete="off" autocapitalize="off" spellcheck="false">`);
+  const multiRow = x.t === "table" && x.rows.length >= 4;
   const body = x.t === "table"
-    ? `<div class="gtable"><table>${x.rows.map((r, i) => `<tr>${r.map(c => `<${i ? "td" : "th"}>${c.map(part).join("")}</${i ? "td" : "th"}>`).join("")}</tr>`).join("")}</table></div>`
+    ? `<div class="gtable"><table>${x.rows.map((r, i) => `<tr data-ri="${i}">${r.map(c => `<${i ? "td" : "th"}>${c.map(part).join("")}</${i ? "td" : "th"}>`).join("")}</tr>`).join("")}</table></div>`
     : `<div class="card gaptext" lang="de">${x.rows.map(r => `<p>${r[0].map(part).join("")}</p>`).join("")}</div>`;
-  box.innerHTML = `${body}<div class="uml">${["ä", "ö", "ü", "ß"].map(c => `<button data-c="${c}">${c}</button>`).join("")}</div><p class="cheer" id="score" hidden></p><button class="btn" id="chk">Check</button>`;
+  const stepCtrl = multiRow ? `<div class="wb-stepbar row" id="wbs"></div>` : "";
+  box.innerHTML = `${stepCtrl}${body}<div class="uml">${["ä", "ö", "ü", "ß"].map(c => `<button data-c="${c}">${c}</button>`).join("")}</div><p class="cheer" id="score" hidden></p><button class="btn" id="chk">Check</button>`;
   let last = null;
+  const rows = [...box.querySelectorAll(".gtable tr")];
+  let stepMode = multiRow, curRow = 1, submitted = false;
+  const drawStep = () => {
+    const wbs = box.querySelector("#wbs");
+    if (!wbs) return;
+    if (submitted) { rows.forEach(tr => (tr.hidden = false)); wbs.hidden = true; return; }
+    rows.forEach((tr, i) => { tr.hidden = i > 0 && stepMode && i !== curRow; });
+    const totalR = rows.length - 1;
+    wbs.innerHTML = stepMode
+      ? `<button type="button" class="btn ghost sm" id="wbp" ${curRow <= 1 ? "disabled" : ""}>‹ Prev</button>
+         <span class="tiny muted grow" style="text-align:center">Row <b>${curRow}</b> of ${totalR}</span>
+         <button type="button" class="btn ghost sm" id="wbn" ${curRow >= totalR ? "disabled" : ""}>Next ›</button>
+         <button type="button" class="link small" id="wbm">Full table</button>`
+      : `<span class="tiny muted grow">All ${totalR} rows</span><button type="button" class="link small" id="wbm">Step-by-step</button>`;
+    wbs.querySelector("#wbm").onclick = () => { stepMode = !stepMode; drawStep(); };
+    const wp = wbs.querySelector("#wbp"); if (wp) wp.onclick = () => { if (curRow > 1) { curRow--; drawStep(); box.querySelector(`.gtable tr[data-ri="${curRow}"] input`)?.focus(); } };
+    const wn = wbs.querySelector("#wbn"); if (wn) wn.onclick = () => { if (curRow < totalR) { curRow++; drawStep(); box.querySelector(`.gtable tr[data-ri="${curRow}"] input`)?.focus(); } };
+  };
+  drawStep();
   box.querySelectorAll("input.gap").forEach(i => (i.onfocus = () => (last = i)));
   box.querySelectorAll(".uml button").forEach(b => (b.onclick = () => { if (last) { last.value += b.dataset.c; last.focus(); } }));
   const chk = box.querySelector("#chk");
   chk.onclick = () => {
+    submitted = true; drawStep();
     chk.hidden = true;
     let right = 0;
     box.querySelectorAll("input.gap").forEach(i => {
