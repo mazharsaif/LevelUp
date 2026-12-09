@@ -717,19 +717,54 @@ const ROW_TIP = {
   wir: "Pattern: stem + -en — same as infinitive (we)",
   ihr: "Look! Same -t ending as er/sie/es (you all)",
   "sie, Sie": "Same -en ending as wir / infinitive (they / formal you)",
+  der: "Masculine article 'der' (changes to 'den' as direct object)",
+  die: "Feminine / plural article 'die'",
+  das: "Neuter article 'das'",
 };
-const clipForText = txt => { const low = String(txt || "").trim().toLowerCase(); const w = (C.content.words || []).find(x => x.de.toLowerCase() === low); return (w && w.a) || ""; };
+const SKIP_COL = /^(english|meaning|rule|use|when|topic|situation|feeling|asks for|person|case|gender|need|type|like|ending or group|word for word|step|lessons|pack)$/i;
+const SKIP_QUIZ_COL = /^(letter|pronoun|infinitive|noun|number|situation|topic|subject|first|w word)$/i;
+const EN_PROSE = /^["“(]|\b(with round lips|any time|daily life|does not|a thing|a person|phone calls only|word order|same as|more than one)\b/i;
+function clipForText(txt) {
+  if (!C.content) return "";
+  if (!C._clipMap) {
+    const m = new Map();
+    const put = (t, a) => {
+      if (!t || !a) return;
+      const k = String(t).trim().replace(/[.,!?…]+$/, "").toLowerCase();
+      if (k && !m.has(k)) m.set(k, a);
+    };
+    (C.content.words || []).forEach(w => {
+      put(w.de, w.a);
+      put(String(w.de || "").replace(/^(der|die|das|ein|eine)\s+/i, ""), w.a);
+      (w.ex || []).forEach(e => put(e.de, e.a));
+    });
+    Object.values(C.phrases || {}).forEach(p => (p.items || []).forEach(it => {
+      put(it.de, it.a);
+      (it.ex || []).forEach(e => put(e.de, e.a));
+    }));
+    (C.content.grammar || []).forEach(g => (g.ex || []).forEach(e => put(e.de, e.a)));
+    C._clipMap = m;
+  }
+  const clean = String(txt || "").trim().replace(/[.,!?…]+$/, "").toLowerCase();
+  return C._clipMap.get(clean) || "";
+}
 function enhanceGrammarTables(root) {
   if (!root || C.content.lang !== "de") return;
   root.querySelectorAll("table").forEach(tbl => {
     const bodyRows = [...tbl.querySelectorAll("tbody tr")];
     if (!bodyRows.length) return;
-    // Tap-to-hear on German cells (rows 1+ non-English descriptive cells)
+    const ths = [...tbl.querySelectorAll("thead th")].map(th => th.textContent.trim());
+    const letterTbl = /^letter$/i.test(ths[0] || "");
+    const speakCols = ths.map((h, ci) => !SKIP_COL.test(h) && !(letterTbl && /^say$/i.test(h)));
+    const quizCols = ths.map((h, ci) => ci > 0 && speakCols[ci] && !SKIP_QUIZ_COL.test(h));
     bodyRows.forEach(tr => [...tr.cells].forEach((td, ci) => {
       const txt = td.textContent.trim();
-      if (!txt || (ci === 0 && !PRONOUN.test(txt) && txt.split(/\s+/).length > 3)) return;
-      if (!/[a-zäöüß]/i.test(txt)) return;
+      if (!txt || !/[a-zäöüß]/i.test(txt)) return;
+      if (ths.length && !speakCols[ci]) return;
+      if (EN_PROSE.test(txt)) return;
+      if (ci === 0 && !PRONOUN.test(txt) && txt.split(/\s+/).length > 3) return;
       td.classList.add("gtbl-spk");
+      if (!ths.length || quizCols[ci]) td.classList.add("gtbl-quiz");
       td.title = "Tap to hear";
       td.addEventListener("click", () => {
         if (td.classList.contains("gtbl-hide")) { td.classList.remove("gtbl-hide"); td.classList.add("gtbl-pop"); }
@@ -737,44 +772,51 @@ function enhanceGrammarTables(root) {
         play(clipForText(clean), clean);
       });
     }));
-    if (bodyRows.length < 4) return;
-    let shown = Math.min(2, bodyRows.length), timer = 0, testing = false;
+    const canQuiz = bodyRows.some(tr => [...tr.cells].some(td => td.classList.contains("gtbl-quiz")));
+    const canStep = bodyRows.length >= 6;
+    if (!canStep && !canQuiz) return;
+    let shown = canStep ? Math.min(2, bodyRows.length) : bodyRows.length, timer = 0, testing = false;
     const bar = document.createElement("div"); bar.className = "gtbl-bar";
     const tip = document.createElement("div"); tip.className = "gtbl-tip tiny";
     tbl.parentNode.insertBefore(bar, tbl);
     tbl.parentNode.insertBefore(tip, tbl);
+    const syncQuiz = () => {
+      bodyRows.forEach((tr, idx) => [...tr.cells].forEach(td => {
+        if (td.classList.contains("gtbl-quiz")) td.classList.toggle("gtbl-hide", testing && idx < shown);
+      }));
+    };
     const draw = (justShown = -1) => {
       bodyRows.forEach((tr, idx) => {
         const show = idx < shown;
         tr.hidden = !show;
         tr.classList.toggle("gtbl-in", show && idx === justShown);
       });
+      syncQuiz();
       const curRow = bodyRows[Math.max(0, shown - 1)];
       const k = curRow ? curRow.cells[0]?.textContent.trim() : "";
-      tip.textContent = ROW_TIP[k] || `Showing ${shown} of ${bodyRows.length} rows — tap any cell to hear it`;
-      bar.innerHTML = `<span class="tiny muted"><b>${shown}/${bodyRows.length}</b> rows</span>
+      tip.textContent = ROW_TIP[k] || (canStep ? `Showing ${shown} of ${bodyRows.length} rows — tap any German cell to hear it` : "Tap any German cell to hear it, or Test me to hide answers");
+      bar.innerHTML = `${canStep ? `<span class="tiny muted"><b>${shown}/${bodyRows.length}</b> rows</span>
         ${shown < bodyRows.length ? `<button type="button" class="btn ghost sm" data-a="step">+ Next row</button><button type="button" class="btn ghost sm" data-a="anim">${timer ? "⏸ Pause" : "▶ Build"}</button>` : `<button type="button" class="btn ghost sm" data-a="reset">↺ Reset</button>`}
-        ${shown < bodyRows.length ? `<button type="button" class="btn ghost sm" data-a="all">Show all</button>` : ""}
-        <button type="button" class="btn ghost sm ${testing ? "on" : ""}" data-a="test">${testing ? "👀 Reveal all" : "👁 Test me"}</button>`;
+        ${shown < bodyRows.length ? `<button type="button" class="btn ghost sm" data-a="all">Show all</button>` : ""}` : `<span class="tiny muted grow">Interactive table</span>`}
+        ${canQuiz ? `<button type="button" class="btn ghost sm ${testing ? "on" : ""}" data-a="test">${testing ? "👀 Reveal all" : "👁 Test me"}</button>` : ""}`;
       bar.querySelectorAll("button").forEach(b => (b.onclick = () => {
         const a = b.dataset.a;
-        if (a === "step" && shown < bodyRows.length) { shown++; draw(shown - 1); const cell = bodyRows[shown - 1]?.cells[1] || bodyRows[shown - 1]?.cells[0]; if (cell) play(clipForText(cell.textContent), cell.textContent.trim()); }
-        else if (a === "anim") {
+        if (a === "step" && shown < bodyRows.length) {
+          shown++; draw(shown - 1);
+          const cell = [...(bodyRows[shown - 1]?.cells || [])].find(td => td.classList.contains("gtbl-spk"));
+          if (cell && !testing) play(clipForText(cell.textContent), cell.textContent.trim());
+        } else if (a === "anim") {
           if (timer) { clearInterval(timer); timer = 0; return draw(); }
           timer = setInterval(() => {
             if (!tbl.isConnected || shown >= bodyRows.length) { clearInterval(timer); timer = 0; return draw(); }
             shown++; draw(shown - 1);
-            const cell = bodyRows[shown - 1]?.cells[1] || bodyRows[shown - 1]?.cells[0];
-            if (cell) play(clipForText(cell.textContent), cell.textContent.trim());
+            const cell = [...(bodyRows[shown - 1]?.cells || [])].find(td => td.classList.contains("gtbl-spk"));
+            if (cell && !testing) play(clipForText(cell.textContent), cell.textContent.trim());
           }, 750);
           draw();
         } else if (a === "all") { clearInterval(timer); timer = 0; shown = bodyRows.length; draw(); }
-        else if (a === "reset") { clearInterval(timer); timer = 0; shown = 2; draw(); }
-        else if (a === "test") {
-          testing = !testing;
-          bodyRows.forEach(tr => [...tr.cells].forEach((td, ci) => { if (ci > 0 && td.classList.contains("gtbl-spk")) td.classList.toggle("gtbl-hide", testing); }));
-          draw();
-        }
+        else if (a === "reset") { clearInterval(timer); timer = 0; shown = 2; testing = false; draw(); }
+        else if (a === "test") { testing = !testing; draw(); }
       }));
     };
     draw();
@@ -788,7 +830,7 @@ function mountSyntaxCard(root, g) {
       ["14:00 🏢", "Office / Boss", "Guten Tag!", "GOO-ten TAHK", "Daytime formal"],
       ["19:00 🌆", "Dinner invite", "Guten Abend!", "GOO-ten AH-bent", "From ~18:00 onward"],
       ["22:30 🌙", "Bedtime", "Gute Nacht!", "GOO-te NAKHT", "Only when leaving to sleep"],
-      ["📞", "End phone call", "Auf Wiederhören!", "owf VEE-duh-hur-en", "Phone calls only"],
+      ["📞", "End phone call", "Auf Wiederhören!", "owf VEE-duh-hoeh-ren", "Phone calls only"],
       ["👋", "Leaving friends", "Tschüss!", "TCHYOOS", "Casual goodbye everywhere"],
       ["🥨", "Bavaria / Austria", "Grüß Gott!", "GREWS GOT", "Polite southern greeting"],
     ];
@@ -805,8 +847,33 @@ function mountSyntaxCard(root, g) {
       wireSpeakers(card);
     };
     draw(); root.prepend(card);
-  } else if (g.id === "g9" || g.id === "g67" || g.id === "g68" || g.id === "g26") {
+  } else if (g.id === "g7" || g.id === "g9" || g.id === "g11" || g.id === "g14" || g.id === "g67" || g.id === "g68" || g.id === "g26") {
     const decks = {
+      g7: {
+        head: "⚡ YES/NO QUESTION FLIP · SWAP SUBJECT & VERB",
+        modes: [
+          ["Statement", [{ t: "Du", r: "Subject" }, { t: "wohnst", r: "VERB (Slot 2)", v: 1 }, { t: "in Berlin.", r: "Rest" }], "Du wohnst in Berlin.", "Normal statement: verb sits in Slot 2."],
+          ["Yes/No Question", [{ t: "Wohnst", r: "VERB FIRST!", v: 1 }, { t: "du", r: "Subject" }, { t: "in Berlin?", r: "Rest" }], "Wohnst du in Berlin?", "Move the verb to Slot 1 to turn any statement into a question!"],
+        ]
+      },
+      g11: {
+        head: "⚡ PRONOUNS · ONE VS MORE THAN ONE",
+        modes: [
+          ["1st person (I / we)", [{ t: "ich", r: "I (1 person)" }, { t: "↔", r: "singular / plural" }, { t: "wir", r: "we (2+ people)", acc: 1 }], "ich, wir", "'ich' adds -e; 'wir' uses -en (infinitive)."],
+          ["2nd person (you)", [{ t: "du", r: "you (1 friend)" }, { t: "ihr", r: "you all (friends)" }, { t: "Sie", r: "you (formal)", v: 1 }], "du, ihr, Sie", "Use 'du' for 1 friend, 'ihr' for 2+ friends, and capital 'Sie' formally."],
+          ["3rd person (he/she/they)", [{ t: "er / sie / es", r: "he / she / it" }, { t: "↔", r: "sits with -t vs -en" }, { t: "sie", r: "they (2+)", acc: 1 }], "er, sie, es", "Lowercase 'sie' = she (with verb -t) OR they (with verb -en)!"],
+        ]
+      },
+      g14: {
+        head: "⚡ REGULAR VERB ENDINGS · STEM (wohn-) + ENDING",
+        modes: [
+          ["ich (-e)", [{ t: "ich", r: "I" }, { t: "wohn", r: "Stem" }, { t: "-e", r: "Ending · -e", v: 1 }], "ich wohne", "Stem + -e."],
+          ["du (-st)", [{ t: "du", r: "you (1)" }, { t: "wohn", r: "Stem" }, { t: "-st", r: "Ending · -st", v: 1 }], "du wohnst", "Stem + -st."],
+          ["er / sie / es (-t)", [{ t: "er / sie / es", r: "he/she/it" }, { t: "wohn", r: "Stem" }, { t: "-t", r: "Ending · -t", v: 1 }], "er wohnt", "Stem + -t."],
+          ["wir / sie / Sie (-en)", [{ t: "wir / sie / Sie", r: "we/they/formal" }, { t: "wohn", r: "Stem" }, { t: "-en", r: "Ending · -en", v: 1 }], "wir wohnen", "Matches the infinitive (wohnen)."],
+          ["ihr (-t)", [{ t: "ihr", r: "you all" }, { t: "wohn", r: "Stem" }, { t: "-t", r: "Same -t as er!", v: 1 }], "ihr wohnt", "Notice 'ihr' shares the same -t ending as er/sie/es!"],
+        ]
+      },
       g9: {
         head: "⚡ VERB-SECOND (V2) RULE · TAP TO SWAP",
         modes: [
@@ -994,7 +1061,7 @@ function wordSheet(w) {
   const s = S.words[w.id];
   const st = { new: "Not learned yet", learning: "Learning", known: "Known", mastered: "Mastered" }[wordStatus(w.id)];
   sheet(wordCard(w) + `<p class="small muted" style="margin-top:12px">${st}${s ? ` · next review ${fmtDate(s.due)}${(s.rg || s).due !== s.due ? ` (recognise: ${fmtDate(s.rg.due)})` : ""} · ✓${s.r} ✗${s.w}` : ""} · ${esc(w.topic)}</p>`,
-    el => { wireSpeakers(el); colorRegister(el); play(w.a, w.de); });
+    el => { wireSpeakers(el); colorRegister(el); wireGloss(el); play(w.a, w.de); });
 }
 
 // ------------------------------------------------------------------ progress
@@ -2840,8 +2907,9 @@ async function loadStories() {
   return STORIES;
 }
 let storyAll = false;
+const lessonUnlocked = n => (C.content?.path || []).some(p => p.kind === "vocab" && p.n === n && (!!S.done[p.id] || (p.words || []).some(id => !!(S.words && S.words[id]))));
 const storyOpen = x => x.lesson !== undefined
-  ? (x.lesson <= 2 || storyAll || !!(S.words && S.words[`l${x.lesson}w1`]))
+  ? (x.lesson <= 2 || storyAll || lessonUnlocked(x.lesson))
   : wordsKnown() >= x.minWords;
 const wordsKnown = () => Object.keys(S.words || {}).length;
 async function appendStories() {
@@ -2871,7 +2939,8 @@ async function storiesView() {
 }
 async function storyView(id, from) {
   const st = await loadStories(), x = st.find(y => y.id === id);
-  if (!x || !storyOpen(x)) { location.hash = "#/stories"; return; }
+  const fromUnit = /^u\d+$/.test(from || "");
+  if (!x || (!storyOpen(x) && !fromUnit)) { location.hash = "#/stories"; return; }
   document.body.classList.add("in-lesson");
   const el = new Audio(); let slow = false, playing = false, plays = 0, stopFlag = 0;
   const stopPlay = () => { stopFlag++; el.pause(); playing = false; };
@@ -3309,6 +3378,8 @@ function langSteps() {
     { sel: '[data-tile="today"]', title: "Today", text: quest ? "Three goals a day: earn the XP goal, finish a few short parts, review the words that are due. Reaching the XP goal keeps your 🔥 streak. ⚡ XP and 💎 diamonds are here too; long streaks earn gift boxes 🎁." : "Your next lesson and the words to review. No daily goal." },
     { sel: '[data-tile="review"]', title: "Review", text: "Learned words come back right before you'd forget them. Review them so they stay fresh." },
     { sel: '[data-tile="path"]', title: quest ? "Path" : "Skills", text: quest ? "The whole course, week by week, up to your target date." : "Every lesson as a skill map: pick any one, at your own pace." },
+    hasExtra() && { sel: '[data-tile="extra"]', title: "Use your German", text: "Dialogues, workbook drills, pronunciation & unit checks tied to every unit." },
+    hasExtra() && { sel: '[data-tile="talk"]', title: "Voice talk", text: "Practise short real-life A1 conversations by voice or text with gentle feedback." },
     { sel: '[data-tile="words"]', title: "Words", text: "Every word and phrase you've learned, with audio, search and how well you know it." },
     { sel: '[data-tile="games"]', title: "Games", text: "Short games with the words you learned. They give a little XP." },
     { sel: '[data-tile="progress"]', title: "Progress", text: "Your level and rank: they grow with how much of A1 you know. Your pace to the target date and an activity calendar." },
@@ -3946,7 +4017,7 @@ function editTrackSheet(tr, done) {
     <label class="f">Name on widgets and in Party</label><input id="al" value="${esc(tr.alias || "")}" placeholder="optional">
     <label class="toggle">Private <input type="checkbox" id="pv" ${tr.private ? "checked" : ""}></label>
     ${tr.days ? (() => { const cur = LF.rankOf(tr), all = Object.keys(LF.GATE_REWARD), up = all.slice(all.indexOf(cur)); return `<label class="f">Gate rank <span class="muted">(you can make it harder, not easier: a higher rank pays more XP and 💎)</span></label><select id="rk">${up.map(r => `<option value="${r}" ${r === cur ? "selected" : ""}>${r}-rank${r === cur ? " (current)" : ` · ${LF.GATE_REWARD[r][0]} XP · ${LF.GATE_REWARD[r][1]} 💎`}</option>`).join("")}</select>`; })() : ""}
-    <label class="f">Why</label><textarea id="wy" rows="2">${esc(tr.why || "")}</textarea><div id="why-ai"></div>
+    <label class="f">Why</label><textarea id="wy" rows="2">${esc(tr.why || "")}</textarea>
     <label class="f">Penalty quest</label><input id="pq" value="${esc(tr.penalty || "")}">
     <label class="f">Icon</label><div class="icons">${ICONS.map(i => `<button class="ico ${tr.icon === i ? "on" : ""}" data-i="${i}">${i}</button>`).join("")}</div>
     <button class="btn" id="ok">Save</button><button class="btn ghost" id="cx">Cancel</button>`, el => {
