@@ -312,7 +312,7 @@ export const blank = () => ({
   created: today(),
   updated: 0,
   setup: false,
-  settings: { startDate: "2026-11-09", targetDate: "2027-01-31", dailyGoal: 20, goalMode: "auto", hindi: true, autoplay: true, sound: true, theme: "system", quest: true, speak: true, xp2: true },
+  settings: { startDate: today(), targetDate: addDays(today(), 90), dailyGoal: 20, goalMode: "auto", hindi: true, autoplay: true, sound: true, theme: "system", quest: true, speak: true, xp2: true },
   words: {},   // id -> {box, due, r, w}
   done: {},    // path item id -> {date, score}
   log: [],     // {d, id, xp}
@@ -334,6 +334,7 @@ export const blank = () => ({
   time: {},       // date -> [seconds active in the app, seconds of that in lessons]
   checks: {},     // German A1 checkpoints: checkpoint number -> date finished
   exam: {},       // German A1 exam trainer tasks: task key -> date finished
+  voice: {},      // Voice role-play scenarios finished -> date
 });
 // Situation-first A1 roadmap (11-24): every learner starts German A1 again, once. Gems, streak days, activity and other courses stay.
 const ROADMAP_V = 2;

@@ -877,6 +877,20 @@ class TranslateIn(BaseModel):
     text: Annotated[str, clip(200)] = ""          # clipped, never a 422 (the server also cleans it)
 
 
+class TalkTurn(BaseModel):
+    role: Literal["me", "bot"] = "me"
+    text: Annotated[str, clip(200)] = ""
+
+
+class TalkIn(BaseModel):
+    scenario: Annotated[str, clip(80)] = ""
+    role: Annotated[str, clip(60)] = ""
+    goals: list[str] = Field(default_factory=list, max_length=6)
+    history: list[TalkTurn] = Field(default_factory=list, max_length=12)
+    user_text: Annotated[str, clip(240)] = ""
+    words_known: int = 0
+
+
 class ReasonsIn(BaseModel):
     title: Annotated[str, clip(60)] = ""
     kind: Annotated[str, clip(20)] = ""
@@ -954,6 +968,18 @@ def translate_text(request: Request, body: TranslateIn):
         return denied
     try:
         return ask.translate(DATA, signed_in(request), body.model_dump())
+    except ask.AskError as e:
+        return ask_err(e)
+
+
+@app.post("/api/talk", tags=["study helper"])
+def ask_talk(request: Request, body: TalkIn):
+    """Conversational German A1 voice/chat role-play turn."""
+    denied = need(request)
+    if denied:
+        return denied
+    try:
+        return ask.talk(DATA, signed_in(request), body.model_dump())
     except ask.AskError as e:
         return ask_err(e)
 

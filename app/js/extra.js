@@ -19,6 +19,7 @@ export async function loadExtra() {
 }
 
 const SECTIONS = [
+  ["talk", "🗣️", "Voice partner", "Talk with an AI partner in real A1 scenes"],
   ["dialogues", "🎧", "Dialogues", "Listen, answer, then play one role"],
   ["workbook", "📓", "Workbook", "Gaps, tables, sorting, listening and more"],
   ["tests", "🔁", "Unit tests", "A mixed test for each unit"],
@@ -42,7 +43,7 @@ export async function extraView(section, id, from) {
   const pages = { unit, tests, exam, write, sounds, why, workbook, tips, sheets: (_, i) => sheets(i) };
   if (pages[section]) return pages[section](x, id, from);
   view().innerHTML = head("Use your German") + SECTIONS.map(([k, icon, title, sub]) => row(`data-k="${k}"`, icon, title, sub)).join("");
-  view().querySelectorAll("[data-k]").forEach(b => (b.onclick = () => (location.hash = b.dataset.k === "dialogues" ? "#/stories" : "#/extra/" + b.dataset.k)));
+  view().querySelectorAll("[data-k]").forEach(b => (b.onclick = () => (location.hash = b.dataset.k === "dialogues" ? "#/stories" : b.dataset.k === "talk" ? "#/talk" : "#/extra/" + b.dataset.k)));
 }
 
 // ---------- unit check: four tasks at the end of a unit (a path item, see store.js addChecks) ----------
