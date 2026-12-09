@@ -1,56 +1,56 @@
 [
  {
   "t": "mc",
-  "q": "Where does the data model belong?",
+  "q": "Where do database schemas and service diagrams belong?",
   "o": [
-   "PRD",
-   "Technical design",
-   "Roadmap",
-   "Backlog"
+   "Product Requirements Doc",
+   "Technical design doc",
+   "Quarterly product roadmap",
+   "Sprint engineering backlog"
   ],
   "a": 1,
-  "why": "The data model is how it is built."
+  "why": "Schemas and component choices explain how to build it, which belongs in the technical design doc."
  },
  {
   "t": "mc",
-  "q": "Which line belongs in a PRD?",
+  "q": "Which statement belongs inside a PRD?",
   "o": [
-   "Use a local Ollama server",
-   "Store jobs in PostgreSQL",
-   "No recording leaves the operator's machine",
-   "Use a worker queue"
+   "Run inference via local Ollama",
+   "Store transcript jobs in Postgres",
+   "Keep all recordings on local host",
+   "Dispatch audio over RabbitMQ"
   ],
   "a": 2,
-  "why": "It is a constraint that decides what the product is."
+  "why": "Local-only processing is a hard product constraint; the other three are swappable engineering choices."
  },
  {
   "t": "mc",
-  "q": "A non-goal is …",
+  "q": "In a PRD, a non-goal states …",
   "o": [
-   "a failed goal",
-   "something you decide not to solve",
-   "a low-priority ticket",
-   "a risk"
+   "a deferred low-rank stretch wish",
+   "an outcome left out on purpose",
+   "a failed experiment from v1",
+   "an unresolved delivery bottleneck"
   ],
   "a": 1,
-  "why": "It is a clear border for readers, testers and sales."
+  "why": "A non-goal draws an explicit border around scope for engineers, testers, and sales."
  },
  {
   "t": "mf",
-  "q": "An open question in a PRD is a sign of weak work.",
-  "a": false,
-  "why": "Myth. A named unknown is safer than an invented answer."
+  "q": "Marking an item 'Open' in a PRD is safer than guessing an answer.",
+  "a": true,
+  "why": "Fact. Named unknowns invite a stakeholder decision instead of hiding guesses as facts."
  },
  {
   "t": "mc",
-  "q": "To find implementation in a PRD, ask …",
+  "q": "How can you spot implementation inside a PRD requirement?",
   "o": [
-   "Is the line short?",
-   "Would a better engineering method force this line to change?",
-   "Did a manager write it?",
-   "Is it a Must?"
+   "Count total characters per line",
+   "Check whether wording avoids MAY",
+   "Ask if new tech swaps rewrite it",
+   "Check who attends standup calls"
   ],
-  "a": 1,
-  "why": "If yes, move it to the technical design."
+  "a": 2,
+  "why": "If choosing a cleaner technical method forces the requirement text to change, move it to the design doc."
  }
 ]

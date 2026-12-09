@@ -1,44 +1,44 @@
 [
  {
   "t": "mc",
-  "q": "A kill switch is which kind of flag?",
+  "q": "A production kill switch is an example of which feature flag?",
   "o": [
-   "Release",
-   "Experiment",
-   "Ops",
-   "Permission"
+   "Short release branch toggle",
+   "A/B statistical experiment flag",
+   "Production ops control flag",
+   "Plan tier permission toggle"
   ],
   "a": 2,
-  "why": "It controls behaviour in production."
+  "why": "Ops flags let operators disable degraded behaviour quickly without pushing new code."
  },
  {
   "t": "mc",
-  "q": "When do you plan the rollback?",
+  "q": "When should engineering design and test the rollback path?",
   "o": [
-   "After a failure",
-   "Before the release",
-   "Never",
-   "At the next quarter"
+   "After paging on-call at launch",
+   "Before shipping the release",
+   "Only after customer escalations",
+   "During next quarter cleanup"
   ],
   "a": 1,
-  "why": "There is no time to design it during a failure."
+  "why": "Schema mismatches and state changes make emergency rollback impossible unless planned early."
  },
  {
   "t": "mc",
-  "q": "A blameless review looks for …",
+  "q": "What does a blameless post-incident review seek first?",
   "o": [
-   "the guilty person",
-   "causes and follow-up actions",
-   "a way to hide the incident",
-   "new features"
+   "Identify who merged the PR",
+   "Systemic causes and next fixes",
+   "Soften impact before leadership",
+   "Queue fresh roadmap features"
   ],
   "a": 1,
-  "why": "Fear of blame hides facts."
+  "why": "Focusing on system causes keeps teams honest so real root bugs get fixed permanently."
  },
  {
   "t": "mf",
-  "q": "Old feature flags cost nothing.",
-  "a": false,
-  "why": "Myth. Each one is a path to test."
+  "q": "Every old feature flag adds a code path that still has to be tested until it is removed.",
+  "a": true,
+  "why": "Fact. Stale flags bloat branching and hide bugs; retire them once rollout finishes."
  }
 ]

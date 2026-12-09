@@ -1,0 +1,33 @@
+[
+ {
+  "t": "step",
+  "q": "Find the FIRST line that breaks good requirement writing rules:",
+  "lines": [
+   "FR-010 (Must): When upload finishes, return a job ID immediately.",
+   "FR-011 (Must): Do not retain audio files longer than operator retention hours.",
+   "FR-012 (Should): Search must feel fast and handle transcripts effortlessly.",
+   "NFR-001 (Must): No audio bytes leave the local deployment network by default."
+  ],
+  "a": 2,
+  "why": "Line 3 uses 'fast' and 'effortlessly' (untestable adjectives) and joins two separate behaviours with 'and'.",
+  "gap": "prd.problem"
+ },
+ {
+  "t": "asn",
+  "q": "Every item in a requirements list can be ranked MUST if the release is high risk.",
+  "a": "never",
+  "why": "If every requirement is MUST, engineers have zero guidance when scope needs to flex under a surprise setback."
+ },
+ {
+  "t": "wr",
+  "q": "Rewrite 'Make AI summaries safe and reliable' into one EARS unwanted-event ('If …, then …') requirement.",
+  "rubric": [
+   "Uses the EARS 'If ..., then the system shall ...' structure",
+   "Describes a concrete failure condition (e.g. model offline, timeout, or check failure)",
+   "Specifies an observable fallback without losing core value"
+  ],
+  "a": "If the summary model times out or fails word-verification, then the system shall deliver the plain transcript immediately and mark the summary slot unavailable.",
+  "why": "The unwanted-event pattern makes failure recovery concrete before coding begins.",
+  "gap": "prd.reqs"
+ }
+]

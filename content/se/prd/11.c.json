@@ -1,0 +1,34 @@
+[
+ {
+  "t": "step",
+  "q": "Find the FIRST mistake in this engineering Design Doc:",
+  "lines": [
+   "Context: References PRD FR-002 (durable jobs across restart).",
+   "Options considered: Chosen Postgres 16 cluster with synchronous standby.",
+   "Quality alignment: NFR-001 keeps audio data local without external APIs.",
+   "Decision record: Logged as ADR-002 in the repository docs folder."
+  ],
+  "a": 1,
+  "why": "Listing only one 'chosen option' leaves reviewers blind to alternatives like embedded SQLite or flat files and why they were rejected.",
+  "gap": "prd.anatomy"
+ },
+ {
+  "t": "asn",
+  "q": "Once accepted, an old ADR file should be edited in place if the architecture evolves.",
+  "a": "never",
+  "why": "Preserve decision history: mark the old ADR 'Superseded by ADR-XXX' and write a new ADR explaining the changed context.",
+  "gap": "prd.what"
+ },
+ {
+  "t": "wr",
+  "q": "Write a concise 4-field ADR summary choosing SQLite WAL over per-job JSON files for Echo v1.",
+  "rubric": [
+   "States Context linked to restart durability/single host",
+   "Names clear Decision",
+   "Captures both upside and future downside/migration Consequence"
+  ],
+  "a": "Context: FR-002 needs atomic durable job tracking on single-operator hosts without daemon setup. Decision: Adopt embedded SQLite (WAL). Status: Accepted. Consequences: Atomic writes and easy queries now; multi-worker horizontal scaling later requires migrating behind the storage interface.",
+  "why": "Concise ADRs make reversible vs hard-to-undo boundaries transparent.",
+  "gap": "prd.reqs"
+ }
+]

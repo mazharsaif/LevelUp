@@ -95,55 +95,73 @@ function tests() {
 function exam(x, id) {
   if (id === "mock") return mock(x);
   if (!id) {
+    const done = S.exam || {};
     const part = (title, rows) => `<div class="sys-h" style="margin-top:12px">${title}</div>${rows}`;
-    const list = (key, icon, items, sub) => items.map((it, i) => row(`data-i="${key}${i}"`, icon, it.title, sub(it))).join("");
+    const list = (key, icon, items, sub) => items.map((it, i) => { const ok = !!done[key + i]; return row(`data-i="${key}${i}"${ok ? " data-done" : ""}`, ok ? "✅" : icon, it.title, (ok ? "Done · " : "") + sub(it)); }).join("");
     view().innerHTML = head("Exam practice", "#/extra") + row(`data-i="mock"`, "⏱️", "Mock test", "Listening and reading with a score")
       + [1, 2, 3].map(n => part(`Hören ${n}: ${["short talks", "announcements", "phone messages"][n - 1]}`, x.listening.map((l, i) => (l.part === n ? row(`data-i="h${i}"`, "🎧", l.title, `${l.q.length} questions`) : "")).join(""))).join("")
       + part("Lesen 1: short messages", list("r", "📄", x.reading, r => `${r.q.length} statements`))
       + part("Lesen 2: ads", list("a", "📰", x.ads, a => `${a.q.length} questions`))
       + part("Lesen 3: signs and notices", list("g", "🪧", x.signs, a => `${a.q.length} signs`))
       + part("Schreiben 1: forms", list("f", "🗒️", x.forms, f => `${f.fields.length} fields`))
-      + part("Schreiben 2: a short message", x.writing.filter(w => !w.lesson).map(w => row(`data-w="${w.id}"`, "✍️", w.title, "Exam message")).join(""))
+      + part("Schreiben 2: a short message", x.writing.filter(w => !w.lesson).map(w => { const ok = !!(S.writing || {})[w.id]; return row(`data-w="${w.id}"${ok ? " data-done" : ""}`, ok ? "✅" : "✍️", w.title, (ok ? "Done · " : "") + "Exam message"); }).join(""))
       + part("Sprechen", list("s", "🗣️", x.speaking, s => `${s.cards.length} cards`));
     view().querySelectorAll("[data-i]").forEach(b => (b.onclick = () => (location.hash = "#/extra/exam/" + b.dataset.i)));
     view().querySelectorAll("[data-w]").forEach(b => (b.onclick = () => (location.hash = "#/extra/write/" + b.dataset.w)));
     return;
   }
   const n = +id.slice(1), kind = id[0];
-  if (kind === "r" && x.reading[n]) return reading(x.reading[n]);
-  if (kind === "f" && x.forms[n]) return form(x.forms[n]);
+  if (kind === "r" && x.reading[n]) return reading(x.reading[n], id);
+  if (kind === "f" && x.forms[n]) return form(x.forms[n], id);
   if (kind === "s" && x.speaking[n]) return speaking(x.speaking[n]);
   const set = { h: x.listening, a: x.ads, g: x.signs }[kind]?.[n];
   if (!set) return location.replace("#/extra/exam");
-  view().innerHTML = `<a class="link" href="#/extra/exam">‹ Exam practice</a><h1>${esc(set.title)}</h1><div id="ex"></div>`;
-  questions(set.q, view().querySelector("#ex"), { plays: kind === "h" ? (set.part === 2 ? 1 : 2) : 0 });
+  view().innerHTML = `<a class="link" href="#/extra/exam">‹ Exam practice</a><h1>${esc(set.title)}</h1><div id="ex"></div><div id="end"></div>`;
+  questions(set.q, view().querySelector("#ex"), { plays: kind === "h" ? (set.part === 2 ? 1 : 2) : 0,
+    onDone: (r, of) => { const passed = r >= 0.6 * of; if (passed) { S.exam = S.exam || {}; S.exam[id] = today(); save(); }
+      endPanel(view().querySelector("#end"), { passed, score: `${r} of ${of} right`, list: ["#/extra/exam", "Exam practice"], again: () => exam(x, id) }); } });
 }
-function reading(r) {
+function reading(r, key) {
   view().innerHTML = `<a class="link" href="#/extra/exam">‹ Exam practice</a><h1>${esc(r.title)}</h1>
     <div class="card" lang="de">${r.text.map(t => `<div>${esc(t)}</div>`).join("")}</div>
     ${r.q.map((q, i) => `<div class="quiz"><p style="margin:14px 0 6px"><b>${esc(q.q)}</b></p><div class="opts tf" data-q="${i}">
       <button class="opt" data-v="1">True</button><button class="opt" data-v="0">False</button></div></div>`).join("")}
-    <p class="cheer" id="score" hidden></p>`;
+    <p class="cheer" id="score" hidden></p><div id="end"></div>`;
   let done = 0, right = 0;
   view().querySelectorAll(".opts").forEach(box => box.querySelectorAll(".opt").forEach(b => (b.onclick = () => {
     const answer = r.q[+box.dataset.q].a ? "1" : "0";
     box.querySelectorAll(".opt").forEach(o => { o.disabled = true; o.classList.add(o.dataset.v === answer ? "right" : o === b ? "wrong" : "dim"); });
     done++; if (b.dataset.v === answer) right++;
-    if (done === r.q.length) { const s = view().querySelector("#score"); s.hidden = false; s.textContent = `${right} of ${r.q.length} right`; }
+    if (done === r.q.length) {
+      const s = view().querySelector("#score"), passed = right >= 0.6 * r.q.length;
+      s.hidden = false; s.textContent = `${right} of ${r.q.length} right`;
+      if (passed) { S.exam = S.exam || {}; S.exam[key] = today(); save(); }
+      endPanel(view().querySelector("#end"), { passed, score: `${right} of ${r.q.length} right`, list: ["#/extra/exam", "Exam practice"], again: () => reading(r, key) });
+    }
   })));
 }
 const plain = s => s.toLowerCase().replace(/ß/g, "ss").replace(/\s+/g, " ").replace(/[.\s]+$/, "").trim();
-function form(f) {
+function form(f, key) {
   view().innerHTML = `<a class="link" href="#/extra/exam">‹ Exam practice</a><h1>${esc(f.title)}</h1><p>${esc(f.task)}</p>
     <div class="card" lang="de">${f.text.map(t => `<div>${esc(t)}</div>`).join("")}</div>
     ${f.fields.map((x, i) => `<label class="exfield"><span>${esc(x.f)}</span><input class="type" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="tiny" data-m="${i}"></span></label>`).join("")}
-    <button class="btn" id="chk">Check</button>`;
-  view().querySelector("#chk").onclick = () => view().querySelectorAll("input[data-i]").forEach(el => {
-    const want = f.fields[+el.dataset.i].a.split(" / "), ok = want.some(a => plain(a) === plain(el.value));
-    const m = view().querySelector(`[data-m="${el.dataset.i}"]`);
-    m.textContent = ok ? "✓ Right" : `✗ ${want[0]}`;
-    m.className = "tiny " + (ok ? "ex-ok" : "ex-no");
-  });
+    <button class="btn" id="chk">Check</button><div id="end"></div>`;
+  const chk = view().querySelector("#chk");
+  chk.onclick = () => {
+    let right = 0;
+    view().querySelectorAll("input[data-i]").forEach(el => {
+      el.disabled = true;
+      const want = f.fields[+el.dataset.i].a.split(" / "), ok = want.some(a => plain(a) === plain(el.value));
+      if (ok) right++;
+      const m = view().querySelector(`[data-m="${el.dataset.i}"]`);
+      m.textContent = ok ? "✓ Right" : `✗ ${want[0]}`;
+      m.className = "tiny " + (ok ? "ex-ok" : "ex-no");
+    });
+    chk.hidden = true;
+    const passed = right >= 0.6 * f.fields.length;
+    if (passed) { S.exam = S.exam || {}; S.exam[key] = today(); save(); }
+    endPanel(view().querySelector("#end"), { passed, score: `${right} of ${f.fields.length} right`, list: ["#/extra/exam", "Exam practice"], again: () => form(f, key) });
+  };
 }
 
 // ---------- write: the study helper checks the points; without it, the learner ticks them ----------

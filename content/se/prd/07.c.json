@@ -1,0 +1,34 @@
+[
+ {
+  "t": "step",
+  "q": "Find the FIRST slicing error in this 6-week roadmap:",
+  "lines": [
+   "Week 1–2: Finalise SQLite schema and migration CLI for all future features.",
+   "Week 3–4: Expose complete CRUD API endpoints for jobs, tags, and teams.",
+   "Week 5–6: Wire minimal React upload form and test one full job end to end.",
+   "Note: Team access control is marked out of scope."
+  ],
+  "a": 0,
+  "why": "Weeks 1–4 cut horizontal technical layers (DB then API), so users see nothing usable and integration risks hide until Week 5.",
+  "gap": "prd.accept"
+ },
+ {
+  "t": "asn",
+  "q": "Calling an extra small request 'just five lines of code' makes it harmless to absorb during a sprint.",
+  "a": "never",
+  "why": "Even tiny unbudgeted requests add testing, UI states, docs, and maintenance; log them and trade something out if they must land now.",
+  "gap": "prd.what"
+ },
+ {
+  "t": "wr",
+  "q": "A stakeholder asks mid-sprint: 'Can we add one-click Slack notifications to Echo v1?' Apply the scope-creep rule in 2–3 sentences.",
+  "rubric": [
+   "Does not blindly accept OR give a blunt 'no'",
+   "Checks whether v1 fails without it OR states what current item gets pushed out",
+   "Offers a clear trade choice to the requester"
+  ],
+  "a": "V1 still solves local meeting transcription cleanly without Slack webhooks, so our default recommendation is moving it to Later. If it must land this sprint, we have to drop automatic queue recovery from v1—which trade do you prefer?",
+  "why": "Visible trades turn emotional pushback into calm scope prioritization.",
+  "gap": "prd.reqs"
+ }
+]

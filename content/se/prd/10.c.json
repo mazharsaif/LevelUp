@@ -1,0 +1,33 @@
+[
+ {
+  "t": "asn",
+  "q": "A team building a hybrid AI + hardware tool must write three separate formal PRDs.",
+  "a": "never",
+  "why": "Keep one shared core document and add only the targeted sections—such as AI evaluation & fallback—that real risks require.",
+  "gap": "prd.anatomy"
+ },
+ {
+  "t": "mc",
+  "q": "Which opening artifact pressure-tests customer appeal BEFORE engineering commits?",
+  "o": [
+   "Normalized schema ER diagram",
+   "Customer PR/FAQ press draft",
+   "Full microservice latency SLA",
+   "Exhaustive Jira epic hierarchy"
+  ],
+  "a": 1,
+  "why": "Working backwards from a mock launch press release tests whether users would care before writing specs.",
+  "gap": "prd.discovery"
+ },
+ {
+  "t": "wr",
+  "q": "Name two reasons a regulated healthcare audio product needs a Traceability table that a small internal Echo prototype should skip.",
+  "rubric": [
+   "Explains compliance/audit demand for linking requirements -> design -> test proof",
+   "Mentions high ongoing maintenance overhead unwarranted for low-risk prototypes"
+  ],
+  "a": "Regulated medical software faces legal audits requiring each safety rule to trace to verified design controls and test runs. A lightweight internal prototype pays heavy update drag for zero external audit benefit—match paperwork to actual risk.",
+  "why": "Shape choice trades clarity and audit proof against document upkeep cost.",
+  "gap": "prd.what"
+ }
+]

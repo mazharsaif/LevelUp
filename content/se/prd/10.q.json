@@ -1,44 +1,44 @@
 [
  {
   "t": "mc",
-  "q": "'Why should we invest?' calls for …",
+  "q": "Which document shape answers 'Why fund this market bet now?'",
   "o": [
-   "a backlog",
-   "a PR/FAQ or business case",
-   "a UX specification",
-   "a runbook"
+   "Detailed sprint ticket list",
+   "Two-page PR/FAQ or pitch case",
+   "Screen-by-screen UI figma spec",
+   "Production on-call runbook"
   ],
   "a": 1,
-  "why": "The live question is investment."
+  "why": "An executive PR/FAQ or business case weighs customer value, cost, and strategic risk."
  },
  {
   "t": "mc",
-  "q": "Which is not part of a Shape Up pitch?",
+  "q": "Which element is NOT part of a Shape Up pitch?",
   "o": [
-   "Appetite",
-   "No-gos",
-   "Sprint estimates for each ticket",
-   "Rabbit holes"
+   "Fixed project time appetite",
+   "Explicit out-of-scope no-gos",
+   "Task-level hour breakdowns",
+   "Risky edge rabbit holes"
   ],
   "a": 2,
-  "why": "The five parts are problem, appetite, solution, rabbit holes, no-gos."
+  "why": "Pitches state problem, appetite, solution sketch, rabbit holes, and no-gos—leaving ticket slicing to the team."
  },
  {
   "t": "mc",
-  "q": "A PR/FAQ starts with …",
+  "q": "Amazon's PR/FAQ method opens by drafting …",
   "o": [
-   "the database design",
-   "a press release for the finished product",
-   "a test plan",
-   "the budget table"
+   "the normalized data model",
+   "the customer launch release",
+   "the regression test suite",
+   "the annual hiring headcount"
   ],
   "a": 1,
-  "why": "It works backwards from the customer."
+  "why": "Writing the future press release tests whether the user value proposition actually matters."
  },
  {
   "t": "mf",
-  "q": "A product must fit exactly one PRD pattern.",
-  "a": false,
-  "why": "Myth. Hybrids are normal."
+  "q": "Hybrid PRDs that combine product scope with an AI risk section are normal for real teams.",
+  "a": true,
+  "why": "Fact. Match sections to real project risks instead of forcing every team into one rigid template."
  }
 ]

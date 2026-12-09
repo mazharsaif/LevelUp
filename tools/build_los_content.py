@@ -110,7 +110,7 @@ def parse_item(line: str, where: str, ident: str, topic: str) -> dict[str, Any] 
     if base not in TYPES:
         ERRORS.append(f"{where}: unknown type {kind}")
     word: dict[str, Any] = {"id": ident, "de": de, "en": en, "type": base, "topic": extra.get("topic", topic), "core": True,
-                            "hint": hint, "hintHi": extra.get("hi", ""), "type_ans": de, "a": say(de), "ex": []}
+                            "hint": hint, "hintHi": extra.get("hi", ""), "type_ans": None if "…" in de else de, "a": say(de), "ex": []}
     if base == "noun":
         if gender == "name":  # a country or language name: no article, so no gender
             pass
@@ -324,6 +324,12 @@ def card_data(words: list[dict[str, Any]]) -> None:
         past = w["de"].startswith(("hat ", "ist ")) or w["de"] in {"war", "hatte", "musste"}
         if w["type"] == "verb" and not past and "vf" not in w:
             ERRORS.append(f"cards.md: no forms for the verb {w['de']!r}")
+        if w["type"] == "verb" and re.fullmatch(r"[a-zäöüß]{3,}en", w["de"]):
+            stem = w["de"][:-2]
+            if not re.search(r"([tdsßxz]|[bcdfgkmnpqvw][mn])$", stem):
+                m = re.match(r"du (\S+) · er (\S+)", w.get("vf", ""))
+                if m and m.group(1) == stem + "st" and m.group(2) == stem + "t":
+                    w["labels"] = ["regular"]
 
 
 def split_item(item: dict[str, Any], number: int) -> list[dict[str, Any]]:
@@ -416,7 +422,8 @@ def main() -> None:
     # the unit check: the last dialogue and workbook exercise of the unit, and its writing task (build the extras first)
     extras = json.loads(EXTRA.read_text(encoding="utf-8"))
     for s in sections:
-        inside = {k: [x["id"] for x in extras[k] if s["from"] <= x["lesson"] <= s["to"]] for k in ("dialogues", "workbook")}
+        inside = {k: [x["id"] for x in sorted(extras[k], key=lambda x: x["lesson"]) if s["from"] <= x["lesson"] <= s["to"]]
+                  for k in ("dialogues", "workbook")}
         if not inside["dialogues"] or not inside["workbook"] or f"u{s['n']}" not in {w["id"] for w in extras["writing"]}:
             sys.exit(f"unit {s['n']}: the unit check needs a dialogue, a workbook exercise and the writing task u{s['n']}")
         s["check"] = {"dialogue": inside["dialogues"][-1], "workbook": inside["workbook"][-1], "write": f"u{s['n']}"}

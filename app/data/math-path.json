@@ -406,7 +406,7 @@
             "Practice"
           ],
           "a": 5,
-          "b": 6
+          "b": 5
         }
       ],
       "quiz": 7,
@@ -589,7 +589,7 @@
             "Practice"
           ],
           "a": 5,
-          "b": 6
+          "b": 5
         }
       ],
       "quiz": 7,
@@ -649,7 +649,7 @@
             "Practice"
           ],
           "a": 6,
-          "b": 8
+          "b": 7
         }
       ],
       "quiz": 7,
@@ -768,7 +768,7 @@
             "Practice"
           ],
           "a": 6,
-          "b": 8
+          "b": 7
         }
       ],
       "quiz": 7,
@@ -826,7 +826,7 @@
             "What next"
           ],
           "a": 4,
-          "b": 6
+          "b": 5
         }
       ],
       "quiz": 8,
@@ -884,7 +884,7 @@
             "Practice"
           ],
           "a": 5,
-          "b": 7
+          "b": 6
         }
       ],
       "quiz": 7,
@@ -1006,7 +1006,7 @@
             "Practice"
           ],
           "a": 6,
-          "b": 8
+          "b": 7
         }
       ],
       "quiz": 7,
@@ -1126,7 +1126,7 @@
             "Practice"
           ],
           "a": 5,
-          "b": 7
+          "b": 6
         }
       ],
       "quiz": 7,
@@ -1187,7 +1187,7 @@
             "Practice"
           ],
           "a": 6,
-          "b": 8
+          "b": 7
         }
       ],
       "quiz": 7,
@@ -1248,7 +1248,7 @@
             "Practice"
           ],
           "a": 7,
-          "b": 9
+          "b": 8
         }
       ],
       "quiz": 7,
@@ -1308,7 +1308,7 @@
             "Practice"
           ],
           "a": 7,
-          "b": 8
+          "b": 7
         }
       ],
       "quiz": 7,
@@ -1367,7 +1367,7 @@
             "Practice"
           ],
           "a": 7,
-          "b": 10
+          "b": 9
         }
       ],
       "quiz": 7,
@@ -1428,7 +1428,7 @@
             "Practice"
           ],
           "a": 6,
-          "b": 8
+          "b": 7
         }
       ],
       "quiz": 8,
@@ -1488,7 +1488,7 @@
             "Practice"
           ],
           "a": 7,
-          "b": 9
+          "b": 8
         }
       ],
       "quiz": 7,
@@ -1531,22 +1531,22 @@
             "Round 2: quadratics and exponentials"
           ],
           "a": 0,
-          "b": 3
+          "b": 2
         },
         {
           "t": [
             "Round 3: systems, vectors and matrices"
           ],
-          "a": 4,
-          "b": 5
+          "a": 3,
+          "b": 3
         },
         {
           "t": [
             "Round 4: economics problems",
             "What next"
           ],
-          "a": 6,
-          "b": 8
+          "a": 4,
+          "b": 5
         }
       ],
       "quiz": 8,
@@ -1603,7 +1603,7 @@
             "Practice"
           ],
           "a": 6,
-          "b": 7
+          "b": 6
         }
       ],
       "quiz": 6,
@@ -1722,7 +1722,7 @@
             "Practice"
           ],
           "a": 6,
-          "b": 7
+          "b": 6
         }
       ],
       "quiz": 6,
@@ -1781,7 +1781,7 @@
             "Practice"
           ],
           "a": 6,
-          "b": 7
+          "b": 6
         }
       ],
       "quiz": 6,
@@ -1840,7 +1840,7 @@
             "Practice"
           ],
           "a": 7,
-          "b": 8
+          "b": 7
         }
       ],
       "quiz": 6,
@@ -1899,7 +1899,7 @@
             "Practice"
           ],
           "a": 5,
-          "b": 6
+          "b": 5
         }
       ],
       "quiz": 6,
@@ -1959,7 +1959,7 @@
             "Practice"
           ],
           "a": 7,
-          "b": 9
+          "b": 8
         }
       ],
       "quiz": 6,
@@ -2017,7 +2017,7 @@
             "Practice"
           ],
           "a": 6,
-          "b": 7
+          "b": 6
         }
       ],
       "quiz": 6,
@@ -2076,7 +2076,7 @@
             "Practice"
           ],
           "a": 7,
-          "b": 8
+          "b": 7
         }
       ],
       "quiz": 6,
@@ -2136,7 +2136,7 @@
             "Practice"
           ],
           "a": 6,
-          "b": 8
+          "b": 7
         }
       ],
       "quiz": 6,
@@ -2195,7 +2195,7 @@
             "Practice"
           ],
           "a": 7,
-          "b": 8
+          "b": 7
         }
       ],
       "quiz": 6,
@@ -2245,15 +2245,15 @@
             "Round 3: several variables"
           ],
           "a": 3,
-          "b": 4
+          "b": 3
         },
         {
           "t": [
             "Round 4: integrals",
             "What next"
           ],
-          "a": 5,
-          "b": 6
+          "a": 4,
+          "b": 5
         }
       ],
       "quiz": 7,
@@ -2310,7 +2310,7 @@
             "Practice"
           ],
           "a": 6,
-          "b": 7
+          "b": 6
         }
       ],
       "quiz": 6,
@@ -2370,7 +2370,7 @@
             "Practice"
           ],
           "a": 7,
-          "b": 8
+          "b": 7
         }
       ],
       "quiz": 6,
@@ -2430,7 +2430,7 @@
             "Practice"
           ],
           "a": 6,
-          "b": 7
+          "b": 6
         }
       ],
       "quiz": 6,
@@ -2490,7 +2490,7 @@
             "Practice"
           ],
           "a": 7,
-          "b": 8
+          "b": 7
         }
       ],
       "quiz": 6,
@@ -2610,7 +2610,7 @@
             "Practice"
           ],
           "a": 6,
-          "b": 7
+          "b": 6
         }
       ],
       "quiz": 6,
@@ -2671,7 +2671,7 @@
             "Practice"
           ],
           "a": 7,
-          "b": 9
+          "b": 8
         }
       ],
       "quiz": 6,
@@ -2731,7 +2731,7 @@
             "Practice"
           ],
           "a": 7,
-          "b": 8
+          "b": 7
         }
       ],
       "quiz": 6,
@@ -2792,7 +2792,7 @@
             "Practice"
           ],
           "a": 8,
-          "b": 9
+          "b": 8
         }
       ],
       "quiz": 6,
@@ -2955,23 +2955,23 @@
             "Round 1: describing data and probability"
           ],
           "a": 0,
-          "b": 2
+          "b": 1
         },
         {
           "t": [
             "Round 2: distributions",
             "Round 3: inference"
           ],
-          "a": 3,
-          "b": 5
+          "a": 2,
+          "b": 3
         },
         {
           "t": [
             "Round 4: regression",
             "What next"
           ],
-          "a": 6,
-          "b": 8
+          "a": 4,
+          "b": 5
         }
       ],
       "quiz": 7,
@@ -3038,7 +3038,7 @@
             "Self-check"
           ],
           "a": 18,
-          "b": 23
+          "b": 21
         }
       ],
       "quiz": 10
@@ -3108,7 +3108,7 @@
             "Self-check"
           ],
           "a": 20,
-          "b": 23
+          "b": 21
         }
       ],
       "quiz": 10
@@ -3176,7 +3176,7 @@
             "Self-check"
           ],
           "a": 14,
-          "b": 17
+          "b": 15
         }
       ],
       "quiz": 10
@@ -3246,7 +3246,7 @@
             "Self-check"
           ],
           "a": 15,
-          "b": 18
+          "b": 16
         }
       ],
       "quiz": 10
@@ -3317,7 +3317,7 @@
             "Self-check"
           ],
           "a": 16,
-          "b": 19
+          "b": 17
         }
       ],
       "quiz": 10
@@ -3386,7 +3386,7 @@
             "Self-check"
           ],
           "a": 17,
-          "b": 21
+          "b": 18
         }
       ],
       "quiz": 10
@@ -3456,7 +3456,7 @@
             "Self-check"
           ],
           "a": 14,
-          "b": 17
+          "b": 15
         }
       ],
       "quiz": 10
@@ -3523,7 +3523,7 @@
             "Self-check"
           ],
           "a": 13,
-          "b": 16
+          "b": 14
         }
       ],
       "quiz": 10
@@ -3562,35 +3562,29 @@
       "parts": [
         {
           "t": [
-            "The question"
+            "The question",
+            "The simulation"
           ],
           "a": 0,
-          "b": 2
+          "b": 3
         },
         {
           "t": [
-            "The simulation",
-            "The results"
-          ],
-          "a": 3,
-          "b": 6
-        },
-        {
-          "t": [
+            "The results",
             "Validating before presenting",
-            "The checklist",
-            "In plain words"
+            "The checklist"
           ],
-          "a": 7,
-          "b": 10
+          "a": 4,
+          "b": 9
         },
         {
           "t": [
+            "In plain words",
             "Capstone exercise",
             "Self-check"
           ],
-          "a": 11,
-          "b": 14
+          "a": 10,
+          "b": 12
         }
       ],
       "quiz": 22

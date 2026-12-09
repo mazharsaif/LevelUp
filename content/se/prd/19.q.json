@@ -1,56 +1,56 @@
 [
  {
   "t": "mc",
-  "q": "'Users can share with anyone by link' is mainly a …",
+  "q": "'Share transcripts with anyone by public URL' breaks Echo via …",
   "o": [
-   "privacy risk",
-   "style problem",
-   "typing error",
-   "test result"
+   "confidentiality & privacy leak",
+   "inconsistent typography scales",
+   "minor punctuation typo defects",
+   "verified unit suite pass rates"
   ],
   "a": 0,
-  "why": "Private meetings could be exposed."
+  "why": "Public links defeat Echo's core constraint that confidential audio and notes stay private."
  },
  {
   "t": "mc",
-  "q": "'It will increase engagement by 40%' with no baseline is …",
+  "q": "Promising '40% higher engagement' with zero current data is …",
   "o": [
-   "a good target",
-   "an invented number",
-   "a non-goal",
-   "a constraint"
+   "an ambitious OKR stretch target",
+   "an unbacked invented claim",
+   "a strict release non-goal line",
+   "an operational SLA limit rate"
   ],
   "a": 1,
-  "why": "There is nothing to compare with."
+  "why": "Without a baseline measurement, percentage jump promises are fictional numbers."
  },
  {
   "t": "mc",
-  "q": "Which line belongs in the design, not the PRD?",
+  "q": "Which item inside the broken Capstone belongs in design, not PRD?",
   "o": [
-   "A user can export decisions",
-   "Add a PostgreSQL table",
-   "No public links",
-   "Baseline: none"
+   "Export meeting actions only",
+   "Add new Postgres table schema",
+   "Disallow public share URLs",
+   "Baseline metric: not measured"
   ],
   "a": 1,
-  "why": "It is an implementation choice."
+  "why": "Naming PostgreSQL locks in storage architecture rather than describing user behaviour."
  },
  {
   "t": "mc",
-  "q": "The best test of a PRD is that …",
+  "q": "What proves a finished PRD actually works on its own?",
   "o": [
-   "it is long",
-   "a new reader can answer the key questions alone",
-   "the author likes it",
-   "it has many diagrams"
+   "Reaches twelve printed pages",
+   "New readers pass key checks",
+   "Author likes reading every line",
+   "Packs six colored flow charts"
   ],
   "a": 1,
-  "why": "The document must work without the author."
+  "why": "A reader outside the project should grasp problem, non-goals, tests, fallbacks, and metrics unaided."
  },
  {
   "t": "mf",
   "q": "A shorter PRD can be a better PRD.",
   "a": true,
-  "why": "Fact: clear and testable lines matter, not length."
+  "why": "Fact. Crisp, verifiable decisions and visible unknowns beat padded prose."
  }
 ]

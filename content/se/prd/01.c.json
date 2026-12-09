@@ -1,0 +1,25 @@
+[
+ {
+  "t": "asn",
+  "q": "A valuable bug fix or dependency upgrade requires writing a full PRD first.",
+  "a": "never",
+  "why": "Routine fixes with no behaviour or alignment ambiguity belong in a ticket; PRDs cost reader attention and earn their keep when shared clarity is at risk."
+ },
+ {
+  "t": "asn",
+  "q": "Updating requirements in a PRD mid-project breaks alignment.",
+  "a": "sometimes",
+  "why": "Silent, unlogged edits create a liquid document nobody trusts, whereas open change-log updates keep the PRD true as evidence arrives."
+ },
+ {
+  "t": "wr",
+  "q": "A squad plans a single internal script migration that touches zero screens and has one owner. Decide whether to write a PRD and defend your call in 2–3 sentences.",
+  "rubric": [
+   "States No PRD (a short ticket or note is enough)",
+   "Mentions low alignment/product risk or single clear owner",
+   "Notes the real cost of unnecessary PRD reading attention"
+  ],
+  "a": "Do not write a PRD. One owner is changing internal behaviour with no cross-team or user ambiguity, so a lightweight ticket captures the check while saving team review attention.",
+  "why": "This tests matching document weight to coordination and product risk instead of following ceremony blindly."
+ }
+]

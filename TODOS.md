@@ -32,10 +32,10 @@ Two lists. **Mine** = Mazhar's own todos and feedback (accounts `mazhar` / `taha
 - Lesson quick wins from the Duolingo review (independent of the roadmap): combo colour on the progress bar, labelled free mistakes round, listening skip that substitutes a text item + Undo, distractors from the previous lesson (roadmap §3, §10 P1)
 - Gate board emblems (82bb): pick layout + variant from `docs/designs/gate-board-82bb-v2.html`, then build
 - Push notifications / reminders (11-15): Web Push for PWA; native app already has local notifications for nudges and Hunter reminders
-- Alpha test 2 bugs B1–B6 (11-19), nothing fixed yet: grammar part passes at 0%, mid-lesson reload loses the lesson, Party table shows all users to any sign-up, … (see `docs/reviews/alpha2-2026-11-19.md`); also audible Ch 1 drills, progress-number fixes, content error table
+- Alpha test 2 remaining items (11-19): audible Ch 1 drills, content error table (see `docs/reviews/alpha2-2026-11-19.md`; 0% grammar pass gate, mid-lesson reload resume, and `/api/bugs` admin restriction fixed 2026-12-09)
 - Alpha test 1 medium items (11-15): onboarding leads with "Create profile" + Playful/Plain theme + light theme; hero/aura visible on Today; diamonds purpose/shop + gift rarity; real review-summary screen; honest weekly gates; tune SR; reconcile ETA/pace math; rebalance early path; even card density + mobile code/table + search/bookmarks
 - SE path exercises: build the exercise types per node, then fill the other 7 branches; gate "Learned" on them
-- Concept checks for SE branches (only maths has them); maybe a branch-level "Foundation check"
+- Concept checks for other SE branches (`prd` added 12-09; `math` already has them); maybe a branch-level "Foundation check"
 - More practice types (order the flow, match the terms, fill the code); maths next branches (differential equations, econometrics)
 - Decide whether XP / streak / diamonds should be global per learner (now per course)
 - Confirm domain auto-renew (`levelrise.org`, `level-up.com.de`)
@@ -61,6 +61,7 @@ Rule: reports from `taha` / `mazhar` are implemented directly; others wait for M
 
 ## Done
 - (move finished items here with the date)
+- 2026-12-09: Full audit fixes — restricted `GET /api/bugs` to `BUG_ADMINS`; fixed SW `/data/ds/` cache & precache (v175); fixed `merge.js` (`checks`/`exam`), `store.js` (`pace` denominator, `blank`, `addChecks` guard), `lesson.js` (mid-lesson reload resume, `nounGenders` course reset, `#unskip`, `#ov` revert, `preview`, grammar-review XP, `PASS_ACC` gate, `g66` mock), `app.js` (Unit checks bar/filter, `itemWeights`, slow audio prefetch, `musicCompare`, `.filter` `setAfterHook`, course-prefixed backups, `topRow`/`introView`); fixed German A1 (`grammarLos`, `S.exam` tracking, `workbook.js` `blanks`/`order`/`scene`/`mock`, 80 regular verbs, ellipsis `type_ans`, 17 strict giveaways, 2nd ads/signs, `sie/Sie` tables, splits `40/46/61/63`); overhauled `prd` branch (blockquote & list-answer builder fix, mobile tables, uniform intros, worked Echo examples, SE cross-links, `_tree.json` exercises/`mins`, `tree_check.mjs` selectors, balanced `MF`/`MC`, 57 concept checks with `WR`/`ASN`/`STEP`).
 - 2026-12-06: CD setup finished: a push to `main` deploys after green CI (steps in `deploy/README.md`).
 - 2026-11-29: CI green: setup-uv pinned to v10.4.0; Kotlin core caught up with the web (golden data regenerated; roadmap path order, `checks`, `resetAt`, pace counts today and parts, manual-mode goalDay, German word forms), 16/16 core tests pass.
 - 2026-11-29: ⏰ Reminders on the Android app (study, streak, review, own; exact / about on time / full alarm), tested in the emulator.

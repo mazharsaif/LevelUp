@@ -1,44 +1,44 @@
 [
  {
   "t": "mc",
-  "q": "What changes most from mid to senior?",
+  "q": "What expands most when stepping up from mid to senior engineer?",
   "o": [
-   "Writing code faster",
-   "Handling unclear problems that others depend on",
-   "Writing longer documents",
-   "Attending more meetings"
+   "Raw typing speed on boilerplate",
+   "Handling ambiguity across teams",
+   "Drafting longer wiki manuals",
+   "Joining more status ceremonies"
   ],
   "a": 1,
-  "why": "Scope and judgment grow."
+  "why": "Senior scope brings open-ended problems where multiple people rely on your decisions."
  },
  {
   "t": "mc",
-  "q": "A strong impact note names …",
+  "q": "What makes an impact log bullet credible at review time?",
   "o": [
-   "your own action and the result",
-   "only the team name",
-   "private customer data",
-   "the tools you used"
+   "Specific personal action & result",
+   "Broad squad release cheerleading",
+   "Raw private user account data",
+   "Full list of frameworks touched"
   ],
   "a": 0,
-  "why": "Use facts that you can defend."
+  "why": "State what you decided and shipped, backed by measurable outcomes you can stand behind."
  },
  {
   "t": "mf",
   "q": "Finishing a course gives you a senior salary.",
   "a": false,
-  "why": "Myth. Pay follows scope, results, company and place."
+  "why": "Myth. Compensation tracks owned scope, proven business outcomes, market tier, and location."
  },
  {
   "t": "mc",
-  "q": "Before a pay talk you should …",
+  "q": "Before entering a compensation talk, how do you prepare ranges?",
   "o": [
-   "rely on one old number",
-   "collect current data from several sources",
-   "avoid naming a range ever",
-   "wait for them to guess"
+   "Anchor on one three-year quote",
+   "Triangulate fresh local bands",
+   "Wait passively for first offer",
+   "Skip base vs equity comparison"
   ],
   "a": 1,
-  "why": "Pay differs by role, level and country."
+  "why": "Compare multiple current sources matched by role, level, country, and total package."
  }
 ]

@@ -1,44 +1,44 @@
 [
  {
   "t": "mc",
-  "q": "When do you talk to people who can stop the project?",
+  "q": "When should you consult security, legal, or ops stakeholders?",
   "o": [
-   "Early",
-   "After launch",
-   "Only if asked",
-   "At the last review"
+   "Week one while text is cheap",
+   "Right after closed beta opens",
+   "Only when review blocks launch",
+   "At final go/no-go freeze week"
   ],
   "a": 0,
-  "why": "A late objection costs much more."
+  "why": "Surfacing privacy or operational blocks early tweaks a paragraph instead of scrapping a build."
  },
  {
   "t": "mc",
-  "q": "How many deciders for one decision?",
+  "q": "How many people should own final sign-off on one open decision?",
   "o": [
-   "One",
-   "Two",
-   "The whole team",
-   "None"
+   "One explicit named decider",
+   "Two co-leads splitting vote",
+   "Everyone attending the review",
+   "Zero so consensus emerges"
   ],
   "a": 0,
-  "why": "Advice can come from many."
+  "why": "Many people give input, but one named decider prevents stalls when views conflict."
  },
  {
   "t": "mf",
   "q": "Silence in a review means agreement.",
   "a": false,
-  "why": "Myth. Ask people by name."
+  "why": "Myth. Quiet reviewers may simply disagree or not have read; invite their call directly."
  },
  {
   "t": "mc",
-  "q": "The best way to refuse a request is to …",
+  "q": "How do you turn down an unplanned stakeholder request cleanly?",
   "o": [
-   "say no and leave",
-   "name the price and the trade",
-   "accept and ignore it",
-   "blame another team"
+   "Say impossible and close chat",
+   "Offer scope trade and real cost",
+   "Say yes verbally then drop it",
+   "Blame another squad capacity"
   ],
   "a": 1,
-  "why": "The person can then choose."
+  "why": "Stating what moves out or delays lets the stakeholder make an informed trade."
  }
 ]

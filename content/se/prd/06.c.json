@@ -1,0 +1,34 @@
+[
+ {
+  "t": "asn",
+  "q": "A handful of five user interviews is enough to estimate what percentage of customers experience a bug.",
+  "a": "never",
+  "why": "Interviews reveal causes, workflows, and language—not market shares. Quantitative prevalence requires logs, tickets, or surveys.",
+  "gap": "prd.problem"
+ },
+ {
+  "t": "step",
+  "q": "Spot the FIRST flawed step in this assumption check:",
+  "lines": [
+   "Belief: Operators want AI-named real speaker identities in v1.",
+   "Risk: High cost if wrong — voice profiling adds privacy risk and weeks of ML.",
+   "Test rule: Ask five operators if automatic naming sounds cool.",
+   "Cut-off: Drop feature unless four of five show prior manual renaming."
+  ],
+  "a": 2,
+  "why": "Asking 'sounds cool' invites polite future speculation. Ask what they actually did on their last confidential recording instead.",
+  "gap": "prd.problem"
+ },
+ {
+  "t": "wr",
+  "q": "State one key assumption for Echo (or your feature) and write a falsifiable test rule BEFORE seeing answers.",
+  "rubric": [
+   "States a risky, unverified belief clearly",
+   "Defines a cheap check (past-event interviews, log check, or prototype task)",
+   "Names a concrete pass/fail threshold decided upfront"
+  ],
+  "a": "Assumption: Operators refuse any cloud-hosted transcription API. Test: Review last 15 lost sales notes and interview 5 security leads on what passed/failed audit. Falsified if >= 4 of 5 already approve regional cloud processors with BAA.",
+  "why": "Setting the stop bar before gathering answers stops post-hoc rationalization.",
+  "gap": "prd.problem"
+ }
+]

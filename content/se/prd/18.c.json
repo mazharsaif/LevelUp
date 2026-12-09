@@ -1,0 +1,34 @@
+[
+ {
+  "t": "mf",
+  "q": "Promotion dossiers prove readiness mainly by counting closed pull requests and pages authored.",
+  "a": false,
+  "why": "Myth. Higher engineering levels reward ambiguous problems clarified, high-leverage design judgment, and outcomes others depend on.",
+  "gap": "prd.lead"
+ },
+ {
+  "t": "wr",
+  "q": "Upgrade this weak review bullet into a concrete 3-part Impact Note (Situation, Your Action, Observable Result): 'Helped team improve Echo reliability.'",
+  "rubric": [
+   "Names concrete failure/problem context",
+   "Isolates YOUR specific decision/deliverable (PRD, ADR, test, or rollout)",
+   "States factual measurable result (or explicit test evidence) without exaggeration"
+  ],
+  "a": "Situation: Worker restarts dropped in-flight transcripts without user warning. Action: Authored restart durability PRD requirements, wrote ADR-001 for SQLite WAL, and paired on recovery tests. Result: 100% pre-restart jobs stay readable in CI restart suite.",
+  "why": "Evidence-backed impact notes work cleanly in both level reviews and pay negotiations.",
+  "gap": "prd.metrics"
+ },
+ {
+  "t": "mc",
+  "q": "Why research pay bands across several fresh sources before negotiating?",
+  "o": [
+   "Single survey picks inflate outliers",
+   "Single static numbers distort reality",
+   "Employer pays flat rate everywhere",
+   "Equity outweighs base completely"
+  ],
+  "a": 1,
+  "why": "Single old polls skew by city, stage, and role scope; triangulating current sources grounds fair range asks.",
+  "gap": "prd.strategy"
+ }
+]

@@ -21,6 +21,7 @@ du | {machst} | {spielst} | {wohnst}
 er, sie, es | {macht} | {spielt} | {wohnt}
 wir | {machen} | {spielen} | {wohnen}
 ihr | {macht} | {spielt} | {wohnt}
+sie, Sie | {machen} | {spielen} | {wohnen}
 
 ## table | 12 | sein and haben
 Person | sein | haben
@@ -106,6 +107,7 @@ du | {kannst} | {musst} | {darfst} | {willst}
 er, sie, es | {kann} | {muss} | {darf} | {will}
 wir | {können} | {müssen} | {dürfen} | {wollen}
 ihr | {könnt} | {müsst} | {dürft} | {wollt}
+sie, Sie | {können} | {müssen} | {dürfen} | {wollen}
 
 ## read | 68 | House rules
 Hausordnung
@@ -136,6 +138,7 @@ next | Wo ist der Ball? | neben der Kiste | in der Kiste | vor der Kiste
 over | Wo ist der Ball? | über der Kiste | auf der Kiste | unter der Kiste
 in | Wo ist der Ball? | in der Kiste | neben der Kiste | über der Kiste
 behind | Wo ist der Ball? | hinter der Kiste | vor der Kiste | zwischen den Kisten
+front | Wo ist der Ball? | vor der Kiste | hinter der Kiste | in der Kiste
 between | Wo ist der Ball? | zwischen den Kisten | unter den Kisten | auf den Kisten
 
 ## gaps | 71 | My room
@@ -173,7 +176,7 @@ Zeitung = die; Mädchen = das; Montag = der; Information = die; Brötchen = das;
 
 ## gaps | 76 | Long words
 der Apfel + der Saft = der {Apfelsaft}
-die Küche + der Tisch = {der} Küchentisch
+die Küche + der Tisch = der {Küchentisch}
 das Haus + die Aufgabe = die {Hausaufgabe}
 die Bahn + der Hof = der {Bahnhof}
 

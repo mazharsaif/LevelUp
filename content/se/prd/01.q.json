@@ -1,56 +1,56 @@
 [
  {
   "t": "mc",
-  "q": "A PRD is mainly …",
+  "q": "A PRD serves mainly as …",
   "o": [
-   "a technical specification",
-   "a written agreement on what to build, for whom and why",
-   "a list of tickets",
-   "a release plan"
+   "a detailed engineering schema spec",
+   "a daily sprint engineer queue",
+   "a shared what-and-why decision",
+   "an annual company budget sheet"
   ],
-  "a": 1,
-  "why": "It records decisions about what and why, not how."
+  "a": 2,
+  "why": "It records agreed product decisions about what to build, for whom and why before coding starts."
  },
  {
   "t": "mc",
-  "q": "Which work most needs a PRD?",
+  "q": "Which work benefits most from a PRD?",
   "o": [
-   "A small bug fix",
-   "A dependency upgrade",
-   "A feature that three teams must build",
-   "A refactor that users cannot see"
+   "A one-line config typo fix",
+   "Routine library patch update",
+   "Cross-team workflow feature",
+   "Internal dead-code cleanup"
   ],
   "a": 2,
-  "why": "Work across teams is where private ideas differ most."
+  "why": "Cross-team work is where unshared mental models diverge fastest and cost the most to untangle."
  },
  {
   "t": "mf",
   "q": "There is one official PRD template.",
   "a": false,
-  "why": "Myth. The PRD is a team habit, and each company has its own template."
+  "why": "Myth. No official PRD standard exists; teams adapt templates to fit risk and audience."
  },
  {
   "t": "mc",
-  "q": "A PRD that any person changes at any time is …",
+  "q": "A PRD edited silently at any hour becomes …",
   "o": [
-   "frozen",
-   "liquid: there is no agreement to point to",
-   "complete",
-   "a roadmap"
+   "a strict legal compliance rulebook",
+   "a vague document nobody trusts",
+   "a locked technical schema spec",
+   "an immutable project milestone"
   ],
   "a": 1,
-  "why": "Keep the core stable and record each change."
+  "why": "If any reader can alter core commitments unnoticed, there is no shared agreement to point to."
  },
  {
   "t": "mc",
-  "q": "How many owners should a PRD have?",
+  "q": "How many owners should maintain one PRD?",
   "o": [
-   "One",
-   "One for each team",
-   "None",
-   "All readers"
+   "One named owner",
+   "One per engineering squad",
+   "Zero so anyone edits freely",
+   "Every review stakeholder"
   ],
   "a": 0,
-  "why": "A document with several owners often has none."
+  "why": "A document owned by everyone quickly ends up maintained by no one."
  }
 ]

@@ -107,6 +107,7 @@ function addChecks(c) {
   const out = c.path.map(it => ({ ...it, weight: it.weight * scale }));
   for (const s of units) {
     const k = out.reduce((a, it, i) => (it.sec === s.n ? i : a), -1), last = out[k];
+    if (k < 0 || !last) continue;
     out.splice(k + 1, 0, { id: `u${s.n}x`, kind: "practice", sec: s.n, title: `Unit ${s.n} check: ${s.title}`,
       after: last.gid || last.id, weight: share, week: last.week, day: last.day, words: [] });
   }
@@ -332,6 +333,7 @@ export const blank = () => ({
   hit: {},        // date -> daily XP goal reached that day (counts for the streak in Quest Mode)
   time: {},       // date -> [seconds active in the app, seconds of that in lessons]
   checks: {},     // German A1 checkpoints: checkpoint number -> date finished
+  exam: {},       // German A1 exam trainer tasks: task key -> date finished
 });
 // Situation-first A1 roadmap (11-24): every learner starts German A1 again, once. Gems, streak days, activity and other courses stay.
 const ROADMAP_V = 2;
@@ -809,7 +811,8 @@ export function pace(st = S) {
   const actualPerDay = recent / win;
   const projDays = actualPerDay > 0 ? Math.ceil((100 - p) / actualPerDay) : null;
   const projected = projDays != null ? addDays(t, projDays) : null;
-  const avgItem = 100 / (C.content.lessons || C.content.path.length); // translate % into lessons
+  const checkN = (C.content.sections || []).filter(s => s.check).length;
+  const avgItem = 100 / ((C.content.lessons || C.content.path.length) + checkN); // translate % into lessons + unit checks
   const gap = p - expected; // + ahead, – behind
   return { expected, actual: progress(st).total, coverage: p, needPerDay, actualPerDay, projected, left, gap, gapLessons: gap / avgItem,
            needLessonsPerWeek: needPerDay * 7 / avgItem, actualLessonsPerWeek: actualPerDay * 7 / avgItem, span, el };

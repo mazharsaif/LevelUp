@@ -13,6 +13,9 @@ dependencies = [
 package = false
 
 [dependency-groups]
+dev = [
+    "httpx",
+]
 typecheck = [
     "pyrefly>=1.5.1",
 ]

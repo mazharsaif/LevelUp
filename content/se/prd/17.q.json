@@ -1,44 +1,44 @@
 [
  {
   "t": "mc",
-  "q": "What do you review first in a PRD?",
+  "q": "What should you examine first when reviewing a teammate's PRD?",
   "o": [
-   "The requirement numbers",
-   "The problem",
-   "The technical design",
-   "The release date"
+   "Consistent requirement IDs",
+   "Clear real user problem first",
+   "Database schema efficiency",
+   "Proposed Q3 sprint deadline"
   ],
   "a": 1,
-  "why": "If the problem is wrong, the rest does not matter."
+  "why": "Don't polish wording or designs until the underlying user problem and evidence hold up."
  },
  {
   "t": "mc",
-  "q": "When you delegate, you give …",
+  "q": "When delegating work to grow a mid-level engineer, provide …",
   "o": [
-   "a list of key presses",
-   "a problem, a result and limits",
-   "nothing",
-   "only a date"
+   "step-by-step exact shell lines",
+   "problem, goal, and clear limits",
+   "hands-off radio silence",
+   "launch date without context"
   ],
   "a": 1,
-  "why": "The person learns to decide."
+  "why": "Owning the outcome inside stated constraints builds engineering and product judgment."
  },
  {
   "t": "mc",
-  "q": "Which is a Larson staff shape?",
+  "q": "Which archetype is one of Will Larson's four staff patterns?",
   "o": [
-   "Solver",
-   "Mentor",
-   "Product owner",
-   "Scrum master"
+   "Focused deep problem Solver",
+   "Agile sprint backlog Master",
+   "Dedicated product copywriter",
+   "Full-time QA test runner"
   ],
   "a": 0,
-  "why": "Tech lead, architect, solver and right hand."
+  "why": "Larson's four staff archetypes are Tech Lead, Architect, Solver, and Right Hand."
  },
  {
   "t": "mf",
   "q": "Rewriting a junior's document is the best way to teach.",
   "a": false,
-  "why": "Myth. Ask questions and let them fix it."
+  "why": "Myth. Leaving crisp blocking questions lets the author practise the thinking and own the repair."
  }
 ]

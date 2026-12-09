@@ -32,9 +32,9 @@ const states = () => pg.evaluate(() => Object.fromEntries([...document.querySele
 // course home: Continue card + one card per open branch
 const openIds = T.branches.filter(x => x.status === "open").map(x => x.id);
 await pg.screenshot({ path: `${OUT}/0_home.png`, fullPage: true });
-const cards = await pg.$$eval(".bcard", e => e.map(x => x.dataset.b));
+const cards = await pg.$$eval(".bcard[data-b]", e => e.map(x => x.dataset.b));
 if (cards.length !== openIds.length) fails.push(`home shows ${cards.length} branch cards, expected ${openIds.length}`);
-if (!(await pg.$(".contcard"))) fails.push("home has no Continue card");
+if (!(await pg.$(".home-cta"))) fails.push("home has no Continue card");
 await click(`.bcard[data-b="${branch}"]`); await wait(400);
 await pg.screenshot({ path: `${OUT}/1_tree.png`, fullPage: true });
 let st = await states();

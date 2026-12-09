@@ -1,0 +1,33 @@
+[
+ {
+  "t": "step",
+  "q": "Spot the FIRST dangerous oversight in this production release plan:",
+  "lines": [
+   "Gate AI summaries behind ops flag echo.ai_summary = false by default.",
+   "Dogfood internally for 5 days, then roll out to 10% workspace cohort.",
+   "Drop legacy plain-text column during pre-launch schema migration.",
+   "Schedule 2-week post-launch review to weigh accuracy against SLO."
+  ],
+  "a": 2,
+  "why": "Dropping the old column before confirming stability destroys instant flag-based rollback if the new code corrupts summaries.",
+  "gap": "prd.design"
+ },
+ {
+  "t": "asn",
+  "q": "An engineering postmortem should name which developer committed the faulty bug so expectations stay clear.",
+  "a": "never",
+  "why": "Google-style blameless reviews examine missing guardrails, unclear specs, and rollout gaps; blaming individuals drives concealment instead of structural fixes.",
+  "gap": "prd.people"
+ },
+ {
+  "t": "wr",
+  "q": "Define explicit Advance and Stop/Rollback criteria for moving Echo AI summaries from 10% beta to 100%.",
+  "rubric": [
+   "Includes observable pass bar across metric + guard rail (failure/accuracy)",
+   "Defines clear numeric or error-budget trigger that halts or reverts rollout"
+  ],
+  "a": "Advance to 100% if error budget stays < 0.5% over 7 days and word-check fallback rate stays below 3% across >= 200 beta jobs. Stop & flip ops flag off immediately if job crash rate exceeds 1.0% or unverified words reach any summary view.",
+  "why": "Pre-set stop gates keep tense launch rooms calm and decisive.",
+  "gap": "prd.metrics"
+ }
+]

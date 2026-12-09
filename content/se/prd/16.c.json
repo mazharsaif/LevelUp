@@ -1,0 +1,33 @@
+[
+ {
+  "t": "step",
+  "q": "Inspect this quarterly Product Strategy snippet and find the FIRST weak item:",
+  "lines": [
+   "Vision: Confidential meeting records that stay completely on user hardware.",
+   "Strategy: Win privacy-restricted engineering teams before adding cloud sync.",
+   "OKR Key Result 1: Ship Elasticsearch search UI and run 4 customer calls.",
+   "Roadmap Later: Cross-team SSO (uncommitted direction only)."
+  ],
+  "a": 2,
+  "why": "Line 3 lists completed outputs ('ship UI', 'run 4 calls') instead of a measurable change in customer behaviour or reliability.",
+  "gap": "prd.metrics"
+ },
+ {
+  "t": "num",
+  "q": "A workflow automation tool costs 80,000 euros to build, saves 30,000 euros per year, and costs 10,000 euros/year to operate. Payback in years?",
+  "a": 4,
+  "why": "Net annual gain = 30,000 - 10,000 = 20,000. Payback = 80,000 / 20,000 = 4 years.",
+  "gap": "prd.priority"
+ },
+ {
+  "t": "wr",
+  "q": "A platform team wants to build a custom billing engine because Stripe takes 2.9%. Frame the Build-vs-Buy check in 2–3 sentences.",
+  "rubric": [
+   "Checks whether billing differentiates the core product",
+   "Includes hidden ongoing costs (maintenance, tax rules, compliance) alongside fee savings"
+  ],
+  "a": "Billing does not differentiate Echo's transcription quality or privacy edge. Count engineering build cost, ongoing global tax updates, PCI compliance, and opportunity cost of delayed core features—unless transaction volume dwarfs all upkeep, buying Stripe wins.",
+  "why": "Build-vs-buy clarity stops strategic engineering drift into commodity plumbing.",
+  "gap": "prd.scoping"
+ }
+]

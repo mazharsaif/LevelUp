@@ -4,7 +4,7 @@ Status: all 19 skills are built (guide `docs/guides/se-prd.md`).
 
 ## Goal
 
-Take an engineer or PM from junior to senior or lead level in product requirements and scoping.
+Take an engineer or PM from junior to senior or lead level in product thinking, requirements and scoping.
 
 This track does not give a salary of 100K EUR by itself. Pay depends on the scope you own, the results you can show, the company and the country. The track teaches the skills and shows how to collect that proof.
 

@@ -31,9 +31,12 @@ function blanks(x, box, done) {
   let last = null;
   box.querySelectorAll("input.gap").forEach(i => (i.onfocus = () => (last = i)));
   box.querySelectorAll(".uml button").forEach(b => (b.onclick = () => { if (last) { last.value += b.dataset.c; last.focus(); } }));
-  box.querySelector("#chk").onclick = () => {
+  const chk = box.querySelector("#chk");
+  chk.onclick = () => {
+    chk.hidden = true;
     let right = 0;
     box.querySelectorAll("input.gap").forEach(i => {
+      i.disabled = true;
       const want = i.dataset.a.split("/").map(a => a.trim()), ok = want.some(a => plain(a) === plain(i.value));
       if (ok) right++;
       i.classList.toggle("ex-ok", ok); i.classList.toggle("ex-no", !ok);
@@ -66,14 +69,14 @@ function order(x, box, done) {
     if (x.lines[i].de !== x.lines[next].de) { slips++; b.classList.add("wrong"); setTimeout(() => b.classList.remove("wrong"), 600); return; }
     list.insertAdjacentHTML("beforeend", `<li>${speaker(x.lines[next].a, x.lines[next].de)} ${esc(x.lines[next].de)}</li>`);
     wireSpeakers(list); b.remove(); next++;
-    if (next === x.lines.length) { const s = box.querySelector("#score"); s.hidden = false; s.textContent = slips ? `Done, with ${slips} wrong tap${slips > 1 ? "s" : ""}` : "All in order ✓"; done(1, 1); }
+    if (next === x.lines.length) { const s = box.querySelector("#score"); s.hidden = false; s.textContent = slips ? `Done, with ${slips} wrong tap${slips > 1 ? "s" : ""}` : "All in order ✓"; done(Math.max(0, x.lines.length - slips), x.lines.length); }
   }));
 }
 // a small drawing for "Where is it?": the box is the table / the room, the dot is the thing
-const SPOT = { on: [100, 42], under: [100, 118], next: [172, 90], over: [100, 12], in: [100, 80], front: [100, 96], behind: [138, 52], between: [100, 90] };
+const SPOT = { on: [100, 34], under: [100, 114], next: [172, 76], over: [100, 14], in: [100, 72], front: [100, 100], behind: [138, 46], between: [100, 72] };
 function scene(rel) {
   const dot = `<circle cx="${SPOT[rel][0]}" cy="${SPOT[rel][1]}" r="13" class="sc-ball"/>`;
-  const boxes = rel === "between" ? `<rect x="22" y="58" width="50" height="46"/><rect x="128" y="58" width="50" height="46"/>` : `<rect x="55" y="55" width="90" height="50"/>`;
+  const boxes = rel === "between" ? `<rect x="22" y="50" width="50" height="44"/><rect x="128" y="50" width="50" height="44"/>` : `<rect x="55" y="47" width="90" height="46"/>`;
   return `<svg class="scene" viewBox="0 0 200 135" role="img" aria-label="A drawing: a box and a ball">${rel === "behind" ? dot + boxes : boxes + dot}</svg>`;
 }
 /** a list of choice questions; the right option is the first one in the data */
@@ -186,10 +189,14 @@ export function speaking(task) {
 // ---------- mock test: one task of each written part, a score at the end ----------
 export function mock(x) {
   const one = list => shuffle(list)[0];
+  const r2 = shuffle(x.reading).slice(0, 2);
+  const lesen1 = r2.flatMap(r => r.q.map((s, i) => ({ head: i ? null : r.text, q: s.q, opts: s.a ? ["True", "False"] : ["False", "True"] })));
   const parts = [
-    ...[1, 2, 3].map(n => [`Hören ${n}`, one(x.listening.filter(l => l.part === n))?.q, n === 2 ? 1 : 2]),
-    ["Lesen 1", one(x.reading) && one(x.reading), 0], ["Lesen 2", one(x.ads)?.q, 0], ["Lesen 3", one(x.signs)?.q, 0],
-  ].map(([name, q, plays]) => ({ name, plays, q: q && q.text ? q.q.map((s, i) => ({ head: i ? null : q.text, q: s.q, opts: s.a ? ["True", "False"] : ["False", "True"] })) : q })).filter(p => p.q);
+    ...[1, 2, 3].map(n => ({ name: `Hören ${n}`, plays: n === 2 ? 1 : 2, q: one(x.listening.filter(l => l.part === n))?.q })),
+    { name: "Lesen 1", plays: 0, q: lesen1 },
+    { name: "Lesen 2", plays: 0, q: one(x.ads)?.q },
+    { name: "Lesen 3", plays: 0, q: one(x.signs)?.q },
+  ].filter(p => p.q && p.q.length);
   const score = {};
   view().innerHTML = back("#/extra/exam", "Exam practice") + `<h1>Mock test</h1><p class="muted small">Listening and reading, as in the exam. Take about 45 minutes. Do the writing and speaking parts from the exam page.</p>
     <p class="tiny muted" id="clock"></p>${parts.map((p, i) => `<h3>${p.name}</h3><div id="part${i}"></div>`).join("")}<div class="card" id="total" hidden></div>`;

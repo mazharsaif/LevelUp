@@ -1,0 +1,39 @@
+[
+ {
+  "t": "step",
+  "q": "Spot the FIRST flaw in this discovery summary:",
+  "lines": [
+   "Segment: Remote team leads running confidential weekly syncs.",
+   "Solution gap: Build a Slack bot to post AI digests every morning.",
+   "Evidence (Assumption): Leads spend 20 minutes digging through old transcripts.",
+   "Next check: Ask five leads how they last recovered a missed decision."
+  ],
+  "a": 1,
+  "why": "Line 2 jumps straight to 'Build a Slack bot' instead of stating what difficulty team leads actually face today.",
+  "gap": "prd.anatomy"
+ },
+ {
+  "t": "mc",
+  "q": "Which research signal proves pain most reliably before building?",
+  "o": [
+   "Polite yes on survey mockup",
+   "Twelve live support escalations",
+   "Friend praise over lunch chat",
+   "Founder guess on roadmap slide"
+  ],
+  "a": 1,
+  "why": "Support tickets document real repeated failures without interview politeness bias."
+ },
+ {
+  "t": "wr",
+  "q": "Rewrite this disguised solution into a clean Problem Statement + Evidence status: 'We need an automatic Notion sync button.'",
+  "rubric": [
+   "States a specific human or team difficulty with NO product feature or tool named",
+   "Identifies who experiences the cost/delay",
+   "Labels current evidence honestly (observed or assumption + check)"
+  ],
+  "a": "Problem (Assumption): Project leads must copy meeting decisions from transcripts into their team workspace by hand, causing missed follow-ups or stale notes. Check: inspect last 10 workspace updates from five interviewees.",
+  "why": "Keeping solutions out leaves room for simpler fixes like clean Markdown export.",
+  "gap": "prd.anatomy"
+ }
+]

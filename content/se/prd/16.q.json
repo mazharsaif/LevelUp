@@ -1,27 +1,27 @@
 [
  {
   "t": "mc",
-  "q": "A strategy must say …",
+  "q": "What separates true product strategy from a feature wish list?",
   "o": [
-   "each feature of the year",
-   "what you will not do",
-   "the date of each release",
-   "the budget of each team"
+   "Dates for every sprint ticket",
+   "Explicit choices of what to skip",
+   "Every feature customers asked",
+   "Flat split across engineering"
   ],
   "a": 1,
-  "why": "It is a choice."
+  "why": "Without clear trade-offs—who not to serve first and what to refuse—strategy has no teeth."
  },
  {
   "t": "mc",
-  "q": "Which is a key result?",
+  "q": "Which phrasing states a genuine measurable Key Result?",
   "o": [
-   "Write a script",
-   "Hold a meeting",
-   "A stuck job recovers with no manual action in every test",
-   "Improve things"
+   "Build local retry harness",
+   "Run weekly reliability sync",
+   "Zero lost jobs across restarts",
+   "Improve product dependability"
   ],
   "a": 2,
-  "why": "It is measurable proof."
+  "why": "Key results measure observable change in system or user state, not completed meetings or tasks."
  },
  {
   "t": "num",
@@ -31,8 +31,8 @@
  },
  {
   "t": "mf",
-  "q": "A roadmap should give exact dates for work nobody has studied.",
-  "a": false,
-  "why": "Myth. Certainty falls with distance."
+  "q": "On a roadmap, items marked 'Later' show direction rather than a committed launch date.",
+  "a": true,
+  "why": "Fact. Certainty drops with distance, so later horizons stay flexible until discovery matures."
  }
 ]

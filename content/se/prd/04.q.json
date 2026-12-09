@@ -1,62 +1,62 @@
 [
  {
   "t": "mc",
-  "q": "Which requirement can be tested?",
+  "q": "Which requirement can QA verify unambiguously?",
   "o": [
-   "The app is intuitive",
-   "Upload is fast",
-   "With the language model off, the job still completes",
-   "The system is robust"
+   "The whole web UI feels effortless",
+   "Large audio streams save quickly",
+   "Jobs pass with the model disabled",
+   "Fault handling stays strong daily"
   ],
   "a": 2,
-  "why": "A tester can switch the model off and look."
+  "why": "A tester can disable the language model and verify that plain transcription still finishes."
  },
  {
   "t": "mc",
-  "q": "A line with 'and' is probably …",
+  "q": "A requirement joined with 'and' usually hides …",
   "o": [
-   "two requirements",
-   "a non-goal",
-   "a risk",
-   "a constraint"
+   "two separate testable rules",
+   "an optional nice-to-have note",
+   "a hidden vendor constraint",
+   "a deferred platform non-goal"
   ],
   "a": 0,
-  "why": "One requirement, one idea."
+  "why": "Split compound lines so each requirement has one independent check and priority."
  },
  {
   "t": "mc",
-  "q": "Which is non-functional?",
+  "q": "Which line states a non-functional requirement?",
   "o": [
-   "A user can upload a file",
-   "A user can download a transcript",
-   "No data leaves the deployment by default",
-   "The system labels speakers"
+   "Users export transcript Markdown",
+   "Operators purge deleted sessions",
+   "Data stays local host by default",
+   "Output separates every speaker ID"
   ],
   "a": 2,
-  "why": "It is a privacy limit on how the product works."
+  "why": "The default privacy boundary limits how the system operates rather than naming a user action."
  },
  {
   "t": "mc",
-  "q": "In RFC 2119, SHOULD means …",
+  "q": "Under RFC 2119, SHOULD tells implementers …",
   "o": [
-   "always required",
-   "good reasons to skip it can exist, but think first",
-   "never do it",
-   "the same as MAY"
+   "always build with no exception",
+   "pause and justify any exception",
+   "never ship in the first release",
+   "treat the rule as fully optional"
   ],
   "a": 1,
-  "why": "MUST is absolute and MAY is optional."
+  "why": "SHOULD allows exceptions only after deliberate weighing of trade-offs, unlike MAY."
  },
  {
   "t": "mc",
-  "q": "Which EARS shape covers a failure?",
+  "q": "Which EARS template forces explicit failure handling?",
   "o": [
-   "While …",
-   "Where …",
-   "If …, then …",
-   "The system shall …"
+   "While running, display percent",
+   "Where opted in, keep raw words",
+   "If X fails, trigger fallback Y",
+   "The system records every log ID"
   ],
   "a": 2,
-  "why": "The unwanted event shape makes you write what happens on failure."
+  "why": "The unwanted-event shape ('If …, then …') guarantees a defined fallback when things fail."
  }
 ]

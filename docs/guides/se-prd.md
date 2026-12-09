@@ -1,6 +1,6 @@
 ## How to use this track
 
-This track teaches **product requirements**: how a team agrees what to build, for whom and why, before the expensive work starts. A **PRD** (Product Requirements Document) is the usual place to write that agreement. The track is for engineers and product managers (PMs).
+This track teaches **product thinking**: how a team agrees what to build, for whom and why, before the expensive work starts. A **PRD** (Product Requirements Document) is the usual place to write that agreement. The track is for engineers and product managers (PMs).
 
 The running example is **Echo**: a team plans a product for meeting transcripts. Echo runs on hardware that the operator controls. Audio goes in. A transcript with speaker labels and meeting notes come out. No recording goes to an outside service.
 
@@ -24,9 +24,17 @@ Pick one small feature from your own work. After each skill, write the part of i
 
 Three skills hold something to copy into your work. The **feature PRD template** is in PRD anatomy. The **AI requirements template** is in AI requirements. The **quality checklist** is in the Capstone.
 
+### How this links to engineering branches
+
+Product decisions drive engineering architecture across the other Software Engineering branches:
+
+- **Design docs** & **Scoping** connect directly to **LevelUp Design** and **System Design** when turning requirements into components and trade-offs.
+- **AI requirements** connects to **AWS ML Engineer** and **JWT for AI Services** for evaluation sets, model privacy, and service limits.
+- **Build and ship** connects to **CI/CD for ML**, **systemd & Supervisor**, and **Authentication & Security** for safe flags, rollouts, and data defaults.
+
 ## 1. What a PRD is
 
-This skill covers what a PRD is, why teams write one and who owns it. It matters because a wrong shared idea is cheap to fix on paper and expensive to fix in code.
+This skill covers what a PRD is, why teams write one and who owns it. A wrong shared idea is cheap to fix on paper and expensive to fix after three teams have written code against different assumptions. Learning when not to write a PRD matters just as much as writing one well.
 
 ### A written agreement
 
@@ -67,11 +75,11 @@ A PRD that nobody needs has a real cost: the attention of the people who read it
 
 Match the length to the risk. These bands are a rule of thumb, not a standard.
 
-| Level | Length | Typical case | You can leave out |
-|---|---|---|---|
-| Light | 1 to 2 pages | One clear feature, one team, low risk | Risk register, long limits, appendix |
-| Standard | 3 to 8 pages | A large feature or work across teams | Full traceability, deep technical study |
-| High risk | 8 pages or more, or annexes | New product, regulated area, AI or safety risk | Very little. Split it if it is hard to read |
+| Level | Length & typical case | You can leave out |
+|---|---|---|
+| Light | 1–2 pages · One clear feature, one team, low risk | Risk register, long limits, appendix |
+| Standard | 3–8 pages · Large feature or cross-team work | Full traceability, deep technical study |
+| High risk | 8+ pages · New product, regulated area, AI or safety risk | Very little; split it if hard to read |
 
 ### One owner, many readers
 
@@ -117,7 +125,7 @@ Echo looks simple: audio goes in and text comes out. But important points can **
 
 ## 2. PRD anatomy
 
-This skill covers the parts of a PRD and the documents next to it. The most common failure is not a missing section. It is a PRD that swallows three other documents and that nobody can maintain.
+This skill covers the parts of a PRD and the documents that sit beside it. The most common failure in product writing is not a missing heading: it is a PRD that swallows the technical design, UX spec, and backlog until nobody can maintain any of them.
 
 ### Ten building blocks
 
@@ -241,7 +249,7 @@ Put each line in the right document: PRD, technical design, UX specification, ro
 
 ## 3. Problem and users
 
-This skill covers how to state a problem and how to name the people who have it. If the problem is wrong, good code only delivers the wrong thing faster.
+This skill covers how to state a problem clearly and name the real people who have it. If the problem statement is wrong—or is a solution disguised as a problem—good engineering only delivers the wrong product faster. Strong problem statements separate what users struggle with today from how you might help.
 
 ### A problem is not a solution
 
@@ -335,7 +343,7 @@ Do not invent a cost. "Saves 5 hours each week" with no measurement is worse tha
 
 ## 4. Requirements
 
-This skill covers how to write requirements that people understand in one way only. Unclear requirements are a main cause of rework: the team builds a thing, and then builds it again.
+This skill covers how to write requirements that engineers, designers, and testers interpret in the exact same way. Unclear requirements are a primary source of wasted sprints: the team builds what it guessed, then rebuilds what was meant. Clear lines stay stable even when the technical design changes.
 
 ### What a requirement is
 
@@ -422,7 +430,7 @@ The **unwanted event** pattern is the most useful. It makes you write what happe
 
 ## 5. Acceptance tests
 
-This skill covers how to prove that a requirement is met. A requirement without a test starts an argument at the end of the project.
+This skill covers how to prove that each requirement works before engineering finishes the build. A requirement without a concrete acceptance test leaves everyone arguing about "done" at demo time, when fixes are slowest and stakes are highest. You will learn acceptance criteria, Gherkin, edge-case probing, and INVEST stories.
 
 ### Acceptance criteria
 
@@ -450,7 +458,7 @@ A common way to write a criterion as an example uses three steps. Tools such as 
 | Then | The result that you can observe |
 
 ```gherkin
-Scenario: Job history survives a restart
+Scenario: Job survives a restart
   Given a completed transcription job
   When the service restarts
   Then the user can open the job
@@ -528,7 +536,7 @@ An instruction to a model is a request, not a guarantee. The check makes it real
 
 ## 6. Discovery
 
-This skill covers how to learn about a problem before you write requirements. Discovery is cheap. A wrong feature is not.
+This skill covers how to gather evidence about a user problem before spending weeks writing detailed requirements or production code. Good discovery is fast, cheap, and testable; a polished wrong feature costs ten times more to unwind later. You will learn the four product risks, past-event interviews, assumption ranking, and falsifiable tests.
 
 ### What discovery is for
 
@@ -578,12 +586,12 @@ A handful of interviews can show you problems that you did not think of. It cann
 
 An **assumption** is something that must be true for your plan to work, and that you have not checked. Write each one down. Then sort by two things: how bad it is if it is wrong, and how little you know.
 
-| Assumption for Echo | If wrong | Known? | Action |
-|---|---|---|---|
-| Users cannot use cloud vendors | The product has no reason to exist | A guess | Check first |
-| One operator uses the system | Access control is missing | Not decided | Ask the owner |
-| Users want summaries | Wasted work | Not checked | Interview |
-| Users read on a computer | Small layout problem | Not checked | Check later |
+| Echo assumption | Risk if wrong · Certainty | Action |
+|---|---|---|
+| Users cannot use cloud vendors | Product loses its main reason to exist · Guess | Check first |
+| One operator uses the system | Access control is missing · Open | Ask the owner |
+| Users want summaries | Wasted build effort · Unchecked | Interview |
+| Users read on a computer | Small layout issue · Unchecked | Check later |
 
 Work on the line that is both dangerous and unknown.
 
@@ -598,6 +606,16 @@ The number here is a choice of the team. The point is to choose it before you se
 ### Stop
 
 Stop discovery when new interviews repeat what you know and when the next answer would not change the plan. Write the open questions in the PRD with an owner.
+
+### Worked example: Echo discovery log
+
+Suppose the Echo team thinks users want automatic speaker-named action lists. They combine three cheap signals in one week:
+
+1. **Support tickets** from a simple prototype show 11 users asked how to delete or export plain transcripts, while zero asked for AI speaker guesses.
+2. **Five past-event interviews** ask people to walk through their last confidential meeting. Four of five pasted the text transcript into a local note file, and two worried about hallucinated quotes.
+3. **One clickable mock-up** tests whether an operator can inspect raw quotes next to AI actions. Three of five missed the toggle when it sat below the fold.
+
+Result: the team promotes privacy rules and clickable quote links to Must, and moves automatic action extraction to a guarded trial instead of day-one default.
 
 ### Self-check
 
@@ -614,7 +632,7 @@ Stop discovery when new interviews repeat what you know and when the next answer
 
 ## 7. Scoping
 
-This skill covers how to decide what to build first and what to leave out. Scoping is the skill that managers notice most, because it decides if a team ships.
+This skill covers how to decide what ships in the first version and what stays out on purpose. Scoping is the habit managers notice most, because disciplined cuts decide whether a team ships on time with high quality or stalls in endless polishing. You will learn appetites, real MVPs, vertical slices, and stopping scope creep.
 
 ### Scope is a decision
 
@@ -676,6 +694,19 @@ A Shape Up pitch names **rabbit holes**: details that can eat all the time. It a
 
 For Echo, naming speakers by their voice is a no-go. Joining two speaker labels by hand could be a rabbit hole: it sounds small, and it needs screens, storage and undo.
 
+### Worked example: cutting Echo to a 4-week appetite
+
+Suppose two engineers and one designer have a strict four-week appetite to prove Echo works inside one privacy-sensitive team.
+
+| Decision | Choice for v1 | Moved to Later (out list) |
+|---|---|---|
+| Input | Single local audio upload (WAV, MP3) | Live microphone streaming |
+| Output | Timestamped transcript with `speaker 1` labels | Voice-print naming or calendar lookup |
+| Durability | Embedded store survives service restart | Multi-user accounts and SSO |
+| AI step | Optional summary button, off by default | Automatic Jira or email pushing |
+
+This scope keeps one complete vertical path end to end: upload, survive restart, read, copy. Because SSO, live audio, and AI editing are explicitly listed in the **Out** column, stakeholders cannot sneak them in during week three without naming what gets cut.
+
 ### Self-check
 
 1. The date and team are fixed. A new requirement arrives. What can change?
@@ -691,7 +722,7 @@ For Echo, naming speakers by their voice is a no-go. Joining two speaker labels 
 
 ## 8. Prioritisation
 
-This skill covers how to choose between good ideas. Each method is an aid for discussion. None of them makes the decision for you.
+This skill covers structured ways to rank competing features when everything sounds urgent. MoSCoW, RICE, WSJF, and the Kano model turn vague opinion fights into explicit assumptions about reach, delay cost, and effort. Every scoring table is only an aid for discussion—garbage guesses in still mean garbage priorities out.
 
 ### MoSCoW
 
@@ -719,11 +750,11 @@ Intercom published **RICE**: Reach, Impact, Confidence and Effort.
 
 Example with **invented** numbers for Echo, with reach in jobs per quarter:
 
-| Item | Reach | Impact | Confidence | Effort | Score |
-|---|---|---|---|---|---|
-| Keep jobs after restart | 200 | 2 | 0.8 | 2 | 160 |
-| Recover a stuck queue | 200 | 1 | 1.0 | 0.5 | 400 |
-| Access control | 50 | 3 | 0.5 | 1 | 75 |
+| Item | R × I × C ÷ Effort | Score |
+|---|---|---|
+| Keep jobs after restart | 200 × 2 × 0.8 ÷ 2 | 160 |
+| Recover a stuck queue | 200 × 1 × 1.0 ÷ 0.5 | 400 |
+| Access control | 50 × 3 × 0.5 ÷ 1 | 75 |
 
 The first line is 200 × 2 × 0.8 = 320, and 320 ÷ 2 = 160.
 
@@ -735,10 +766,10 @@ Some work loses value if it is late. **Cost of delay** is what you lose for each
 
 The SAFe framework uses **WSJF** (Weighted Shortest Job First): the relative cost of delay divided by the relative job duration.
 
-| Item | Cost of delay | Duration | WSJF |
-|---|---|---|---|
-| A | 8 | 2 | 4.0 |
-| B | 13 | 8 | 1.6 |
+| Item | Delay ÷ Duration | WSJF |
+|---|---|---|
+| A | 8 ÷ 2 | 4.0 |
+| B | 13 ÷ 8 | 1.6 |
 
 Do A first, although B is worth more for each week. A is done soon, and then B starts.
 
@@ -746,13 +777,13 @@ Do A first, although B is worth more for each week. A is done soon, and then B s
 
 The **Kano model** looks at how a feature changes satisfaction.
 
-| Type | If present | If missing | Echo example |
-|---|---|---|---|
-| Must-be | Nobody notices | Strong anger | A job does not disappear |
-| One-dimensional | More is better | Less is worse | Accuracy, speed |
-| Attractive | Delight | Nobody complains | A list of actions from the meeting |
-| Indifferent | No effect | No effect | A choice of icon colour |
-| Reverse | Annoys some people | They are happy | A forced AI rewrite |
+| Type | Present vs. missing | Echo example |
+|---|---|---|
+| Must-be | Expected · Strong anger if missing | A job does not disappear |
+| One-dimensional | More is better · Less is worse | Accuracy and processing speed |
+| Attractive | Delight · No complaint if missing | Automatic meeting action list |
+| Indifferent | No effect either way | Choice of sidebar icon colour |
+| Reverse | Annoys users · Happy if missing | Forced AI rewrite of quotes |
 
 The Echo examples are illustrations. Real Kano work asks users two questions for each feature: how do you feel if it is there, and if it is not. Over time, delights become expectations.
 
@@ -764,6 +795,10 @@ Check these after you score.
 |---|---|
 | Does another item depend on it? | Order can be forced |
 | Is it a legal or security duty? | It is not optional |
+
+### Worked example: triage in Echo
+
+Even though **Recover a stuck queue** scores 400 in RICE above **Keep jobs after restart** (160), both may still lose week-one priority to a **legal duty** like local-only network defaults. And if queue recovery depends on persistent job records existing first, durable storage ships before auto-recovery regardless of score. Numbers sort candidate work; dependencies and legal rules override them.
 | Does it remove a large unknown? | Early learning is worth much |
 | Does it fit the strategy? | A high score can still lead the wrong way |
 
@@ -784,7 +819,7 @@ State the reason for the final order in two or three sentences. A reader should 
 
 ## 9. Success metrics
 
-This skill covers how to say what success means before you build. If you choose the measure after the launch, you will choose the one that looks good.
+This skill covers how to define measurable success before engineering starts writing code. Choosing your success numbers after launch invites cherry-picking whatever metric happened to tick up. You will learn outcome vs. output thinking, baselines, guard rails, error budgets (SLI/SLO/SLA), and honest A/B testing rules.
 
 ### Outcome, not output
 
@@ -853,6 +888,12 @@ With few users, an A/B test does not work. Watch users, count simple events or c
 | Easy to game | Tickets closed | Tickets that stay closed |
 | Too far away | Company revenue for one button | A measure of the step that the button changes |
 
+### Worked example: Echo error budget and release stop
+
+Before Echo ships v1, engineering sets an SLO: **99.0% of valid audio uploads finish within 2× audio length**, leaving a **1.0% error budget**. Out of 1,000 jobs this month, 10 may fail or stall without halting roadmap features.
+
+In week two, a quiet model update triples queue stalls and causes 14 failed jobs out of 1,000 (1.4%). The error budget is spent. Using pre-agreed guard rails, the team freezes new summary styling and spends week three on **queue recovery** and memory caps instead of arguing ad hoc about whether the launch "feels fine."
+
 ### Self-check
 
 1. "We will launch search in June." Is this a success metric?
@@ -868,21 +909,21 @@ With few users, an A/B test does not work. Watch users, count simple events or c
 
 ## 10. PRD types
 
-This skill covers the common shapes of requirement documents and how to choose. The useful question is not "which box is this?" but "whose agreement do I need, and about what?"
+This skill covers the common shapes of product requirement documents and how to pick one that fits your real decision. Instead of asking which template looks official, ask whose agreement you actually need—executives funding bets, engineers handling edge cases, or auditors needing proof—and pick the smallest shape that gets it.
 
 ### Seven patterns
 
 These are patterns in common use, not official categories.
 
-| Pattern | Use it when | It stresses | Danger |
-|---|---|---|---|
-| Executive or business | The question is whether to invest | Market, return, strategy | A sales pitch that hides risks |
-| Product or feature | The team must agree what ships | User problem, use cases, scope | A feature list with no problem |
-| Engineering | System behaviour is the hard part | Limits, edge cases, states | A design document in disguise |
-| UX or design | Interaction is the hard part | Flows, states, task success | Screen design too early |
-| Platform | Other teams build on it | Interfaces, limits, quality needs | Text that outsiders cannot read |
-| AI or ML | Model behaviour creates risk | Evaluation, failures, limits | Text that assumes certainty |
-| Formal or enterprise | A contract or rule needs proof | Numbered, traceable lines, sign-off | Ceremony with no value |
+| Pattern | When to use & focus | Main danger |
+|---|---|---|
+| Executive / business | Invest decision · Market, return, strategy | Sales pitch hiding risks |
+| Product / feature | Agree what ships · Problem, use cases, scope | Feature list with no problem |
+| Engineering | Hard system rules · Limits, edges, states | Design doc in disguise |
+| UX / design | Hard interaction · Flows, states, task success | Screen design too early |
+| Platform | Teams build on it · Interfaces, limits, SLAs | Text outsiders cannot read |
+| AI or ML | Model risk · Eval set, failures, fallbacks | Assuming model certainty |
+| Formal / enterprise | Contract or compliance · Traceable sign-off | Ceremony with zero value |
 
 ### Hybrids are normal
 
@@ -942,6 +983,10 @@ In regulated work, each requirement links to its source, its design and its test
 
 It costs time to maintain. Use it when a person will really ask for proof.
 
+### Worked example: choosing Echo's document shape
+
+If an investor asks whether to fund Echo against cloud note-takers, start with a two-page **PR/FAQ** focused on local privacy and zero vendor lock-in. Once funded, shift to a hybrid **Product + AI PRD** with strict failure fallbacks, then pair it with a lightweight **System Design** or **LevelUp Design** architectural review for queue durability rather than stuffing database schemas into the PRD.
+
 ### Self-check
 
 1. A leader asks if the company should enter a new market. Which shape?
@@ -957,7 +1002,7 @@ It costs time to maintain. Use it when a person will really ask for proof.
 
 ## 11. Design docs
 
-This skill covers the step from "what" to "how". A senior engineer is expected to write the technical design and to explain its trade-offs.
+This skill covers the critical bridge from product "what and why" to engineering "how". Senior engineers write design documents that trace straight back to requirement IDs, weigh genuine alternatives side by side, isolate irreversible API or data-model bets, and keep architecture decisions clean and auditable.
 
 ### From PRD to design
 
@@ -1027,6 +1072,16 @@ Spend review time on the choices that are hard to undo.
 
 Ask reviewers a clear question. "Please check the failure cases in section 4" gets better answers than "thoughts?". Answer each comment: change the text, or say why not.
 
+### Worked example: Echo ADR 001 (Job Store)
+
+See **LevelUp Design** and **Databases** for deeper architecture trade-offs. Here is how one PRD requirement turns into a crisp ADR:
+
+- **Title:** ADR 001 — Embedded SQLite store for local job records
+- **Context:** PRD `FR-002` requires job status to survive process restarts while staying single-host by default (open multi-user question).
+- **Decision:** Store job records in SQLite with WAL mode rather than per-job JSON files or a separate PostgreSQL server.
+- **Status:** Accepted for v1.
+- **Consequences:** Zero extra daemon to install for one operator; safe atomic status updates. Moving to multiple worker hosts later requires a database server migration behind the repository interface.
+
 ### Self-check
 
 1. Why does a design document list alternatives?
@@ -1042,7 +1097,7 @@ Ask reviewers a clear question. "Please check the failure cases in section 4" ge
 
 ## 12. Estimate and plan
 
-This skill covers how to give a useful estimate, and how to plan around risk. People trust a senior person who says what can go wrong before it does.
+This skill covers how to estimate uncertain work honestly and build delivery plans around dependencies and risk. Single-number promises destroy trust the moment an unexpected edge hits; ranges, three-point math, time-boxed spikes, and verifiable milestones let leaders trade scope or time before deadlines slip silently.
 
 ### An estimate is a range
 
@@ -1083,10 +1138,10 @@ For a large unknown, do a **spike**: a short, time-limited experiment that answe
 
 Write each risk as cause and effect.
 
-| Risk | Chance | Damage | Response | Owner |
-|---|---|---|---|---|
-| Speaker labels are wrong for noisy audio | High | Medium | Test with real audio in week one | ML engineer |
-| A model update changes results | Medium | High | Fix the model version | Operator |
+| Risk | Odds / Impact | Response & owner |
+|---|---|---|
+| Wrong speaker labels on noisy audio | High / Medium | Test noisy clips in week 1 · ML engineer |
+| Silent model update alters output | Medium / High | Pin model version hash · Operator |
 
 You can **avoid** a risk, **reduce** it, **move** it to another party or **accept** it. An accepted risk has a name next to it.
 
@@ -1108,6 +1163,12 @@ A **milestone** is a point that you can check. "Backend 80% done" cannot be chec
 
 Report progress with three lines: what works now, what is next, what is at risk. If the date moves, say it as soon as you know it, with the options: cut scope, add time, or accept a risk.
 
+### Worked example: a week-one spike on Echo
+
+Instead of guessing "two weeks" for GPU audio processing, the team schedules a **two-day spike**: benchmark one 60-minute noisy recording on an 8 GB graphics card and inspect worker recovery after `SIGKILL`.
+
+On Wednesday they know exact memory limits and real processing speed. Only then do they turn a blind guess (`2–6 weeks`) into a grounded range (`2.5–3.5 weeks`), naming the graphics-card driver dependency early while scope can still flex.
+
 ### Self-check
 
 1. O = 2, M = 4, P = 12. What is the expected value?
@@ -1123,7 +1184,7 @@ Report progress with three lines: what works now, what is next, what is at risk.
 
 ## 13. AI requirements
 
-This skill covers requirements for features that use a model. A model can give different results for the same input, and it can be wrong with confidence.
+This skill covers how to write requirements for non-deterministic AI features that can fail silently or hallucinate with total confidence. Instead of vague prompts or hopes for "high quality," you will specify behaviour, evaluation sets, failure modes, thresholds, human fallbacks, and GDPR privacy rules from day one.
 
 ### What changes
 
@@ -1157,11 +1218,11 @@ Suppose that the Echo team has no accuracy measure. Then it cannot know if a new
 
 Name how it fails, not if it fails.
 
-| Failure | Harm | Check | Fallback |
-|---|---|---|---|
-| A word is replaced by another | A person is quoted wrongly | Compare word sequences | Keep the original text |
-| An action item is invented | Someone does work nobody asked for | Link each item to a transcript line | Mark as not verified |
-| The model is not available | No summary | Time limit | Deliver the transcript |
+| Failure & harm | Check | Fallback |
+|---|---|---|
+| Replaced word · Person misquoted | Compare word sequences | Keep original text |
+| Invented action · Unrequested work | Link item to transcript line | Mark as unverified |
+| Model unavailable · No summary | Time limit check | Deliver plain transcript |
 
 Set a threshold from the **cost of an error**. A wrong colour suggestion is cheap. A wrong name in meeting notes is not. If you have no number yet, write "to be decided", who decides and after which measurement.
 
@@ -1233,7 +1294,7 @@ Add this to the feature PRD when a model is part of the feature.
 | Failure mode | The model puts a similar word in place of the spoken one |
 | Fallback | A passage that fails keeps the original. The feature stays off until the check exists |
 
-"Improve the grammar" looks complete. Without the check, the model can change what a person said, and nobody sees it.
+"Improve the grammar" looks complete. Without the check, the model can change what a person said, and nobody sees it. Pair these AI requirements with **AWS ML Engineer** for model deployment limits and **JWT for AI Services** for scoped endpoint access.
 
 ### Self-check
 
@@ -1250,15 +1311,15 @@ Add this to the feature PRD when a model is part of the feature.
 
 ## 14. Build and ship
 
-This skill covers what happens to requirements during the build and the release. A PRD that stops at "approved" has not finished its job.
+This skill covers keeping requirements true while engineering builds, releases, and operates the feature in production. A PRD that gathers dust after sign-off fails the moment reality pushes back; feature flags, staged rollouts, rollback-safe data changes, and blameless reviews keep shipping safe and honest.
 
 ### Keep the document true
 
 During the build, people learn things. Update the PRD when a requirement changes. Keep a short change log.
 
-| Date | Change | Reason | Decided by |
-|---|---|---|---|
-| Week 3 | Maximum file size lowered | Memory limit on small cards | Product owner |
+| When & by | Change | Reason |
+|---|---|---|
+| Week 3 · Product owner | Maximum file size lowered | Memory limit on small GPUs |
 
 This is **change control** in its lightest form. In regulated work it is stricter, with sign-off for each change.
 
@@ -1318,6 +1379,10 @@ Come back on a set date. Compare the metrics with the targets. Then decide: keep
 
 When something breaks, write a **blameless review**, as Google's site reliability book describes: what happened, the impact, the actions taken, the causes and the follow-up work. Assume that people acted well with the information that they had. If people fear blame, they hide facts, and the problem returns.
 
+### Worked example: Echo rollout and safe rollback
+
+The team gates AI summaries behind an **Ops flag** (`echo.ai_summary.enabled = false` by default). Internal dogfood runs 100% locally for a week; small beta enables it for 10% of workspaces, while **CI/CD for ML** gates check evaluation thresholds and **systemd & Supervisor** monitors restart recovery. Crucially, the schema change adds a nullable `summary_json` column without deleting plain `transcript_text`, so flipping the flag off rolls back user risk in seconds without migrating data backwards.
+
 ### Self-check
 
 1. A requirement changed in a chat. What do you do?
@@ -1333,7 +1398,7 @@ When something breaks, write a **blameless review**, as Google's site reliabilit
 
 ## 15. Stakeholders
 
-This skill covers the people around the document. Many projects fail because of a disagreement that nobody spoke about, not because of code.
+This skill covers the people around the product—buyers, legal reviewers, security, support, and peer teams. Most software projects derail not because code was impossible to write, but because quiet disagreements about goals, authority, or risk tolerance surfaced two weeks before launch instead of week one.
 
 ### Find the stakeholders
 
@@ -1353,9 +1418,9 @@ Talk to the people who can stop the work **early**. A privacy objection in week 
 
 For each open decision, write one person who decides, who gives advice and who must be told. If two people both think that they decide, nobody does.
 
-| Decision | Decides | Advises | Informed |
-|---|---|---|---|
-| Is AI clean-up on by default? | Product owner | ML engineer, legal | Support |
+| Decision | Decides | Advises & informed |
+|---|---|---|
+| Is AI clean-up on by default? | Product owner | Advises: ML lead, legal · Informed: Support |
 
 ### Run a useful review
 
@@ -1398,6 +1463,12 @@ State the recommendation, the reason, the risk and what you need. Details come a
 
 Escalation is not a failure. Escalate with both sides, the options and your view, and tell the other person that you do it.
 
+### Worked example: handling a launch conflict
+
+A week before beta, a sales lead asks for "shareable public Echo links" to speed demos; security and privacy teams (aligned with **Authentication & Security**) warn this breaks the local confidentiality promise.
+
+Instead of saying "security won't let us," the PM names the trade: *"We have one engineering slot left. Public links violate constraint C-1 and require token revocation plus legal sign-off (3+ weeks), delaying restart durability. Option A: ship private team export this release. Option B: slip launch 3 weeks to scope signed expiring links. Product owner decides by Thursday."* Clear cost, clear decider, zero corridor politics.
+
 ### Self-check
 
 1. Name two people who can stop a project, other than the manager.
@@ -1413,7 +1484,7 @@ Escalation is not a failure. Escalate with both sides, the options and your view
 
 ## 16. Product strategy
 
-This skill covers how single features connect to a direction. At lead level, you are asked why this work and not other work.
+This skill covers connecting single feature documents to multi-quarter direction, OKRs, and economics. At lead and staff levels, strong execution on the wrong bet is still a failure—people expect you to decide what *not* to build, make honest build-vs-buy calls, and back ideas with sound payback math.
 
 ### Vision, strategy, roadmap
 
@@ -1485,6 +1556,14 @@ A lead balances different kinds of work.
 
 If all time goes to features, the other three arrive later as emergencies.
 
+### Worked example: Echo build-vs-buy decision
+
+Echo needs speech-to-text, meeting summaries, and team billing later. Using strategic choice rules, the lead compares them side by side:
+
+- **Speech-to-text & local diarisation:** Core privacy promise (what differentiates Echo) -> **Adopt open-source runtime locally**, own the wrapper and regression benchmark.
+- **Enterprise billing & invoicing:** Non-differentiating commodity with tax rules -> **Buy** when multi-team tier launches; keep v1 out.
+- **Live mobile streaming:** Outside current strategy ("privacy-first teams on controlled hardware first") -> **Refuse on purpose** so reliability and accuracy get finished.
+
 ### Self-check
 
 1. What makes a strategy different from a wish list?
@@ -1500,7 +1579,7 @@ If all time goes to features, the other three arrive later as emergencies.
 
 ## 17. Lead others
 
-This skill covers the change from writing good documents to making a team write good ones. A lead is measured by what other people can do.
+This skill covers multiplying your product judgment across an engineering or product team. At lead level, your output is measured less by the pages you write yourself and more by the clarity of documents your teammates write—through focused review order, teaching feedback, light processes, and well-scoped delegation.
 
 ### Review other people's PRDs
 
@@ -1580,6 +1659,15 @@ The names differ between companies. Ask what your company expects.
 | You require perfect text | People stop asking you |
 | You decide in private chats | The team cannot follow your reasons |
 
+### Worked example: teaching review feedback
+
+A junior engineer submits a PRD saying *"Make Echo search faster with Elasticsearch."* Instead of rewriting their draft, the lead leaves two targeted notes in review order:
+
+- **`[Blocking · Problem]`** *"Which user workflow stalls on slow search today, and how slow is it? Without a baseline or user cost, we might optimize something nobody runs often."*
+- **`[Suggestion · Implementation]`** *"Move Elasticsearch to Open Questions or the design options list; keep the PRD requirement as 'Finding a meeting by keyword returns matches within 500 ms for 10,000 transcripts.'"*
+
+The junior learns problem-first framing and owns the rewrite in 20 minutes.
+
 ### Self-check
 
 1. In which order do you review a PRD?
@@ -1595,7 +1683,7 @@ The names differ between companies. Ask what your company expects.
 
 ## 18. Career proof
 
-This skill covers how to show your level to an employer. No course gives a salary. A salary follows the scope that you can own, proof of results, the company and the place.
+This skill covers translating everyday product and engineering work into clear evidence of your operating level. No certificate hands out senior or staff pay—salary follows real scope, demonstrable outcomes, market data, and company context. You will learn level expectations, impact logs, portfolios, interviews, and pay talks.
 
 ### What changes by level
 
@@ -1688,7 +1776,7 @@ Tax and living costs also matter. A higher number in another city can mean less 
 
 ## 19. Capstone
 
-This skill brings the track together. First you repair a weak PRD. Then you write a full one.
+This capstone puts every product thinking habit to work at once. First you audit and repair a broken PRD—spotting disguised design choices, hidden assumptions, missing non-goals, and privacy hazards—then you write your own compact, testable feature PRD and stress-test it on a cold reader.
 
 ### A weak PRD
 

@@ -816,15 +816,15 @@
             "Step 3: check the result"
           ],
           "a": 3,
-          "b": 5
+          "b": 4
         },
         {
           "t": [
             "Step 4: recommend",
             "Step 5: close the loop"
           ],
-          "a": 6,
-          "b": 7
+          "a": 5,
+          "b": 6
         }
       ],
       "quiz": 10,

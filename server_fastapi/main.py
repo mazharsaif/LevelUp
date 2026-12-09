@@ -1177,12 +1177,18 @@ async def report_bug(request: Request, bug: BugIn):
     return {"ok": True, "id": bid}
 
 
+BUG_ADMINS = {x.strip() for x in os.environ.get("LU_BUG_ADMINS", "mazhar").split(",") if x.strip()}
+
+
 @app.get("/api/bugs", response_model=list[BugSummary], tags=["bugs"])
 def list_bugs(request: Request, limit: int = Query(100, ge=1, le=1000)):
-    """Newest bug reports first (summary only; full snapshot is in progress/bugs/<id>.json). Login required."""
+    """Newest bug reports first (summary only; full snapshot is in progress/bugs/<id>.json). Admin login required."""
     denied = need(request)
     if denied:
         return denied
+    who = signed_in(request)
+    if who not in BUG_ADMINS and not who.startswith(DEV_PREFIX):
+        return err("not allowed", 403)
     if not os.path.isdir(BUGS):
         return list[dict[str, Any]]()
     out = []

@@ -1,0 +1,33 @@
+[
+ {
+  "t": "step",
+  "q": "Find the FIRST line in this Gherkin criterion that violates UI-free acceptance writing:",
+  "lines": [
+   "Scenario: Export verified meeting decisions",
+   "Given a completed meeting containing two marked decisions",
+   "When the participant clicks the top-right blue pill button",
+   "Then a downloadable file lists both decisions and omits raw transcript"
+  ],
+  "a": 2,
+  "why": "Line 3 ties the test to 'top-right blue pill button'. If the layout moves to a menu, the test breaks while the product behaviour is unchanged.",
+  "gap": "prd.reqs"
+ },
+ {
+  "t": "mf",
+  "q": "Definition of Done replaces per-feature acceptance criteria once a squad adopts Scrum.",
+  "a": false,
+  "why": "Myth. Definition of Done is a team-wide engineering bar (reviews, CI, docs); every feature still needs its own observable acceptance criteria.",
+  "gap": "prd.reqs"
+ },
+ {
+  "t": "wr",
+  "q": "Draft two edge-case questions you would check before coding 'FR-001: Upload meeting audio for transcription'.",
+  "rubric": [
+   "Includes two distinct failure or boundary conditions (empty file, huge file, wrong format, duplicate upload, or mid-upload disconnect)",
+   "Indicates observable expected handling rather than ignoring the failure"
+  ],
+  "a": "1. What happens if a 0-byte or unsupported .exe file is uploaded? Reject immediately with a clear error code without queuing a worker. 2. What if the file exceeds host memory limits? Enforce a max file threshold at upload check rather than crashing mid-job.",
+  "why": "Defects live at boundaries; naming edge cases upfront prevents rework.",
+  "gap": "prd.reqs"
+ }
+]
