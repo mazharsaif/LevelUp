@@ -164,10 +164,10 @@ function cardBadges(w) {
   return out;
 }
 function soundTip(w) {
-  const d = String(w.de || ""), tips = [];
-  if (/[üÜ]/.test(d)) tips.push('<b>ü</b>: say "ee" with round lips');
-  if (/[öÖ]/.test(d)) tips.push('<b>ö</b>: say "e" (bed) with round lips');
-  if (/ß/.test(d) && !(w.notes || []).some(n => n.includes("ß"))) tips.push('<b>ß</b> = sharp "ss"');
+  const d = String(w.de || ""), tips = [], notes = (w.notes || []).join(" ");
+  if (/[üÜ]/.test(d) && !/\bü\b|round lips/i.test(notes)) tips.push('<b>ü</b>: say "ee" with round lips');
+  if (/[öÖ]/.test(d) && !/\bö\b|round lips/i.test(notes)) tips.push('<b>ö</b>: say "e" (bed) with round lips');
+  if (/ß/.test(d) && !notes.includes("ß")) tips.push('<b>ß</b> = sharp "ss"');
   return tips.length ? `<div class="sound-tip tiny muted">👄 ${tips.join(" · ")}</div>` : "";
 }
 // the English side of a recall card: one line per meaning
@@ -1017,7 +1017,7 @@ function nativeSpeechRec() {
     abort() { N.speechAbort(this._id); }
   };
 }
-const SpeechRec = nativeSpeechRec() || window.SpeechRecognition || window.webkitSpeechRecognition;
+export const SpeechRec = nativeSpeechRec() || window.SpeechRecognition || window.webkitSpeechRecognition;
 export const speakAvailable = () => !!SpeechRec && window.isSecureContext;
 export const speakOn = () => speakAvailable() && S && S.settings.speak !== false;
 export const speakable = p => !!p && !/[…()]/.test(p.de) && p.de.length <= 70;
@@ -1036,7 +1036,7 @@ function heardCheck(alts, target) {
   return { ...best, want, ok: best.miss <= (want.length >= 6 ? 1 : 0) };
 }
 const shownTarget = (target, hit) => { let k = 0; return esc(target).split(/(\s+)/).map(t => /\S/.test(t) && words(t).length ? `<span class="${hit[k++] ? "w-ok" : "w-miss"}">${t}</span>` : t).join(""); };
-const MIC_ERRORS = { "app-denied": "Microphone blocked: allow it for LevelUp in Android Settings → Apps → Permissions.", "language-not-supported": "Your phone's speech recognition doesn't support this language. Install it in Google voice typing settings, or skip.", "not-allowed": "Microphone blocked: allow it for this site in the browser settings.", "service-not-allowed": "Microphone blocked: allow it for this site in the browser settings.",
+export const MIC_ERRORS = { "app-denied": "Microphone blocked: allow it for LevelUp in Android Settings → Apps → Permissions.", "language-not-supported": "Your phone's speech recognition doesn't support this language. Install it in Google voice typing settings, or skip.", "not-allowed": "Microphone blocked: allow it for this site in the browser settings.", "service-not-allowed": "Microphone blocked: allow it for this site in the browser settings.",
   "no-speech": "I didn't hear anything. Tap and speak again.", "audio-capture": "No microphone found.", network: "Speech recognition needs an internet connection." };
 /** a microphone button that writes what it heard into a text field. It does not grade. */
 export function wireMic(mic, input, note, before) {
@@ -1128,7 +1128,7 @@ function preview(s, lb) {
   const player = new Audio(), btn = lb.querySelector("#pv"), seek = lb.querySelector("#seek"), pos = lb.querySelector("#pos");
   const peekBtn = lb.querySelector("#pv-peek"), peekBox = lb.querySelector("#peekbox"), slowEl = lb.querySelector("#pv-slow");
   const len = new Array(n).fill(0);
-  let k = 0, on = false, loaded = -1, timer = 0, peeking = false, slow = false;
+  let k = 0, on = false, loaded = -1, timer = 0, playTok = 0, peeking = false, slow = false;
   const drawPeek = () => {
     peekBox.hidden = !peeking;
     if (!peeking) return;
@@ -1142,7 +1142,7 @@ function preview(s, lb) {
     pos.textContent = `Line ${k + 1} of ${n}` + (len.every(Boolean) ? ` · ${Math.max(0, Math.round(left))} s left` : "");
     drawPeek();
   };
-  const stop = () => { on = false; clearTimeout(timer); player.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel(); };
+  const stop = () => { playTok++; on = false; clearTimeout(timer); player.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel(); };
   if (R) R.cleanup = stop;
   const advance = () => {
     if (!on || !lb.isConnected) return;
@@ -1151,14 +1151,20 @@ function preview(s, lb) {
   };
   const speakLine = text => {
     if (!("speechSynthesis" in window) || !text) return advance();
+    const tok = ++playTok, startedAt = Date.now();
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text); u.lang = L.bcp; u.rate = slow ? 0.72 : 0.9;
-    u.onend = advance; u.onerror = advance;
+    u.onend = () => { if (tok === playTok) advance(); };
+    u.onerror = () => {
+      if (tok !== playTok) return;
+      if (Date.now() - startedAt < 200) { on = false; show(); return; }
+      advance();
+    };
     speechSynthesis.speak(u);
   };
   const from = i => {
     if (muted) return;
-    stopAudio(); clearTimeout(timer); k = loaded = i; on = true;
+    playTok++; stopAudio(); clearTimeout(timer); k = loaded = i; on = true;
     player.onerror = () => speakLine(d.lines[i].de);
     player.src = src(i);
     player.defaultPlaybackRate = slow ? 0.78 : 1;
@@ -1366,7 +1372,7 @@ function recall(s, lb) {
       R.combo = g >= 3 ? R.combo + 1 : g === 2 ? R.combo : 0; R.best = Math.max(R.best, R.combo);   // Good/Easy build the combo, Hard keeps it, Again breaks it
       if (g === 1) R.wrongIds.add(w.id);
     }
-    if (g === 1 && !s.relearn) { R.steps.push({ ...s, dir: s.dir === "de_en" ? "de_en" : "en_de", relearn: true }); R.total++; }
+    if (g === 1 && !s.relearn) { R.steps.push({ ...s, dir: s.dir === "de_en" ? "de_en" : "en_de", relearn: true, retry: true }); R.total++; }
     next();
   };
   const f = foot(`<button class="btn blue" id="show">${s.dir === "type" ? "Check" : "Show answer"}</button>`);
@@ -1601,7 +1607,7 @@ function dictate(s, lb) {
   lb.querySelector("#dkp").onclick = () => play(e.a, e.de);
   lb.querySelector("#dks").onclick = () => play(e.a, e.de, true);
   playSoon(e.a, e.de);
-  lb.querySelector("#skip").onclick = () => { stopAudio(); R.steps.splice(R.i, 1); R.total--; render(); };
+  lb.querySelector("#skip").onclick = () => { stopAudio(); R.steps.splice(R.i, 1); R.total--; R.mainTotal = Math.max(1, (R.mainTotal || R.total) - 1); saveRun(); render(); };
   const inp = lb.querySelector("#inp"), f = foot(`<button class="btn" id="chk" disabled>Check</button>`), btn = f.querySelector("#chk");
   const upd = () => (btn.disabled = !inp.value.trim());
   lb.querySelectorAll(".uml button").forEach(b => (b.onclick = () => { inp.value += b.dataset.c; inp.focus(); upd(); }));

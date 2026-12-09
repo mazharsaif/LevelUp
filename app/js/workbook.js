@@ -54,6 +54,17 @@ function blanks(x, box, done) {
   box.querySelectorAll(".uml button").forEach(b => (b.onclick = () => { if (last) { last.value += b.dataset.c; last.focus(); } }));
   const chk = box.querySelector("#chk");
   chk.onclick = () => {
+    if (stepMode && !chk.dataset.warned) {
+      const miss = [...box.querySelectorAll(".gtable tr")].find((tr, i) => i > 0 && tr.hidden && [...tr.querySelectorAll("input.gap")].some(inp => !inp.value.trim()));
+      if (miss) {
+        curRow = +miss.dataset.ri || curRow;
+        chk.dataset.warned = "1";
+        drawStep();
+        const f = miss.querySelector("input.gap"); if (f) f.focus();
+        const s = box.querySelector("#score"); s.hidden = false; s.textContent = "Finish remaining rows (or tap Check again to submit now).";
+        return;
+      }
+    }
     submitted = true; drawStep();
     chk.hidden = true;
     let right = 0;

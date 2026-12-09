@@ -1744,7 +1744,7 @@ body.theme-sl.no-aura{--g:0;--accent:#2f8cff;--accent-soft:rgba(47,140,255,.22)}
 .sound-tip{margin:2px 0 6px}
 .gtbl-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 4px}
 .gtbl-bar .btn{width:auto;margin:0;padding:5px 10px;font-size:calc(12px*var(--fs))}
-.gtbl-bar .btn.on{background:color-mix(in srgb,var(--blue) 18%,var(--card));border-color:var(--blue);color:var(--blue)}
+body .gtbl-bar .btn.ghost.on,.gtbl-bar .btn.on{background:color-mix(in srgb,var(--blue) 22%,var(--card));border-color:var(--blue);color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
 .gtbl-tip{margin:0 0 6px;color:var(--blue)}
 .gtbl-spk{cursor:pointer;position:relative;transition:background .15s}
 .gtbl-spk:hover,.gtbl-spk:active{background:color-mix(in srgb,var(--blue) 10%,transparent)}
