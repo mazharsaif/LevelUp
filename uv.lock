@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.13"
 
 [[package]]
@@ -320,6 +320,18 @@ wheels = [
 ]
 
 [[package]]
+name = "httpcore"
+version = "1.0.9"
+source = { registry = "/tmp/whl" }
+dependencies = [
+    { name = "certifi" },
+    { name = "h11" },
+]
+wheels = [
+    { path = "/tmp/whl/httpcore-1.0.9-py3-none-any.whl" },
+]
+
+[[package]]
 name = "httptools"
 version = "0.9.0"
 source = { registry = "https://pypi.org/simple" }
@@ -393,6 +405,20 @@ wheels = [
 ]
 
 [[package]]
+name = "httpx"
+version = "0.29.0"
+source = { registry = "/tmp/whl" }
+dependencies = [
+    { name = "anyio" },
+    { name = "certifi" },
+    { name = "httpcore" },
+    { name = "idna" },
+]
+wheels = [
+    { path = "/tmp/whl/httpx-0.29.0-py3-none-any.whl" },
+]
+
+[[package]]
 name = "idna"
 version = "3.20"
 source = { registry = "https://pypi.org/simple" }
@@ -412,6 +438,9 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
+dev = [
+    { name = "httpx" },
+]
 typecheck = [
     { name = "pyrefly" },
 ]
@@ -424,6 +453,7 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
+dev = [{ name = "httpx" }]
 typecheck = [{ name = "pyrefly", specifier = ">=1.5.1" }]
 
 [[package]]

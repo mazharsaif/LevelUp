@@ -1,11 +1,11 @@
 import { C, S, USERS, USER, SYNC, userInfo, loadUsers, switchUser, signOut, COURSES, COURSE, loadCourses, courseInfo, canOpen, RENAMED, renameLocal, lastCourse, startedLocal, startedRemote, setCourse, switchCourse, fetchAllStates, summary, refreshFromServer,
   save, loadContent, addXP, today, addDays, daysBetween, fmtDate, parse, streak, xpToday, totalXP,
   dueWords, memoryIds, masterEta, wordStatus, progress, retention, pace, history, nextItem, learnWord, resetAll, exportState,
-  importState, lockedBy, chapterKind, WEIGHTS, level, rank, A1_LEVEL, POST_A1_XP, memory, weekPlan, weekOf, thisWeek, goalFor, autoGoal, remainingXP, bitsOf, bitCount, bitsDone, nextBit, phraseTopics, mondayOf, checkRewards, openGift, nextMilestone, tierFor, TIERS, QUEST_GEMS, grammarOf, gPart, questMode, completeItem, health, AUTH, checkAuth, login, signup, changePassword, logout, isGuest, hasGuestData, startGuest, leaveGuest, claimGuest, forgetLocal, personalize, partsGoal, partsToday, nextPick, planParts, startTimeTracking, dayCounts , unitOf, dueGrammar, addedWords, syncChecks } from "./store.js";
+  importState, lockedBy, chapterKind, WEIGHTS, itemWeights, level, rank, A1_LEVEL, POST_A1_XP, memory, weekPlan, weekOf, thisWeek, goalFor, autoGoal, remainingXP, bitsOf, bitCount, bitsDone, nextBit, phraseTopics, mondayOf, checkRewards, openGift, nextMilestone, tierFor, TIERS, QUEST_GEMS, grammarOf, gPart, questMode, completeItem, health, AUTH, checkAuth, login, signup, changePassword, logout, isGuest, hasGuestData, startGuest, leaveGuest, claimGuest, forgetLocal, personalize, partsGoal, partsToday, nextPick, planParts, startTimeTracking, dayCounts , unitOf, dueGrammar, addedWords, syncChecks } from "./store.js";
 import { setAskHost, loadQuota, askOn, askCap, askLimited, openAsk, mountReasons } from "./ask.js";
 import { setRemindHost, remindOn, remindersSheet, pushStatus, getList, moveReminders } from "./remind.js";
 import * as ct from "./cardtime.js";
-import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, colorRegister, startPhrases, abortLesson, inLesson, speakAvailable, confirmQuit, setNextHook, setAfterHook, setBeforeHook, startAddedWords, shuffle, speakOn, wireMic } from "./lesson.js";
+import { esc, wordCard, wireSpeakers, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, colorRegister, startPhrases, abortLesson, inLesson, restoreLesson, speakAvailable, confirmQuit, setNextHook, setAfterHook, setBeforeHook, startAddedWords, shuffle, speakOn, wireMic } from "./lesson.js";
 import { extraView, hasExtra, loadExtra, EXTRA, unitTest } from "./extra.js";
 import { play, stopAudio } from "./audio.js";
 import { mountTranslator, closeTranslator } from "./translate.js";
@@ -63,12 +63,25 @@ setRemindHost({ sheet, closeSheet, toast, courses: () => COURSES.filter(c => c.s
 const gateRem = tr => ({ id: tr.id, icon: tr.icon, title: tr.private ? (tr.alias || "Private quest") : LF.shown(tr) });
 // ---------- Android back gesture ----------
 // Back closes an open sheet, skips entries of sheets already closed, asks before quitting a lesson (in route()),
+// opens the course list from a course home (feedback taha-ac40),
 // and on the first page asks for a second back before the app closes instead of dropping to the home screen.
 let exitArmed = 0;
+let skippedFromHome = null;   // set while a closed sheet's entry is skipped: the second popstate sees the next page already
 function onPopState(e) {
   const st = e.state || {};
+  // only the course homes have tile groups (.hg). This runs before route(), so the screen is still the page we leave.
+  const fromHome = skippedFromHome ?? !!view().querySelector(".hg");
+  skippedFromHome = null;
   if (sheetRoot().innerHTML && !st.sheet) { sheetRoot().innerHTML = ""; if (!st.base) return; }
-  if (st.dead) { window.history.back(); return; }
+  if (st.dead) { skippedFromHome = fromHome; window.history.back(); return; }
+  // a new page has no state yet, so this is a back. A finished lesson's entry has no state either.
+  const isBack = !!e.state || location.hash === "#/lesson";
+  if (isBack && fromHome) {
+    if (st.base) window.history.pushState({ guard: 1 }, "", location.hash);
+    unpick(); askCourse = true; courseView();
+    return;
+  }
+  if (isBack && onPicker && !st.base) { askCourse = true; window.history.back(); return; }   // the list is the first page
   if (st.base) {
     if (Date.now() - exitArmed < 2500) { window.history.back(); return; } // second back: leave the app
     exitArmed = Date.now();
@@ -95,7 +108,7 @@ function route() {
   stopAudio();
   const h = location.hash || "#/today";
   if (h !== "#/words") closeTranslator();
-  if (h === "#/lesson") { if (inLesson()) return; location.replace("#/today"); return; }
+  if (h === "#/lesson") { if (inLesson() || restoreLesson()) return; location.replace("#/today"); return; }
   if (inLesson()) abortLesson();
   document.body.classList.remove("in-lesson", "home-page");
   if (S && C.content) syncChecks().forEach(it => toast(`⭐ ${it.title} done`));
@@ -119,6 +132,7 @@ function route() {
     setTimeout(() => goAction(act, decodeURIComponent(arg || ""), sub), 120); return;
   }
   pushWidget(); checkNudges(); if (USER) loadQuota();
+  if (hasExtra()) loadExtra();
   if (courseInfo(COURSE).type === "life") return lifeRoute(h);
   if (courseInfo(COURSE).type === "music") return musicRoute(h);
   if (courseInfo(COURSE).type === "tree") { const [, nm, arg] = h.split("/"); return nm === "guide" ? (document.body.classList.add("in-lesson"), guideView()) : nm === "branch" && arg ? treeView(arg) : seHome(); }
@@ -912,12 +926,14 @@ function chartSVG(pc) {
 
 function progressView() {
   const pr = progress(), pc = pace(), r = retention();
-  const nG = C.content.path.filter(i => i.kind === "grammar"), nP = C.content.path.filter(i => i.kind === "phrases"), nV = C.content.path.filter(i => i.kind === "vocab");
+  const nG = C.content.path.filter(i => i.kind === "grammar"), nP = C.content.path.filter(i => i.kind === "phrases"), nV = C.content.path.filter(i => i.kind === "vocab"), nU = C.content.path.filter(i => i.kind === "practice");
   const cnt = a => a.filter(i => S.done[i.id]).length;
   const wDone = nV.filter(i => S.done[i.id]).reduce((a, i) => a + i.words.length, 0);
   const bar = (label, val, max, sub, color) => `<div class="b"><div class="row"><span class="grow">${label}</span><span class="muted">${sub}</span></div>
-    <div class="hbar"><div style="width:${100 * val / max}%;background:${color}"></div></div></div>`;
+    <div class="hbar"><div style="width:${max ? 100 * val / max : 0}%;background:${color}"></div></div></div>`;
+  const w = itemWeights(), maxOf = k => C.content.path.filter(i => i.kind === k).reduce((a, i) => a + w[i.id], 0);
   const max = C.content.shares || WEIGHTS; // a course with its own split (and maybe no phrases)
+  const maxV = maxOf("vocab") || max.vocab, maxG = maxOf("grammar") || max.grammar, maxP = maxOf("phrases"), maxU = maxOf("practice");
   const projTxt = pc.actual >= 99.9 ? "Done 🎓" : pc.projected ? fmtDate(pc.projected, { day: "numeric", month: "short", year: "numeric" }) : "—";
   const late = pc.projected && pc.projected > S.settings.targetDate;
   view().innerHTML = `<div class="row"><h1 class="grow">Progress</h1>${userChip()}</div>
@@ -925,9 +941,10 @@ function progressView() {
   <div class="card" style="display:flex;gap:16px;align-items:center">
     <div class="ring big" style="--p:${pr.total}"><div>${pr.total.toFixed(0)}%<small>of A1</small></div></div>
     <div class="grow bars">
-      ${bar("🔤 Vocabulary", pr.vocab, max.vocab, `${wDone}/${C.content.words.length}`, "var(--green)")}
-      ${bar(`📐 ${chapterKind()}`, pr.grammar, max.grammar, `${chaptersDone()}/${C.content.grammar.length} chapters`, "var(--blue)")}
-      ${max.phrases ? bar("💬 Phrases", pr.phrases, max.phrases, `${cnt(nP)}/${nP.length}`, "#ce82ff") : ""}
+      ${bar("🔤 Vocabulary", pr.vocab, maxV, `${wDone}/${C.content.words.length}`, "var(--green)")}
+      ${bar(`📐 ${chapterKind()}`, pr.grammar, maxG, `${chaptersDone()}/${C.content.grammar.length} chapters`, "var(--blue)")}
+      ${maxP ? bar("💬 Phrases", pr.phrases, maxP, `${cnt(nP)}/${nP.length}`, "#ce82ff") : ""}
+      ${maxU ? bar("⭐ Unit checks", pr.practice, maxU, `${cnt(nU)}/${nU.length}`, "var(--amber)") : ""}
     </div></div>
   <div class="card"><div class="row"><div class="grow" style="font-weight:800">Pace to ${fmtDate(S.settings.targetDate, { day: "numeric", month: "short", year: "numeric" })}</div>${paceLine(pc)}</div>
     ${chartSVG(pc)}
@@ -940,7 +957,7 @@ function progressView() {
       <div class="tile"><span>Projected finish</span><b style="color:${late ? "var(--amber)" : "var(--green)"}">${projTxt}</b></div>
       <div class="tile"><span>Days left</span><b>${pc.left}</b></div>
     </div>
-    <p class="muted tiny">A1 % = ${C.content.planned ? `all ${C.content.lessons} lessons with equal weight (in each lesson: words ${max.vocab}%, practice ${max.grammar}%)` : `vocabulary ${WEIGHTS.vocab}% (by words) + grammar ${WEIGHTS.grammar}% (20 chapters) + phrases ${WEIGHTS.phrases}% (14 topics)`}. Expected pace is a straight line from your start date to your target.</p>
+    <p class="muted tiny">A1 % = ${C.content.planned ? `all ${C.content.lessons} lessons${nU.length ? ` (words ${max.vocab}%, practice ${max.grammar}%) plus ${nU.length} unit checks` : ` with equal weight (in each lesson: words ${max.vocab}%, practice ${max.grammar}%)`}` : `vocabulary ${WEIGHTS.vocab}% (by words) + grammar ${WEIGHTS.grammar}% (20 chapters) + phrases ${WEIGHTS.phrases}% (14 topics)`}. Expected pace is a straight line from your start date to your target.</p>
   </div>
   ${calendarCard()}
   <div class="card"><div style="font-weight:800;margin-bottom:6px">🧠 Memory</div>
@@ -1051,10 +1068,11 @@ function settingsView() {
   v.querySelector("#dl").onclick = downloadAudio;
   const rmd = v.querySelector("#rmd"); if (rmd) rmd.onclick = remindersSheet;
   v.querySelector("#ex").onclick = () => {
-    if (window.LevelUpNative) return window.LevelUpNative.saveFile(`deutsch-a1-backup-${today()}.json`, exportState()); // native app: Android save dialog
+    const fn = `${COURSE || "levelup"}-backup-${today()}.json`;
+    if (window.LevelUpNative) return window.LevelUpNative.saveFile(fn, exportState()); // native app: Android save dialog
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([exportState()], { type: "application/json" }));
-    a.download = `deutsch-a1-backup-${today()}.json`; a.click();
+    a.download = fn; a.click();
   };
   v.querySelector("#im").onclick = () => v.querySelector("#imf").click();
   v.querySelector("#imf").onchange = async e => {
@@ -1087,9 +1105,9 @@ async function downloadAudio() {
   C.content.grammar.forEach(g => g.ex.forEach(e => e.a && ids.add(e.a)));
   C.content.phrases.forEach(p => p.items.forEach(i => i.a && ids.add(i.a)));
   const x = hasExtra() && await loadExtra();
-  if (x) { x.dialogues.forEach(d => d.lines.forEach(l => ids.add(l.a))); x.sounds.forEach(d => { d.pairs.flat().forEach(w => ids.add(w.a)); d.say.forEach(p => ids.add(p.a)); });
-    x.listening.forEach(l => l.q.forEach(q => ids.add(q.audio))); x.speaking.forEach(s => s.cards.forEach(c => ids.add(c.a)));
-    x.workbook.forEach(w => { (w.lines || []).forEach(l => ids.add(l.a)); (w.q || []).forEach(q => q.audio && ids.add(q.audio)); }); }
+  if (x) { x.dialogues.forEach(d => d.lines.forEach(l => { l.a && ids.add(l.a); l.s && ids.add(l.s); })); x.sounds.forEach(d => { d.pairs.flat().forEach(w => w.a && ids.add(w.a)); d.say.forEach(p => { p.a && ids.add(p.a); p.s && ids.add(p.s); }); });
+    x.listening.forEach(l => l.q.forEach(q => q.audio && ids.add(q.audio))); x.speaking.forEach(s => s.cards.forEach(c => c.a && ids.add(c.a)));
+    x.workbook.forEach(w => { (w.lines || []).forEach(l => l.a && ids.add(l.a)); (w.q || []).forEach(q => q.audio && ids.add(q.audio)); }); }
   const cache = await caches.open("a1-audio-v1");
   const list = [...ids]; let done = 0, fail = 0;
   const work = async () => {
@@ -1214,9 +1232,8 @@ function ringSVG(frac, color, icon, s = 46) {
     <circle cx="${s / 2}" cy="${s / 2}" r="${r}" class="hring on" style="stroke:${color}" stroke-dasharray="${(Cc * frac).toFixed(1)} ${Cc.toFixed(1)}" transform="rotate(-90 ${s / 2} ${s / 2})"/>
     <text x="50%" y="${s / 2 + 6}" text-anchor="middle" font-size="${s * 0.38}">${icon}</text></svg>`;
 }
-const topRow = () => `<div class="row" style="margin-bottom:10px;gap:8px">${userChip()}
-  ${courseChip()}<span class="grow"></span>
-  <span class="gemchip" style="cursor:default">⚡ <b>${totalXP()}</b></span>${aaBtn()}</div>`;
+const topRow = () => `<div class="row home-head" style="margin-bottom:10px;gap:8px">${courseChip()}<span class="grow"></span>
+  <span class="tiny muted" id="syncst">${syncText()}</span><span class="gemchip" style="cursor:default">⚡ <b>${totalXP()}</b></span>${aaBtn()}${userChip()}</div>`;
 function seHome() {
   document.body.classList.add("in-lesson");
   S.tree = S.tree || {};
@@ -2090,18 +2107,21 @@ function lessonsView() {
   const xpBy = {};
   (S.log || []).forEach(l => (xpBy[l.id] = (xpBy[l.id] || 0) + (l.xp || 0)));
   if (lf === "phrases" && !by("phrases").length) lf = "all";
+  if (lf === "practice" && !by("practice").length) lf = "all";
   const list = P.filter(i => lf === "all" || (lf === "done" ? S.done[i.id] : lf === "todo" ? !S.done[i.id] : i.kind === lf));
   const plan = weekPlan(), inList = new Set(list.map(i => i.id));
-  const hasP = by("phrases").length > 0; // a course without phrase lessons shows no phrase tile or filter
+  const hasP = by("phrases").length > 0, hasU = by("practice").length > 0; // hide unused lesson types
+  const cols = 2 + (hasP ? 1 : 0) + (hasU ? 1 : 0);
   view().innerHTML = `<button class="link" id="lback">‹ ${questMode() ? "Path" : "Skills"}</button><h1>All lessons</h1>
   <div class="card"><div class="row"><div class="grow"><div style="font-size:calc(28px*var(--fs));font-weight:900">${done.length}<span class="muted" style="font-size:calc(18px*var(--fs))"> / ${P.length}</span></div>
     <div class="muted small">lessons done</div></div><div class="ring" style="--p:${100 * done.length / P.length}"><div>${Math.round(100 * done.length / P.length)}%</div></div></div>
-    <div class="stat-grid" style="grid-template-columns:repeat(${hasP ? 3 : 2},1fr);margin-top:10px">
+    <div class="stat-grid" style="grid-template-columns:repeat(${cols},1fr);margin-top:10px">
       <div class="tile"><span>🔤 Vocab</span><b>${dk("vocab")}<span class="tiny muted">/${by("vocab").length}</span></b></div>
       <div class="tile"><span>📐 ${esc(chapterKind())}</span><b>${dk("grammar")}<span class="tiny muted">/${by("grammar").length}</span></b></div>
-      ${hasP ? `<div class="tile"><span>💬 Phrases</span><b>${dk("phrases")}<span class="tiny muted">/${by("phrases").length}</span></b></div>` : ""}</div>
+      ${hasP ? `<div class="tile"><span>💬 Phrases</span><b>${dk("phrases")}<span class="tiny muted">/${by("phrases").length}</span></b></div>` : ""}
+      ${hasU ? `<div class="tile"><span>⭐ Checks</span><b>${dk("practice")}<span class="tiny muted">/${by("practice").length}</span></b></div>` : ""}</div>
     <button class="link" id="xph">⚡ How is XP measured?</button></div>
-  <div class="seg" id="lseg">${[["all", "All"], ["todo", "To do"], ["done", "Done"], ["vocab", "🔤 Vocab"], ["grammar", `📐 ${chapterKind()}`], ...(hasP ? [["phrases", "💬 Phrases"]] : [])]
+  <div class="seg" id="lseg">${[["all", "All"], ["todo", "To do"], ["done", "Done"], ["vocab", "🔤 Vocab"], ["grammar", `📐 ${chapterKind()}`], ...(hasP ? [["phrases", "💬 Phrases"]] : []), ...(hasU ? [["practice", "⭐ Unit checks"]] : [])]
     .map(([k, l]) => `<button data-f="${k}" class="${lf === k ? "on" : ""}">${l}</button>`).join("")}</div>
   ${plan.weeks.map(W => [W, W.items.filter(i => inList.has(i.id))]).filter(([, items]) => items.length).map(([W, items]) => `<div class="week-h" style="margin:14px 0 6px">${weekHead(W, W.items)}</div>
     <div class="wl ll">${items.map(i => { const d = S.done[i.id]; return `<div class="wrow" data-id="${i.id}">
@@ -2250,7 +2270,7 @@ function introView() {
   view().innerHTML = `${gearBtn()}<div style="text-align:center;padding-top:4vh"><img src="icons/icon.svg" alt="" width="72" height="72" style="border-radius:18px"><div class="brand">LevelUp</div>
     <h1>Level up in languages and skills</h1><p class="muted">Short daily lessons that turn into real knowledge, one level at a time.</p></div>
     <div class="card">
-      ${f("📚", "Courses", "German A1 (12 units with lessons, dialogues and exam practice), French A1 for the DELF A1, a Software Engineering skill tree and Mathematics. More languages and subjects are coming.")}
+      ${f("📚", "Courses", "German A1 (12 units with dialogues and exam practice), French A1, Czech A1, Software Engineering, Data Science, Mathematics, Piano, and Hunter's Path.")}
       ${f("🧠", "Spaced repetition", "Every word comes back for review just before you would forget it. Words you know well return less often, hard ones more often.")}
       ${f("🎯", "Targets that fit you", "Pick a finish date and the app sets your daily goal. Choose Quest Mode (levels, ranks, streaks, diamonds, daily quests) or a plain mode with just the lessons.")}
       ${f("🔊", "Hear and speak", "Native-style audio for every word and phrase, and optional speaking practice.")}
@@ -2622,6 +2642,7 @@ async function fillCompare() {
   if (people.length < 2) return;                          // keep the "when someone joins" hint
   if (courseInfo(COURSE).type === "tree") return treeCompare(box, people, all);
   if (courseInfo(COURSE).type === "life") return lifeCompare(box, people, all);
+  if (courseInfo(COURSE).type === "music") return musicCompare(box, people, all);
   const rows = people.map(u => ({ u, s: summary(all[u.id]) }));
   const best = k => Math.max(...rows.map(r => (r.s ? r.s[k] : -1)));
   const cell = (r, k, fmt) => !r.s ? `<td class="muted">–</td>` : `<td class="${r.s[k] === best(k) && best(k) > 0 ? "lead" : ""}"><b>${fmt(r.s[k], r.s)}</b></td>`;
@@ -2872,6 +2893,25 @@ function wirePartyTop() {
   const b = view().querySelector("#pback"); if (b) b.onclick = () => (location.hash = "#/today");
   wireTop();
 }
+function musicCompare(box, people, all) {
+  const t = today();
+  const row = id => {
+    const st = all[id] || {}, m = st.music || {};
+    return {
+      xp: Object.values(st.xp || {}).reduce((a, b) => a + b, 0),
+      minsToday: Math.floor((((st.time || {})[t] || [0, 0])[1]) / 60),
+      lessons: Object.keys(m.done || {}).length,
+      items: Object.keys(m.items || {}).length,
+    };
+  };
+  const rows = people.map(u => ({ u, s: row(u.id) })), best = k => Math.max(...rows.map(r => r.s[k]));
+  const cell = (r, k, fmt = v => v) => `<td class="${r.s[k] === best(k) && best(k) > 0 ? "lead" : ""}"><b>${fmt(r.s[k])}</b></td>`;
+  box.innerHTML = `<div class="card"><div class="sys-h">${esc(C.course.title)}</div><table class="cmp"><tr><th></th>${rows.map(r => `<th>${avatar(r.u.id, true)}<div class="tiny">${esc(r.u.name)}</div></th>`).join("")}</tr>
+    <tr><td>Minutes today</td>${rows.map(r => cell(r, "minsToday", v => `${v}m`)).join("")}</tr>
+    <tr><td>Lessons done</td>${rows.map(r => cell(r, "lessons")).join("")}</tr>
+    <tr><td>Notes &amp; chords</td>${rows.map(r => cell(r, "items")).join("")}</tr>
+    <tr><td>Total XP</td>${rows.map(r => cell(r, "xp")).join("")}</tr></table></div>`;
+}
 function treeCompare(box, people, all) {
   const row = id => { const st = all[id] || {}, t = today(); return { xp: Object.values(st.xp || {}).reduce((a, b) => a + b, 0), today: (st.xp || {})[t] || 0,
     skills: Object.keys(st.tree || {}).length, practice: Object.values(st.quiz || {}).filter(q => q.xp).length }; };
@@ -2890,11 +2930,14 @@ function treeCompare(box, people, all) {
   startTimeTracking();
   setAfterHook(it => {
     if (!hasExtra() || !EXTRA || C.item[it.id + "2"]) return "";   // a split lesson: after its second half
-    const d = EXTRA.dialogues.find(x => x.lesson === it.n), w = EXTRA.writing.find(x => x.lesson === it.n);
-    const wb = (EXTRA.workbook || []).find(x => x.lesson === it.n);
+    const ds = EXTRA.dialogues.filter(x => x.lesson === it.n);
+    const wbs = (EXTRA.workbook || []).filter(x => x.lesson === it.n);
+    const ws = EXTRA.writing.filter(x => x.lesson === it.n);
     const link = (to, label) => `<button class="btn ghost" data-go="${to}">${label}</button>`;
-    return (d ? link(`#/story/${d.id}`, "🎧 Hear it in a dialogue") : "") + (wb ? link(`#/extra/workbook/${wb.id}`, `📓 ${esc(wb.title)}`) : "")
-      + (w ? link(`#/extra/write/${w.id}`, `✍️ ${esc(w.title)}`) : "") + link(`#/extra/sheets/${it.id}`, "📃 Word sheet");
+    return ds.map(d => link(`#/story/${d.id}`, "🎧 Hear it in a dialogue")).join("")
+      + wbs.map(wb => link(`#/extra/workbook/${wb.id}`, `📓 ${esc(wb.title)}`)).join("")
+      + ws.map(w => link(`#/extra/write/${w.id}`, `✍️ ${esc(w.title)}`)).join("")
+      + link(`#/extra/sheets/${it.id}`, "📃 Word sheet");
   });
   setBeforeHook(it => {   // hear the lesson's dialogue before its first words
     const d = hasExtra() && EXTRA && !it.split && EXTRA.dialogues.find(x => x.lesson === it.n);

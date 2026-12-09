@@ -1,0 +1,34 @@
+[
+ {
+  "t": "step",
+  "q": "Reviewing a junior's draft PRD — which reviewer habit breaks good coaching order FIRST?",
+  "lines": [
+   "1. Check whether the problem sentence describes pain or just a widget.",
+   "2. Rewrite paragraphs 2–4 yourself to save the junior an edit cycle.",
+   "3. Verify non-goals and open assumptions are explicitly labeled.",
+   "4. Tag wording polish cleanly as [Suggestion] rather than [Blocking]."
+  ],
+  "a": 1,
+  "why": "Rewriting their draft removes the learning loop and teaches dependency; point out gaps with sharp questions and let them repair it.",
+  "gap": "prd.people"
+ },
+ {
+  "t": "asn",
+  "q": "A team process check should add a mandatory sign-off step after every production bug.",
+  "a": "never",
+  "why": "Audit whether review steps actually caught real decisions—remove heavyweight bureaucracy that merely slows teams down.",
+  "gap": "prd.ship"
+ },
+ {
+  "t": "wr",
+  "q": "Turn 'This requirements section is vague and weak' into two constructive PRD review comments ([Blocking] and [Suggestion]).",
+  "rubric": [
+   "Includes one [Blocking] comment targeting missing user/testability/evidence",
+   "Includes one [Suggestion] comment without commanding a full rewrite",
+   "Remains specific and actionable for the writer"
+  ],
+  "a": "[Blocking] Requirement FR-004 says 'quick PDF export'—what max latency matches real use, and what fails if the meeting has zero decisions? [Suggestion] Moving the S3 bucket note into an Open Question keeps options clear while design finishes.",
+  "why": "Actionable review comments teach product thinking faster than vague critiques.",
+  "gap": "prd.reqs"
+ }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "t": "step",
+  "q": "Reviewing this draft PRD snippet for 'Echo job durability' — click the FIRST line that belongs in the Technical Design doc instead:",
+  "lines": [
+   "Problem: Operators lose track of finished jobs when the service restarts.",
+   "FR-002 (Must): Completed job status stays readable after a restart.",
+   "Constraint: All records stay on the operator's host machine.",
+   "REQ-DB: Store every job row inside PostgreSQL 16 with B-tree indexes."
+  ],
+  "a": 3,
+  "why": "Line 4 prescribes PostgreSQL 16 and index internals. If engineering uses SQLite instead, the product works identically—so that line is implementation, not a requirement.",
+  "gap": "prd.what"
+ },
+ {
+  "t": "asn",
+  "q": "An open 'Unknown / To Be Decided' block inside a PRD signals incomplete product thinking.",
+  "a": "never",
+  "why": "Named unknowns with an owner protect engineering from guessing silently and show the reviewer exactly which decision unblocks design."
+ },
+ {
+  "t": "wr",
+  "q": "Turn this vague bullet into a proper Non-Goal and explain who it protects: 'Speaker names might be messy right now.'",
+  "rubric": [
+   "States explicitly what v1 does NOT build (e.g. automatic voice-print naming)",
+   "Names at least one group protected (engineering scope, QA bugs, or sales promises)"
+  ],
+  "a": "Non-goal (v1): Echo will output 'speaker 1 / speaker 2' labels and will NOT match voices to real names. This prevents QA from filing bug reports for missing names and keeps sales from promising identity matching.",
+  "why": "Non-goals eliminate silent assumptions across engineering, testing, and stakeholders.",
+  "gap": "prd.what"
+ }
+]

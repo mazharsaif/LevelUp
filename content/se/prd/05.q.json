@@ -1,68 +1,68 @@
 [
  {
   "t": "mc",
-  "q": "When do you write acceptance criteria?",
+  "q": "When should acceptance criteria be drafted?",
   "o": [
-   "After release",
-   "Before the build",
-   "Only when a test fails",
-   "Never for small items"
+   "Right before final prod tag",
+   "Before implementation starts",
+   "Only when a defect is logged",
+   "Only for risky compliance work"
   ],
   "a": 1,
-  "why": "If you cannot write them, you do not yet know what you want."
+  "why": "If the team cannot agree on acceptance checks up front, the requirement is still vague."
  },
  {
   "t": "mc",
-  "q": "In Gherkin, 'Given' states …",
+  "q": "In Gherkin syntax, the 'Given' clause defines …",
   "o": [
-   "the starting state",
-   "the action",
-   "the result",
-   "the priority"
+   "starting state preconditions",
+   "user UI clicks starting flows",
+   "expected visible output checks",
+   "sprint urgency & priority level"
   ],
   "a": 0,
-  "why": "Given sets the state, When acts, Then observes."
+  "why": "Given sets the starting state, When performs the event, and Then asserts observable outputs."
  },
  {
   "t": "mc",
-  "q": "The Definition of Done applies to …",
+  "q": "A Scrum Definition of Done applies across …",
   "o": [
-   "one story",
-   "all work",
-   "only bugs",
-   "only releases"
+   "one tricky feature ticket only",
+   "all shipped engineering items",
+   "high-severity prod bugs only",
+   "annual legal compliance audits"
   ],
   "a": 1,
-  "why": "Acceptance criteria belong to one item."
+  "why": "Definition of Done sets the shared bar for every item; acceptance criteria belong to one item."
  },
  {
   "t": "mc",
-  "q": "The V in INVEST means …",
+  "q": "What does the 'V' represent in INVEST?",
   "o": [
-   "Verified",
-   "Valuable",
-   "Visible",
-   "Versioned"
+   "Verifiable by automation",
+   "Valuable to the end user",
+   "Visible on release boards",
+   "Versioned in changelog"
   ],
   "a": 1,
-  "why": "A story must give value to the customer."
+  "why": "A vertical user story delivers tangible customer or operator value on its own."
  },
  {
   "t": "mc",
-  "q": "The three Cs of a user story are Card, Conversation and …",
+  "q": "What are the Three Cs of a healthy user story?",
   "o": [
-   "Code",
-   "Cost",
-   "Confirmation",
-   "Criteria list"
+   "Code, Cost, and Customer signoff",
+   "Card, Conversation, Confirmation",
+   "Scope, Schedule, and Criteria",
+   "Clarity, Check, and Commitment"
   ],
-  "a": 2,
-  "why": "Confirmation is the tests that show it is done."
+  "a": 1,
+  "why": "A brief card sparks conversation and settles into concrete confirmation tests."
  },
  {
   "t": "mf",
-  "q": "An instruction to a model guarantees that the model obeys it.",
-  "a": false,
-  "why": "Myth. Write a check that detects the failure and decide what happens then."
+  "q": "Acceptance steps stay stronger when they avoid button names and screen layout.",
+  "a": true,
+  "why": "Fact. Visual details change often, while user intent and observable behaviour remain testable."
  }
 ]

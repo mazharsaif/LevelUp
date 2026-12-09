@@ -1,44 +1,44 @@
 [
  {
   "t": "mc",
-  "q": "A design document answers mainly …",
+  "q": "A technical design document settles mainly …",
   "o": [
-   "how it is built",
-   "why the user cares",
-   "when sales start",
-   "who is hired"
+   "how architecture satisfies PRDs",
+   "why customers want the product",
+   "when marketing starts launches",
+   "who owns quarterly hiring"
   ],
   "a": 0,
-  "why": "The PRD holds what and why."
+  "why": "The PRD holds what and why; the technical design owns components, schemas, and trade-offs."
  },
  {
   "t": "mc",
-  "q": "Which is an ADR field?",
+  "q": "Which core field belongs in a Nygard ADR?",
   "o": [
-   "Consequences",
-   "Test coverage",
-   "Sprint length",
-   "Release date"
+   "Decision consequences logged",
+   "Automated line test count",
+   "Team sprint velocity score",
+   "Marketing embargo go date"
   ],
   "a": 0,
-  "why": "Title, context, decision, status, consequences."
+  "why": "An ADR records Title, Context, Decision, Status, and both positive/negative Consequences."
  },
  {
   "t": "mc",
-  "q": "Which choice needs the most review?",
+  "q": "Which architectural decision merits the deepest peer review?",
   "o": [
-   "A button label",
-   "A log message",
-   "A public API",
-   "A variable name"
+   "Tooltip copy phrasing tweak",
+   "JSON debug log line format",
+   "Public versioned API schema",
+   "Private helper variable name"
   ],
   "a": 2,
-  "why": "It is hard to undo."
+  "why": "Hard-to-reverse boundaries like public APIs and schemas deserve heavy early review."
  },
  {
   "t": "mf",
   "q": "A design with only one option shows strong judgment.",
   "a": false,
-  "why": "Myth. Alternatives let a reviewer check the trade-off."
+  "why": "Myth. Laying out genuine alternatives proves you weighed trade-offs before locking in one path."
  }
 ]

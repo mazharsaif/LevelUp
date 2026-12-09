@@ -72,6 +72,20 @@ def parse_blocks(md: str):
             yield ("img", (m.group(1), m.group(2)))
             i += 1
             continue
+        if line.lstrip().startswith(">"):
+            paras, cur_q = [], []
+            while i < n and lines[i].lstrip().startswith(">"):
+                txt = re.sub(r"^\s*>\s?", "", lines[i]).strip()
+                if txt:
+                    cur_q.append(txt)
+                elif cur_q:
+                    paras.append(" ".join(cur_q))
+                    cur_q = []
+                i += 1
+            if cur_q:
+                paras.append(" ".join(cur_q))
+            yield ("quote", paras)
+            continue
         if line.lstrip().startswith("|"):
             rows = []
             while i < n and lines[i].lstrip().startswith("|"):
@@ -94,7 +108,7 @@ def parse_blocks(md: str):
             continue
         para = [line.strip()]
         i += 1
-        while i < n and lines[i].strip() and not re.match(r"^(#{2,4}\s|```|\s*\||\s*([-*]|\d+\.)\s)", lines[i]):
+        while i < n and lines[i].strip() and not re.match(r"^(#{2,4}\s|```|\s*\||\s*([-*]|\d+\.)\s|\s*>)", lines[i]):
             para.append(lines[i].strip())
             i += 1
         yield ("p", " ".join(para))
@@ -103,6 +117,8 @@ def parse_blocks(md: str):
 def render(kind, data) -> str:
     if kind == "p":
         return "<p>" + inline(data) + "</p>"
+    if kind == "quote":
+        return "<blockquote>" + "".join("<p>" + inline(p) + "</p>" for p in data) + "</blockquote>"
     if kind in ("ul", "ol"):
         items, start = data
         attr = f' start="{start}"' if kind == "ol" and start != 1 else ""
@@ -162,7 +178,7 @@ def split_big(blocks):
 
 def chapter_cards(md: str):
     title, cards = "", []
-    section, sub, cur, cur_w = None, None, [], 0
+    section, sub, cur, cur_w, in_answers = None, None, [], 0, False
 
     def flush():
         nonlocal cur, cur_w
@@ -175,20 +191,23 @@ def chapter_cards(md: str):
         if kind == "h2":
             assert isinstance(data, str)
             title = re.sub(r"^\d+\.\s*", "", data)
+            in_answers = False
             continue
         if kind == "h3":
             flush()
-            section, sub = data, None
+            section, sub, in_answers = data, None, False
             continue
         if kind == "h4":
             flush()
-            sub = data
+            sub, in_answers = data, False
             continue
         rendered = render(kind, data)
+        if kind == "p" and rendered.startswith("<p><b>Answers.</b>"):
+            in_answers = True
         w = block_weight(kind, data, rendered)
         big = kind in ("code", "table", "img")
         follows_answer = kind == "code" and cur and cur[-1].startswith("<p><b>Answers.</b>")   # solution code stays with its answer
-        if cur and not follows_answer and (cur_w + w > TARGET and cur_w >= MIN_FLUSH or (big and cur_w + w > TARGET * 1.6)):
+        if cur and not in_answers and not follows_answer and (cur_w + w > TARGET and cur_w >= MIN_FLUSH or (big and cur_w + w > TARGET * 1.6)):
             # a lead-in ending with ":" belongs on the same card as the block it introduces
             lead = cur.pop() if len(cur) > 1 and kind != "p" and re.search(r":</p>$", cur[-1]) else None
             if lead:
@@ -199,7 +218,7 @@ def chapter_cards(md: str):
                 cur_w += words(lead)
         cur.append(rendered)
         cur_w += w
-        if big and cur_w >= TARGET:          # a code block or table closes its card
+        if big and not in_answers and cur_w >= TARGET:          # a code block or table closes its card
             flush()
     flush()
     # merge tiny tail cards into the previous card of the same section
@@ -247,7 +266,11 @@ def split_parts(cards, chapter_title=""):
     return parts
 
 
-ANSWERS = re.compile(r"<p><b>Answers\.</b>(.*?)</p>((?:<pre class=\"code\".*?</pre>)*)", re.S)   # + solution code right after it
+ANSWERS = re.compile(r"<p><b>Answers\.</b>\s*(.*?)</p>((?:\s*(?:<ol[^>]*>.*?</ol>|<ul>.*?</ul>|<p>.*?</p>|<pre class=\"code\".*?</pre>))*)", re.S)
+
+
+def hide_answers(h: str) -> str:
+    return ANSWERS.sub(lambda m: f'<details class="ans"><summary>🔒 Answers: try the questions first, then tap to show</summary>{f"<p>{m.group(1)}</p>" if m.group(1).strip() else ""}{m.group(2)}</details>', h)
 QTYPES = {"mc", "tf", "mf", "num", "asn", "step", "wr"}
 
 
@@ -344,7 +367,7 @@ def main():
             with open(os.path.join(bdir, name), encoding="utf-8") as f:
                 title, cards = chapter_cards(f.read())
             for c in cards:                                                    # self-check answers: hidden until tapped
-                c["html"] = ANSWERS.sub(r'<details class="ans"><summary>🔒 Answers: try the questions first, then tap to show</summary><p>\1</p>\2</details>', c["html"])
+                c["html"] = hide_answers(c["html"])
             n = str(int(m.group(1)))
             parts = split_parts(cards, title) if int(n) > 0 else []           # 00 = the branch's About: no parts
             parts_by_chapter[(branch, int(n))] = parts

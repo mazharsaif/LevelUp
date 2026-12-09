@@ -1,0 +1,34 @@
+[
+ {
+  "t": "step",
+  "q": "In this Capstone mini-PRD snippet, click the FIRST line that triggers a critical product flaw:",
+  "lines": [
+   "Problem (Assumption): Leads copy manual notes after confidential meetings.",
+   "REQ-1 (Must): Allow exporting any meeting decision list via open public link.",
+   "Non-goal: Do not identify speakers by real voice match in v1.",
+   "Success: Track share of meetings exporting notes (baseline unmeasured)."
+  ],
+  "a": 1,
+  "why": "An open public link directly violates Echo's privacy constraint that confidential transcripts must never leak outside approved access.",
+  "gap": "prd.problem"
+ },
+ {
+  "t": "asn",
+  "q": "A shorter two-page PRD fails readiness if an enterprise PRD template has twelve empty headings.",
+  "a": "never",
+  "why": "Delete unused headings and measure quality by whether an outside reader can answer problem, non-goals, tests, fallbacks, and metrics alone.",
+  "gap": "prd.anatomy"
+ },
+ {
+  "t": "wr",
+  "q": "Stress-test your final PRD mindset: list the 5 questions an outsider unfamiliar with your project must be able to answer from the doc alone.",
+  "rubric": [
+   "Covers problem + target user",
+   "Covers explicit scope/non-goals",
+   "Covers verification/acceptance test + failure fallback + success metric"
+  ],
+  "a": "1. What real problem does it solve and for whom? 2. What stays explicitly out of scope? 3. How does QA test the first requirement? 4. What happens on failure/model error? 5. What baseline/metric proves it worked?",
+  "why": "Cold-reader comprehensibility is the ultimate proof of product clarity.",
+  "gap": "prd.accept"
+ }
+]

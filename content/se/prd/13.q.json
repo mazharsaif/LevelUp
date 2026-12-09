@@ -1,56 +1,56 @@
 [
  {
   "t": "mc",
-  "q": "Which belongs in every AI requirement?",
+  "q": "What safeguard belongs inside every non-deterministic AI spec?",
   "o": [
-   "A fallback",
-   "The name of the model vendor",
-   "The prompt text",
-   "A promise of 100% accuracy"
+   "Named fallback when quality drops",
+   "Vendor marketing name locked in",
+   "Full system prompt pasted raw",
+   "Strict zero-hallucination pledge"
   ],
   "a": 0,
-  "why": "Say what happens when quality falls short."
+  "why": "Every model fails on edge cases; define how quality is checked and what fallback runs instead."
  },
  {
   "t": "mc",
-  "q": "Why score groups of examples separately?",
+  "q": "Why must evaluation sets score input slices separately?",
   "o": [
-   "It is faster",
-   "An average can hide a bad group",
-   "It needs less data",
-   "The law forbids averages"
+   "Checks complete much faster",
+   "Means hide failing subgroups",
+   "Skips rare edge-case labels",
+   "Compliance bans pooled means"
   ],
   "a": 1,
-  "why": "One group can fail badly."
+  "why": "High overall accuracy can hide total failure on accented speech or noisy conference rooms."
  },
  {
   "t": "mf",
   "q": "A prompt that forbids a behaviour guarantees it will not happen.",
   "a": false,
-  "why": "Myth. Write a check that detects it."
+  "why": "Myth. Prompts are requests, not guarantees; add deterministic post-checks and defined fallbacks."
  },
  {
   "t": "mc",
-  "q": "GDPR Article 25 is about …",
+  "q": "What core duty does GDPR Article 25 enforce?",
   "o": [
-   "data protection by design and by default",
-   "the right to delete your data",
-   "reporting a data breach",
-   "consent from children"
+   "Built-in default data hygiene",
+   "Mandatory account deletion API",
+   "72-hour incident press notice",
+   "Signed parental consent flow"
   ],
   "a": 0,
-  "why": "Build protection in from the start."
+  "why": "Data protection by design and by default limits collection, retention, and exposure upfront."
  },
  {
   "t": "mc",
-  "q": "The four NIST AI RMF functions are Govern, Map, Measure and …",
+  "q": "Name the fourth function alongside Govern, Map, and Measure in NIST AI RMF.",
   "o": [
-   "Monitor",
-   "Manage",
-   "Mitigate",
-   "Model"
+   "Monitor models hourly",
+   "Manage identified risks",
+   "Mitigate all prompt bugs",
+   "Model latency ceilings"
   ],
   "a": 1,
-  "why": "Manage acts on the risks."
+  "why": "NIST's four cyclical functions are Govern, Map, Measure, and Manage."
  }
 ]

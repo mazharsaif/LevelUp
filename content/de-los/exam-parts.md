@@ -40,6 +40,12 @@ You need your bike repaired on Saturday. | Fahrradwerkstatt Müller, Samstag 10 
 You want a cheap used sofa. | Neue Sofas ab 900 Euro, wir liefern | Sofa, zwei Jahre alt, 60 Euro, selbst abholen | B
 You look for a job at weekends. | Café sucht Hilfe für Samstag und Sonntag | Büro sucht Sekretärin, Montag bis Freitag | A
 
+## ads | Daily life and travel
+You want a quiet room for three nights. | Hotel am Bahnhof, direkt an der Hauptstraße | Pension Waldblick, ruhige Lage am Park | B
+You need fresh bread on Sunday morning. | Bäckerei Braun, Mo–Sa 6–18 Uhr | Bäckerei Klein, täglich 7–12 Uhr | B
+You want to buy a used bike cheaply. | Fahrradmarkt: neue Räder ab 450 € | Kinder- und Damenrad, 2 Jahre alt, 80 € | B
+You are looking for a German course in the morning. | Volkshochschule: Deutsch A1, Mo–Do 9–11 Uhr | Sprachschule: Deutsch am Abend, 18–20 Uhr | A
+
 ## signs | Signs and notices
 Heute geschlossen / Ab morgen wieder für Sie da | You can shop here today. | false
 Bitte nicht rauchen | You may smoke here. | false
@@ -49,6 +55,14 @@ Parken nur für Gäste des Hotels | Everyone may park here. | false
 Der Deutschkurs am Dienstag fällt aus | There is no course on Tuesday. | true
 Eintritt für Kinder bis 6 Jahre frei | A five-year-old child pays nothing. | true
 Fahrkarten nur am Automaten | You buy the ticket from a person. | false
+
+## signs | Everyday signs
+Heute Sonderangebot: Äpfel nur 1,50 € pro Kilo | Apples are cheaper today. | true
+Ausgang gesperrt – bitte anderen Ausgang benutzen | You can leave through this door. | false
+Kein Trinkwasser! | You can drink this water. | false
+Arztpraxis Dr. Lang: Sprechstunde Di und Do 8–12 Uhr | You can see the doctor on Wednesday morning. | false
+Hunde müssen an die Leine | Dogs are not allowed without a lead. | true
+Eintritt frei für Schüler und Studenten | Students do not have to pay. | true
 
 ## speak | Sprechen 1: introduce yourself
 Say your name and your age. | Ich heiße Sara und ich bin 24 Jahre alt.

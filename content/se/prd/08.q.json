@@ -13,20 +13,20 @@
  },
  {
   "t": "mc",
-  "q": "A feature that nobody notices when present but angers people when missing is …",
+  "q": "What Kano feature triggers anger if broken yet zero praise when working?",
   "o": [
-   "attractive",
-   "must-be",
-   "indifferent",
-   "reverse"
+   "Attractive delighter item",
+   "Must-be baseline expectation",
+   "Indifferent UI detail item",
+   "Reverse unwanted complexity"
   ],
   "a": 1,
-  "why": "This is the Kano must-be type."
+  "why": "Must-be traits (like job durability) are invisible until missing, when trust drops sharply."
  },
  {
   "t": "mf",
-  "q": "A prioritisation score makes the decision for you.",
-  "a": false,
-  "why": "Myth. The inputs are guesses; the score helps a discussion."
+  "q": "Two items with close RICE scores of 160 and 150 need discussion rather than blind faith in the rank.",
+  "a": true,
+  "why": "Fact. RICE inputs are rough estimates, so small score gaps show no meaningful winner by themselves."
  }
 ]

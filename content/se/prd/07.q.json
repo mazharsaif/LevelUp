@@ -1,44 +1,44 @@
 [
  {
   "t": "mc",
-  "q": "The date and the team are fixed. What can move?",
+  "q": "Launch date and headcount are locked. Which lever absorbs new work?",
   "o": [
-   "Nothing",
-   "Scope",
-   "The date",
-   "Quality only"
+   "Nothing shifts during the sprint",
+   "Product scope trims items out",
+   "Target release dates slip out",
+   "Automated QA verification drops"
   ],
   "a": 1,
-  "why": "Something else moves out."
+  "why": "With time and team fixed, scope is the honest lever—every new addition displaces something else."
  },
  {
   "t": "mc",
-  "q": "An appetite is …",
+  "q": "In Shape Up, an 'appetite' represents …",
   "o": [
-   "an estimate",
-   "the time you want to spend",
-   "a list of tickets",
-   "a risk"
+   "a bottom-up task hour tally",
+   "the time budget a bet earns",
+   "a flat sprint velocity score",
+   "an unallocated testing buffer"
   ],
   "a": 1,
-  "why": "The time is fixed and the scope shapes to it."
+  "why": "Appetite fixes how much time a problem merits and shapes the solution to fit inside it."
  },
  {
   "t": "mc",
-  "q": "Which is a vertical slice?",
+  "q": "Which slice delivers a genuine thin vertical increment?",
   "o": [
-   "All database tables",
-   "All API routes",
-   "A user can upload a file and read the transcript",
-   "All screens"
+   "Complete PostgreSQL schema setup",
+   "Every backend HTTP route ready",
+   "One working end-to-end WAV job",
+   "Complete static screen mockups"
   ],
   "a": 2,
-  "why": "It goes through all layers and gives value."
+  "why": "One working file path across storage, worker, and UI delivers real user value immediately."
  },
  {
   "t": "mf",
   "q": "An MVP is a low-quality version of every feature.",
   "a": false,
-  "why": "Myth. It is a small, complete path."
+  "why": "Myth. An MVP is one small, complete slice built cleanly enough to learn from real use."
  }
 ]

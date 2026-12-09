@@ -1,0 +1,34 @@
+[
+ {
+  "t": "step",
+  "q": "Find the FIRST flaw in this Launch Metric spec:",
+  "lines": [
+   "Goal: Launch AI action summaries to boost meeting productivity.",
+   "Primary metric: Total summaries generated per month since release.",
+   "Guard rail: Job failure rate must not rise above baseline + 0.5%.",
+   "Review window: Inspect four weeks of data before expanding rollout."
+  ],
+  "a": 1,
+  "why": "Cumulative totals only ever go up even if repeat usage collapses. Track summaries per active meeting or retention instead.",
+  "gap": "prd.priority"
+ },
+ {
+  "t": "asn",
+  "q": "A lower latency number from an A/B test proves version B won.",
+  "a": "sometimes",
+  "why": "Speed alone can mask worse transcript accuracy or higher crash rates; a variant only wins when primary outcomes improve with all guard rails green.",
+  "gap": "prd.discovery"
+ },
+ {
+  "t": "wr",
+  "q": "Write one complete 6-part success metric for Echo job durability (Name, Formula, Source, Baseline, Target, Owner/Review).",
+  "rubric": [
+   "Includes clear rate/ratio formula rather than raw count",
+   "Marks Baseline honestly if unmeasured yet (avoiding invented guesses)",
+   "Names data source plus owner/review point"
+  ],
+  "a": "Name: Post-restart job readability. Formula: Readable pre-restart jobs ÷ total active jobs before restart. Source: Restart integration & prod logs. Baseline: Not measured yet (instrument first). Target: >= 99.5% verified across 2 weeks. Owner: Backend lead.",
+  "why": "Honest baselines stop teams from optimizing against fabricated launch promises.",
+  "gap": "prd.accept"
+ }
+]

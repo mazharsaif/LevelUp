@@ -1,27 +1,27 @@
 [
  {
   "t": "mc",
-  "q": "Which is an outcome?",
+  "q": "Which statement measures an outcome rather than output?",
   "o": [
-   "We shipped summaries",
-   "Fewer jobs fail",
-   "We closed 40 tickets",
-   "We wrote a PRD"
+   "Merged summary worker handler",
+   "Halved job failures in prod",
+   "Closed forty Jira sprint tickets",
+   "Published signed final PRD v2"
   ],
   "a": 1,
-  "why": "An outcome is a change, not a thing you made."
+  "why": "Closing tickets and shipping docs are outputs; fewer failures changes real user experience."
  },
  {
   "t": "mc",
-  "q": "A guard rail metric is one that …",
+  "q": "What role does a guard-rail metric play during a launch?",
   "o": [
-   "must not become worse",
-   "is the main goal of the release",
-   "moves before the main goal moves",
-   "is promised to customers"
+   "Catches hidden harm elsewhere",
+   "Names the headline release KPI",
+   "Forecasts two-year net revenue",
+   "Replaces discovery user calls"
   ],
   "a": 0,
-  "why": "It stops a win that damages something else."
+  "why": "Guard rails make sure winning one metric (say, speed) does not break reliability or accuracy."
  },
  {
   "t": "num",
@@ -31,14 +31,14 @@
  },
  {
   "t": "mc",
-  "q": "An SLA differs from an SLO because it …",
+  "q": "How does an SLA go beyond an internal SLO?",
   "o": [
-   "has a result if the target is missed",
-   "has no number",
-   "is only internal",
-   "measures latency only"
+   "Adds binding contract penalty",
+   "Omits strict latency targets",
+   "Tracks engineering cycle times",
+   "Monitors host CPU usage alone"
   ],
   "a": 0,
-  "why": "It is a contract with consequences."
+  "why": "An SLA binds the provider to explicit customer consequences such as credits when missed."
  }
 ]

@@ -1,0 +1,34 @@
+[
+ {
+  "t": "step",
+  "q": "Find the FIRST broken requirement in this AI feature PRD:",
+  "lines": [
+   "Model task: Extract bulleted action items from meeting transcripts.",
+   "Eval set: 40 anonymized real meetings including noisy rooms.",
+   "Safety prompt: System prompt instructs model 'Never invent names or dates.'",
+   "Threshold: >= 90% precision on linked transcript quotes before beta."
+  ],
+  "a": 2,
+  "why": "Prompt rules are requests, not guardrails. Without a deterministic post-check verifying extracted items match the transcript, hallucinations still reach users.",
+  "gap": "prd.reqs"
+ },
+ {
+  "t": "asn",
+  "q": "An aggregate F1 score of 94% confirms an AI feature is ready for general release.",
+  "a": "sometimes",
+  "why": "High averages often conceal fatal drops in one subgroup (non-native accents, multi-speaker crosstalk, or legal terms). Always inspect sliced eval metrics plus fallback behaviour.",
+  "gap": "prd.metrics"
+ },
+ {
+  "t": "wr",
+  "q": "Write the Threshold + Automated Check + Human Fallback for an Echo 'AI quote cleanup' step.",
+  "rubric": [
+   "Defines observable acceptance check against source words",
+   "Includes automated/deterministic validation rather than relying on prompt wording",
+   "Defines safe fallback to plain output when check fails"
+  ],
+  "a": "Check: Strip punctuation and case; verify normalized word sequence matches raw transcript 100%. Threshold: 0 unverified word substitutions allowed in released quotes. Fallback: If check fails or times out, display raw transcript paragraph untouched.",
+  "why": "Deterministic checks turn probabilistic model outputs into safe product features.",
+  "gap": "prd.accept"
+ }
+]

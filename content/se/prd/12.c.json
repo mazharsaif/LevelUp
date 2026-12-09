@@ -1,0 +1,33 @@
+[
+ {
+  "t": "asn",
+  "q": "Using (O + 4M + P) / 6 makes poorly understood engineering estimates accurate.",
+  "a": "never",
+  "why": "Formula weights capture tail skew, not missing knowledge; if O and P span 10x, run a short spike first rather than hiding uncertainty in math.",
+  "gap": "prd.scoping"
+ },
+ {
+  "t": "step",
+  "q": "Spot the FIRST weak line in this project plan:",
+  "lines": [
+   "Range: Worker durability integration takes 2 to 4 weeks.",
+   "Spike: Spend 2 days verifying queue unlock after SIGKILL.",
+   "Dependency: Hardware GPU benchmark awaits Ops team approval.",
+   "Milestone 1: Queue refactor 75% complete by next Wednesday."
+  ],
+  "a": 3,
+  "why": "'75% complete' cannot be objectively verified by an outside reviewer; tie milestones to demonstrable user or system outcomes.",
+  "gap": "prd.accept"
+ },
+ {
+  "t": "wr",
+  "q": "Turn this brittle promise into a sound estimate + spike plan: 'Team will deliver diarisation in exactly 10 days.'",
+  "rubric": [
+   "Converts single number into a plausible range noting what drives variance",
+   "Proposes a short time-boxed spike to shrink the riskiest unknown early"
+  ],
+  "a": "Estimate: 2 to 4 weeks; uncertainty stems from GPU VRAM fit and noisy multi-speaker overlap. Plan: run a 2-day benchmark spike on an 8 GB card with noisy test audio this week before locking v1 scope.",
+  "why": "Ranges plus spikes buy real visibility before deadlines harden.",
+  "gap": "prd.scoping"
+ }
+]

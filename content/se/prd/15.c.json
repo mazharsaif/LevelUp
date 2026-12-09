@@ -1,0 +1,34 @@
+[
+ {
+  "t": "mc",
+  "q": "Two senior peers deadlock for three days over default data retention length. What resolves this fastest?",
+  "o": [
+   "Poll Slack emoji reactions Friday",
+   "Ask named decider after brief case",
+   "Write two conflicting PRDs first",
+   "Delay privacy review until launch"
+  ],
+  "a": 1,
+  "why": "Clarify inputs briefly—facts, goals, or risk tolerance—then let the single assigned decider close the call and log why.",
+  "gap": "prd.what"
+ },
+ {
+  "t": "asn",
+  "q": "Escalating an unresolved disagreement to leadership signals poor team collaboration.",
+  "a": "never",
+  "why": "Openly escalating both options, trade-offs, and a clear recommendation—with the other person informed—unblocks teams cleanly instead of stalling.",
+  "gap": "prd.scoping"
+ },
+ {
+  "t": "wr",
+  "q": "A sales director demands public link sharing 5 days before launch. Draft a 3-sentence response 'saying no with a price' plus who decides.",
+  "rubric": [
+   "Links refusal to concrete privacy constraint or goal",
+   "States realistic cost / what gets dropped or delayed",
+   "Identifies single decider rather than hiding behind vague consensus"
+  ],
+  "a": "Adding public links breaks constraint NFR-001 and requires token expiry plus security sign-off (~3 weeks). We can ship private workspace export this Friday, or delay beta 3 weeks to scope expiring links properly. Product Owner decides today by 4pm.",
+  "why": "Pricing requests transparently preserves trust across sales and engineering.",
+  "gap": "prd.scoping"
+ }
+]

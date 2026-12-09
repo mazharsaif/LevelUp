@@ -7,38 +7,38 @@
  },
  {
   "t": "mc",
-  "q": "'It must be done by Friday' is …",
+  "q": "Someone says 'This must launch by next Friday.' What is that?",
   "o": [
-   "an estimate",
-   "a target",
-   "a spike",
-   "a risk response"
+   "A probability-backed estimate",
+   "An externally fixed target date",
+   "A time-boxed discovery spike",
+   "A documented risk mitigation"
   ],
   "a": 1,
-  "why": "It says what someone wants."
+  "why": "A desired deadline is a target; estimates measure likely duration and highlight scope trades."
  },
  {
   "t": "mc",
-  "q": "A spike is …",
+  "q": "In project planning, what output does a spike deliver?",
   "o": [
-   "a traffic peak in this context",
-   "a time-limited experiment to answer a question",
-   "a final release",
-   "a bug list"
+   "Production-hardened service",
+   "Verified insight on one doubt",
+   "Public beta announcement",
+   "Categorized customer bugs"
   ],
   "a": 1,
-  "why": "Its result is knowledge."
+  "why": "Spikes trade a small, fixed block of time for technical certainty before committing scope."
  },
  {
   "t": "mc",
-  "q": "The best milestone is …",
+  "q": "Which milestone gives reviewers objective pass/fail proof?",
   "o": [
-   "Backend 80% done",
-   "A user can upload and read a transcript",
-   "Good progress",
-   "Almost ready"
+   "Backend work eighty percent set",
+   "Audio uploads return live text",
+   "Strong forward sprint velocity",
+   "Almost ready for dogfood run"
   ],
   "a": 1,
-  "why": "It can be checked."
+  "why": "Demonstrable end-to-end user behaviour is verifiable; percent-complete guesses are subjective."
  }
 ]

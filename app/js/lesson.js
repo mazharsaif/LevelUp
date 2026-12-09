@@ -1,5 +1,5 @@
 // Exercise engine: vocab lessons, reviews, grammar practice, phrase sections.
-import { C, S, save, today, addXP, xpToday, totalXP, level, rank, progress, learnWord, gradeWord, practiceMiss, nextIvl, recallDue, recogDue, schedOf, addPenalty, GRADES, completeItem, bitsOf, completeBit, goalFor, XPR, nameSpellQuestion, grammarKey, markGrammar, dueGrammar } from "./store.js";
+import { C, S, USER, COURSE, save, today, addXP, xpToday, totalXP, level, rank, progress, learnWord, gradeWord, practiceMiss, nextIvl, recallDue, recogDue, schedOf, addPenalty, GRADES, completeItem, bitsOf, completeBit, goalFor, XPR, nameSpellQuestion, grammarKey, markGrammar, dueGrammar } from "./store.js";
 import { play, blip, stopAudio, playSoon, prefetch } from "./audio.js";
 import { L } from "./lang.js";
 import { askOn, mountBefore, mountExplain, mountAfter } from "./ask.js";
@@ -273,9 +273,10 @@ const sentFair = (de, ctx, skip = -1) => tokens(de).every((t, i) => i === skip |
 /** tokens taught by the grammar chapters that come before this item on the path */
 function gramTokens(item) {
   const F = L.fair, out = new Set(); if (!F || !C.content.path) return out;
+  const gm = C.content.ordered && F.grammarLos ? F.grammarLos : F.grammar;
   for (const it of C.content.path) {
     if (item && it.id === item.id) break;
-    const g = it.kind === "grammar" && F.grammar[it.id];
+    const g = it.kind === "grammar" && gm[it.id];
     if (g) g.split(" ").forEach(x => { out.add(x); out.add(x.toLowerCase()); });
   }
   return out;
@@ -647,9 +648,10 @@ function scrambleStep(w, e, pool) {
 const GENDER_NAME = { m: "masculine", f: "feminine", n: "neuter" };
 const DEF_OK = { m: ["der", "den", "dem"], f: ["die", "der"], n: ["das", "dem"] }, DEF_BAD = { m: ["die", "das"], f: ["das", "den", "dem"], n: ["die", "der", "den"] };
 const IND_OK = { m: ["", "en", "em"], f: ["e", "er"], n: ["", "em"] }, IND_BAD = { m: ["e", "er"], f: ["", "en", "em"], n: ["e", "er", "en"] };
-let nounMap = null;
+let nounMap = null, nounMapFor = null;
 function nounGenders() {
-  if (nounMap) return nounMap;
+  if (nounMap && nounMapFor === C.content) return nounMap;
+  nounMapFor = C.content;
   nounMap = new Map();
   for (const w of C.content.words) {
     const m = (w.g === "m" || w.g === "f" || w.g === "n") && /^(der|die|das) ([^\s/()]+)$/.exec(w.de); if (!m) continue;
@@ -715,18 +717,71 @@ function conjStep(anchors) {
 
 // ---------- runner ----------
 let R = null; // current run
+const RUN_KEY = "a1.lessonRun";
 const view = () => document.getElementById("view");
 
-export function runLesson({ title, steps, kind, onFinish, practice, noSched, toCaller }) {
+function saveRun() {
+  if (!R || !USER || !COURSE || !R.meta) return;
+  try {
+    localStorage.setItem(RUN_KEY, JSON.stringify({
+      user: USER, course: COURSE, title: R.title, kind: R.kind, practice: R.practice, noSched: R.noSched, toCaller: R.toCaller,
+      meta: R.meta, i: R.i, done: R.done, total: R.total, right: R.right, answered: R.answered,
+      wrongIds: [...R.wrongIds], retried: [...R.retried], firstTry: R.firstTry, grades: R.grades,
+      combo: R.combo, best: R.best, words: [...R.words], say: R.say || {}, steps: R.steps, t0: R.t0, noListen: !!R.noListen,
+    }));
+  } catch { /* storage full or blocked */ }
+}
+function clearRun() { try { localStorage.removeItem(RUN_KEY); } catch { /* ignore */ } }
+function finishFor(meta) {
+  if (!meta) return () => 0;
+  if (meta.fn === "vocab") {
+    const it = C.item[meta.id];
+    return it ? vocabFinish(it, meta.bit) : null;
+  }
+  if (meta.fn === "phrases") {
+    const sec = C.phrases[meta.secId], it = meta.id ? C.item[meta.id] : null;
+    return sec ? phrasesFinish(sec, it, meta.bit) : null;
+  }
+  if (meta.fn === "grammar") {
+    const g = C.grammar[meta.gid], it = meta.id ? C.item[meta.id] : null;
+    return g ? grammarFinish(g, it) : null;
+  }
+  if (meta.fn === "review") return reviewFinish(meta.ids || []);
+  if (meta.fn === "added") return addedFinish(meta.ids || []);
+  if (meta.fn === "practice") return practiceFinish();
+  return () => 0;
+}
+/** Restore an interrupted lesson after a mid-lesson reload or tab kill (if same learner & course). */
+export function restoreLesson() {
+  if (R || !USER || !COURSE) return false;
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(RUN_KEY) || "null"); } catch { return false; }
+  if (!d || d.user !== USER || d.course !== COURSE || !Array.isArray(d.steps) || d.i >= d.steps.length) { clearRun(); return false; }
+  const onFinish = finishFor(d.meta);
+  if (!onFinish) { clearRun(); return false; }
+  const steps = d.steps.map(s => (s.w && s.w.id && C.word[s.w.id] ? { ...s, w: C.word[s.w.id] } : s));
+  document.body.classList.add("in-lesson");
+  document.body.classList.remove("home-page");
+  R = { title: d.title, steps, i: d.i, done: d.done, total: d.total, right: d.right, answered: d.answered,
+    wrongIds: new Set(d.wrongIds || []), retried: new Set(d.retried || []), firstTry: d.firstTry || {},
+    grades: d.grades || [0, 0, 0, 0, 0], combo: d.combo || 0, best: d.best || 0, words: new Set(d.words || []),
+    say: d.say || {}, kind: d.kind, onFinish, practice: !!d.practice, noSched: !!d.noSched, toCaller: !!d.toCaller,
+    t0: d.t0 || Date.now(), noListen: !!d.noListen, meta: d.meta };
+  render();
+  return true;
+}
+
+export function runLesson({ title, steps, kind, onFinish, practice, noSched, toCaller, meta = null }) {
   document.body.classList.add("in-lesson");
   document.body.classList.remove("home-page");   // route() returns early for #/lesson and left it on (feedback taha-dcc4: particles during lessons)
   if (location.hash !== "#/lesson") history.pushState(null, "", "#/lesson");
   prefetch(clipIds(steps));   // fire and forget
   R = { title, steps: [...steps], i: 0, done: 0, total: steps.length, right: 0, answered: 0, wrongIds: new Set(),
-        retried: new Set(), firstTry: {}, grades: [0, 0, 0, 0, 0], combo: 0, best: 0, words: new Set(), kind, onFinish, practice: !!practice, noSched: !!noSched, toCaller: !!toCaller, t0: Date.now() };
+        retried: new Set(), firstTry: {}, grades: [0, 0, 0, 0, 0], combo: 0, best: 0, words: new Set(), kind, onFinish, practice: !!practice, noSched: !!noSched, toCaller: !!toCaller, t0: Date.now(), meta };
+  saveRun();
   render();
 }
-export function abortLesson() { ct.stop(); stopAudio(); R = null; document.body.classList.remove("in-lesson"); }
+export function abortLesson() { ct.stop(); if (R && R.cleanup) R.cleanup(); stopAudio(); R = null; clearRun(); document.body.classList.remove("in-lesson"); }
 export const inLesson = () => !!R;
 /** close the lesson screen. toCaller: go back to the page that started the lesson, else go home */
 function leaveLesson(toCaller) {
@@ -770,7 +825,7 @@ function render() {
   window.scrollTo(0, 0);
   // feedback 11-23: no hearing exercises when you can't listen (Settings switch, or "Can't listen now" for this lesson)
   // can't listen (Settings switch, or "Can't listen now" for this lesson): the same word is asked as text instead, nothing is dropped
-  if ((s.t === "listen" || s.t === "slisten") && ((S.settings && S.settings.noListen) || R.noListen)) { R.steps[R.i] = { t: "mc", w: s.w, dir: s.rv === "recog" ? "de_en" : "en_de", sub: "listen", ph: s.ph, rv: s.rv, key: s.key }; return render(); }
+  if ((s.t === "listen" || s.t === "slisten") && ((S.settings && S.settings.noListen) || R.noListen)) { R.steps[R.i] = { t: "mc", w: s.w, dir: s.rv === "recog" ? "de_en" : "en_de", sub: "listen", ph: s.ph, rv: s.rv, key: s.key, _orig: s }; return render(); }
   if (s.w) R.words.add(s.w.id);
   ({ intro, preview, note, mc, listen, slisten, type, gender, match, gq, gmc, flip, read, recall, build, cloze, say, speak, dictate, trans, scramble, errspot, conj, gpair }[s.t])(s, lb);
   lb.querySelectorAll(".gqtext").forEach(wireGloss);
@@ -779,7 +834,7 @@ function render() {
   if (s.retry) lb.insertAdjacentHTML("afterbegin", `<div class="retag">↻ Previous mistake · free</div>`);
   if (s.sub === "listen" && R.noListen && !s.retry) {
     lb.insertAdjacentHTML("beforeend", `<button class="link" id="unskip" style="display:block;margin:14px auto 0">↩ Undo: bring back hearing exercises</button>`);
-    lb.querySelector("#unskip").onclick = () => { R.noListen = false; R.steps[R.i] = { t: "listen", w: s.w }; render(); };
+    lb.querySelector("#unskip").onclick = () => { R.noListen = false; R.steps[R.i] = s._orig || { t: "listen", w: s.w, ph: s.ph, rv: s.rv, key: s.key }; saveRun(); render(); };
   }
   // study helper (docs/design/chatbot/): a hint before you answer, "more about this" on teaching cards
   if (askOn()) {
@@ -834,7 +889,7 @@ function pastCards() {
   };
   draw(); document.body.appendChild(root);
 }
-function next() { keepCard(); R.i++; R.done++; render(); }
+function next() { keepCard(); R.i++; R.done++; saveRun(); render(); }
 
 // What the study helper may know about this step. The server decides what reaches the model: before you answer it never sees the
 // answer (only used to check that a hint doesn't give it away). Nothing here identifies the learner.
@@ -867,17 +922,22 @@ function answered(s, ok, { correctHTML = "", note = "", allowOverride = false, g
   const first = !(key in R.firstTry);
   if (first) R.firstTry[key] = ok;
   if (!s.retry && !s.free) { R.answered++; if (ok) R.right++; }
-  if (s.rv && s.w && !s.retry) gradeReview(s.w.id, g || (ok ? 3 : 1), s.rv);   // mixed review: the app grades the answer
+  const wasRev = !!(s.rv && s.w && !s.retry);
+  const prevW = wasRev && S.words[s.w.id] ? JSON.parse(JSON.stringify(S.words[s.w.id])) : null;
+  const revG = wasRev ? (g || (ok ? 3 : 1)) : 0;
+  if (wasRev) gradeReview(s.w.id, revG, s.rv);   // mixed review: the app grades the answer
   R.combo = ok ? R.combo + 1 : 0; R.best = Math.max(R.best, R.combo);
   if (s.gkey && !s.retry) markGrammar(s.gkey, ok);
   const comboMsg = ok && COMBO[R.combo] ? COMBO[R.combo].replace("{lang}", L.name) : "";
   if (!ok && s.w) R.wrongIds.add(s.w.id);
   const sayKey = s.t === "say" ? s.de : s.sayDe;
   if (sayKey && !s.retry) (R.say = R.say || {})[sayKey] = ok;
+  let pushedRetry = false;
   if (!ok && (s.w || sayKey) && !s.retry && !R.retried.has(key)) {
     R.retried.add(key);
     R.steps.push(s.t === "say" ? { ...s, retry: true, mode: "tiles" } : s.sayDe ? { ...s, retry: true } : { ...s, retry: true, t: s.t === "type" ? "mc" : s.t, dir: s.dir || "en_de" });
     R.total++;
+    pushedRetry = true;
   }
   blip(ok);
   if (s.w && s.t !== "listen" && s.t !== "slisten" && s.t !== "dictate" && s.t !== "trans" && s.t !== "build" && (s.t !== "mc" || s.dir === "en_de" || !ok)) play(s.w.a, s.w.de);
@@ -896,7 +956,20 @@ function answered(s, ok, { correctHTML = "", note = "", allowOverride = false, g
   document.querySelectorAll(".askrow.before").forEach(x => x.remove());
   mountAfter(f, () => askContext(s, "after", ok, correctHTML));
   const ov = f.querySelector("#ov");
-  if (ov) ov.onclick = () => { if (!s.free) R.right++; R.firstTry[key] = true; if (s.gkey && !s.retry) markGrammar(s.gkey, true); if (s.t === "say" && R.say && !s.retry) R.say[s.de] = true; next(); };
+  if (ov) ov.onclick = () => {
+    if (!s.free) R.right++;
+    R.firstTry[key] = true;
+    if (wasRev) {
+      if (prevW) S.words[s.w.id] = prevW; else delete S.words[s.w.id];
+      R.grades[revG] = Math.max(0, R.grades[revG] - 1);
+      gradeReview(s.w.id, 3, s.rv);
+    }
+    if (pushedRetry && R.steps.at(-1)?.retry) { R.steps.pop(); R.total--; R.retried.delete(key); }
+    if (s.w) R.wrongIds.delete(s.w.id);
+    if (s.gkey && !s.retry) markGrammar(s.gkey, true);
+    if (s.t === "say" && R.say && !s.retry) R.say[s.de] = true;
+    next();
+  };
   f.querySelector("#go").onclick = next;
   f.querySelector("#go").focus();
 }
@@ -1021,9 +1094,11 @@ function note(s, lb) {
 // hear the dialogue of the lesson before its words: no text on screen, nothing to answer
 function preview(s, lb) {
   const d = s.d, n = d.lines.length, src = i => `audio/${d.lines[i].a}.mp3`, GAP = 0.3;
+  const muted = S && S.settings && S.settings.sound === false;
   lb.innerHTML = `<div class="q-title">Listen first</div><div class="card"><h3 style="margin-top:0">${esc(d.titleEn)}</h3>
     <p class="muted">You will not understand every word. Listen for the ones you know.</p>
-    <button class="btn ghost" id="pv">▶ Play the dialogue</button>
+    ${muted ? `<p class="warn-line">Sound is off in Settings. Turn it on to hear the dialogue.</p>` : ""}
+    <button class="btn ghost" id="pv" ${muted ? "disabled" : ""}>▶ Play the dialogue</button>
     <input type="range" id="seek" class="seek" min="0" max="${n - 1}" step="1" value="0" aria-label="Line of the dialogue">
     <div class="tiny muted" id="pos"></div></div>`;
   const player = new Audio(), btn = lb.querySelector("#pv"), seek = lb.querySelector("#seek"), pos = lb.querySelector("#pos");
@@ -1035,23 +1110,39 @@ function preview(s, lb) {
     const left = len.slice(k).reduce((a, x) => a + x, 0) - (loaded === k ? player.currentTime : 0);
     pos.textContent = `Line ${k + 1} of ${n}` + (len.every(Boolean) ? ` · ${Math.max(0, Math.round(left))} s left` : "");
   };
-  const stop = () => { on = false; clearTimeout(timer); player.pause(); };
-  const from = i => { stopAudio(); clearTimeout(timer); k = loaded = i; on = true; player.src = src(i); player.play().catch(() => {}); show(); };
-  player.onended = () => {
+  const stop = () => { on = false; clearTimeout(timer); player.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel(); };
+  if (R) R.cleanup = stop;
+  const advance = () => {
     if (!on || !lb.isConnected) return;
     if (k + 1 < n) timer = setTimeout(() => from(k + 1), GAP * 1000);
     else { on = false; k = 0; loaded = -1; show(); }
   };
+  const speakLine = text => {
+    if (!("speechSynthesis" in window) || !text) return advance();
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = L.bcp; u.rate = 0.9;
+    u.onend = advance; u.onerror = advance;
+    speechSynthesis.speak(u);
+  };
+  const from = i => {
+    if (muted) return;
+    stopAudio(); clearTimeout(timer); k = loaded = i; on = true;
+    player.onerror = () => speakLine(d.lines[i].de);
+    player.src = src(i);
+    player.play().catch(err => { if (err && err.name !== "AbortError") speakLine(d.lines[i].de); });
+    show();
+  };
+  player.onended = advance;
   player.ontimeupdate = () => (lb.isConnected ? show() : stop());
   btn.onclick = () => {
     if (on) { stop(); return show(); }
-    if (loaded === k && !player.ended) { on = true; player.play().catch(() => {}); return show(); }
+    if (loaded === k && !player.ended && player.src) { on = true; player.play().catch(() => speakLine(d.lines[k].de)); return show(); }
     from(k);
   };
   seek.oninput = () => { const i = +seek.value; if (on) return from(i); k = i; loaded = -1; show(); };
   d.lines.forEach((_, i) => { const a = new Audio(); a.preload = "metadata"; a.onloadedmetadata = () => { len[i] = a.duration + GAP; show(); }; a.src = src(i); });
   show();
-  foot(`<button class="btn" id="go">Learn the words</button>`).querySelector("#go").onclick = () => { stop(); next(); };
+  foot(`<button class="btn" id="go">Learn the words</button>`).querySelector("#go").onclick = () => { stop(); if (R) R.cleanup = null; next(); };
 }
 
 function intro(s, lb) {
@@ -1626,6 +1717,7 @@ function cloze(s, lb) {
 // ---------- finishing ----------
 function finish() {
   ct.stop();
+  clearRun();
   const r = R; R = null;
   const acc = r.answered ? Math.round(100 * r.right / r.answered) : 100;
   const before = xpToday(), lvBefore = level(progress().total).lv, rkBefore = rank(progress().total).r;
@@ -1768,39 +1860,42 @@ function lessonSteps(item, bit) {
   }
   return first ? [first, ...steps] : steps;
 }
+const vocabFinish = (item, bit) => (r, acc) => {
+  recordSay(r);
+  if (acc < PASS_ACC && !S.done[item.id]) return failedPart(r, acc, () => startVocab(item, bit));
+  const n = bitsOf(item).length, ids = bitsOf(item)[bit], repeat = !!(S.done[item.id] || ((S.bits || {})[item.id] || [])[bit]);
+  const fresh = ids.filter(id => !S.words[id]).length;
+  ids.forEach(id => learnWord(id));
+  const done = completeBit(item, bit, acc, 0);
+  const xp = partXP(fresh, acc, repeat, done);
+  S.log.at(-1).xp = xp;
+  addXP(xp);
+  r.bitOf = [bit + 1, n]; r.lessonDone = done;
+  if (done) r.item = item;
+  const nx = bit + 1 < n && !S.done[item.id] ? bit + 1 : null;
+  if (nx != null) r.nextBit = () => startVocab(item, nx);
+  return xp;
+};
 export function startVocab(item, bit = 0) {
-  const n = bitsOf(item).length;
   runLesson({
     title: `Lesson ${item.n}: ${item.title}`, kind: "vocab", steps: lessonSteps(item, bit),
-    onFinish: (r, acc) => {
-      recordSay(r);
-      if (acc < PASS_ACC && !S.done[item.id]) return failedPart(r, acc, () => startVocab(item, bit));
-      const ids = bitsOf(item)[bit], repeat = !!(S.done[item.id] || ((S.bits || {})[item.id] || [])[bit]);
-      const fresh = ids.filter(id => !S.words[id]).length;
-      ids.forEach(id => learnWord(id));
-      const done = completeBit(item, bit, acc, 0);
-      const xp = partXP(fresh, acc, repeat, done);
-      S.log.at(-1).xp = xp;
-      addXP(xp);
-      r.bitOf = [bit + 1, n]; r.lessonDone = done;
-      if (done) r.item = item;
-      const nx = bit + 1 < n && !S.done[item.id] ? bit + 1 : null;
-      if (nx != null) r.nextBit = () => startVocab(item, nx);
-      return xp;
-    },
+    meta: { fn: "vocab", id: item.id, bit }, onFinish: vocabFinish(item, bit),
   });
 }
+const practiceFinish = () => r => { const [, again, hard, good, easy] = r.grades, n = again + hard + good + easy || 1; r.recallRate = Math.round(100 * (hard + good + easy) / n); return 0; };
 /** extra recall practice (feedback 11-23: "why do I not have any recall exercises?"): when nothing is due, drill words anyway.
  *  No XP or penalties. Only a miss changes the schedule: that word is due tomorrow (practiceMiss). */
 export function startPractice(ids, onDone) {
   runLesson({ title: `${ids.length} words practised`, kind: "review", practice: true, steps: reviewSteps(ids),
-    onFinish: r => { const [, again, hard, good, easy] = r.grades, n = again + hard + good + easy || 1; r.recallRate = Math.round(100 * (hard + good + easy) / n); if (onDone) onDone(r); return 0; } });
+    meta: onDone ? null : { fn: "practice" },
+    onFinish: r => { const xp = practiceFinish()(r); if (onDone) onDone(r); return xp; } });
 }
 /** Practice on demand (12-03): any learned words, weak ones first, varied exercises, same grades on screen.
  *  Changes nothing in the schedule: no dates, no XP, no penalty (like the games). */
 export function startMixedPractice(ids, onDone) {
   runLesson({ title: `${ids.length} words practised`, kind: "review", practice: true, noSched: true, steps: mixedReviewSteps(ids, { practice: true }),
-    onFinish: r => { const [, again, hard, good, easy] = r.grades, n = again + hard + good + easy || 1; r.recallRate = Math.round(100 * (hard + good + easy) / n); if (onDone) onDone(r); return 0; } });
+    meta: onDone ? null : { fn: "practice" },
+    onFinish: r => { const xp = practiceFinish()(r); if (onDone) onDone(r); return xp; } });
 }
 // ---- Practice page: the learner picks the exercise types (12-03) ----
 // Groups of types for the Practice page: [group id, group name, [[type id, name], ...]]
@@ -1843,25 +1938,34 @@ export function typedSteps(pool, types, n) {
 /** run a Practice session from ready steps (the types page and the quick mix share this). No dates, XP or penalties change. */
 export function startPracticeSteps(steps, words, onDone) {
   runLesson({ title: `${words} words practised`, kind: "review", practice: true, noSched: true, steps,
-    onFinish: r => { const [, again, hard, good, easy] = r.grades, n = again + hard + good + easy || 1; r.recallRate = Math.round(100 * (hard + good + easy) / n); if (onDone) onDone(r); return 0; } });
+    meta: onDone ? null : { fn: "practice" },
+    onFinish: r => { const xp = practiceFinish()(r); if (onDone) onDone(r); return xp; } });
 }
 const GR_PER_REVIEW = 6;
 const grammarCards = () => dueGrammar().slice(0, GR_PER_REVIEW).map(x => ({ t: "gq", label: "Grammar", q: x.q, key: x.key, gkey: x.key }));
+const reviewFinish = ids => r => {
+  if (!ids.length) {
+    const n = r.answered || 1, rate = r.right / n;
+    const xp = Math.round(XPR.recall * r.right + XPR.forgot * (n - r.right) + (rate >= 0.8 ? XPR.reviewBonus : 0));
+    const d = today(); S.reviews[d] = (S.reviews[d] || 0) + n;
+    if (xp >= 0) addXP(xp); else addPenalty(-xp, `Low grammar review score (${Math.round(rate * 100)}%)`);
+    r.recallRate = Math.round(rate * 100);
+    return xp;
+  }
+  const [, again, hard, good, easy] = r.grades, n = again + hard + good + easy || 1;
+  const rate = (hard + good + easy) / n;
+  // recalling earns a little (+0.2 per Good/Easy), forgetting costs more (−0.5 per Again), +1 at ≥80 % recalled; rounded once
+  const xp = Math.round(XPR.recall * (good + easy) + XPR.forgot * again + (rate >= 0.8 ? XPR.reviewBonus : 0));
+  const d = today(); S.reviews[d] = (S.reviews[d] || 0) + ids.length;
+  if (xp >= 0) addXP(xp); else addPenalty(-xp, `Low review score (${Math.round(rate * 100)}% recalled)`);
+  r.recallRate = Math.round(rate * 100);
+  return xp;
+};
 export function startReview(ids) {
   const gram = grammarCards();
   runLesson({
     title: ids.length ? `${ids.length} words reviewed` : "Grammar review", kind: "review", steps: [...mixedReviewSteps(ids), ...gram],
-    onFinish: (r) => {
-      if (!ids.length) return 0;
-      const [, again, hard, good, easy] = r.grades, n = again + hard + good + easy || 1;
-      const rate = (hard + good + easy) / n;
-      // recalling earns a little (+0.2 per Good/Easy), forgetting costs more (−0.5 per Again), +1 at ≥80 % recalled; rounded once
-      const xp = Math.round(XPR.recall * (good + easy) + XPR.forgot * again + (rate >= 0.8 ? XPR.reviewBonus : 0));
-      const d = today(); S.reviews[d] = (S.reviews[d] || 0) + ids.length;
-      if (xp >= 0) addXP(xp); else addPenalty(-xp, `Low review score (${Math.round(rate * 100)}% recalled)`);
-      r.recallRate = Math.round(rate * 100);
-      return xp;
-    },
+    meta: { fn: "review", ids }, onFinish: reviewFinish(ids),
   });
 }
 /** "Which do you hear?" for sound pairs, then sentences to say. No XP, no progress. */
@@ -1877,18 +1981,20 @@ export function startBlockTest(title, ids, qs, onFinish = () => 0) {
   runLesson({ title, kind: "review", practice: true, noSched: true, toCaller: true, steps: [...mixedReviewSteps(ids, { practice: true }), ...gram], onFinish });
 }
 /** learn words that were added to finished lessons, one part at a time */
+const addedFinish = ids => (r, acc) => {
+  const words = ids.slice(0, 4);
+  recordSay(r);
+  if (acc < PASS_ACC) return failedPart(r, acc, () => startAddedWords(ids));
+  words.forEach(id => learnWord(id));
+  const xp = partXP(words.length, acc, false, false); addXP(xp);
+  if (ids.length > words.length) r.nextBit = () => startAddedWords(ids.slice(words.length));
+  return xp;
+};
 export function startAddedWords(ids) {
   const words = ids.slice(0, 4), item = { id: "added", kind: "vocab", words };
   runLesson({
     title: "New words in your lessons", kind: "vocab", steps: vocabBitSteps(item, 0),
-    onFinish: (r, acc) => {
-      recordSay(r);
-      if (acc < PASS_ACC) return failedPart(r, acc, () => startAddedWords(ids));
-      words.forEach(id => learnWord(id));
-      const xp = partXP(words.length, acc, false, false); addXP(xp);
-      if (ids.length > words.length) r.nextBit = () => startAddedWords(ids.slice(words.length));
-      return xp;
-    },
+    meta: { fn: "added", ids }, onFinish: addedFinish(ids),
   });
 }
 // grammar part: +3 (+1 if perfect), +5 when it completes the chapter; a part done before gives +1. Records the part as done.
@@ -1901,19 +2007,37 @@ export function grammarXP(g, item, acc) {
   S.log.at(-1).xp = xp; save();
   return xp;
 }
+const grammarFinish = (g, item) => (r, acc) => {
+  if (item && acc < PASS_ACC && !S.done[item.id]) return failedPart(r, acc, () => startGrammarPractice(g, item));
+  const xp = grammarXP(g, item, acc); addXP(xp); return xp;
+};
 export function startGrammarPractice(g, item) {
   const P = item && item.gid ? g.parts[item.part] : null, idx = P ? P.q : g.q.map((_, i) => i); // a part asks only its own questions
   let qs = idx.map(qi => { const q = g.q[qi].myName ? { ...g.q[qi], ...nameSpellQuestion() } : g.q[qi]; return { t: q.pairs ? "gpair" : q.opts ? "gmc" : "gq", q }; });
   // easy to hard: pick-the-answer first, then type it yourself (the mock papers keep their paper order)
-  const mock = g.id === "g27" || g.id === "g28";
+  const mock = g.id === "g27" || g.id === "g28" || (C.content.ordered && g.id === "g66");
   if (!mock) qs = [...qs.filter(x => x.t === "gmc"), ...qs.filter(x => x.t === "gpair"), ...qs.filter(x => x.t === "gq")];
   qs = qs.map(x => (x.q.strict ? { ...x, gkey: grammarKey(g.id, x.q) } : x));
   qs = qs.map((x, i) => ({ ...x, n: i + 1, of: qs.length, ph: mock ? "Mock exam" : x.t === "gmc" ? "Pick it" : x.t === "gpair" ? "Match it" : "Type it" }));
   runLesson({
     title: item && (P || C.content.grammarLabel) ? item.title : `Ch ${g.num}: ${g.title}`, kind: "grammar", steps: qs,
-    onFinish: (r, acc) => { const xp = grammarXP(g, item, acc); addXP(xp); return xp; },
+    meta: { fn: "grammar", gid: g.id, id: item ? item.id : null }, onFinish: grammarFinish(g, item),
   });
 }
+const phrasesFinish = (sec, item, bit) => (r, acc) => {
+  const all = sec.items, idx = item ? bitsOf(item)[bit] : all.map((_, i) => i), items = idx.map(i => all[i]);
+  const repeat = !!(item && (S.done[item.id] || ((S.bits || {})[item.id] || [])[bit]));
+  const n = item ? bitsOf(item).length : 1;
+  recordSay(r);
+  if (item && acc < PASS_ACC && !S.done[item.id]) return failedPart(r, acc, () => startPhrases(sec, item, bit));
+  const done = item ? completeBit(item, bit, acc, 0) : false;
+  const xp = item ? partXP(repeat ? 0 : items.length, acc, repeat, done) : XPR.repeat; // free practice outside the path
+  if (item) S.log.at(-1).xp = xp;
+  addXP(xp);
+  r.bitOf = [bit + 1, n]; r.lessonDone = done;
+  if (item && bit + 1 < n && !S.done[item.id]) r.nextBit = () => startPhrases(sec, item, bit + 1);
+  return xp;
+};
 // Phrases, one bit (≈5 phrases) at a time: card → quick check → next card … → mixed quiz
 export function startPhrases(sec, item, bit = 0) {
   const all = sec.items, idx = item ? bitsOf(item)[bit] : all.map((_, i) => i), items = idx.map(i => all[i]);
@@ -1940,20 +2064,9 @@ export function startPhrases(sec, item, bit = 0) {
     const fresh = !repeat && !sayItems(p).some(x => say[x.de]);
     steps.push({ ...((fresh && guidedSayStep(p, all)) || sayStep(p, all, { forceTiles: fresh }) || q(p, i % 2 === 1)), ph: "Say it" });
   });
-  const n = item ? bitsOf(item).length : 1;
   runLesson({
     title: sec.title, kind: "phrases", steps,
-    onFinish: (r, acc) => {
-      recordSay(r);
-      if (item && acc < PASS_ACC && !S.done[item.id]) return failedPart(r, acc, () => startPhrases(sec, item, bit));
-      const done = item ? completeBit(item, bit, acc, 0) : false;
-      const xp = item ? partXP(repeat ? 0 : items.length, acc, repeat, done) : XPR.repeat; // free practice outside the path
-      if (item) S.log.at(-1).xp = xp;
-      addXP(xp);
-      r.bitOf = [bit + 1, n]; r.lessonDone = done;
-      if (item && bit + 1 < n && !S.done[item.id]) r.nextBit = () => startPhrases(sec, item, bit + 1);
-      return xp;
-    },
+    meta: { fn: "phrases", secId: sec.id, id: item ? item.id : null, bit }, onFinish: phrasesFinish(sec, item, bit),
   });
 }
 export { distractors as _distractors };

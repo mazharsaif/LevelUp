@@ -1,0 +1,33 @@
+[
+ {
+  "t": "asn",
+  "q": "If Item A beats Item B on RICE (220 vs 190), Item A must always ship first.",
+  "a": "never",
+  "why": "RICE scores depend on rough guesses, cannot reflect hard technical dependencies (Item B may unlock A), and must yield to security or legal duties.",
+  "gap": "prd.scoping"
+ },
+ {
+  "t": "mc",
+  "q": "Which pair shows Cost of Delay thinking (WSJF) applied right?",
+  "o": [
+   "Ship 8-week bet with delay 8 first",
+   "Ship 2-week bet with delay 8 first",
+   "Pick whichever VP favours first",
+   "Estimate effort after shipping v1"
+  ],
+  "a": 1,
+  "why": "8/2 = 4.0 beats 8/8 = 1.0: finishing the high-leverage short job sooner captures value while freeing capacity fast.",
+  "gap": "prd.scoping"
+ },
+ {
+  "t": "wr",
+  "q": "Using Kano types, explain why a broken export button hurts trust more than a missing AI summary.",
+  "rubric": [
+   "Identifies basic reliability / export as Must-be vs AI summary as Attractive/one-dimensional",
+   "Explains the asymmetry: missing Must-be creates anger while missing Attractive brings no complaints"
+  ],
+  "a": "Reliable transcript retrieval is a Must-be trait: users never praise working exports, yet breakages ruin trust immediately. AI action summaries are Attractive delighters in v1—users appreciate them if accurate, without expecting them to justify basic use.",
+  "why": "Kano stops teams from shipping shiny delighters on top of broken basics.",
+  "gap": "prd.problem"
+ }
+]

@@ -852,6 +852,8 @@ body.theme-sl #bug-root .bug-box{background:#0b1430;border-top:1px solid rgba(10
 .rcard p{margin:10px 0}
 .rcard ul,.rcard ol{margin:8px 0;padding-left:22px}
 .rcard li{margin:6px 0}
+.rcard blockquote{margin:10px 0;padding:8px 12px;border-left:3px solid var(--blue);background:color-mix(in srgb,var(--line) 35%,transparent);border-radius:0 10px 10px 0}
+.rcard blockquote p{margin:6px 0}
 .rcard b{color:var(--ink)}
 .rcard .rfig{margin:12px 0}
 .rcard .rfig img{display:block;width:100%;height:auto;background:#fff;border-radius:10px;padding:8px;box-sizing:border-box}
@@ -1653,7 +1655,7 @@ input.gap.ex-no { border-color: #ff7f97; }
 .orderbank { display: flex; flex-direction: column; gap: 8px; }
 .ordered li { margin: 6px 0; }
 .scene { display: block; width: 220px; margin: 8px auto; }
-.scene rect { fill: none; stroke: currentColor; stroke-width: 3; }
+.scene rect { fill: var(--card); stroke: currentColor; stroke-width: 3; }
 .scene .sc-ball { fill: #ffb020; }
 .spkcard .model { margin-top: 10px; }
 .sheetlist { margin-top: 10px; }

@@ -31,7 +31,8 @@
         "Concept check",
         "Myth or fact",
         "Scenario"
-      ]
+      ],
+      "mins": 7
     },
     {
       "key": "anatomy",
@@ -60,7 +61,8 @@
         "Match the terms",
         "Concept check",
         "Design decision"
-      ]
+      ],
+      "mins": 7
     },
     {
       "key": "problem",
@@ -86,10 +88,11 @@
         "Assumption"
       ],
       "exercises": [
-        "Spot the bug",
+        "Myth or fact",
         "Scenario",
         "Concept check"
-      ]
+      ],
+      "mins": 7
     },
     {
       "key": "reqs",
@@ -116,10 +119,11 @@
         "EARS"
       ],
       "exercises": [
-        "Fix the code",
+        "Scenario",
         "Concept check",
         "Design decision"
-      ]
+      ],
+      "mins": 6
     },
     {
       "key": "accept",
@@ -148,9 +152,10 @@
       ],
       "exercises": [
         "Scenario",
-        "Spot the bug",
+        "Myth or fact",
         "Concept check"
-      ]
+      ],
+      "mins": 7
     },
     {
       "key": "discovery",
@@ -179,7 +184,8 @@
         "Concept check",
         "Scenario",
         "Design decision"
-      ]
+      ],
+      "mins": 7
     },
     {
       "key": "scoping",
@@ -208,7 +214,8 @@
         "Concept check",
         "Scenario",
         "Design decision"
-      ]
+      ],
+      "mins": 7
     },
     {
       "key": "priority",
@@ -237,7 +244,8 @@
         "Concept check",
         "Scenario",
         "Design decision"
-      ]
+      ],
+      "mins": 6
     },
     {
       "key": "metrics",
@@ -267,7 +275,8 @@
         "Concept check",
         "Scenario",
         "Design decision"
-      ]
+      ],
+      "mins": 6
     },
     {
       "key": "types",
@@ -296,7 +305,8 @@
         "Concept check",
         "Scenario",
         "Design decision"
-      ]
+      ],
+      "mins": 6
     },
     {
       "key": "design",
@@ -325,7 +335,8 @@
         "Concept check",
         "Scenario",
         "Design decision"
-      ]
+      ],
+      "mins": 6
     },
     {
       "key": "estimate",
@@ -355,7 +366,8 @@
         "Concept check",
         "Scenario",
         "Design decision"
-      ]
+      ],
+      "mins": 5
     },
     {
       "key": "ai",
@@ -384,7 +396,8 @@
         "Concept check",
         "Scenario",
         "Design decision"
-      ]
+      ],
+      "mins": 8
     },
     {
       "key": "ship",
@@ -413,7 +426,8 @@
         "Concept check",
         "Scenario",
         "Design decision"
-      ]
+      ],
+      "mins": 6
     },
     {
       "key": "people",
@@ -443,7 +457,8 @@
         "Concept check",
         "Scenario",
         "Design decision"
-      ]
+      ],
+      "mins": 6
     },
     {
       "key": "strategy",
@@ -472,7 +487,8 @@
         "Concept check",
         "Scenario",
         "Design decision"
-      ]
+      ],
+      "mins": 6
     },
     {
       "key": "lead",
@@ -501,7 +517,8 @@
         "Concept check",
         "Scenario",
         "Design decision"
-      ]
+      ],
+      "mins": 6
     },
     {
       "key": "career",
@@ -531,7 +548,8 @@
         "Concept check",
         "Scenario",
         "Design decision"
-      ]
+      ],
+      "mins": 6
     },
     {
       "key": "capstone",
@@ -558,9 +576,11 @@
       ],
       "exercises": [
         "Capstone review",
-        "Scenario"
+        "Scenario",
+        "Concept check"
       ],
-      "boss": true
+      "boss": true,
+      "mins": 10
     }
   ]
 }
