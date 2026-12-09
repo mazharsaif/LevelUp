@@ -225,19 +225,23 @@ export function logUnits(tr, n, d = today()) {
   const was = doneToday(tr, d), prev = +tr.log[d] || 0;
   const next = Math.max(0, prev + n), delta = next - prev;
   tr.log[d] = next;
+  const after = doneToday(tr, d);
   if (delta > 0) award(XP.unit * delta, tr.stat, `${shown(tr)} +${delta} ${tr.unit}`);
   else if (delta < 0 && d === today()) award(XP.unit * delta, tr.stat);
-  if (!was && doneToday(tr, d) && tr.period === "week") award(XP.week, tr.stat, `${shown(tr)}: week target reached`);
+  if (!was && after && tr.period === "week") award(XP.week, tr.stat, `${shown(tr)}: week target reached`);
+  else if (was && !after && tr.period === "week" && d === today()) award(-XP.week, tr.stat);
+  dailyAll();
   if (tr.kind === "target" && tr.period === "total" && totalCount(tr) >= tr.amount && tr.status === "active") settle(tr);
-  dailyAll(); save();
+  save();
 }
 export function toggleStep(tr, i) {
-  const s = tr.steps[i], was = !!s.d;
+  const s = tr.steps[i], was = s.d;
   s.d = was ? null : today();
   if (!was) award(XP.step, tr.stat, `${shown(tr)}: ${s.t}`);
-  else award(-XP.step, tr.stat);
+  else if (was === today()) award(-XP.step, tr.stat);
+  dailyAll();
   if (tr.kind === "milestone" && tr.steps.length && tr.steps.every(x => x.d) && tr.status === "active") settle(tr);
-  dailyAll(); save();
+  save();
 }
 export function urgeBeaten(tr) { const t = today(); tr.urges[t] = (tr.urges[t] || 0) + 1; award(XP.urge, tr.stat, "Urge defeated"); save(); }
 export function penaltyDone(tr) {

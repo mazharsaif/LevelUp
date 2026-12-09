@@ -24,7 +24,11 @@ function tts(text, slow = false) {
 }
 
 // feedback taha-4ac0: with no internet the clip cannot load and the Android app has no German voice, so nothing played and nothing said why.
-const speakable = () => "speechSynthesis" in window && !!(voice || pickVoice());
+const speakable = () => {
+  if (!("speechSynthesis" in window)) return false;
+  if (voice && !voice.lang.toLowerCase().startsWith(L.code)) voice = null;
+  return !!(voice || pickVoice());
+};
 const failed = () => window.dispatchEvent(new CustomEvent("a1:audio-failed", { detail: { offline: navigator.onLine === false } }));
 
 /** Download clips ahead (when a lesson starts) so a lesson keeps its sound if the connection drops. Skips clips already stored,

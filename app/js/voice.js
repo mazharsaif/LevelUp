@@ -127,7 +127,7 @@ function chatView(sc, { onLogin } = {}) {
     v.querySelector("#ven").onclick = () => { stopRec(); showEn = !showEn; render(); };
     v.querySelectorAll("[data-play]").forEach(b => (b.onclick = () => speakBot(msgs[+b.dataset.play].de)));
     const vlogBtn = v.querySelector("#vlogin");
-    if (vlogBtn) vlogBtn.onclick = () => { if (onLogin) onLogin(); else { cleanup(); document.body.classList.remove("in-lesson"); location.hash = "#/today"; } };
+    if (vlogBtn) vlogBtn.onclick = () => { cleanup(); document.body.classList.remove("in-lesson"); if (onLogin) onLogin(); else location.hash = "#/today"; };
     const vh = v.querySelector("#vhint");
     if (vh) vh.onclick = () => { if (inpEl) { inpEl.value = draft = msgs.at(-1).hint; inpEl.focus(); } };
 
