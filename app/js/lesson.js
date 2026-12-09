@@ -989,7 +989,7 @@ function answered(s, ok, { correctHTML = "", note = "", allowOverride = false, g
     }
     if (pushedRetry && R.steps.at(-1)?.retry) { R.steps.pop(); R.total--; R.retried.delete(key); }
     if (s.w) R.wrongIds.delete(s.w.id);
-    if (s.gkey && !s.retry) markGrammar(s.gkey, true);
+    if (s.gkey && !s.retry) { markGrammar(s.gkey, true); R.gramRight = (R.gramRight || 0) + 1; }
     if (s.t === "say" && R.say && !s.retry) R.say[s.de] = true;
     next();
   };
@@ -2016,7 +2016,7 @@ export function startReview(ids) {
 }
 /** "Which do you hear?" for sound pairs, then sentences to say. No XP, no progress. */
 export function startSoundDrill(d) {
-  const hear = d.pairs.flatMap(pair => shuffle(pair).slice(0, 1).map(w => ({ t: "gmc", q: { q: "Which word do you hear?", a: w.de, opts: pair.map(x => x.de), audio: w.a, say: w.de, note: pair.map(x => `${x.de} = ${x.en}`).join(" · ") } })));
+  const hear = d.pairs.flatMap(pair => shuffle(pair).slice(0, 1).map(w => ({ t: "gmc", key: "sd:" + (w.a || w.de), q: { q: "Which word do you hear?", a: w.de, opts: pair.map(x => x.de), audio: w.a, say: w.de, note: pair.map(x => `${x.de} = ${x.en}`).join(" · ") } })));
   const steps = shuffle(hear).map((s, i, all) => ({ ...s, n: i + 1, of: all.length }));
   d.say.forEach(p => steps.push(speakOn() ? { t: "speak", p, key: "speak:" + p.de } : { t: "flip", p, sec: "Listen and repeat aloud" }));
   runLesson({ title: d.title, kind: "grammar", steps: [{ t: "note", c: { h: d.title, p: d.how } }, ...steps], onFinish: () => 0 });

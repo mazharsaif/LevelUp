@@ -3447,7 +3447,7 @@ function wireGuideCard() {
 function guideView() {
   guideMark();
   if (isLife()) return lifeGuide();
-  const tree = courseInfo(COURSE).type === "tree", lang = !tree, quest = lang && S && S.setup && questMode();
+  const tree = courseInfo(COURSE).type === "tree", music = courseInfo(COURSE).type === "music", lang = !tree && !music, quest = lang && S && S.setup && questMode();
   const what = tree ? (C.content.title || "this course") : (C.course && C.course.title) || "your course";
   const sec = (icon, title, body) => `<section class="gsec"><h2><span>${icon}</span>${title}</h2>${body}</section>`;
   const idea = (n, icon, t, d) => `<div class="gidea"><div class="gn">${n}</div><div class="grow"><b>${icon} ${t}</b><div class="muted small">${d}</div></div></div>`;
@@ -3458,11 +3458,17 @@ function guideView() {
   <div class="ghero"><div class="gh-i">📘</div><h1>How LevelUp works</h1><p class="muted">A 2-minute read. It will save you weeks.</p></div>
   ${sec("🎯", "What it's for", lang
     ? `<p>LevelUp gets you to a real level in <b>${esc(what)}</b> by a date you choose: enough to pass the A1 exam and to manage simple everyday conversations. It teaches every word, phrase and grammar point the exam expects, then makes sure you <b>keep</b> them.</p>`
+    : music
+    ? `<p><b>${esc(what)}</b> teaches piano from your first keys and intervals to reading and playing real chord progressions on a touch keyboard (best in landscape).</p>`
     : `<p><b>${esc(what)}</b> is a skill tree: short readings with worked examples, practice questions and concept checks, from the foundations up. It's built to fill gaps properly, not to skim.</p>`)}
   ${sec("💡", "The 3 ideas that make it work", lang ? `
     ${idea(1, "⏱", "Short parts", "Each lesson is split into parts of about 5 minutes. Small enough to do on a bus, often enough to add up.")}
     ${idea(2, "🧠", "Recall, don't reread", "Every word comes back as a quick test right before you'd forget it (spaced repetition). Pulling it from memory is what makes it stick; rereading doesn't.")}
-    ${idea(3, "📅", "A little every day", "Your finish date sets a daily goal. Ten minutes every day beats an hour on Sunday, and the 🔥 streak keeps you honest.")}` : `
+    ${idea(3, "📅", "A little every day", "Your finish date sets a daily goal. Ten minutes every day beats an hour on Sunday, and the 🔥 streak keeps you honest.")}`
+    : music ? `
+    ${idea(1, "🎹", "Play to learn", "Every lesson mixes short explanations with live taps, ear checks and timed chords on the touch keyboard.")}
+    ${idea(2, "🎧", "Train your ear", "Listen for high vs low, intervals and chord shapes — the keyboard highlights options when training your ear.")}
+    ${idea(3, "🔁", "Short daily warm-ups", "Warm-up reviews bring back notes and chords right before you forget them.")}` : `
     ${idea(1, "⏱", "Short parts", "Each skill is split into 3–4 parts of a few minutes. Read one, stop, come back.")}
     ${idea(2, "✍️", "Practice right after reading", "Practice questions open by themselves when you finish a skill. Answering beats rereading every time.")}
     ${idea(3, "🧱", "Foundations first", "Skills unlock in order. A concept check shows which earlier skill a mistake comes from, so you fix the cause.")}`)}
@@ -3471,6 +3477,11 @@ function guideView() {
     ${step(quest ? "Finish today's parts" : "Finish a part or two", "5 min each", quest ? "The daily quest says how many parts keep you on track for your date. Lessons alternate so you don't get stuck on one topic." : "Pick any lesson from the skill map and finish one part at a time.")}
     ${step("Say it out loud", "as you go", "Answer before you reveal, out loud or in your head. 🎤 Speak it checks your pronunciation in phrase lessons.")}
     ${quest ? step("Hit the goal, keep the streak", "done", "Reaching the XP goal banks the day: 🔥 +1, diamonds 💎 for the quest, gift boxes for long streaks.") : ""}
+  </ol>`
+    : music ? `<ol class="groutine">
+    ${step("Warm up due notes & chords", "2 min", "Keep finger memory and ear intervals fresh.")}
+    ${step("Play the next lesson", "5–10 min", "Pass with 75%+ to unlock the next lesson.")}
+    ${step("Jam in Play along or Free play", "5 min", "Switch labels (Do Re Mi / C D E / Sa Re Ga) anytime.")}
   </ol>` : `<ol class="groutine">
     ${step("Continue where you stopped", "5–10 min", "The Continue card on the home screen opens the next part.")}
     ${step("Do the practice questions", "3–5 min", "They open when you finish a skill. Aim for 80 % to pass; retry the ones you missed.")}
@@ -3478,25 +3489,26 @@ function guideView() {
   </ol>`)}
   ${sec("🏆", "Tips that make the difference", `<ul class="gtips">
     ${tip(true, "Answer <b>before</b> you look. Even a wrong guess helps you remember the right answer.")}
-    ${lang ? tip(true, "Play the audio and repeat it. Hearing and saying words makes them stick twice as well.") : tip(true, "Work the examples on paper before reading the solution.")}
-    ${lang ? tip(true, "Be honest when you grade yourself. \"I knew it\" when you didn't only hides words you need.") : tip(true, "If a concept check points to an earlier skill, reread it. It's usually a 5-minute fix.")}
+    ${lang ? tip(true, "Play the audio and repeat it. Hearing and saying words makes them stick twice as well.") : music ? tip(true, "Hold your phone in landscape during lessons so more piano keys fit comfortably.") : tip(true, "Work the examples on paper before reading the solution.")}
+    ${lang ? tip(true, "Be honest when you grade yourself. \"I knew it\" when you didn't only hides words you need.") : music ? tip(true, "Say the note or chord aloud as you press the key.") : tip(true, "If a concept check points to an earlier skill, reread it. It's usually a 5-minute fix.")}
     ${tip(true, "Missed a day? Just carry on. The plan adjusts; nothing is lost.")}
-    ${lang ? tip(false, "Don't skip reviews to rush new lessons. New words you don't review are gone in a week.") : tip(false, "Don't mark skills as done without the practice. Reading alone fades fast.")}
+    ${lang ? tip(false, "Don't skip reviews to rush new lessons. New words you don't review are gone in a week.") : music ? tip(false, "Don't rush chord timing — tap steadily on each beat.") : tip(false, "Don't mark skills as done without the practice. Reading alone fades fast.")}
     ${tip(false, "Don't cram. Two short sessions a day beat one long one.")}
   </ul>`)}
   ${lang ? sec("📈", "How progress is measured", `<p><b>% of A1</b> counts what you actually know: learned words that you keep reviewing, grammar chapters and phrase topics. Words you stop reviewing slowly fade, so the number can go down. Your <b>level</b> (1–100) and <b>rank</b> (E → S) follow it. Progress shows whether your pace reaches your finish date.</p>`) : ""}
   ${sec("🧭", "Where to find things", `<ul class="gwhere">
     ${lang ? `<li><b>🏠 Today</b><span>a tile on the home page: your quest, next lesson and reviews</span></li><li><b>🗺️ ${quest ? "Path" : "Skills"}</b><span>the whole course</span></li><li><b>📖 Words</b><span>everything you've learned, with audio</span></li><li><b>📈 Progress</b><span>% of A1, pace, activity calendar</span></li><li><b>👥 Party</b><span>learn with friends</span></li><li><b>⚙️ Settings</b><span>goal, finish date, Quest Mode, theme</span></li>`
+      : music ? `<li><b>🏠 Home</b><span>next lesson, warm-up and minutes practised</span></li><li><b>🎼 Lessons</b><span>all lessons across Stage 1 and Stage 2</span></li><li><b>🎹 Free play & Play along</b><span>practise notes and chord loops at your own pace</span></li>`
       : `<li><b>Home</b><span>Continue card and all branches</span></li><li><b>A branch</b><span>its skills as a map or a path</span></li><li><b>A skill</b><span>parts, practice and concept check</span></li>`}
     <li><b>Aa</b><span>text size, on reading screens</span></li><li><b>🐞</b><span>report a problem or an idea, on any screen</span></li></ul>`)}
-  <div class="gend"><button class="btn" id="gstart">${lang ? (S && S.setup ? "▶ Start learning" : "▶ Set up my plan") : "▶ Continue learning"}</button>
-    <button class="btn ghost" data-tour>🧭 Take the 1-minute tour</button></div>
+  <div class="gend"><button class="btn" id="gstart">${lang ? (S && S.setup ? "▶ Start learning" : "▶ Set up my plan") : music ? "▶ Back to Piano" : "▶ Continue learning"}</button>
+    ${!music ? `<button class="btn ghost" data-tour>🧭 Take the 1-minute tour</button>` : ""}</div>
   </div>`;
   window.scrollTo(0, 0);
-  view().querySelector("#gback").onclick = () => (window.history.length > 1 ? window.history.back() : (location.hash = tree ? "#/home" : "#/today"));
+  view().querySelector("#gback").onclick = () => (window.history.length > 1 ? window.history.back() : (location.hash = (tree || music) ? "#/home" : "#/today"));
   view().querySelector("#gstart").onclick = () => {
     if (tree) { const ct = continueTarget(); if (ct) openReader(ct.br, ct.n); else location.hash = "#/home"; return; }
-    location.hash = "#/today";
+    location.hash = music ? "#/home" : "#/today";
   };
 }
 // feedback taha-4f67: from the course picker's account sheet the button did nothing. Close the sheet first (its history entry sits
@@ -3590,7 +3602,7 @@ function wireQuests(root, rerender) {
   root.querySelectorAll("[data-clean]").forEach(b => (b.onclick = () => { const tr = T(b.dataset.clean); LF.checkIn(tr, t, true); questToast(tr); rerender(); }));
   root.querySelectorAll("[data-un]").forEach(b => (b.onclick = () => { LF.checkIn(T(b.dataset.un), t, null); rerender(); }));
   root.querySelectorAll("[data-slip]").forEach(b => (b.onclick = () => slipSheet(T(b.dataset.slip), rerender)));
-  root.querySelectorAll("[data-add]").forEach(b => (b.onclick = () => { const tr = T(b.dataset.add); LF.logUnits(tr, 1); LF.settleAll(); toast(tr.status === "cleared" ? `${tr.icon} ${LF.shown(tr)} cleared!` : `+1 ${tr.unit} · +${LF.XP.unit} XP`); rerender(); }));
+  root.querySelectorAll("[data-add]").forEach(b => (b.onclick = () => { const tr = T(b.dataset.add); LF.logUnits(tr, 1); toast(tr.status === "cleared" ? `${tr.icon} ${LF.shown(tr)} cleared!` : `+1 ${tr.unit} · +${LF.XP.unit} XP`); rerender(); }));
   root.querySelectorAll("[data-amt]").forEach(b => (b.onclick = () => amountSheet(T(b.dataset.amt), rerender)));
   root.querySelectorAll("[data-sos]").forEach(b => (b.onclick = e => { e.stopPropagation(); sosView(T(b.dataset.sos), rerender); }));
   root.querySelectorAll("[data-pen]").forEach(b => (b.onclick = () => { LF.penaltyDone(T(b.dataset.pen)); toast(`Penalty quest done · +${LF.XP.penalty} XP`); rerender(); }));
@@ -3910,7 +3922,7 @@ function wireCounter(v, tr, rr) {
   const t = today(), setTo = n => {
     n = Math.max(0, Math.min(9999, n | 0)); const cur = +tr.log[t] || 0; if (n === cur) return;
     const was = LF.doneToday(tr, t);
-    if (tr.kind === "target") { LF.logUnits(tr, n - cur); LF.settleAll(); } else LF.checkIn(tr, t, n || null);
+    if (tr.kind === "target") LF.logUnits(tr, n - cur); else LF.checkIn(tr, t, n || null);
     if (tr.status === "cleared") toast(`${tr.icon} ${LF.shown(tr)} cleared!`); else if (!was && LF.doneToday(tr, t)) toast(`${tr.icon} ${LF.shown(tr)} ✓`);
     rr();
   };
