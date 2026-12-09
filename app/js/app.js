@@ -141,13 +141,14 @@ function route() {
   if (!S.setup) return setupView();
   const [, name, arg] = h.split("/");
   const page = { today: homeView, quests: questsView, games: gamesView, practice: practiceView, path: pathView, lessons: lessonsView, settings: settingsView, words: wordsView, progress: progressView, ranks: ranksView, grammar: () => grammarView(arg), game: () => openGame(arg),
-    stories: storiesView, story: () => storyView(arg, h.split("/")[3]), talk: () => voiceView(arg), notes: notesView, extra: () => extraView(arg, ...h.split("/").slice(3)) }[name] || homeView;
+    stories: storiesView, story: () => storyView(arg, h.split("/")[3]), talk: () => (hasExtra() ? voiceView(arg, { onLogin: userSheet }) : homeView()), notes: notesView, extra: () => extraView(arg, ...h.split("/").slice(3)) }[name] || homeView;
   homeBar(HOMEBAR.includes(name) && !(name === "extra" && arg));   // the sub-pages have their own back link
   document.body.classList.toggle("home-page", page === homeView || (page === questsView && questMode()));
   page();
   window.scrollTo(0, 0);
 }
 setMusicHost({ view, wireTop: () => wireTop(), toast, hubTile, hubGroup, hubStrip, partySub: () => partySub(), partyRequests: () => partyRequests(), themeSheet: () => themeSheet(), homeBar,
+  showGuide: () => { document.body.classList.add("in-lesson"); guideView(); },
   header: () => `<div class="row home-head" style="gap:8px">${courseChip()}<span class="grow"></span><span class="tiny muted" id="syncst">${syncText()}</span>${userChip()}</div>` });
 // pages that get the "‹ Home" button (the others have their own back link)
 const HOMEBAR = ["quests", "games", "practice", "path", "words", "progress", "settings", "stories", "notes", "extra"];
@@ -721,9 +722,11 @@ const ROW_TIP = {
   die: "Feminine / plural article 'die'",
   das: "Neuter article 'das'",
 };
-const SKIP_COL = /^(english|meaning|rule|use|when|topic|situation|feeling|asks for|person|case|gender|need|type|like|ending or group|word for word|step|lessons|pack)$/i;
-const SKIP_QUIZ_COL = /^(letter|pronoun|infinitive|noun|number|situation|topic|subject|first|w word)$/i;
-const EN_PROSE = /^["“(]|\b(with round lips|any time|daily life|does not|a thing|a person|phone calls only|word order|same as|more than one)\b/i;
+const SKIP_COL = /^(english|meaning|rule|use|when|topic|situation|feeling|asks for|person|case|gender|need|type|like|ending or group|word for word|step|lessons|pack|with|place|weather|part|field|task|question|pattern)$/i;
+const SKIP_QUIZ_COL = /^(letter|pronoun|infinitive|noun|number|situation|topic|subject|first|w word|with|place|weather|part|field|task|question|pattern)$/i;
+const PROMPT_COL = /^(pronoun|situation|topic|number|letter|infinitive|word|subject|first|w word|position 1|owner)$/i;
+const EN_PROSE = /^["“(]|\b(with round lips|any time|daily life|does not|a thing|a person|phone calls only|word order|same as|more than one|the vowel|can change)\b|^(the|a|an|yes|no|pronoun|noun|verb)$/i;
+const REG_VERB_HDR = /^(ending|wohnen|spielen|reisen|tanzen|arbeiten|warten)$/i;
 function clipForText(txt) {
   if (!C.content) return "";
   if (!C._clipMap) {
@@ -755,8 +758,9 @@ function enhanceGrammarTables(root) {
     if (!bodyRows.length) return;
     const ths = [...tbl.querySelectorAll("thead th")].map(th => th.textContent.trim());
     const letterTbl = /^letter$/i.test(ths[0] || "");
-    const speakCols = ths.map((h, ci) => !SKIP_COL.test(h) && !(letterTbl && /^say$/i.test(h)));
-    const quizCols = ths.map((h, ci) => ci > 0 && speakCols[ci] && !SKIP_QUIZ_COL.test(h));
+    const regVerbTbl = ths.some(h => REG_VERB_HDR.test(h));
+    const speakCols = ths.map((h, ci) => (!h ? false : !SKIP_COL.test(h)) && !(letterTbl && /^say$/i.test(h)));
+    const quizCols = ths.map((h, ci) => speakCols[ci] && !SKIP_QUIZ_COL.test(h) && (ci > 0 || !PROMPT_COL.test(h)));
     bodyRows.forEach(tr => [...tr.cells].forEach((td, ci) => {
       const txt = td.textContent.trim();
       if (!txt || !/[a-zäöüß]/i.test(txt)) return;
@@ -764,7 +768,7 @@ function enhanceGrammarTables(root) {
       if (EN_PROSE.test(txt)) return;
       if (ci === 0 && !PRONOUN.test(txt) && txt.split(/\s+/).length > 3) return;
       td.classList.add("gtbl-spk");
-      if (!ths.length || quizCols[ci]) td.classList.add("gtbl-quiz");
+      if ((!ths.length && ci > 0) || quizCols[ci]) td.classList.add("gtbl-quiz");
       td.title = "Tap to hear";
       td.addEventListener("click", () => {
         if (td.classList.contains("gtbl-hide")) { td.classList.remove("gtbl-hide"); td.classList.add("gtbl-pop"); }
@@ -794,7 +798,8 @@ function enhanceGrammarTables(root) {
       syncQuiz();
       const curRow = bodyRows[Math.max(0, shown - 1)];
       const k = curRow ? curRow.cells[0]?.textContent.trim() : "";
-      tip.textContent = ROW_TIP[k] || (canStep ? `Showing ${shown} of ${bodyRows.length} rows — tap any German cell to hear it` : "Tap any German cell to hear it, or Test me to hide answers");
+      const rowTip = ROW_TIP[k] && (regVerbTbl || !PRONOUN.test(k)) ? ROW_TIP[k] : "";
+      tip.textContent = rowTip || (canStep ? `Showing ${shown} of ${bodyRows.length} rows — tap any German cell to hear it` : "Tap any German cell to hear it, or Test me to hide answers");
       bar.innerHTML = `${canStep ? `<span class="tiny muted"><b>${shown}/${bodyRows.length}</b> rows</span>
         ${shown < bodyRows.length ? `<button type="button" class="btn ghost sm" data-a="step">+ Next row</button><button type="button" class="btn ghost sm" data-a="anim">${timer ? "⏸ Pause" : "▶ Build"}</button>` : `<button type="button" class="btn ghost sm" data-a="reset">↺ Reset</button>`}
         ${shown < bodyRows.length ? `<button type="button" class="btn ghost sm" data-a="all">Show all</button>` : ""}` : `<span class="tiny muted grow">Interactive table</span>`}
@@ -841,7 +846,7 @@ function mountSyntaxCard(root, g) {
       card.innerHTML = `<div class="tiny muted" style="font-weight:800;letter-spacing:.08em">⚡ INTERACTIVE TIMELINE · TAP A MOMENT</div>
         <div class="lego-pills">${scenes.map((s, i) => `<button type="button" class="chipx ${i === cur ? "on" : ""}" data-i="${i}">${s[0]}</button>`).join("")}</div>
         <div class="lego-stage"><div class="small muted">${esc(label)}</div>
-          <div class="lego-big"><span>${esc(de)}</span> <button type="button" class="spk sm" data-t="${esc(de)}">🔊</button></div>
+          <div class="lego-big"><span>${esc(de)}</span> <button type="button" class="spk sm" data-a="${clipForText(de)}" data-t="${esc(de)}">🔊</button></div>
           <div class="tiny muted">🗣 ${esc(hint)} · ${esc(note)}</div></div>`;
       card.querySelectorAll("[data-i]").forEach(b => (b.onclick = () => { cur = +b.dataset.i; draw(); play(clipForText(scenes[cur][2].replace(/!$/, "")), scenes[cur][2]); }));
       wireSpeakers(card);
@@ -911,10 +916,10 @@ function mountSyntaxCard(root, g) {
       const [label, blocks, de, note] = cfg.modes[m];
       card.innerHTML = `<div class="tiny muted" style="font-weight:800;letter-spacing:.08em">${cfg.head}</div>
         <div class="lego-pills">${cfg.modes.map((x, i) => `<button type="button" class="chipx ${i === m ? "on" : ""}" data-m="${i}">${esc(x[0])}</button>`).join("")}
-          <button type="button" class="spk sm" data-t="${esc(de)}" style="margin-left:auto">🔊</button></div>
+          <button type="button" class="spk sm" data-a="${clipForText(de)}" data-t="${esc(de)}" style="margin-left:auto">🔊</button></div>
         <div class="lego-row">${blocks.map(b => `<div class="lego-slot ${b.v ? "verb" : b.end ? "endv" : b.acc ? "acc" : ""}"><b>${esc(b.t)}</b><small>${esc(b.r)}</small></div>`).join("")}</div>
         <div class="tiny muted" style="margin-top:6px">💡 ${esc(note)}</div>`;
-      card.querySelectorAll("[data-m]").forEach(b => (b.onclick = () => { m = +b.dataset.m; draw(); play("", cfg.modes[m][2]); }));
+      card.querySelectorAll("[data-m]").forEach(b => (b.onclick = () => { m = +b.dataset.m; draw(); play(clipForText(cfg.modes[m][2]), cfg.modes[m][2]); }));
       wireSpeakers(card);
     };
     draw(); root.prepend(card);
@@ -1172,7 +1177,7 @@ function progressView() {
       <div class="tile"><span>Projected finish</span><b style="color:${late ? "var(--amber)" : "var(--green)"}">${projTxt}</b></div>
       <div class="tile"><span>Days left</span><b>${pc.left}</b></div>
     </div>
-    <p class="muted tiny">A1 % = ${C.content.planned ? `all ${C.content.lessons} lessons${nU.length ? ` (words ${max.vocab}%, practice ${max.grammar}%) plus ${nU.length} unit checks` : ` with equal weight (in each lesson: words ${max.vocab}%, practice ${max.grammar}%)`}` : `vocabulary ${WEIGHTS.vocab}% (by words) + grammar ${WEIGHTS.grammar}% (20 chapters) + phrases ${WEIGHTS.phrases}% (14 topics)`}. Expected pace is a straight line from your start date to your target.</p>
+    <p class="muted tiny">A1 % = ${C.content.planned ? `all ${C.content.lessons} lessons${nU.length ? ` (words ${max.vocab}%, practice ${max.grammar}%) plus ${nU.length} unit checks` : ` with equal weight (in each lesson: words ${max.vocab}%, practice ${max.grammar}%)`}` : `vocabulary ${WEIGHTS.vocab}% (by words) + grammar ${WEIGHTS.grammar}% (${(C.content.grammar || []).length} chapters) + phrases ${WEIGHTS.phrases}% (${(C.content.phrases || []).length} topics)`}. Expected pace is a straight line from your start date to your target.</p>
   </div>
   ${calendarCard()}
   <div class="card"><div style="font-weight:800;margin-bottom:6px">🧠 Memory</div>
@@ -1824,7 +1829,7 @@ async function openQuiz(br, node, only, mode = "quiz", revItems = null) {
       const selfCheck = why => {                            // no helper (off, offline or failed): tick the rubric yourself
         out.innerHTML = `${why ? `<div class="tiny muted" style="margin:8px 0 0">${esc(why)}</div>` : ""}${modelHTML}
           <div style="font-weight:700;margin:10px 0 4px">Tick what yours does</div>${q.rubric.map((r, k) => `<label class="wrchk"><input type="checkbox" data-k="${k}"> <span>${esc(r)}</span></label>`).join("")}`;
-        nb.disabled = false; nb.textContent = "Done";
+        nb.disabled = false; nb.textContent = "Done"; sk.disabled = false;
         nb.onclick = () => { const met = out.querySelectorAll("input:checked").length; out.querySelectorAll("input").forEach(x => (x.disabled = true));
           answer(passRule(met, q.rubric.length), "", `${met} of ${q.rubric.length} checks met (your own check).`); };
       };
@@ -1873,7 +1878,9 @@ async function openQuiz(br, node, only, mode = "quiz", revItems = null) {
     const gapIds = Object.keys(gaps).sort((a, b) => gaps[b] - gaps[a]);
     xp ? addXP(xp) : save();
     // after the practice run, go straight on to the concept check if this skill has one not done yet (feedback 11-21)
-    const nextCC = mode === "quiz" && full && node.cc && !(S.cc || {})[node.id];
+    const passed = got >= Math.ceil(QUIZ_PASS * Q.length);
+    const nextCC = mode === "quiz" && full && passed && node.cc && !(S.cc || {})[node.id];
+    const optCC = mode === "quiz" && full && !passed && node.cc && !(S.cc || {})[node.id];
     view().innerHTML = `<div class="reader quiz" style="text-align:center;padding-top:40px"><div style="font-size:calc(54px*var(--fs))">${got === Q.length ? "🏆" : got >= Math.ceil(QUIZ_PASS * Q.length) ? "🎯" : "💪"}</div>
       <div class="q-title" style="margin-top:6px">${got} of ${Q.length} right</div>
       <div class="muted small">${xp ? `+${xp} XP · ${M.label.toLowerCase()} passed` : got === Q.length ? "Perfect." : wrong.length ? "Have another go at the ones you missed." : ""}</div>
@@ -1881,7 +1888,7 @@ async function openQuiz(br, node, only, mode = "quiz", revItems = null) {
       ${gapIds.length ? `<div class="card" style="text-align:left;margin-top:18px"><div style="font-weight:800">🧱 Foundations to revisit</div>
         <div class="tiny muted" style="margin:2px 0 8px">Your misses come from these earlier skills. A quick reread usually fixes the rest.</div>
         ${gapIds.map(id => { const g = C.content.nodes.find(x => x.id === id); return `<button class="partrow" data-gap="${id}"><span class="pn">${g.icon}</span><span class="grow"><b>${esc(g.title)}</b></span><span class="tiny muted">${gaps[id]} miss${gaps[id] > 1 ? "es" : ""} ›</span></button>`; }).join("")}</div>` : ""}</div>
-      <div class="lesson-foot"><div class="row" style="gap:10px">${wrong.length ? `<button class="btn ghost grow" id="qr" style="margin:0">Retry ${wrong.length} missed</button>` : ""}${nextCC ? `<button class="btn grow" id="qcc" style="margin:0">Concept check ›</button>` : `<button class="btn grow" id="qb" style="margin:0">Back to the skill</button>`}</div></div>`;
+      <div class="lesson-foot"><div class="row" style="gap:10px">${wrong.length ? `<button class="btn ghost grow" id="qr" style="margin:0">Retry ${wrong.length} missed</button>` : ""}${optCC ? `<button class="btn ghost grow" id="qcc" style="margin:0">Concept check ›</button>` : ""}${nextCC ? `<button class="btn grow" id="qcc" style="margin:0">Concept check ›</button>` : `<button class="btn grow" id="qb" style="margin:0">Back to the skill</button>`}</div></div>`;
     const qr = view().querySelector("#qr"); if (qr) qr.onclick = () => openQuiz(br, node, wrong, mode);
     view().querySelectorAll("[data-gap]").forEach(b => (b.onclick = () => {
       const g = C.content.nodes.find(x => x.id === b.dataset.gap), h = "#/branch/" + g.branch;
@@ -2141,11 +2148,12 @@ const RANK_TITLE = { E: "E-Rank", D: "D-Rank", C: "C-Rank", B: "B-Rank", A: "A-R
 function questStatus(due) {
   const t = today(), g = goalFor(), x = xpToday();
   const newToday = partsToday(), pg = partsGoal(); // new lesson parts today vs what the target date needs
-  const revDone = S.reviews[t] || 0, revGoal = Math.min(20, due.length + revDone);
+  const gDue = !due.length ? dueGrammar().length : 0;
+  const revDone = S.reviews[t] || 0, revGoal = Math.min(20, due.length + gDue + revDone);
   const q = [
     { ok: x >= g, txt: `Earn ${g} XP`, v: `${x}/${g}` },
     { ok: newToday >= pg, txt: `Finish ${pg} short part${pg > 1 ? "s" : ""} of any lesson`, v: `${newToday}/${pg}` },
-    { ok: revGoal === 0 || revDone >= revGoal, txt: revGoal ? `Review all ${revGoal} words to remember` : "Review words (none due yet)", v: revGoal ? `${revDone}/${revGoal}` : "✓" },
+    { ok: revGoal === 0 || revDone >= revGoal, txt: revGoal ? (due.length ? `Review all ${revGoal} words to remember` : `Review ${revGoal} grammar items`) : "Review words (none due yet)", v: revGoal ? `${revDone}/${revGoal}` : "✓" },
   ];
   return { q, all: q.every(i => i.ok), x, g };
 }
@@ -2848,7 +2856,7 @@ function userSheet() {
   });
   if (AUTH === "on") return sheet(`<h2 style="margin-top:0">Account</h2><div class="who" style="margin-top:8px"><button disabled>${avatar(USER)}
       <div class="grow"><div style="font-size:calc(18px*var(--fs));font-weight:800">${esc(userInfo(USER).name)}</div><div class="muted small">Logged in as ${esc(USER)}</div></div></button></div>
-    <button class="btn ghost" id="avs">🎭 My avatar</button>${remindOn() ? `<button class="btn ghost" id="rmd">⏰ Reminders</button>` : ""}<button class="btn ghost" id="inv">🎁 Share / invite</button><button class="btn ghost" data-aa>Aa Text size</button>${COURSE ? `<button class="btn ghost" data-guide>📘 How LevelUp works</button><button class="btn ghost" data-tour>🧭 Welcome tour</button>` : ""}<button class="btn ghost" id="pw">Change password</button><button class="btn" id="lo">Log out</button>${verBox()}`, el => {
+    <button class="btn ghost" id="avs">🎭 My avatar</button>${remindOn() ? `<button class="btn ghost" id="rmd">⏰ Reminders</button>` : ""}<button class="btn ghost" id="inv">🎁 Share / invite</button><button class="btn ghost" data-aa>Aa Text size</button>${COURSE ? `<button class="btn ghost" data-guide>📘 How LevelUp works</button>${courseInfo(COURSE).type !== "music" ? `<button class="btn ghost" data-tour>🧭 Welcome tour</button>` : ""}` : ""}<button class="btn ghost" id="pw">Change password</button><button class="btn" id="lo">Log out</button>${verBox()}`, el => {
     el.querySelector("#avs").onclick = avatarSheet;
     const rmd = el.querySelector("#rmd"); if (rmd) rmd.onclick = remindersSheet;
     el.querySelector("#inv").onclick = shareApp;
@@ -3152,8 +3160,7 @@ function musicCompare(box, people, all) {
   box.innerHTML = `<div class="card"><div class="sys-h">${esc(C.course.title)}</div><table class="cmp"><tr><th></th>${rows.map(r => `<th>${avatar(r.u.id, true)}<div class="tiny">${esc(r.u.name)}</div></th>`).join("")}</tr>
     <tr><td>Minutes today</td>${rows.map(r => cell(r, "minsToday", v => `${v}m`)).join("")}</tr>
     <tr><td>Lessons done</td>${rows.map(r => cell(r, "lessons")).join("")}</tr>
-    <tr><td>Notes &amp; chords</td>${rows.map(r => cell(r, "items")).join("")}</tr>
-    <tr><td>Total XP</td>${rows.map(r => cell(r, "xp")).join("")}</tr></table></div>`;
+    <tr><td>Notes &amp; chords</td>${rows.map(r => cell(r, "items")).join("")}</tr></table></div>`;
 }
 function treeCompare(box, people, all) {
   const row = id => { const st = all[id] || {}, t = today(); return { xp: Object.values(st.xp || {}).reduce((a, b) => a + b, 0), today: (st.xp || {})[t] || 0,
@@ -3583,7 +3590,7 @@ function wireQuests(root, rerender) {
   root.querySelectorAll("[data-clean]").forEach(b => (b.onclick = () => { const tr = T(b.dataset.clean); LF.checkIn(tr, t, true); questToast(tr); rerender(); }));
   root.querySelectorAll("[data-un]").forEach(b => (b.onclick = () => { LF.checkIn(T(b.dataset.un), t, null); rerender(); }));
   root.querySelectorAll("[data-slip]").forEach(b => (b.onclick = () => slipSheet(T(b.dataset.slip), rerender)));
-  root.querySelectorAll("[data-add]").forEach(b => (b.onclick = () => { const tr = T(b.dataset.add); LF.logUnits(tr, 1); toast(`+1 ${tr.unit} · +${LF.XP.unit} XP`); rerender(); }));
+  root.querySelectorAll("[data-add]").forEach(b => (b.onclick = () => { const tr = T(b.dataset.add); LF.logUnits(tr, 1); LF.settleAll(); toast(tr.status === "cleared" ? `${tr.icon} ${LF.shown(tr)} cleared!` : `+1 ${tr.unit} · +${LF.XP.unit} XP`); rerender(); }));
   root.querySelectorAll("[data-amt]").forEach(b => (b.onclick = () => amountSheet(T(b.dataset.amt), rerender)));
   root.querySelectorAll("[data-sos]").forEach(b => (b.onclick = e => { e.stopPropagation(); sosView(T(b.dataset.sos), rerender); }));
   root.querySelectorAll("[data-pen]").forEach(b => (b.onclick = () => { LF.penaltyDone(T(b.dataset.pen)); toast(`Penalty quest done · +${LF.XP.penalty} XP`); rerender(); }));
@@ -3807,7 +3814,7 @@ function lifeRecord() {
 }
 const ICONS = ["⭐", "🛡", "📚", "🧘", "🏋️", "🏃", "👟", "💧", "🍬", "📵", "⏰", "📓", "🚿", "🌙", "🎓", "🎸", "🎨", "💰", "🥗", "🚭", "🍺", "🙏", "✍️", "🧹"];
 function lifeBuilder(arg) {
-  if (pgOk() && !PG.at) { PG.at = 1; syncPartyGates(true).then(() => { if (location.hash.startsWith("#/new")) lifeBuilder(arg); }); }
+  if (pgOk() && !PG.at) { PG.at = 1; syncPartyGates(true).then(() => { if (location.hash.startsWith("#/new") && !view().querySelector("#ti")?.value?.trim()) lifeBuilder(arg); }); }
   const tp = lifeTemplates().find(x => x.id === arg) || null, inParty = pgOk() && !!PG.party;
   const f = tp ? { ...tp, template: tp.id, steps: (tp.steps || []).join("\n") } : { kind: "daily", title: "", icon: "⭐", stat: "discipline", days: 30, schedule: [1, 1, 1, 1, 1, 1, 1], period: "week", steps: "" };
   f.schedule = f.schedule || [1, 1, 1, 1, 1, 1, 1];
@@ -3903,8 +3910,8 @@ function wireCounter(v, tr, rr) {
   const t = today(), setTo = n => {
     n = Math.max(0, Math.min(9999, n | 0)); const cur = +tr.log[t] || 0; if (n === cur) return;
     const was = LF.doneToday(tr, t);
-    if (tr.kind === "target") LF.logUnits(tr, n - cur); else LF.checkIn(tr, t, n || null);
-    if (!was && LF.doneToday(tr, t)) toast(`${tr.icon} ${LF.shown(tr)} ✓`);
+    if (tr.kind === "target") { LF.logUnits(tr, n - cur); LF.settleAll(); } else LF.checkIn(tr, t, n || null);
+    if (tr.status === "cleared") toast(`${tr.icon} ${LF.shown(tr)} cleared!`); else if (!was && LF.doneToday(tr, t)) toast(`${tr.icon} ${LF.shown(tr)} ✓`);
     rr();
   };
   v.querySelectorAll("[data-cm]").forEach(b => (b.onclick = () => setTo((+tr.log[t] || 0) + +b.dataset.cm)));
