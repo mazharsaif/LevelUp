@@ -391,19 +391,17 @@ function freePlay(hash) {
   openStage(hash, "Free play");
   stage.classList.add("open-play");
   const m = S.music;
-  const el = main(`<div class="mus-row">${LABELS.map(([v, t]) => `<button class="btn ghost sm" data-l="${v}">${t}</button>`).join("")}
+  const el = main(`<div class="mus-row"><select id="mlab" aria-label="Note labels">${LABELS.map(([v, t]) => `<option value="${v}" ${m.set.labels === v ? "selected" : ""}>${t}</option>`).join("")}</select>
     <button class="btn ghost sm" id="mdn">Octave −</button><button class="btn ghost sm" id="mup">Octave +</button></div>`);
   const whites = () => (innerWidth > innerHeight ? WHITES : 8);
   let base = LOW, lastW = whites();
   const k = keyboard({ whites: lastW });
-  const mark = () => el.querySelectorAll("[data-l]").forEach(b => b.classList.toggle("mus-on", b.dataset.l === m.set.labels));
-  el.querySelectorAll("[data-l]").forEach(b => (b.onclick = () => { m.set.labels = b.dataset.l; save(); k.setLabel(m.set.labels); mark(); }));
+  el.querySelector("#mlab").onchange = e => { m.set.labels = e.target.value; save(); k.setLabel(m.set.labels); };
   const shift = d => { base = Math.min(72, Math.max(36, base + d)); lastW = whites(); k.setRange(base, lastW); };
   freeResizeFn = () => { const w = whites(); if (w !== lastW && stage) { lastW = w; k.setRange(base, w); } };
   window.addEventListener("resize", freeResizeFn);
   el.querySelector("#mdn").onclick = () => shift(-12);
   el.querySelector("#mup").onclick = () => shift(12);
-  mark();
 }
 
 // ---------- play along ----------

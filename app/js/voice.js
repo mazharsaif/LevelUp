@@ -85,17 +85,17 @@ function chatView(sc, { onLogin } = {}) {
     if (closed) return;
     const v = view();
     const allHit = hit.size >= sc.goals.length;
-    v.innerHTML = `<div class="lesson-top" style="margin-bottom:8px">
+    v.innerHTML = `<div class="vc-wrap"><div class="lesson-top" style="margin-bottom:8px">
         <button class="x" id="vx" aria-label="Close">✕</button>
         <div class="grow"><b>${sc.icon} ${esc(sc.title)}</b> <span class="tiny muted">(${hit.size}/${sc.goals.length})</span></div>
-        <button type="button" class="link small" id="ven" style="padding:2px 6px">${showEn ? "Hide EN" : "EN"}</button>
-        <label class="slowtog" style="margin:0"><input type="checkbox" id="vslow" ${slow ? "checked" : ""}> 🐢</label>
+        <button type="button" class="link small" id="ven" style="padding:2px 8px">${showEn ? "Hide EN" : "EN"}</button>
+        <label class="slowtog" style="margin:0"><input type="checkbox" id="vslow" ${slow ? "checked" : ""}> 🐢 Slow</label>
       </div>
       <div class="tiny muted" id="vaudio" ${audioWarn ? "" : "hidden"} style="margin:-2px 0 6px">${esc(audioWarn)}</div>
-      <div class="card" style="padding:10px 12px;margin-bottom:8px">
-        <div class="tiny muted" style="font-weight:800;margin-bottom:4px">YOUR MISSION · ${esc(sc.level.toUpperCase())}</div>
+      <details class="card vc-mission" ${hit.size === 0 ? "open" : ""} style="padding:10px 12px">
+        <summary><span>YOUR MISSION · ${esc(sc.level.toUpperCase())} (${hit.size}/${sc.goals.length})</span><span class="tiny muted">Details ▾</span></summary>
         <div class="vc-goals">${sc.goals.map((g, i) => `<div class="tiny vc-goal ${hit.has(i) ? "ok" : "muted"}">${hit.has(i) ? "✅" : "○"} ${esc(g)}</div>`).join("")}</div>
-      </div>
+      </details>
       <div class="vc-log" id="vlog">
         ${msgs.map((m, idx) => m.role === "me"
           ? `<div class="vc-msg me"><div>${esc(m.de)}</div></div>`
@@ -111,13 +111,13 @@ function chatView(sc, { onLogin } = {}) {
         ${allHit ? `<div class="card next-card" style="text-align:center"><b>🎉 Mission complete!</b><div class="small" style="margin-top:4px">${justWon ? "+5 XP earned!" : "Great warm-up — keep chatting or pick another scene."}</div></div>` : ""}
       </div>
       <div style="margin-top:6px">
-        ${msgs.at(-1)?.hint ? `<button type="button" class="link small" id="vhint" style="padding:2px 0;margin-bottom:4px">💡 Example reply: <b>${esc(msgs.at(-1).hint)}</b> (tap to use)</button>` : ""}
+        ${msgs.at(-1)?.hint ? `<button type="button" class="vc-hint-pill" id="vhint">💡 Example reply: <b>${esc(msgs.at(-1).hint)}</b></button>` : ""}
         <form id="vform" class="row" style="gap:6px">
-          ${SpeechRec && speakOn() ? `<button type="button" class="btn ghost sm" id="vmic" style="width:auto;margin:0" ${busy ? "disabled" : ""}>🎤</button>` : ""}
+          ${SpeechRec && speakOn() ? `<button type="button" class="btn ghost sm" id="vmic" style="width:auto;margin:0" aria-label="Speak German" ${busy ? "disabled" : ""}>🎤</button>` : ""}
           <input class="type grow" id="vinp" lang="de" autocomplete="off" placeholder="Say or type in German…" value="${esc(draft)}" ${busy ? "disabled" : ""}>
           <button class="btn sm" type="submit" style="width:auto;margin:0" ${busy ? "disabled" : ""}>Send</button>
         </form>
-      </div>`;
+      </div></div>`;
     const log = v.querySelector("#vlog");
     if (log) { wireGloss(log); log.scrollTop = log.scrollHeight; }
     const inpEl = v.querySelector("#vinp");
@@ -202,10 +202,14 @@ function chatView(sc, { onLogin } = {}) {
     if (micBtn && SpeechRec) {
       micBtn.onclick = () => {
         if (busy || closed) return;
-        stopRec(); stopAudio();
+        if (activeRec) {
+          try { activeRec.stop(); } catch { stopRec(); }
+          return;
+        }
+        stopAudio();
         const r = activeRec = new SpeechRec();
         r.lang = "de-DE"; r.interimResults = false; r.maxAlternatives = 1;
-        micBtn.disabled = true; micBtn.textContent = "🎙️…";
+        micBtn.classList.add("mic-live"); micBtn.textContent = "● Listening…"; micBtn.setAttribute("aria-label", "Stop listening");
         errMsg = ""; needAuth = false;
         r.onresult = ev => {
           if (closed || activeRec !== r) return;
@@ -217,14 +221,14 @@ function chatView(sc, { onLogin } = {}) {
           if (closed || activeRec !== r || !micBtn.isConnected) return;
           activeRec = null;
           if (ev?.error !== "aborted") errMsg = MIC_ERRORS[ev?.error] || "Couldn't hear that. Try again or type below.";
-          micBtn.disabled = false; micBtn.textContent = "🎤";
+          micBtn.classList.remove("mic-live"); micBtn.textContent = "🎤"; micBtn.setAttribute("aria-label", "Speak German");
           render();
         };
         r.onend = () => {
           if (activeRec === r) activeRec = null;
-          if (!closed && micBtn.isConnected) { micBtn.disabled = false; micBtn.textContent = "🎤"; }
+          if (!closed && micBtn.isConnected) { micBtn.classList.remove("mic-live"); micBtn.textContent = "🎤"; micBtn.setAttribute("aria-label", "Speak German"); }
         };
-        try { r.start(); } catch { activeRec = null; micBtn.disabled = false; micBtn.textContent = "🎤"; }
+        try { r.start(); } catch { activeRec = null; micBtn.classList.remove("mic-live"); micBtn.textContent = "🎤"; }
       };
     }
   };

@@ -153,7 +153,7 @@ function wrongArticles(w) {
 /** the meanings of a word that is shown split in blocks (content flag `senses`: meaning N goes with example N), else null */
 export const sensesOf = w => { if (!w.senses) return null; const m = String(w.en).split(/\s+\/\s+/); return m.length > 1 && (w.ex || []).length >= m.length ? m : null; };
 export const glossLine = text => String(text ?? "").split(/(\s+)/).map((t, k) => (/^\s+$/.test(t) ? t : glossTok(t, k === 0))).join("");
-const exRow = e => `<div class="ex"><button class="spk sm" data-a="${e.a || ""}" data-t="${esc(e.de)}">🔊</button>
+const exRow = e => `<div class="ex"><button class="spk sm" data-a="${e.a || ""}" data-t="${esc(e.de)}" aria-label="Listen">🔊</button>
     <div class="t"><div>${glossLine(e.de)}</div><div class="muted small">${esc(e.en)}</div></div></div>`;
 function cardBadges(w) {
   const txt = `${w.en || ""} ${(w.notes || []).join(" ")}`, out = [];
@@ -185,18 +185,25 @@ export function wordCard(w, { examples = 3 } = {}) {
   if (w.perf) meta.push(`<div><b>${L.perfLabel}:</b> ${esc(w.perf)}</div>`);
   const allChips = [...badges, ...(w.labels || [])];
   if (allChips.length) meta.push(`<div class="chips">${allChips.map(l => `<span class="chip">${esc(l)}</span>`).join("")}</div>`);
-  const ex = (w.ex || []).slice(0, examples).map(exRow).join("");
+  const allEx = (w.ex || []).slice(0, examples);
+  const firstEx = allEx.length ? exRow(allEx[0]) : "";
+  const extraEx = allEx.slice(1).map(exRow).join("");
+  const notesHtml = (w.notes || []).map(n => `<div class="note">💡 ${esc(n)}</div>`).join("");
   const senses = sensesOf(w);
+  const moreParts = [];
+  if (meta.length) moreParts.push(`<div class="meta">${meta.join("")}</div>`);
+  if (!senses && extraEx) moreParts.push(extraEx);
+  if (notesHtml) moreParts.push(notesHtml);
+  const moreLbl = !senses && allEx.length > 1 ? `Details &amp; ${allEx.length - 1} more example${allEx.length > 2 ? "s" : ""}` : "Details &amp; usage notes";
   return `<div class="wcard">
     <div class="row"><div class="grow">${g}<span class="muted tiny">${esc(w.type)}${w.core ? " · ★ core" : ""}</span>
       <div class="de">${w.pic ? `<span class="wpic" aria-hidden="true">${w.pic}</span> ` : ""}${deHTML(w)}</div></div>
-      <button class="spk" data-a="${w.a || ""}" data-t="${esc(w.de)}">🔊</button></div>
+      <button class="spk" data-a="${w.a || ""}" data-t="${esc(w.de)}" aria-label="Listen">🔊</button></div>
     <div class="hint">🗣 ${esc(w.hint || "")}${S.settings.hindi && w.hintHi ? ` · <span class="hi">${esc(w.hintHi)}</span>` : ""}</div>
     ${soundTip(w)}
     ${senses ? "" : `<div class="en">${esc(w.en)}</div>`}
-    ${meta.length ? `<div class="meta">${meta.join("")}</div>` : ""}
-    ${senses ? senses.map((m, i) => `<div class="sense"><div class="en">${i + 1}. ${esc(m)}</div>${exRow(w.ex[i])}</div>`).join("") : ex}
-    ${(w.notes || []).map(n => `<div class="note">💡 ${esc(n)}</div>`).join("")}
+    ${senses ? senses.map((m, i) => `<div class="sense"><div class="en">${i + 1}. ${esc(m)}</div>${exRow(w.ex[i])}</div>`).join("") : firstEx}
+    ${moreParts.length ? `<details class="wmore"><summary>${moreLbl} ▾</summary>${moreParts.join("")}</details>` : ""}
   </div>`;
 }
 // feedback taha-4ac0 "no audio plays": when the phone blocks autoplay, make the 🔊 button pulse and say so (it used to fail silently)
@@ -823,7 +830,7 @@ function header() {
   const mTotal = R.mainTotal || R.total;
   const pct = Math.min(100, 100 * Math.min(R.done, mTotal) / Math.max(1, mTotal));
   const cb = R.combo >= 5 ? "c5" : R.combo >= 3 ? "c3" : ""; // the bar goes gold at 3 in a row, orange at 5+
-  return `<div class="lesson-top">${R.combo >= 3 ? `<span class="combo-l ${cb}">COMBO ×${R.combo}</span>` : ""}<button class="x" id="quit">✕</button>${R.past && R.past.length ? `<button class="x lback" id="lback" aria-label="Previous cards" title="Previous cards">‹</button>` : ""}<div class="bar ${cb}"><div style="width:${pct}%"></div></div><button class="aa" data-aa aria-label="Text size" title="Text size"><span class="aa-s">A</span><span class="aa-l">A</span></button></div>`;
+  return `<div class="lesson-top">${R.combo >= 3 ? `<span class="combo-l ${cb}">COMBO ×${R.combo}</span>` : ""}<button class="x" id="quit" aria-label="Close">✕</button>${R.past && R.past.length ? `<button class="x lback" id="lback" aria-label="Previous cards" title="Previous cards">‹</button>` : ""}<div class="bar ${cb}"><div style="width:${pct}%"></div></div><button class="aa" data-aa aria-label="Text size" title="Text size"><span class="aa-s">A</span><span class="aa-l">A</span></button></div>`;
 }
 
 function render() {
@@ -1494,7 +1501,7 @@ function glossQ(text) {
 }
 function glossTok(tok, first) {
   const g = glossOf(tok, first);
-  return g ? `<span class="gw" data-g="${esc(g)}">${esc(tok)}</span>` : esc(tok);
+  return g ? `<span class="gw" role="button" tabindex="0" data-g="${esc(g)}">${esc(tok)}</span>` : esc(tok);
 }
 // Word by word: each German word of a phrase with its meaning (feedback b383, 11-24: "no background of what the words mean").
 // Words we can't explain show a dash, and the whole panel is skipped when fewer than half are known.
@@ -1504,14 +1511,18 @@ export function phraseBreakdown(de) {
   return { rows, known: rows.filter(r => r.m).length, total: rows.length };
 }
 export function wireGloss(root) {
-  root.addEventListener("click", e => {
-    const el = e.target.closest(".gw"); document.querySelectorAll(".gloss").forEach(x => x.remove());
+  const show = el => {
+    document.querySelectorAll(".gloss").forEach(x => x.remove());
     if (!el) return;
     const r = el.getBoundingClientRect(), b = document.createElement("div");
     b.className = "gloss"; b.textContent = el.dataset.g; document.body.appendChild(b);
     const x = Math.max(8, Math.min(window.innerWidth - b.offsetWidth - 8, r.left + r.width / 2 - b.offsetWidth / 2));
     b.style.left = x + "px"; b.style.top = (window.scrollY + r.top - b.offsetHeight - 8) + "px";
     setTimeout(() => b.remove(), 3500);
+  };
+  root.addEventListener("click", e => show(e.target.closest(".gw")));
+  root.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { const el = e.target.closest(".gw"); if (el) { e.preventDefault(); show(el); } }
   });
 }
 

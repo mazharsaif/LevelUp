@@ -87,9 +87,9 @@ export function unitTest(n) {
 function tests() {
   view().innerHTML = head("Unit tests", "#/extra") + `<p class="muted small">Words you learned and grammar questions from one unit. No effect on review dates or XP.</p>` +
     C.content.sections.map(s => { const n = unitWords(s.n).length;
-      return `<button class="card storyrow ${n < 6 ? "locked" : ""}" data-b="${s.n}" ${n < 6 ? "disabled" : ""}><span class="sc">${n < 6 ? "🔒" : "🔁"}</span>
+      return `<button class="card storyrow ${n < 6 ? "locked" : ""}" data-b="${s.n}"><span class="sc">${n < 6 ? "🔒" : "🔁"}</span>
         <span class="grow"><b>Unit ${s.n} · ${esc(s.title)}</b><div class="tiny muted">${n < 6 ? "Learn 6 words here first" : `${n} words learned`}</div></span></button>`; }).join("");
-  view().querySelectorAll("[data-b]").forEach(el => (el.onclick = () => unitTest(+el.dataset.b)));
+  view().querySelectorAll("[data-b]").forEach(el => (el.onclick = () => { if (!unitTest(+el.dataset.b)) toast(`Learn 6 words in Unit ${el.dataset.b} first to unlock this test`); }));
 }
 
 // ---------- exam practice: the parts of the Goethe A1 exam ----------

@@ -1212,11 +1212,11 @@ function settingsView() {
   const p = weekPlan(), daysLeft = daysBetween(today(), S.settings.targetDate);
   view().innerHTML = `<div class="row"><h1 class="grow">${courseIcon(C.course.icon)} ${esc(C.course.title)} settings</h1>${userChip()}</div>
   <p class="muted small" style="margin:-4px 0 8px">These settings are for this track only. Other tracks keep their own.</p>
-  <div class="card"><div class="sys-h">Mode</div><div style="font-weight:800">⚔️ Quest Mode</div>
+  <div class="card"><div class="sys-h">Mode</div><div class="classic-only" style="font-weight:800">⚔️ Quest Mode</div>
     <label class="toggle">Follow the quest system <input type="checkbox" id="qm" ${questMode() ? "checked" : ""}></label>
     <p class="muted small" style="margin:6px 0 0">${questMode() ? "<b>On:</b> a guided day-by-day Path with a daily goal, daily quests, 💎 diamonds and streak gifts. Missed review days cost XP."
       : "<b>Off:</b> a skill map like the Software Engineering track: pick any skill and finish its parts at your own pace. No daily goal, quests or penalties. XP, level and reviews still count."} Your progress is the same either way, so you can switch any time.</p></div>
-  <div class="card"><div class="sys-h">Goal & pace</div><div style="font-weight:800">🎯 Goal & pace</div>
+  <div class="card"><div class="sys-h">Goal & pace</div><div class="classic-only" style="font-weight:800">🎯 Goal & pace</div>
     <label class="f">Target completion date (A1 reached)</label><input type="date" id="tg" value="${S.settings.targetDate}" min="${addDays(today(), 7)}">
     <p class="muted small" style="margin:6px 0 0">${daysLeft > 0 ? `${daysLeft} days left` : "Target date has passed"} · ${p.nWeeks} weeks planned (Mon–Sun). Changing the date re-spreads all lessons across the weeks.</p>
     <label class="f">Pace counted from</label><input type="date" id="sd" value="${S.settings.startDate}">
@@ -1226,7 +1226,7 @@ function settingsView() {
       : `<div class="note" style="margin-top:8px">Today's goal: <b>${goalFor()} XP</b> · about ${remainingXP()} XP of lessons left over ${Math.max(1, daysBetween(today(), S.settings.targetDate) + 1)} days, plus daily reviews. It is set each morning and goes up if you fall behind, down if you get ahead.</div>`}
     <p class="muted small" style="margin:6px 0 0">⚡ <b>1 XP ≈ one new word learned.</b> Each finished part adds +2 (+1 if perfect) and a whole lesson +5. Reviews give a little (+1 per 5 words recalled) and forgetting costs XP. 20 XP ≈ one new lesson a day.</p>
     <button class="link" id="xph">How is XP measured?</button></div>
-  <div class="card"><div class="sys-h">Look & sound</div><div style="font-weight:800">🎨 Look & sound</div>
+  <div class="card"><div class="sys-h">Look & sound</div><div class="classic-only" style="font-weight:800">🎨 Look & sound</div>
     <label class="f">Theme</label><select id="th">${themeOptions(oneHunter(themePref() || S.settings.theme) || "system")}</select>
     ${auraToggleRow(oneHunter(themePref() || S.settings.theme) || "system")}
     <label class="f">Text size</label><button class="btn ghost sm" data-aa style="margin:0">Aa ${(FONT_SIZES.find(([f]) => f === fontScale()) || [0, "Custom"])[1]} ›</button>
@@ -1239,9 +1239,9 @@ function settingsView() {
     ${!isGuest() ? `<div style="font-weight:700;margin-top:12px">⏱️ Time per card</div><p class="muted small" style="margin:4px 0 0">LevelUp records how many seconds you spend on each card and lesson step, and whether you opened the study helper there. Nothing you type is recorded. It shows which cards are hard to follow, so they can be made clearer.</p>` : ""}
     ${speakAvailable() ? `<label class="toggle">🎤 Speaking practice in phrase lessons <input type="checkbox" id="spk" ${S.settings.speak !== false ? "checked" : ""}></label>
     <p class="muted small" style="margin:4px 0 0">Uses the microphone; Chrome sends the audio to Google to recognise it. Optional, never costs XP.</p>` : ""}</div>
-  ${remindOn() ? `<div class="card"><div class="sys-h">Reminders</div><div style="font-weight:800">⏰ Reminders</div>
+  ${remindOn() ? `<div class="card"><div class="sys-h">Reminders</div><div class="classic-only" style="font-weight:800">⏰ Reminders</div>
     <p class="muted small">Study, streak and review reminders on this phone. They pop up also when LevelUp is closed.</p><button class="btn ghost" id="rmd">Set reminders</button></div>` : ""}
-  <div class="card"><div class="sys-h">Offline</div><div style="font-weight:800">📶 Offline</div>
+  <div class="card"><div class="sys-h">Offline</div><div class="classic-only" style="font-weight:800">📶 Offline</div>
     <p class="muted small">Save all pronunciation clips on this phone so lessons work without internet.</p>
     <button class="btn ghost" id="dl">Download all audio</button><p class="small" id="dlst"></p></div>
   ${offerApk() || offerIos() ? `<div class="card"><div class="sys-h">App</div><div style="font-weight:800">📱 ${offerIos() ? "iPhone app" : "Android app"}</div>
@@ -1495,10 +1495,10 @@ function treeView(id) {
   if (!treeBranch || !brs.some(b => b.id === treeBranch)) return seHome();
   const i = brs.findIndex(b => b.id === treeBranch), br = brs[i], nodes = treeNodes(br.id), done = nodes.filter(n => nodeDone(n.id)).length;
   const prev = brs[(i + brs.length - 1) % brs.length], next = brs[(i + 1) % brs.length], lay = treeLayout();
-  view().innerHTML = topRow() + `<button class="link backlink" id="home">‹ All branches</button>
-    ${brs.length > 1 ? `<div class="bpager"><button class="pgb" id="pv" aria-label="Previous branch: ${esc(prev.title)}">‹</button>
+  view().innerHTML = topRow() + `<div class="row" style="gap:8px;align-items:center;margin-bottom:6px"><button class="link backlink" id="home" style="margin:0">‹ All branches</button>
+    ${brs.length > 1 ? `<div class="bpager grow" style="justify-content:flex-end;margin:0"><button class="pgb" id="pv" aria-label="Previous branch: ${esc(prev.title)}">‹</button>
       <div class="pdots">${brs.map((b, k) => `<i class="${k === i ? "on" : ""}" style="${k === i ? `background:${b.color}` : ""}"></i>`).join("")}</div>
-      <button class="pgb" id="nx" aria-label="Next branch: ${esc(next.title)}">›</button></div>` : ""}
+      <button class="pgb" id="nx" aria-label="Next branch: ${esc(next.title)}">›</button></div>` : ""}</div>
     <div class="card" style="--c:${br.color}"><div class="row"><div class="grow"><div style="font-weight:800">${br.icon} ${esc(br.title)}</div>
         <div class="muted small">${done} of ${nodes.length} skills learned · about ${nodes.reduce((a, n) => a + n.mins, 0)} min of reading</div></div>
         ${br.intro != null ? `<button class="btn ${aboutSeen(br.id) ? "ghost" : "blue"} sm" id="intro" style="width:auto;margin:0">📖 About</button>` : ""}</div>
@@ -2889,7 +2889,7 @@ async function fillCompare() {
   const cell = (r, k, fmt) => !r.s ? `<td class="muted">–</td>` : `<td class="${r.s[k] === best(k) && best(k) > 0 ? "lead" : ""}"><b>${fmt(r.s[k], r.s)}</b></td>`;
   const pacefmt = (g) => Math.abs(g) < 1 ? "on track" : g > 0 ? `+${Math.round(g)}` : `${Math.round(g)}`;
   box.innerHTML = `<div class="card"><div class="sys-h">Party</div><div style="font-weight:800;margin-bottom:6px">👥 ${people.map(u => esc(u.name)).join(" & ")}</div>
-    <table class="cmp"><tr><th></th>${rows.map(r => `<th>${avatar(r.u.id, true, r.s ? { ...(userInfo(r.u.id).avatar || {}), rank: r.s.rank } : undefined)}<div class="tiny">${esc(r.u.name)}</div></th>`).join("")}</tr>
+    <div class="tablewrap"><table class="cmp"><tr><th></th>${rows.map(r => `<th>${avatar(r.u.id, true, r.s ? { ...(userInfo(r.u.id).avatar || {}), rank: r.s.rank } : undefined)}<div class="tiny">${esc(r.u.name)}</div></th>`).join("")}</tr>
     <tr class="sl-only-row"><td>Level · Rank</td>${rows.map(r => !r.s ? `<td class="muted">–</td>` : `<td><b>Lv ${r.s.lv}</b> <span class="rank ${r.s.rank}" style="display:inline-grid;width:24px;height:24px;font-size:calc(14px*var(--fs));border-width:1.5px;vertical-align:middle">${r.s.rank}</span></td>`).join("")}</tr>
     <tr><td>XP today</td>${rows.map(r => cell(r, "xpToday", (v, s) => `${v}<span class="tiny muted">/${s.goal}</span>`)).join("")}</tr>
     <tr><td>Diamonds</td>${rows.map(r => cell(r, "gems", v => `💎 ${v}`)).join("")}</tr>
@@ -2899,7 +2899,7 @@ async function fillCompare() {
     <tr><td>Words learned</td>${rows.map(r => cell(r, "words", v => v)).join("")}</tr>
     <tr><td>A1 complete</td>${rows.map(r => cell(r, "pct", v => `${v.toFixed(1)}%`)).join("")}</tr>
     <tr><td>Pace (lessons)</td>${rows.map(r => !r.s ? `<td class="muted">–</td>` : `<td><b style="color:${r.s.gapLessons >= -1 ? "var(--green)" : "var(--amber)"}">${pacefmt(r.s.gapLessons)}</b></td>`).join("")}</tr>
-    </table></div>`;
+    </table></div></div>`;
 }
 
 // ------------------------------------------------------------------ stories (feedback mazhar-02ba)
@@ -2937,12 +2937,12 @@ async function storiesView() {
     <p class="muted small" style="margin-top:0">${hasExtra() ? "Short scenes to train your ear. Listen first, answer, read along or role-play (+3 XP on first pass)." : "Short scenes to train your ear. Listen first without the text, answer a few questions, then read along. Optional: no XP, and your course progress doesn't change."}</p>
     ${st.map(x => { const open = storyOpen(x), r = done[x.id];
       const lockWhy = x.lesson !== undefined ? `Unlocks at Lesson ${x.lesson}` : `Unlocks at ${x.minWords} words · ${x.minWords - n} to go`;
-      return `<button class="card storyrow ${open ? "" : "locked"}" data-s="${x.id}" ${open ? "" : "disabled"}><span class="sc">${open ? x.scene : "🔒"}</span>
+      return `<button class="card storyrow ${open ? "" : "locked"}" data-s="${x.id}" data-locked="${open ? "" : "1"}"><span class="sc">${open ? x.scene : "🔒"}</span>
         <span class="grow"><b>${esc(x.title)}</b><div class="tiny muted">${esc(x.titleEn)} · ${x.lines.length} lines</div>
         <div class="tiny ${open ? "muted" : ""}">${open ? (r ? `✓ Best ${r.best}/${r.of}${r.xp ? ` · +${r.xp} XP` : ""}` : x.lesson ? `Goes with lesson ${x.lesson}` : "New") : lockWhy}</div></span>${open ? "<span>›</span>" : ""}</button>`; }).join("")}`;
   const allBtn = view().querySelector("#st-all");
   if (allBtn) allBtn.onclick = () => { storyAll = !storyAll; storiesView(); };
-  view().querySelectorAll("[data-s]").forEach(b => (b.onclick = () => (location.hash = "#/story/" + b.dataset.s)));
+  view().querySelectorAll("[data-s]").forEach(b => (b.onclick = () => (b.dataset.locked ? toast("Finish that lesson first (or tap Preview all)") : (location.hash = "#/story/" + b.dataset.s))));
   wireTop();
 }
 async function storyView(id, from) {
@@ -3020,7 +3020,7 @@ async function storyView(id, from) {
     if (hasExtra() && !r.xp && (got > 0 || !x.q.length)) { r.xp = 3; S.stories[x.id] = r; addXP(3); save(); toast("+3 XP · Dialogue complete"); }
     else { S.stories[x.id] = r; save(); }
     view().innerHTML = top(100, "4 / 4") + `<div class="reader story"><div class="q-title">${got} of ${x.q.length} right ${got === x.q.length ? "🏆" : ""}</div>
-      <div class="row" style="justify-content:space-between;align-items:center"><div class="muted small">Now read along. Tap a line to hear it again.</div><label class="slowtog" style="margin:0"><input type="checkbox" id="slow" ${slow ? "checked" : ""}> 🐢</label></div>
+      <div class="row" style="justify-content:space-between;align-items:center"><div class="muted small">Now read along. Tap a line to hear it again.</div><label class="slowtog" style="margin:0"><input type="checkbox" id="slow" ${slow ? "checked" : ""}> 🐢 Slow</label></div>
       <div class="tlines">${x.lines.map((l, i) => `<button class="tline" data-l="${i}"><span class="tiny muted">${esc(l.sp)}</span><div><b>${esc(l.de)}</b></div><div class="small muted">${esc(l.en)}</div></button>`).join("")}</div></div>
       <div class="lesson-foot"><div class="row" style="gap:10px"><button class="btn ghost grow" id="pa" style="margin:0">▶ Play all</button>${x.lines.some(l => l.you) ? `<button class="btn ghost grow" id="role" style="margin:0">🎭 Your turn</button>` : ""}<button class="btn grow" id="dn" style="margin:0">Done</button></div></div>`;
     const role = view().querySelector("#role"); if (role) role.onclick = () => { stopPlay(); turn(0); };
@@ -3157,23 +3157,23 @@ function musicCompare(box, people, all) {
   };
   const rows = people.map(u => ({ u, s: row(u.id) })), best = k => Math.max(...rows.map(r => r.s[k]));
   const cell = (r, k, fmt = v => v) => `<td class="${r.s[k] === best(k) && best(k) > 0 ? "lead" : ""}"><b>${fmt(r.s[k])}</b></td>`;
-  box.innerHTML = `<div class="card"><div class="sys-h">${esc(C.course.title)}</div><table class="cmp"><tr><th></th>${rows.map(r => `<th>${avatar(r.u.id, true)}<div class="tiny">${esc(r.u.name)}</div></th>`).join("")}</tr>
+  box.innerHTML = `<div class="card"><div class="sys-h">${esc(C.course.title)}</div><div class="tablewrap"><table class="cmp"><tr><th></th>${rows.map(r => `<th>${avatar(r.u.id, true)}<div class="tiny">${esc(r.u.name)}</div></th>`).join("")}</tr>
     <tr><td>Minutes today</td>${rows.map(r => cell(r, "minsToday", v => `${v}m`)).join("")}</tr>
     <tr><td>Lessons done</td>${rows.map(r => cell(r, "lessons")).join("")}</tr>
-    <tr><td>Notes &amp; chords</td>${rows.map(r => cell(r, "items")).join("")}</tr></table></div>`;
+    <tr><td>Notes &amp; chords</td>${rows.map(r => cell(r, "items")).join("")}</tr></table></div></div>`;
 }
 function treeCompare(box, people, all) {
   const row = id => { const st = all[id] || {}, t = today(); return { xp: Object.values(st.xp || {}).reduce((a, b) => a + b, 0), today: (st.xp || {})[t] || 0,
     skills: Object.keys(st.tree || {}).length, practice: Object.values(st.quiz || {}).filter(q => q.xp).length }; };
   const rows = people.map(u => ({ u, s: row(u.id) })), best = k => Math.max(...rows.map(r => r.s[k]));
   const cell = (r, k) => `<td class="${r.s[k] === best(k) && best(k) > 0 ? "lead" : ""}"><b>${r.s[k]}</b></td>`;
-  box.innerHTML = `<div class="card"><div class="sys-h">${esc(C.course.title)}</div><table class="cmp"><tr><th></th>${rows.map(r => `<th>${avatar(r.u.id, true)}<div class="tiny">${esc(r.u.name)}</div></th>`).join("")}</tr>
+  box.innerHTML = `<div class="card"><div class="sys-h">${esc(C.course.title)}</div><div class="tablewrap"><table class="cmp"><tr><th></th>${rows.map(r => `<th>${avatar(r.u.id, true)}<div class="tiny">${esc(r.u.name)}</div></th>`).join("")}</tr>
     <tr><td>XP today</td>${rows.map(r => cell(r, "today")).join("")}</tr><tr><td>Total XP</td>${rows.map(r => cell(r, "xp")).join("")}</tr>
-    <tr><td>Skills learned</td>${rows.map(r => cell(r, "skills")).join("")}</tr><tr><td>Practice passed</td>${rows.map(r => cell(r, "practice")).join("")}</tr></table></div>`;
+    <tr><td>Skills learned</td>${rows.map(r => cell(r, "skills")).join("")}</tr><tr><td>Practice passed</td>${rows.map(r => cell(r, "practice")).join("")}</tr></table></div></div>`;
 }
 
 // ------------------------------------------------------------------ boot
-["gesturestart", "gesturechange"].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false })); // iOS pinch
+// allow browser zoom for accessibility; Piano keys & game canvas scope touch-action:none themselves
 (async function boot() {
   installBugButton();   // first, so it works even if loading fails
   applyTheme();
@@ -3822,7 +3822,7 @@ function lifeRecord() {
   const count = st => rec.filter(tr => tr.status === st).length;
   view().innerHTML = `<h1>Record</h1><div class="sgrid">${statTile(LF.H().cleared, "Cleared")}${statTile(count("failed"), "Failed")}${statTile(rec.length - count("cleared") - count("failed"), "Gave up")}</div>
   ${rec.slice(0, 30).map(tr => `<div class="lq gs-${tr.stat} ${tr.status === "cleared" ? "done" : "old"}"><div class="lq-top"><a class="lq-main" href="#/track/${tr.id}">${gateEmb(tr.days, tr, tr.stat, 44)}<span class="lq-tx"><b>${tr.icon} ${esc(LF.shown(tr))}</b><small>${endLabel(tr)}</small></span></a></div></div>`).join("")
-    || `<div class="card muted small">No finished gates yet. Cleared, failed and ended gates show here.</div>`}`;
+    || `<div class="card" style="text-align:center"><div style="font-size:28px">🏔️</div><div style="font-weight:700;margin:4px 0">No finished gates yet</div><div class="muted small">Cleared, failed and ended gates show here.</div><a class="btn ghost sm" href="#/gates" style="margin-top:10px">View active gates ›</a></div>`}`;
 }
 const ICONS = ["⭐", "🛡", "📚", "🧘", "🏋️", "🏃", "👟", "💧", "🍬", "📵", "⏰", "📓", "🚿", "🌙", "🎓", "🎸", "🎨", "💰", "🥗", "🚭", "🍺", "🙏", "✍️", "🧹"];
 function lifeBuilder(arg) {
