@@ -4,29 +4,124 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LevelUp — Privacy Policy</title>
-<meta name="theme-color" content="#58a700">
+<meta name="theme-color" content="#050a14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#f7f7f5;--card:#ffffff;--ink:#1f2328;--muted:#5a6270;--line:#e5e7eb;--accent:#3f7a00;--accent-l:#eaf7db}
-  @media (prefers-color-scheme:dark){
-    :root{--bg:#121417;--card:#1c1f24;--ink:#e8eaed;--muted:#9aa0a6;--line:#2c3138;--accent:#89e219;--accent-l:#1f3011}
+  :root{
+    --bg:#050a14;
+    --card:#0a1325;
+    --ink:#e8f1ff;
+    --muted:#8fa8c8;
+    --line:rgba(90,170,255,.35);
+    --blue:#5aa9ff;
+    --blue-glow:rgba(47,140,255,.32);
+    --green:#57e3a0;
+    --green-l:rgba(87,227,160,.14);
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6;padding:24px 16px 64px}
-  main{max-width:740px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 24px}
-  h1{margin:0 0 6px;font-size:28px;line-height:1.2}
-  .meta{color:var(--muted);font-size:14px;margin:0 0 22px;padding-bottom:16px;border-bottom:1px solid var(--line)}
-  h2{margin:24px 0 8px;font-size:18px;color:var(--accent)}
+  html,body{
+    margin:0;
+    min-height:100%;
+    background:radial-gradient(circle at top center,rgba(47,140,255,.16),transparent 55%),var(--bg);
+    color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    line-height:1.6;
+  }
+  body{padding:28px 16px 64px}
+  main{
+    position:relative;
+    max-width:740px;
+    margin:0 auto;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:28px 24px;
+    box-shadow:0 0 28px rgba(47,140,255,.16),inset 0 0 24px rgba(47,140,255,.06);
+  }
+  main::before,main::after{
+    content:"";
+    position:absolute;
+    width:14px;
+    height:14px;
+    border:2px solid #8fd0ff;
+    pointer-events:none;
+    filter:drop-shadow(0 0 4px #2f8cff);
+  }
+  main::before{top:-3px;left:-3px;border-right:0;border-bottom:0}
+  main::after{bottom:-3px;right:-3px;border-left:0;border-top:0}
+  h1,h2{
+    font-family:"Rajdhani",system-ui,sans-serif;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+  }
+  h1{
+    margin:0 0 6px;
+    font-size:30px;
+    line-height:1.15;
+    color:#eaf4ff;
+    text-shadow:0 0 12px rgba(47,140,255,.55);
+  }
+  .meta{
+    color:var(--muted);
+    font-size:14px;
+    margin:0 0 22px;
+    padding-bottom:16px;
+    border-bottom:1px solid var(--line);
+  }
+  h2{
+    margin:26px 0 8px;
+    font-size:18px;
+    color:#8fc4ff;
+    text-shadow:0 0 8px var(--blue-glow);
+  }
   p,li{font-size:15px}
   ul{padding-left:20px;margin:8px 0 14px}
   li+li{margin-top:6px}
-  .pill{display:inline-block;background:var(--accent-l);color:var(--accent);font-weight:700;font-size:12px;padding:3px 10px;border-radius:999px;margin-bottom:10px}
-  a{color:var(--accent)}
-  .back{display:inline-block;margin-top:20px;text-decoration:none;font-weight:700}
+  code{
+    background:rgba(47,140,255,.14);
+    border:1px solid rgba(90,170,255,.25);
+    border-radius:3px;
+    padding:1px 5px;
+    color:#bfe0ff;
+    font-size:13.5px;
+  }
+  .pill{
+    display:inline-block;
+    background:var(--green-l);
+    border:1px solid rgba(87,227,160,.45);
+    color:var(--green);
+    font-family:"Rajdhani",system-ui,sans-serif;
+    font-weight:700;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    padding:3px 10px;
+    border-radius:2px;
+    margin-bottom:10px;
+  }
+  a{color:#7cc4ff}
+  .back{
+    display:inline-block;
+    margin-top:20px;
+    padding:9px 16px;
+    border:1px solid #6fb8ff;
+    border-radius:3px;
+    background:linear-gradient(180deg,rgba(47,140,255,.26),rgba(20,60,130,.35));
+    color:#eaf4ff;
+    text-decoration:none;
+    font-family:"Rajdhani",system-ui,sans-serif;
+    font-weight:700;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    box-shadow:0 0 14px rgba(47,140,255,.25);
+  }
 </style>
 </head>
 <body>
 <main>
-  <span class="pill">LevelUp · Privacy Policy</span>
+  <span class="pill">⚡ LevelUp · Privacy Policy</span>
   <h1>Privacy Policy for LevelUp</h1>
   <p class="meta">
     Effective date: December 10, 2026 &nbsp;·&nbsp; App package: <code>com.LevelUp.myapp</code> &nbsp;·&nbsp; Service: <a href="https://levelrise.org">levelrise.org</a>
