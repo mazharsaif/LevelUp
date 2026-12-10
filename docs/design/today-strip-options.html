@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LevelUp — Today Top Bar Design Options</title>
+<style>
+  :root {
+    --page-bg: #f1f5f9;
+    --page-ink: #0f172a;
+    --page-muted: #475569;
+    --page-card: #ffffff;
+    --page-line: #cbd5e1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--page-bg);
+    color: var(--page-ink);
+    padding: 24px 16px 64px;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--page-line);
+  }
+  header h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+  header p { margin: 4px 0 0; color: var(--page-muted); font-size: 14px; }
+  .themes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .themes button {
+    border: 1.5px solid var(--page-line); background: var(--page-card); color: var(--page-ink);
+    padding: 8px 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .themes button.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 20px;
+  }
+  .panel {
+    background: var(--page-card);
+    border: 1px solid var(--page-line);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .panel-head h2 { margin: 0; font-size: 16px; }
+  .tag {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
+    padding: 3px 8px; border-radius: 999px; background: #e2e8f0; color: #334155;
+  }
+  .tag.rec { background: #dcfce7; color: #166534; }
+  .tag.old { background: #fef3c7; color: #92400e; }
+  .desc { margin: 0; font-size: 13px; color: var(--page-muted); line-height: 1.45; }
+
+  /* Phone Stage using exact LevelUp CSS variables */
+  .stage {
+    --bg: #f4f7f5;
+    --card: #ffffff;
+    --ink: #18221d;
+    --muted: #5a6b62;
+    --line: #d9e3dd;
+    --n: #16a34a;
+    --blue: #2563eb;
+    --pl: #8b5cf6;
+    --amber: #d97706;
+    --r: 14px;
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 14px 12px 16px;
+    border: 1px solid rgba(0,0,0,.08);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .stage.theme-sl {
+    --bg: #050a14;
+    --card: #0a1325;
+    --ink: #e8f1ff;
+    --muted: #8aa3c7;
+    --line: rgba(90,170,255,.32);
+    --n: #22c55e;
+    --blue: #38bdf8;
+    --pl: #a78bfa;
+    --amber: #f59e0b;
+    --r: 4px;
+  }
+  .stage.theme-calm {
+    --bg: #f6f4ef;
+    --card: #fffdf9;
+    --ink: #2b2924;
+    --muted: #6c675e;
+    --line: #e5dfd3;
+    --n: #2e7d5b;
+    --blue: #3b6ea5;
+    --pl: #7e5ca3;
+    --amber: #b7791f;
+    --r: 16px;
+  }
+  .stage.theme-calm-dark {
+    --bg: #131b1c;
+    --card: #1b2628;
+    --ink: #e8f0ef;
+    --muted: #9ab0ae;
+    --line: #2d3e41;
+    --n: #4ade80;
+    --blue: #60a5fa;
+    --pl: #c084fc;
+    --amber: #fbbf24;
+    --r: 16px;
+  }
+
+  .mock-top {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; font-weight: 700; margin-bottom: 10px;
+  }
+  .mock-top .pill {
+    padding: 4px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line);
+  }
+  .mock-tiles {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
+  }
+  .mock-tile {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
+    padding: 10px 6px; text-align: center; font-size: 12px; font-weight: 700;
+  }
+  .mock-tile span { display: block; font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+
+  /* Baseline A: Pre-17549ca Old Green Card */
+  .old-today {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px; border-radius: var(--r);
+    border: 1.5px solid var(--n);
+    background: color-mix(in srgb, var(--n) 10%, var(--card));
+    box-shadow: 0 0 16px color-mix(in srgb, var(--n) 25%, transparent);
+  }
+  .hub-ring {
+    width: 84px; height: 84px; flex: none; border-radius: 50%;
+    display: grid; place-items: center;
+    background: conic-gradient(var(--n) calc(47 * 1%), var(--line) 0);
+  }
+  .hub-ring > span {
+    width: 68px; height: 68px; border-radius: 50%; background: var(--bg);
+    display: grid; place-content: center; text-align: center; line-height: 1.1;
+  }
+  .hub-ring b { font-size: 22px; }
+  .hub-ring small { font-size: 10px; color: var(--muted); }
+  .old-lines { flex: 1; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+  .old-lines .row { display: flex; justify-content: space-between; }
+
+  /* Baseline B: Current flat hs */
+  .hs-cur {
+    display: block; padding: 10px 6px; border-radius: var(--r);
+    background: var(--card); border: 1px solid var(--line);
+  }
+  .theme-sl .hs-cur { border-color: rgba(90,170,255,.38); background: #0a1325; }
+  .hs-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hs-c { display: flex; flex-direction: column; gap: 4px; padding: 0 8px; }
+  .hs-c + .hs-c { border-left: 1px solid var(--line); }
+  .hs-c small { font-size: 11px; color: var(--muted); }
+  .hs-c b { font-size: 18px; }
+  .hs-c i { display: block; height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--c) var(--p), var(--line) 0); }
+  .hs-foot { display: block; padding: 8px 8px 0; font-size: 12px; color: var(--muted); }
+
+  /* Option 1: Classic Green Box Restored (compact 3-col) */
+  .opt1 {
+    padding: 12px 6px; border-radius: var(--r);
+    border: 1.5px solid var(--n);
+    background: color-mix(in srgb, var(--n) 11%, var(--card));
+    box-shadow: 0 0 18px color-mix(in srgb, var(--n) 22%, transparent);
+  }
+  .opt1 .hs-c + .hs-c { border-left-color: color-mix(in srgb, var(--n) 35%, var(--line)); }
+  .opt1 .hs-c i { height: 5px; }
+  .opt1 .hs-foot { color: var(--ink); font-weight: 600; opacity: .9; }
+
+  /* Option 2: Emerald Ring + 3 Metric Strip Hybrid */
+  .opt2 {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px; border-radius: var(--r);
+    border: 1.5px solid var(--n);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--n) 14%, var(--card)), var(--card));
+    box-shadow: 0 4px 18px color-mix(in srgb, var(--n) 22%, transparent);
+  }
+  .opt2 .ring {
+    width: 68px; height: 68px; flex: none; border-radius: 50%;
+    display: grid; place-items: center;
+    background: conic-gradient(var(--n) calc(47 * 1%), color-mix(in srgb, var(--n) 20%, var(--line)) 0);
+  }
+  .opt2 .ring > span {
+    width: 54px; height: 54px; border-radius: 50%; background: var(--card);
+    display: grid; place-content: center; text-align: center; line-height: 1.05;
+  }
+  .opt2 .ring b { font-size: 16px; }
+  .opt2 .ring small { font-size: 9.5px; color: var(--muted); }
+  .opt2 .stats { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+  .opt2 .stat small { display: block; font-size: 11px; color: var(--muted); }
+  .opt2 .stat b { font-size: 15px; }
+  .opt2 .bar { height: 4px; border-radius: 4px; margin-top: 3px; background: linear-gradient(90deg, var(--c) var(--p), var(--line) 0); }
+  .opt2 .foot { grid-column: 1 / -1; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  /* Option 3: Solid Emerald Hero Banner */
+  .opt3 {
+    padding: 13px 12px; border-radius: var(--r);
+    background: linear-gradient(135deg, #15803d, #16a34a 55%, #0d9488);
+    color: #ffffff;
+    box-shadow: 0 8px 20px rgba(22, 163, 74, .28);
+  }
+  .opt3 .hs-c + .hs-c { border-left-color: rgba(255,255,255,.25); }
+  .opt3 small { color: rgba(255,255,255,.84); }
+  .opt3 b { color: #ffffff; }
+  .opt3 .hs-c i { background: linear-gradient(90deg, #ffffff var(--p), rgba(255,255,255,.28) 0); height: 5px; }
+  .opt3 .hs-foot { color: rgba(255,255,255,.92); font-weight: 600; }
+
+  /* Option 4: Hunter Neon HUD Card */
+  .opt4 {
+    padding: 12px 10px; border-radius: var(--r);
+    border: 1.5px solid var(--n);
+    background:
+      radial-gradient(circle at top right, color-mix(in srgb, var(--n) 22%, transparent), transparent 60%),
+      var(--card);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--n) 35%, transparent), 0 0 18px color-mix(in srgb, var(--n) 20%, transparent);
+  }
+  .opt4-top {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--n); padding: 0 6px 8px;
+  }
+  .opt4 .hs-c i { height: 5px; }
+
+  /* Option 5: Split Metric Pills + Thick Streak Bar */
+  .opt5 {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 10px; border-radius: var(--r);
+    border: 1.5px solid color-mix(in srgb, var(--n) 60%, var(--line));
+    background: color-mix(in srgb, var(--n) 7%, var(--card));
+  }
+  .opt5-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .opt5-pill {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px; display: flex; flex-direction: column; gap: 3px;
+  }
+  .opt5-pill.xp { border-color: var(--n); background: color-mix(in srgb, var(--n) 12%, var(--card)); }
+  .opt5-pill small { font-size: 11px; color: var(--muted); }
+  .opt5-pill b { font-size: 17px; }
+  .opt5-pill i { display: block; height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--c) var(--p), var(--line) 0); }
+  .opt5-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 600; color: var(--ink); padding: 0 2px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Today Top Bar — Design Options</h1>
+      <p>Comparing the old green card, current strip, and 5 new options across LevelUp themes (Feedback <code>taha-7045</code>).</p>
+    </div>
+    <div class="themes" id="themeBtns">
+      <button data-t="" class="active">Classic Light</button>
+      <button data-t="theme-sl">Hunter Dark (theme-sl)</button>
+      <button data-t="theme-calm">Calm Light</button>
+      <button data-t="theme-calm-dark">Calm Dark</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- Baseline A: Old -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Before (Pre-17549ca): Green Card + Ring</h2>
+        <span class="tag old">Historical</span>
+      </div>
+      <p class="desc">The earlier <code>.hub-t.t-today</code> design Taha referenced: emerald border + glow + circular XP ring.</p>
+      <div class="stage">
+        <div class="mock-top"><span class="pill">🇩🇪 German A1 ▾</span><span class="pill">🔥 9</span></div>
+        <div class="old-today">
+          <div class="hub-ring"><span><b>35</b><small>of 74 XP</small></span></div>
+          <div class="old-lines">
+            <b>Today</b>
+            <div class="row"><span>Lesson parts</span><b>0/8</b></div>
+            <div class="row"><span>Reviews</span><b>80/20</b></div>
+            <span style="font-size:12px;color:var(--muted)"><b>2h 10m</b> left to keep your streak</span>
+          </div>
+        </div>
+        <div class="mock-tiles">
+          <div class="mock-tile">🗺️ Path<span>Week 2</span></div>
+          <div class="mock-tile">🔁 Review<span>92 due</span></div>
+          <div class="mock-tile">🎯 Practice<span>Choose focus</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Baseline B: Current -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Current (Pre-v184 / theme-sl flat card)</h2>
+        <span class="tag">Baseline</span>
+      </div>
+      <p class="desc">Compact 3-column strip, but looks almost identical to Study tiles (especially in <code>theme-sl</code> dark mode).</p>
+      <div class="stage">
+        <div class="mock-top"><span class="pill">🇩🇪 German A1 ▾</span><span class="pill">🔥 9</span></div>
+        <div class="hs-cur">
+          <div class="hs-row">
+            <div class="hs-c" style="--c:var(--n);--p:47%"><small>XP today</small><b>35 / 74</b><i></i></div>
+            <div class="hs-c" style="--c:var(--blue);--p:0%"><small>Lesson parts</small><b>0/8</b><i></i></div>
+            <div class="hs-c" style="--c:var(--pl);--p:100%"><small>Reviews</small><b>80/20</b><i></i></div>
+          </div>
+          <span class="hs-foot"><b>2h 10m</b> left to keep your streak</span>
+        </div>
+        <div class="mock-tiles">
+          <div class="mock-tile">🗺️ Path<span>Week 2</span></div>
+          <div class="mock-tile">🔁 Review<span>92 due</span></div>
+          <div class="mock-tile">🎯 Practice<span>Choose focus</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Option 1 -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Option 1: Compact Green Glow Box</h2>
+        <span class="tag rec">Closest to Old</span>
+      </div>
+      <p class="desc">Keeps the compact 3-column strip height so all tiles fit on one screen, while restoring the <code>--n</code> emerald border, tint, and outer glow.</p>
+      <div class="stage">
+        <div class="mock-top"><span class="pill">🇩🇪 German A1 ▾</span><span class="pill">🔥 9</span></div>
+        <div class="opt1">
+          <div class="hs-row">
+            <div class="hs-c" style="--c:var(--n);--p:47%"><small>XP today</small><b>35 / 74</b><i></i></div>
+            <div class="hs-c" style="--c:var(--blue);--p:0%"><small>Lesson parts</small><b>0/8</b><i></i></div>
+            <div class="hs-c" style="--c:var(--pl);--p:100%"><small>Reviews</small><b>80/20</b><i></i></div>
+          </div>
+          <span class="hs-foot"><b>2h 10m</b> left to keep your streak · Tap for Today ›</span>
+        </div>
+        <div class="mock-tiles">
+          <div class="mock-tile">🗺️ Path<span>Week 2</span></div>
+          <div class="mock-tile">🔁 Review<span>92 due</span></div>
+          <div class="mock-tile">🎯 Practice<span>Choose focus</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Option 2 -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Option 2: Emerald Ring + Compact Metrics</h2>
+        <span class="tag rec">Balanced Hybrid</span>
+      </div>
+      <p class="desc">Brings back the beloved circular XP ring at a tighter 68px size alongside Lesson parts &amp; Reviews progress bars.</p>
+      <div class="stage">
+        <div class="mock-top"><span class="pill">🇩🇪 German A1 ▾</span><span class="pill">🔥 9</span></div>
+        <div class="opt2">
+          <div class="ring"><span><b>35</b><small>/ 74 XP</small></span></div>
+          <div class="stats">
+            <div class="stat"><small>Lesson parts</small><b>0 / 8</b><div class="bar" style="--c:var(--blue);--p:0%"></div></div>
+            <div class="stat"><small>Reviews</small><b>80 / 20</b><div class="bar" style="--c:var(--pl);--p:100%"></div></div>
+            <div class="foot">🔥 <b>2h 10m</b> left to keep your streak</div>
+          </div>
+        </div>
+        <div class="mock-tiles">
+          <div class="mock-tile">🗺️ Path<span>Week 2</span></div>
+          <div class="mock-tile">🔁 Review<span>92 due</span></div>
+          <div class="mock-tile">🎯 Practice<span>Choose focus</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Option 3 -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Option 3: Solid Emerald Hero Banner</h2>
+        <span class="tag">High Contrast</span>
+      </div>
+      <p class="desc">Full green gradient banner with crisp white ink and bars. Unmistakable visual anchor at the top of the home page.</p>
+      <div class="stage">
+        <div class="mock-top"><span class="pill">🇩🇪 German A1 ▾</span><span class="pill">🔥 9</span></div>
+        <div class="opt3">
+          <div class="hs-row">
+            <div class="hs-c" style="--c:#fff;--p:47%"><small>XP today</small><b>35 / 74</b><i></i></div>
+            <div class="hs-c" style="--c:#fff;--p:0%"><small>Lesson parts</small><b>0/8</b><i></i></div>
+            <div class="hs-c" style="--c:#fff;--p:100%"><small>Reviews</small><b>80/20</b><i></i></div>
+          </div>
+          <span class="hs-foot">🔥 2h 10m left to keep your streak</span>
+        </div>
+        <div class="mock-tiles">
+          <div class="mock-tile">🗺️ Path<span>Week 2</span></div>
+          <div class="mock-tile">🔁 Review<span>92 due</span></div>
+          <div class="mock-tile">🎯 Practice<span>Choose focus</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Option 4 -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Option 4: Hunter HUD + Status Header</h2>
+        <span class="tag">Theme-Native</span>
+      </div>
+      <p class="desc">Adds a compact status header (<code>DAILY QUEST · 2H 10M LEFT</code>) above the 3 metrics with an emerald radial glow.</p>
+      <div class="stage">
+        <div class="mock-top"><span class="pill">🇩🇪 German A1 ▾</span><span class="pill">🔥 9</span></div>
+        <div class="opt4">
+          <div class="opt4-top"><span>⚡ Daily Quest</span><span>2h 10m left</span></div>
+          <div class="hs-row">
+            <div class="hs-c" style="--c:var(--n);--p:47%"><small>XP today</small><b>35 / 74</b><i></i></div>
+            <div class="hs-c" style="--c:var(--blue);--p:0%"><small>Lesson parts</small><b>0/8</b><i></i></div>
+            <div class="hs-c" style="--c:var(--pl);--p:100%"><small>Reviews</small><b>80/20</b><i></i></div>
+          </div>
+        </div>
+        <div class="mock-tiles">
+          <div class="mock-tile">🗺️ Path<span>Week 2</span></div>
+          <div class="mock-tile">🔁 Review<span>92 due</span></div>
+          <div class="mock-tile">🎯 Practice<span>Choose focus</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Option 5 -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Option 5: Nested Metric Pills</h2>
+        <span class="tag">Card-in-Card</span>
+      </div>
+      <p class="desc">Turns each metric into a distinct pill inside a soft green container, highlighting XP today with an emerald surface.</p>
+      <div class="stage">
+        <div class="mock-top"><span class="pill">🇩🇪 German A1 ▾</span><span class="pill">🔥 9</span></div>
+        <div class="opt5">
+          <div class="opt5-grid">
+            <div class="opt5-pill xp" style="--c:var(--n);--p:47%"><small>XP today</small><b>35/74</b><i></i></div>
+            <div class="opt5-pill" style="--c:var(--blue);--p:0%"><small>Lessons</small><b>0/8</b><i></i></div>
+            <div class="opt5-pill" style="--c:var(--pl);--p:100%"><small>Reviews</small><b>80/20</b><i></i></div>
+          </div>
+          <div class="opt5-foot"><span>🔥 2h 10m left</span><span style="color:var(--n)">Today details ›</span></div>
+        </div>
+        <div class="mock-tiles">
+          <div class="mock-tile">🗺️ Path<span>Week 2</span></div>
+          <div class="mock-tile">🔁 Review<span>92 due</span></div>
+          <div class="mock-tile">🎯 Practice<span>Choose focus</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  const btns = document.querySelectorAll("#themeBtns button");
+  const stages = document.querySelectorAll(".stage");
+  btns.forEach(b => b.onclick = () => {
+    btns.forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    const cls = b.dataset.t;
+    stages.forEach(s => {
+      s.className = "stage" + (cls ? " " + cls : "");
+    });
+  });
+</script>
+</body>
+</html>
