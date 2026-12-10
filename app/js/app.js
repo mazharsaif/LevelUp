@@ -299,8 +299,9 @@ function hubGroup(title, tiles, kind = "") {
   return `<div class="hg-h" role="heading" aria-level="2">${title}</div><nav class="hg ${kind}" style="--cols:${t.length}" aria-label="${title}">${t.join("")}</nav>`;
 }
 // cells: [label, value, share 0..1, colour]
-function hubStrip(cells, { foot = "", href = "", tile = "" } = {}) {
-  const inner = `<span class="hs-row">${cells.map(([label, value, share, c]) => `<span class="hs-c" style="--c:${c};--p:${Math.round(100 * Math.min(1, share || 0))}%"><small>${label}</small><b>${value}</b><i></i></span>`).join("")}</span>
+function hubStrip(cells, { head = null, foot = "", href = "", tile = "" } = {}) {
+  const top = head ? `<span class="hs-top"><span>${head[0]}</span><span>${head[1] || ""}</span></span>` : "";
+  const inner = `${top}<span class="hs-row">${cells.map(([label, value, share, c]) => `<span class="hs-c" style="--c:${c};--p:${Math.round(100 * Math.min(1, share || 0))}%"><small>${label}</small><b>${value}</b><i></i></span>`).join("")}</span>
     ${foot ? `<span class="hs-foot">${foot}</span>` : ""}`;
   return href ? `<a class="hs" href="${href}"${tile ? ` data-tile="${tile}"` : ""}>${inner}</a>` : `<div class="hs">${inner}</div>`;
 }
@@ -310,10 +311,12 @@ function todayStrip(due) {
   const share = v => (v === "✓" ? 1 : +v.split("/")[0] / (+v.split("/")[1] || 1));
   const x = xpToday(), g = goalFor();
   if (!questMode()) return hubStrip([["XP today", x, x / g, "var(--n)"], ["Lesson parts", partsToday(), partsToday() ? 1 : 0, "var(--blue)"], ["Words due", due.length, due.length ? 0 : 1, "var(--pl)"]],
-    { href: "#/quests", tile: "today", foot: gift });
+    { head: ["⚡ Today", due.length ? `${due.length} due` : "All caught up ✓"], href: "#/quests", tile: "today", foot: gift });
   const { q, all } = questStatus(due), st = streak(), hit = (S.hit || {})[today()];
   return hubStrip([["XP today", `${x} / ${g}`, x / g, "var(--n)"], ["Lesson parts", q[1].v, share(q[1].v), "var(--blue)"], ["Reviews", q[2].v, share(q[2].v), "var(--pl)"]],
-    { href: "#/quests", tile: "today", foot: `${all ? "Quest complete ✓" : `<b id="tleft">${leftToday()}</b> left${!hit && st > 0 ? " to keep your streak" : ""}`} ${gift}` });
+    { head: ["⚡ Daily Quest", all ? "Quest complete ✓" : `<span id="tleft">${leftToday()}</span> left`],
+      href: "#/quests", tile: "today",
+      foot: `${!all && !hit && st > 0 ? "Keep your streak" : ""}${gift ? ` ${gift}` : ""}`.trim() });
 }
 const partyRequests = () => (partyOK() && PARTY && PARTY.mine ? PARTY.mine.requests.length : 0);
 const partySub = () => { const n = partyRequests(); return n ? `${n} request${n > 1 ? "s" : ""}` : (partyOK() && PARTY && PARTY.mine && PARTY.mine.name) || "Learn with friends"; };
@@ -3704,7 +3707,8 @@ function lifeStrip(list, openN) {
   const state = !list.length ? noQuestLine() : doneN === list.length ? "All quests complete ✓" : open.length ? `Open: ${names} · <b id="tleft">${leftToday()}</b> left` : "Nothing left to answer";
   const alerts = `${back ? `<span class="hub-alert">❓ ${back} question${back > 1 ? "s" : ""} about yesterday</span>` : ""}${pens ? `<span class="hub-alert bad">⚡ ${pens} penalty quest${pens > 1 ? "s" : ""}</span>` : ""}`;
   return hubStrip([["Quests today", list.length ? `${doneN} / ${list.length}` : "0", list.length ? doneN / list.length : 0, "var(--n)"], ["Day streak", streak(), streak() ? 1 : 0, "var(--amber)"], ["Gates open", openN, openN ? 1 : 0, "var(--blue)"]],
-    { href: "#/quests", foot: state + alerts });
+    { head: ["⚡ Hunter's Path", !list.length ? "Rest day" : doneN === list.length ? "All complete ✓" : open.length ? `${open.length} open` : "Done for now"],
+      href: "#/quests", foot: state + alerts });
 }
 // the fixed button at the bottom of the home page: the next quest, or the first gate
 function lifeCTA(list) {
