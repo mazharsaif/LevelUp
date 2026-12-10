@@ -206,6 +206,9 @@ function setupView() {
   <div class="card">
     <label class="f" style="margin-top:0">When do you want to finish A1?</label>
     <div class="row" style="align-items:center;gap:10px"><input type="date" id="tg" value="${tgt}" min="${addDays(today(), 1)}" style="flex:1"><b id="tgd" class="small" style="white-space:nowrap">${daysText(tgt)}</b></div>
+    <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap" id="tg-pre">
+      ${[[90, "3 months"], [120, "4 months"], [180, "6 months"]].map(([d, lbl]) => `<button type="button" class="pill" data-days="${d}" style="cursor:pointer;border:1px solid var(--line)">${lbl}</button>`).join("")}
+    </div>
     <p class="muted small" style="margin:6px 0 0">Your pace counts from today (${fmtDate(today())}).</p>
     <label class="f">Daily goal</label>
     <div class="choices" id="dg" role="radiogroup">${[["auto", "Auto", "Recommended · sets the goal so you reach A1 by your date"], [10, "Casual", "10 XP a day"], [20, "Regular", "20 XP a day"], [30, "Serious", "30 XP a day"], [45, "Intense", "45 XP a day"]]
@@ -227,7 +230,12 @@ function setupView() {
     });
   };
   etas();
-  view().querySelector("#tg").oninput = e => { view().querySelector("#tgd").textContent = e.target.value ? daysText(e.target.value) : ""; etas(); };
+  const onDate = () => { const v = view().querySelector("#tg").value; view().querySelector("#tgd").textContent = v ? daysText(v) : ""; etas(); };
+  view().querySelector("#tg").oninput = onDate;
+  view().querySelector("#tg").onchange = onDate;
+  view().querySelectorAll("#tg-pre [data-days]").forEach(b => (b.onclick = () => {
+    view().querySelector("#tg").value = addDays(today(), +b.dataset.days); onDate();
+  }));
   view().querySelector("#go").onclick = () => {
     S.settings.targetDate = view().querySelector("#tg").value || tgt;
     S.settings.startDate = today();
@@ -354,7 +362,7 @@ const lessonWhat = it => (it.kind === "vocab" ? `${bitsOf(it)[nextBit(it)].lengt
 const lessonCTA = it => `<div class="home-cta"><button class="btn" id="next"><span class="cta-t">${bitsDone(it) ? "Continue" : "Start"}: ${esc(it.title)}</span>
   <span class="cta-s">${esc([partLabel(it), lessonWhat(it)].filter(Boolean).join(" · "))}</span></button></div>`;
 // Practice on demand: the Practice page lets you pick the types, the focus and the size. No change to review dates, XP or penalties
-const practiceTileSub = () => weakWords(10).length >= 3 ? "Choose focus" : "Learn words first";
+const practiceTileSub = () => weakWords(10).length >= 3 ? "Mixed drills & sentences" : "Learn words first";
 function reviewOrPractise(due) {
   if (due.length || dueGrammar().length) startReview(due.slice(0, 20));
   else if (practiceIds().length >= 2) startPractice(practiceIds());
