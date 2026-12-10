@@ -278,7 +278,13 @@ const STEPS = {
   hear(s, { done }) {
     // the lit keys only play their sound; the answer is a button, so the learner can compare first
     const style = S.music.set.labels === "none" ? "solfege" : S.music.set.labels, midi = parseNote(s.note);
-    const lit = (s.choices || M.earChoices(s.note)).map(n => parseNote(n));
+    let lit = (s.choices || M.earChoices(s.note)).map(n => parseNote(n));
+    for (const extra of ["D", "E", "F", "A"]) {
+      if (lit.length >= 4) break;
+      const m = parseNote(extra);
+      if (!lit.includes(m)) lit.push(m);
+    }
+    lit.sort((a, b) => a - b);
     choose(`${esc(noteName(LOW, style))} plays, then one of the lit notes. Which one?`, lit.map(m => noteName(m, style)), noteName(midi, style), { done }, () => playRow([LOW, midi], 0.9));
     keyboard({ labels: style }).setHighlight(lit);
   },

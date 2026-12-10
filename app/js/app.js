@@ -118,6 +118,7 @@ function route() {
   applyTheme();
   if (!USER) { document.body.classList.add("no-aura"); applyAura(1); return whoView(); }   // no course here: no aura (feedback taha-fc79)
   if (!COURSE && h !== "#/guide") return courseView();
+  if (h === "#/courses") return courseView();
   if (!COURSE) { document.body.classList.add("in-lesson"); return guideView(); }   // the guide from the picker before any course was opened
   if (!S) return whoView();
   // a home-screen widget tap opens a route straight away: use the last course instead of asking first
@@ -4300,3 +4301,17 @@ async function checkNudges() {
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { checkNudges(); if (isLife() && S) syncPartyGates().then(lifeRefresh); } });
 // two devices changed progress at the same time (e.g. the phone was offline): both were kept (merge.js)
 window.addEventListener("a1:merged", () => toast("🔄 Progress from your other device was merged"));
+// swiping right from the left edge on a course home page opens the track selection page
+{
+  let sx = 0, sy = 0, edge = false;
+  document.addEventListener("touchstart", e => {
+    const t = e.touches && e.touches[0];
+    edge = !!(t && t.clientX <= 36 && document.body.classList.contains("home-page") && !document.querySelector(".sheet-bg,.bug-bg"));
+    if (edge) { sx = t.clientX; sy = t.clientY; }
+  }, { passive: true });
+  document.addEventListener("touchend", e => {
+    if (!edge) return; edge = false;
+    const t = e.changedTouches && e.changedTouches[0];
+    if (t && t.clientX - sx > 72 && Math.abs(t.clientY - sy) < 55) location.hash = "#/courses";
+  }, { passive: true });
+}
