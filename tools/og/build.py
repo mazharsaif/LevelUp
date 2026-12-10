@@ -6,11 +6,13 @@ Run: uv run --with resvg-py python tools/og/build.py
 """
 import re
 from pathlib import Path
-import resvg_py
+import resvg_py  # type: ignore[import-not-found]
 
 root = Path(__file__).resolve().parents[2]
 icon = (root / "app/icons/icon.svg").read_text()
-defs = re.search(r"<defs>(.*?)</defs>", icon, re.S).group(1)
+m = re.search(r"<defs>(.*?)</defs>", icon, re.S)
+assert m is not None
+defs = m.group(1)
 body = icon.split("</defs>", 1)[1].replace("</svg>", "")
 
 svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
