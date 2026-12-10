@@ -1835,7 +1835,7 @@ body.theme-sl .rcard,body.theme-sl .gram,body.theme-sl .note,body.theme-sl .vc-m
   #app{max-width:860px}
   .lesson-body,.quiz{max-width:620px;margin:0 auto}
   #bugbtn{right:max(12px,calc(50% - 460px))}
-  .mus-stage .mus-kb{max-width:920px;max-height:340px;margin:0 auto}
+  .mus-stage .mus-kb{width:100%;max-width:100%;height:56%;max-height:460px;margin:0 auto}
 }
 @media (prefers-reduced-motion:reduce){
   .node.cur,.theme-sl .node.cur::before,.theme-sl .next-card .btn,.giftbadge,.giftbox.shake,#aura-fx::before,.btn.mic-live,.vc-avatar.speaking .vc-mouth,.vc-avatar.speaking .vc-waves i{animation:none !important;transition:none !important}
