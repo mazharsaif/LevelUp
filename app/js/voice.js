@@ -58,27 +58,45 @@ function chatView(sc, { onLogin } = {}) {
   const msgs = [{ role: "bot", de: sc.openDe, en: sc.openEn, fix: "", hint: sc.starterHint }];
   const hit = new Set();
   let slow = false, busy = false, paid = !!(S.voice && S.voice[sc.id]), justWon = false, showEn = false, errMsg = "", needAuth = false, audioWarn = "";
-  let pendingText = "", draft = "", activeRec = null, closed = false, reqTok = 0;
+  let pendingText = "", draft = "", activeRec = null, closed = false, reqTok = 0, speakPoll = null, speaking = false;
 
+  const setSpeaking = on => {
+    speaking = on;
+    const av = view().querySelector("#vc-av");
+    if (av) av.classList.toggle("speaking", on);
+  };
   const stopRec = () => { if (activeRec) { const r = activeRec; activeRec = null; try { r.abort(); } catch { /* ignore */ } } };
   const cleanup = () => {
     if (closed) return;
     closed = true;
     reqTok++;
+    if (speakPoll) { clearInterval(speakPoll); speakPoll = null; }
     stopRec();
     stopAudio();
     window.removeEventListener("hashchange", onNav);
     window.removeEventListener("a1:audio-failed", onAudioFail);
   };
   const onNav = () => cleanup();
-  const onAudioFail = () => { if (!closed) { audioWarn = "No German voice on this device — read & tap words below."; const n = view().querySelector("#vaudio"); if (n) { n.textContent = audioWarn; n.hidden = false; } } };
+  const onAudioFail = () => { if (!closed) { setSpeaking(false); audioWarn = "No German voice on this device — read & tap words below."; const n = view().querySelector("#vaudio"); if (n) { n.textContent = audioWarn; n.hidden = false; } } };
   window.addEventListener("hashchange", onNav);
   window.addEventListener("a1:audio-failed", onAudioFail);
 
   const speakBot = txt => {
     if (closed) return;
+    if (speakPoll) { clearInterval(speakPoll); speakPoll = null; }
     stopAudio();
+    setSpeaking(true);
     play("", txt, slow);
+    const estMs = Math.min(8000, Math.max(1500, String(txt || "").length * (slow ? 95 : 65)));
+    const started = Date.now();
+    speakPoll = setInterval(() => {
+      if (closed) { clearInterval(speakPoll); speakPoll = null; return; }
+      const ss = window.speechSynthesis;
+      const elapsed = Date.now() - started;
+      if ((ss && !ss.speaking && elapsed > 350) || elapsed > estMs) {
+        clearInterval(speakPoll); speakPoll = null; setSpeaking(false);
+      }
+    }, 150);
   };
 
   const render = () => {
@@ -87,6 +105,15 @@ function chatView(sc, { onLogin } = {}) {
     const allHit = hit.size >= sc.goals.length;
     v.innerHTML = `<div class="vc-wrap"><div class="lesson-top" style="margin-bottom:8px">
         <button class="x" id="vx" aria-label="Close">✕</button>
+        <div class="vc-avatar ${speaking ? "speaking" : ""}" id="vc-av" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="34" height="34">
+            <circle cx="18" cy="18" r="16" fill="var(--n)" opacity="0.16"/>
+            <circle cx="13" cy="15" r="2" fill="var(--ink)"/>
+            <circle cx="23" cy="15" r="2" fill="var(--ink)"/>
+            <ellipse class="vc-mouth" cx="18" cy="23" rx="4.5" ry="1.8" fill="var(--ink)"/>
+          </svg>
+          <span class="vc-waves"><i></i><i></i><i></i></span>
+        </div>
         <div class="grow"><b>${sc.icon} ${esc(sc.title)}</b> <span class="tiny muted">(${hit.size}/${sc.goals.length})</span></div>
         <button type="button" class="link small" id="ven" style="padding:2px 8px">${showEn ? "Hide EN" : "EN"}</button>
         <label class="slowtog" style="margin:0"><input type="checkbox" id="vslow" ${slow ? "checked" : ""}> 🐢 Slow</label>
@@ -167,8 +194,7 @@ function chatView(sc, { onLogin } = {}) {
         } else {
           msgs.push({ role: "me", de: clean });
           (j.hit_goals || []).forEach(i => hit.add(i));
-          if (j.done) sc.goals.forEach((_, i) => hit.add(i));
-          if ((j.done || hit.size >= sc.goals.length) && !paid) {
+          if (hit.size >= sc.goals.length && !paid) {
             paid = true;
             justWon = true;
             S.voice = S.voice || {};

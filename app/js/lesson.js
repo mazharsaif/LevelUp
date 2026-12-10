@@ -436,10 +436,14 @@ function checkDict(input, answer) {
   if (a.length === b.length && a.every((t, i) => t === b[i] || slip(t, b[i]))) return { ok: true, warn: true };
   return { ok: false };
 }
-// every word is at most one letter away: still wrong, but the screen says it is the spelling
+// every word is close enough to be a spelling slip: still wrong, but the screen says it is the spelling
 function nearly(input, answer) {
-  const a = norm(input).split(" "), b = norm(answer).split(" ");
-  return a.length === b.length && a.every((t, i) => osa(t, b[i]) <= 1);
+  const x = norm(input), y = norm(answer);
+  if (!x || !y) return false;
+  if (L.fold && L.fold(x) === L.fold(y)) return true;
+  if (osa(x, y) <= Math.max(1, Math.min(2, Math.floor(y.length / 5)))) return true;
+  const a = x.split(" "), b = y.split(" ");
+  return a.length === b.length && a.every((t, i) => osa(t, b[i]) <= Math.max(1, Math.floor(b[i].length / 4)));
 }
 // one spelling slip in a word. The last two letters are the ending and must be right; swapped letters are still a slip.
 function slip(t, w) {
@@ -463,7 +467,8 @@ function diffHTML(correct, got) {
 // English answers: contractions are expanded, punctuation and case ignored, a / an / the may be missing, a small typo is allowed
 const CONTR = [[/\bi'm\b/g, "i am"], [/\bit's\b/g, "it is"], [/\bhe's\b/g, "he is"], [/\bshe's\b/g, "she is"], [/\bthat's\b/g, "that is"], [/\bthere's\b/g, "there is"],
   [/\bwhat's\b/g, "what is"], [/\bwhere's\b/g, "where is"], [/\bwho's\b/g, "who is"], [/\bwe're\b/g, "we are"], [/\byou're\b/g, "you are"], [/\bthey're\b/g, "they are"],
-  [/\bdon't\b/g, "do not"], [/\bdoesn't\b/g, "does not"], [/\bisn't\b/g, "is not"], [/\bcan't\b/g, "cannot"], [/\bcan not\b/g, "cannot"], [/\bi'd\b/g, "i would"], [/\bi'll\b/g, "i will"], [/\blet's\b/g, "let us"]];
+  [/\bdon't\b/g, "do not"], [/\bdoesn't\b/g, "does not"], [/\bisn't\b/g, "is not"], [/\bcan't\b/g, "cannot"], [/\bcan not\b/g, "cannot"], [/\bi'd\b/g, "i would"], [/\bi'll\b/g, "i will"], [/\blet's\b/g, "let us"],
+  [/\bthank you\b/g, "thanks"], [/\b(cell|mobile) phone\b/g, "mobile"], [/\b(tele)?phone number\b/g, "mobile number"], [/\b(ms|miss)\b/g, "mrs"]];
 export function normEn(s) {
   let t = String(s).toLowerCase().replace(/[’‘]/g, "'");
   for (const [r, v] of CONTR) t = t.replace(r, v);
@@ -473,9 +478,10 @@ const dropArt = t => t.replace(/\b(a|an|the)\b/g, " ").replace(/\s+/g, " ").trim
 export const enAnswers = en => [...new Set(String(en).replace(/\s*\([^)]*\)/g, "").split(/\s+\/\s+/).map(x => x.trim()).filter(Boolean))];
 export function checkEn(input, answers) {
   const x = normEn(input); if (!x) return { ok: false };
+  const xAlt = x.replace(/\b(good|well)\b/g, "fine");
   for (const a of answers) {
     const y = normEn(a);
-    if (x === y || dropArt(x) === dropArt(y)) return { ok: true };
+    if (x === y || dropArt(x) === dropArt(y) || xAlt === y || dropArt(xAlt) === dropArt(y)) return { ok: true };
     if (y.length >= 5 && osa(x, y) <= Math.max(1, Math.floor(y.length / 12))) return { ok: true, warn: true, note: "Small typo – correct: " + a };
   }
   return { ok: false };
@@ -597,8 +603,12 @@ export function mixedReviewSteps(ids, { practice = false } = {}) {
     const w = C.word[id], st = S.words[id] || {};
     if (!w) continue;
     const rc = recallDue(st), rg = recogDue(st);
-    if (practice) items.push({ w, st, kind: st.rg && (st.rg.reps || 0) < (st.reps || 0) ? "recog" : "recall" });
-    else if (rc && rg) items.push({ w, st, kind: "recall" }, { w, st, kind: "recog", late: true });
+    const weaker = (st.rg?.reps || 0) < (st.reps || 0) ? "recog" : "recall";
+    if (practice) items.push({ w, st, kind: weaker });
+    else if (rc && rg) {
+      if (ids.length >= 8) items.push({ w, st, kind: weaker });
+      else items.push({ w, st, kind: "recall" }, { w, st, kind: "recog", late: true });
+    }
     else if (rc || rg) items.push({ w, st, kind: rc ? "recall" : "recog" });
     else items.push({ w, st, kind: w.a && Math.random() > 0.8 ? "recog" : "recall" });
   }
@@ -896,11 +906,13 @@ function foot(html) {
 
 // feedback 895a: go back to earlier cards. Word, phrase and teaching cards are kept as you leave them and can be looked at
 // again (read-only, 🔊 works); exercises aren't replayed, so a lesson's score can't change by going back.
-const CARD_STEPS = ["intro", "note", "flip"];
+const CARD_STEPS = ["intro", "note", "flip", "recall", "mc", "type", "listen", "slisten", "gender", "match", "gq", "gmc", "read", "build", "cloze", "say", "dictate", "trans", "scramble", "errspot", "conj", "gpair"];
 function keepCard() {
   const s = R && R.steps[R.i], lb = document.getElementById("lb");
   if (!s || !lb || !CARD_STEPS.includes(s.t)) return;
-  const c = lb.cloneNode(true); c.querySelectorAll(".askrow,.ask-before,.phase,.retag,#unskip").forEach(x => x.remove());
+  const c = lb.cloneNode(true);
+  c.querySelectorAll(".askrow,.ask-before,.phase,.retag,#unskip,.uml,#skip,.nolisten").forEach(x => x.remove());
+  c.querySelectorAll("input,button").forEach(el => { if (!el.hasAttribute("data-a") && !el.hasAttribute("data-t")) el.disabled = true; });
   (R.past = R.past || []).push(c.innerHTML);
 }
 function pastCards() {
@@ -1332,8 +1344,11 @@ function gq(s, lb) {
   const go = () => {
     inp.disabled = true;
     // a strict question tests the form itself: "einem" for "einen" is wrong, not a typo
-    const r = s.q.strict ? { ok: answerVariants(s.q.a).some(a => norm(a) === norm(inp.value)) } : checkTyped(inp.value, answerVariants(s.q.a));
-    answered(s, r.ok, { correctHTML: esc(s.q.a), note: r.note, allowOverride: true });
+    const vars = answerVariants(s.q.a);
+    const r = s.q.strict ? { ok: vars.some(a => norm(a) === norm(inp.value)) } : checkTyped(inp.value, vars);
+    if (r.ok && r.note) answered(s, true, { warn: true, title: "Right. Watch the spelling.", note: r.note });
+    else if (!r.ok && vars.some(a => nearly(inp.value, a))) answered(s, false, { title: "Almost. Check the spelling.", correctHTML: esc(s.q.a), note: "If yours is a small typo, tap “I was right”.", allowOverride: true });
+    else answered(s, r.ok, { correctHTML: esc(s.q.a), note: r.note, allowOverride: true });
   };
   f.querySelector("#chk").onclick = go;
   inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
@@ -1495,9 +1510,9 @@ function glossOf(tok, first) {
 // grammar practice (feedback fa5e/3b12): the German after the instruction ("Which pronoun? …: Wo wohnst ___?") gets tap-for-meaning,
 // so a word the course hasn't taught yet is explained where it is used
 function glossQ(text) {
-  const i = String(text).lastIndexOf(": ");
-  if (i < 0) return esc(text);
-  return esc(text.slice(0, i + 2)) + text.slice(i + 2).split(/(\s+)/).map((t, k) => (/^\s+$/.test(t) ? t : glossTok(t, k === 0))).join("");
+  const s = String(text), i = s.lastIndexOf(": ");
+  if (i < 0) return s.includes("___") ? s.split(/(\s+)/).map((t, k) => (/^\s+$/.test(t) ? t : glossTok(t, k === 0))).join("") : esc(s);
+  return esc(s.slice(0, i + 2)) + s.slice(i + 2).split(/(\s+)/).map((t, k) => (/^\s+$/.test(t) ? t : glossTok(t, k === 0))).join("");
 }
 function glossTok(tok, first) {
   const g = glossOf(tok, first);
@@ -1634,7 +1649,7 @@ function dictate(s, lb) {
     const want = s.gap ? gapExp : e.de, shown = s.gap ? esc(e.de) : diffHTML(e.de, inp.value);
     if (r.ok && r.warn) answered(s, true, { warn: true, title: "Right. Watch the spelling.", html: `Correct spelling<br><b>${s.gap ? diffHTML(gapExp, inp.value) : shown}</b><br><span class="muted">${esc(e.en)}</span>` });
     else if (r.ok) answered(s, true, { note: e.en });
-    else if (nearly(inp.value, want)) answered(s, false, { title: "Almost. Check the spelling.", correctHTML: `${shown}<br>${s.gap ? diffHTML(gapExp, inp.value) : ""}`, note: e.en });
+    else if (nearly(inp.value, want) || (s.gap && nearly(inp.value, e.de))) answered(s, false, { title: "Almost. Check the spelling.", correctHTML: `${shown}<br>${s.gap ? diffHTML(gapExp, inp.value) : ""}`, note: e.en });
     else answered(s, false, { correctHTML: shown, note: e.en });
   };
   btn.onclick = go;
