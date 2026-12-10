@@ -2853,7 +2853,7 @@ function passwordSheet() {
 }
 function userSheet() {
   if (isGuest()) return sheet(`<h2 style="margin-top:0">Account</h2>${GUEST_NOTE}<button class="btn" id="gsu">Create free account</button>
-    <button class="btn ghost" id="gli">I have an account</button><button class="link" id="glv" style="display:block;margin:10px auto 0">Leave guest mode</button>`, el => {
+    <button class="btn ghost" id="gli">I have an account</button>${COURSE && courseInfo(COURSE).type !== "music" ? `<button class="btn ghost" data-tour>🧭 Welcome tour</button>` : ""}<button class="link" id="glv" style="display:block;margin:10px auto 0">Leave guest mode</button>`, el => {
     el.querySelector("#gsu").onclick = guestSignup;
     el.querySelector("#gli").onclick = () => { closeSheet(); authTab = "login"; loginView(); };
     el.querySelector("#glv").onclick = doLeaveGuest;
@@ -3420,7 +3420,7 @@ function maybeTour() {
   if (k === "lang" && !S.setup) return;
   setTimeout(() => {
     // wait for pop-ups (rewards, updates, sheets) to be gone; try again on the next render
-    if (tourRunning() || inLesson() || document.body.classList.contains("in-lesson") || document.querySelector("#sheet-root .sheet-bg, #upd-root, .bug-bg")) return;
+    if (tourRunning() || inLesson() || (k !== "tree" && document.body.classList.contains("in-lesson")) || document.querySelector("#sheet-root .sheet-bg, #upd-root, .bug-bg, .rcard, .quiz")) return;
     const home = k === "life" ? /^#\/(home|today)?$/.test(location.hash || "#/home") : k === "tree" ? !location.hash.startsWith("#/branch") : /^#\/(today)?$/.test(location.hash || "#/today");
     if (!home) return;
     tourPending = false; tourMark(k);
