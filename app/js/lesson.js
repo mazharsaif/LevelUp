@@ -539,12 +539,13 @@ export function vocabBitSteps(item, bit) {
   shuffle(ws).slice(0, 2).forEach((w, i) => add("Say it", hardStep(w, i + Math.floor(Math.random() * 4))));
   const bs = shuffle(ws).map(w => buildFor(w, ws, ctxAll)).filter(Boolean);
   bs.slice(0, 2).forEach(x => add("Say it", x));
-  // the closing sentence: from this part's words; else from an older word, but only a sentence the learner has not
-  // produced yet (feedback 12-01: "Danke! – Bitte." came back part after part). Two-speaker lines are never typed.
+  // the closing sentence: from this part's words (excluding sentences already used in Use it / Build); else from an older word
+  // that the learner has not produced yet (feedback 12-01, taha-f21c, taha-c0df). Two-speaker lines are never typed.
   let cap = null;
+  const usedDe = new Set([...cl.slice(0, 2), ...bs.slice(0, 2)].map(x => x && x.ex && x.ex.de).filter(Boolean));
   const said = (S && S.say) || {}, pool = ws.flatMap(x => x.ex || []).filter(x => x.de && x.en);
   for (const w of [...shuffle(ws), ...shuffle(knownList(ws).filter(k => !ws.includes(k))).slice(0, 40)]) {
-    const ex = (w.ex || []).filter(x => !/\s[–—-]\s/.test(x.de) && (ws.includes(w) || !said[x.de]));
+    const ex = (w.ex || []).filter(x => !/\s[–—-]\s/.test(x.de) && !usedDe.has(x.de) && (ws.includes(w) || !said[x.de]));
     const e = fairSentence({ ...w, ex }, ws, undefined, ctxAll);
     // a new sentence comes as word tiles; it is typed only after the learner built it one time (feedback batul-a47a)
     const sy = e && sayStep({ de: e.de, en: e.en, a: e.a }, pool, { forceType: !!said[e.de] });
@@ -740,10 +741,10 @@ function groupCards(ids, { max, only }) {
 }
 // D7 Regular verbs, present tense: the ending for each person. Only verbs that follow the pattern with no change:
 // an infinitive in -en, labelled "regular" only, whose stem does not end in t, d, s, ß, x, z or a consonant + m/n (arbeiten, öffnen).
-const CONJ = [["ich", "e"], ["du", "st"], ["er, sie, es", "t"], ["wir", "en"], ["ihr", "t"], ["sie, Sie", "en"]];
+const CONJ = [["ich", "e"], ["du", "st"], ["er, sie (she), es", "t"], ["wir", "en"], ["ihr", "t"], ["sie (they), Sie", "en"]];
 const CONJ_ENDS = ["e", "st", "t", "en"];
-const CONJ_TIP = { ich: "<b>ich</b> always ends in <b>-e</b>.", du: "<b>du</b> always ends in <b>-st</b>.", "er, sie, es": "<b>er, sie, es</b> end in <b>-t</b>.",
-  wir: "<b>wir</b> ends in <b>-en</b>, like the infinitive.", ihr: "<b>ihr</b> always ends in <b>-t</b>. Only <b>wir</b> and <b>sie, Sie</b> end in -en.", "sie, Sie": "<b>sie, Sie</b> (they, you formal) end in <b>-en</b>, like the infinitive." };
+const CONJ_TIP = { ich: "<b>ich</b> always ends in <b>-e</b>.", du: "<b>du</b> always ends in <b>-st</b>.", "er, sie (she), es": "<b>er, sie, es</b> end in <b>-t</b>.",
+  wir: "<b>wir</b> ends in <b>-en</b>, like the infinitive.", ihr: "<b>ihr</b> always ends in <b>-t</b>. Only <b>wir</b> and <b>sie, Sie</b> end in -en.", "sie (they), Sie": "<b>sie, Sie</b> (they, you formal) end in <b>-en</b>, like the infinitive." };
 const regularVerb = w => w.type === "verb" && /^[a-zäöüß]{3,}en$/.test(w.de) && (w.labels || []).join() === "regular" && !/([tdsßxz]|[bcdfgkmnpqvw][mn])$/.test(w.de.slice(0, -2));
 export const isRegularVerb = regularVerb;
 function conjStep(anchors) {
@@ -1051,7 +1052,9 @@ function heardCheck(alts, target) {
   const want = words(target);
   let best = null;
   for (const a of alts) {
-    const got = new Set(words(a)), hit = want.map(x => got.has(x)), miss = hit.filter(h => !h).length;
+    const got = new Set(words(a));
+    const hit = want.map(x => got.has(x) || (x.length >= 4 && [...got].some(g => lev(g, x) <= 1)));
+    const miss = hit.filter(h => !h).length;
     if (!best || miss < best.miss) best = { alt: a, hit, miss };
   }
   best = best || { alt: "", hit: want.map(() => false), miss: want.length };
@@ -1747,7 +1750,7 @@ function errspot(s, lb) {
 function conj(s, lb) {
   const stem = s.w.de.slice(0, -2), todo = s.only || CONJ.map((_, i) => i), res = {};
   let at = 0;
-  const strip = `<div class="fx-pat"><b>Pattern:</b> ${CONJ.map(([p, e]) => `${p} <b>-${e}</b>`).join(" · ")}</div>`;
+  const strip = `<details class="wmore" style="margin-top:8px"><summary>Pattern hint</summary><div class="fx-pat" style="margin-top:6px"><b>Pattern:</b> ${CONJ.map(([p, e]) => `${p} <b>-${e}</b>`).join(" · ")}</div></details>`;
   const draw = () => {
     lb.innerHTML = `<div class="q-title">Complete the verb: ${esc(s.w.de)}</div><p class="muted" style="margin:4px 0 0">${esc(s.w.en)}</p>${strip}
       <div class="fx-tab">${CONJ.map(([p, e], i) => {
@@ -2036,7 +2039,7 @@ const reviewFinish = ids => r => {
 export function startReview(ids) {
   const gram = grammarCards();
   runLesson({
-    title: ids.length ? `${ids.length} words reviewed` : "Grammar review", kind: "review", steps: [...mixedReviewSteps(ids), ...gram],
+    title: ids.length ? `${ids.length} words reviewed` : "Grammar review", kind: "review", steps: [...reviewSteps(ids), ...gram],
     meta: { fn: "review", ids }, onFinish: reviewFinish(ids),
   });
 }
