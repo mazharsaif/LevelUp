@@ -1257,6 +1257,12 @@ def apk_native():
                         headers={"Cache-Control": "no-cache"})
 
 
+# Privacy policy (Google Play Store & in-app link)
+@app.get("/privacy", include_in_schema=False)
+def privacy_page():
+    return FileResponse(os.path.join(APP, "privacy.html"))
+
+
 # The app itself (index.html, JS, CSS, audio). Mounted last so /api and /docs win.
 app.mount("/", StaticFiles(directory=APP, html=True), name="app")
 
