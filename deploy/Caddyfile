@@ -29,3 +29,10 @@ www.levelrise.org, level-up.com.de, dev.level-up.com.de, app.level-up.com.de {
 	import common
 	redir https://levelrise.org{uri} permanent
 }
+
+# LoveLife (second app on this droplet). App listens on 127.0.0.1:8001.
+# Cloudflare DNS: A "lovelife" -> 206.189.213.12 (DNS only, grey cloud).
+lovelife.levelrise.org {
+	import common
+	reverse_proxy 127.0.0.1:8001
+}
