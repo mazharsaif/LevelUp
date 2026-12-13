@@ -6,16 +6,15 @@ plugins {
 
 android {
     namespace = "de.com.levelup.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         // same id as the TWA in android/, so a signed release can later install over it
         applicationId = "de.com.levelup.app"
         minSdk = 24
-        targetSdk = 35
-        // higher than every TWA build (they use the calendar version digits, e.g. 2026112001)
-        versionCode = (project.findProperty("lu.versionCode") as String?)?.toInt() ?: 2026112150
-        versionName = (project.findProperty("lu.versionName") as String?) ?: "2026.11.21-native"
+        targetSdk = 36
+        versionCode = (project.findProperty("lu.versionCode") as String?)?.toInt() ?: 1
+        versionName = (project.findProperty("lu.versionName") as String?) ?: "2026.12.10"
         buildConfigField("String", "SERVER_URL", "\"https://levelrise.org\"")
         manifestPlaceholders["appLabel"] = "LevelUp"
         manifestPlaceholders["cleartext"] = "false"
@@ -26,7 +25,7 @@ android {
     flavorDimensions += "store"
     productFlavors {
         create("direct") { dimension = "store"; isDefault = true }
-        create("play") { dimension = "store" }
+        create("play") { dimension = "store"; applicationId = "com.LevelUp.myapp" }
     }
 
     buildTypes {
@@ -40,9 +39,6 @@ android {
         }
         release {
             isMinifyEnabled = false
-            // The only Android app from 11-22 (the TWA is parked). Keeps its own id (.native) so installed copies
-            // keep updating; named just "LevelUp". Signed by tools/android/build_native.sh.
-            applicationIdSuffix = ".native"
             manifestPlaceholders["appLabel"] = "LevelUp"
         }
     }
@@ -55,6 +51,13 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     packaging { resources { excludes += setOf("META-INF/*.kotlin_module", "META-INF/versions/9/previous-compilation-data.bin") } }
+}
+
+androidComponents {
+    // Keep .native on direct release builds so existing sideloaded APK users can update in place; Play uses com.LevelUp.myapp.
+    onVariants(selector().withFlavor("store" to "direct").withBuildType("release")) { variant ->
+        variant.applicationId.set("de.com.levelup.app.native")
+    }
 }
 
 

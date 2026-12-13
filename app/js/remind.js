@@ -99,7 +99,7 @@ function editSheet(i, gate = null) {
     <label class="f">Days</label>
     <div class="remdays">${DAYS.map((d, k) => `<button class="chipx ${r.days.includes(k + 1) ? "on" : ""}" data-d="${k + 1}" aria-pressed="${r.days.includes(k + 1)}">${d}</button>`).join("")}</div>
     <label class="f">How it shows</label>
-    <div class="remstyles">${Object.entries(STYLES).map(([k, v]) => `<label class="remstyle ${r.style === k ? "on" : ""}"><input type="radio" name="rst" value="${k}" ${r.style === k ? "checked" : ""}>
+    <div class="remstyles">${Object.entries(STYLES).filter(([k]) => k !== "alarm" || N().updateChannel?.() !== "play").map(([k, v]) => `<label class="remstyle ${r.style === k ? "on" : ""}"><input type="radio" name="rst" value="${k}" ${r.style === k ? "checked" : ""}>
       <span><b>${v.icon} ${v.name}</b><span class="tiny muted">${v.info}</span></span></label>`).join("")}</div>
     <button class="btn" id="rsv">Save</button>
     <div class="row"><button class="btn ghost sm grow" id="rts">Try it now</button>${i != null ? `<button class="btn ghost sm grow" id="rdl" style="color:var(--red)">Delete</button>` : ""}</div>

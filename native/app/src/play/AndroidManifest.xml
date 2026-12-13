@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Google Play allows USE_EXACT_ALARM only for alarm and calendar apps: here the learner allows exact times.
+         No full-screen alarm in this build (js/remind.js hides that style). -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+</manifest>

@@ -5,11 +5,7 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />  <!-- ⏰ reminders and party nudges (asked when first needed) -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />  <!-- re-arm reminders after a restart -->
-    <!-- ⏰ reminders at the exact minute: Android 12 asks the learner ("Alarms & reminders"), 13+ grants USE_EXACT_ALARM
-         (this app is sideloaded, not on Google Play; there it would need the alarm-app policy) -->
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
-    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />  <!-- reminders set to ring as a full alarm -->
+    <!-- exact-alarm and full-screen permissions differ per build: see src/direct and src/play -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <queries>
         <intent><action android:name="android.speech.RecognitionService" /></intent>
