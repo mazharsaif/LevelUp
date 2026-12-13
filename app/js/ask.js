@@ -123,7 +123,9 @@ export function openAsk(ctx, firstChip, firstQuestion) {
     let busy = false, prev = null;
     const sess = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);   // one id per opened sheet: keeps a chat together in the log
     // feedback 3946 (option A): earlier chats on this card, folded at the top. Never before answering: old answers can give it away.
-    if (!before && ctx.card) earlierChats(ctx.card).then(chats => {
+    if (!before && ctx.card) earlierChats(ctx.card).then(all => {
+      const std = new Set(Object.values(CHIP_Q));   // the chips are on the sheet already
+      const chats = all.map(c => ({ ...c, items: c.items.filter(x => !std.has(x.q)) })).filter(c => c.items.length);
       if (!chats.length || !el.isConnected) return;
       const h = document.createElement("div");
       h.className = "ask-hist";

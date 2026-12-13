@@ -197,7 +197,7 @@ export function wordCard(w, { examples = 3 } = {}) {
   const moreLbl = !senses && allEx.length > 1 ? `Details &amp; ${allEx.length - 1} more example${allEx.length > 2 ? "s" : ""}` : "Details &amp; usage notes";
   return `<div class="wcard">
     <div class="row"><div class="grow">${g}<span class="muted tiny">${esc(w.type)}${w.core ? " · ★ core" : ""}</span>
-      <div class="de">${w.pic ? `<span class="wpic" aria-hidden="true">${w.pic}</span> ` : ""}${deHTML(w)}</div></div>
+      <div class="de">${deHTML(w)}${w.pic ? ` <span class="wpic" aria-hidden="true">${w.pic}</span>` : ""}</div></div>
       <button class="spk" data-a="${w.a || ""}" data-t="${esc(w.de)}" aria-label="Listen">🔊</button></div>
     <div class="hint">🗣 ${esc(w.hint || "")}${S.settings.hindi && w.hintHi ? ` · <span class="hi">${esc(w.hintHi)}</span>` : ""}</div>
     ${soundTip(w)}
@@ -986,7 +986,8 @@ function answered(s, ok, { correctHTML = "", note = "", allowOverride = false, g
   if (s.w && s.t !== "listen" && s.t !== "slisten" && s.t !== "dictate" && s.t !== "trans" && s.t !== "build" && (s.t !== "mc" || s.dir === "en_de" || !ok)) play(s.w.a, s.w.de);
   const f = document.createElement("div");
   f.className = "feedback " + (ok ? (warn ? "warn" : "ok") : "bad");
-  f.innerHTML = `<h3>${esc(title) || (ok ? pick(L.praise, 1)[0] : "Not quite")}</h3>
+  const said = s.t === "build" ? s.ex : s.t === "say" ? { a: s.a, de: s.de } : null;   // the sentence the learner just built
+  f.innerHTML = `<h3>${esc(title) || (ok ? pick(L.praise, 1)[0] : "Not quite")}${said ? ` <button class="spk sm fb-say" data-a="${said.a || ""}" data-t="${esc(said.de)}" aria-label="Hear the sentence">🔊</button>` : ""}</h3>
     ${correctHTML && !ok ? `<p>Correct answer: <b>${correctHTML}</b></p>` : ""}
     ${html ? `<p>${html}</p>` : ""}
     ${note ? `<p>${esc(note)}</p>` : ""}
@@ -995,7 +996,7 @@ function answered(s, ok, { correctHTML = "", note = "", allowOverride = false, g
     <button class="btn ${ok ? (warn ? "amber" : "") : "red"}" id="go">Continue</button>`;
   document.querySelectorAll(".lesson-foot").forEach(x => x.remove());
   view().appendChild(f);
-  colorRegister(f);
+  colorRegister(f); wireSpeakers(f);
   document.querySelectorAll(".askrow.before").forEach(x => x.remove());
   mountAfter(f, () => askContext(s, "after", ok, correctHTML));
   const ov = f.querySelector("#ov");
@@ -1416,7 +1417,7 @@ function recall(s, lb) {
 // grammar multiple choice, optionally with a listening prompt (e.g. "which letter do you hear?")
 function gmc(s, lb) {
   const q = s.q, opts = shuffle(q.opts);
-  lb.innerHTML = `<div class="q-title">Practice ${s.n}/${s.of}</div><div class="card"><div class="gqtext" style="font-size:calc(19px*var(--fs));font-weight:700">${glossQ(q.q)}</div></div>
+  lb.innerHTML = `<div class="q-title">Practice ${s.n}/${s.of}</div><div class="card qbox"><div class="qlab">Question</div><div class="gqtext" style="font-size:calc(19px*var(--fs));font-weight:700">${glossQ(q.q)}</div></div>
     ${q.audio ? `<button class="spk xl" data-a="${q.audio}" data-t="${esc(q.say || "")}">🔊</button>` : ""}`;
   wireSpeakers(lb);
   if (q.audio) playSoon(q.audio, q.say);
@@ -1426,7 +1427,7 @@ function gmc(s, lb) {
 // grammar matching question (feedback taha-6a8a): tap a left card, then the right card that goes with it
 function gpair(s, lb) {
   const pairs = s.q.pairs, Ls = shuffle(pairs.map((p, i) => [p[0], i])), Rs = shuffle(pairs.map((p, i) => [p[1], i]));
-  lb.innerHTML = `<div class="q-title">Practice ${s.n}/${s.of}</div><div class="card"><div class="gqtext" style="font-size:calc(19px*var(--fs));font-weight:700">${glossQ(s.q.q)}</div></div>
+  lb.innerHTML = `<div class="q-title">Practice ${s.n}/${s.of}</div><div class="card qbox"><div class="qlab">Question</div><div class="gqtext" style="font-size:calc(19px*var(--fs));font-weight:700">${glossQ(s.q.q)}</div></div>
     <div class="opts match" id="m">${pairs.map((_, k) => `<button class="opt" data-s="L" data-i="${Ls[k][1]}">${esc(Ls[k][0])}</button><button class="opt" data-s="R" data-i="${Rs[k][1]}">${esc(Rs[k][0])}</button>`).join("")}</div>`;
   let sel = null, left = pairs.length, misses = 0;
   lb.querySelectorAll("#m .opt").forEach(b => (b.onclick = () => {

@@ -103,7 +103,7 @@ function draw() {
   v.querySelectorAll("[data-count]").forEach(b => (b.onclick = () => set({ count: +b.dataset.count })));
   v.querySelectorAll("[data-type]").forEach(b => (b.onclick = () => { const k = b.dataset.type; set({ types: p.types.includes(k) ? p.types.filter(x => x !== k) : [...p.types, k] }); }));
   v.querySelectorAll("[data-focus]").forEach(b => (b.onclick = () => {
-    if (b.dataset.focus === "lessons") { store({ ...p, focus: "lessons" }); sub = "lessons"; return draw(); }
+    if (b.dataset.focus === "lessons") { store({ ...p, focus: "lessons" }); sub = "lessons"; draw(); return window.scrollTo(0, 0); }
     set({ focus: b.dataset.focus });
   }));
   v.querySelector("#prgo").onclick = () => {
@@ -126,8 +126,9 @@ function drawLessons(p) {
     <div class="pr-foot"><p class="small pr-sum"><b>${p.lessons.length} lesson${p.lessons.length === 1 ? "" : "s"} chosen</b></p><button class="btn" id="prdone" ${p.lessons.length ? "" : "disabled"}>Done</button></div>`;
   view().querySelectorAll("[data-lesson]").forEach(b => (b.onclick = () => {
     const n = +b.dataset.lesson, next = p.lessons.includes(n) ? p.lessons.filter(x => x !== n) : [...p.lessons, n];
+    const y = window.scrollY;
     store({ ...p, lessons: next }); drawLessons({ ...p, lessons: next });
-    window.scrollTo(0, 0);
+    window.scrollTo(0, y);
   }));
   view().querySelector("#prdone").onclick = () => { sub = null; draw(); };
 }

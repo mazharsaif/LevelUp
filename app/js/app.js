@@ -590,7 +590,7 @@ function nodeRing(it) {
 const unitHead = (u, prev) => `<div class="unit-h">${!prev || prev.stage !== u.stage ? `<div class="tiny muted uh-st">STAGE ${u.stage} · ${esc(u.stageTitle.toUpperCase())}</div>` : ""}
   <div class="uh-t">Unit ${u.n} · ${esc(u.title)}</div><div class="small muted">I can ${esc(u.cando)}</div>
   <button class="btn ghost sm gbtn" data-gb="${u.n}">📖 Guidebook</button></div>`;
-const ckHead = c => `<div class="ck-h"><button class="btn ghost sm ckbtn" data-ck="${c.n}">${S.checks && S.checks[c.n] ? "✓" : "✔"} Checkpoint ${c.n} · units ${c.from}–${c.after} · mixed recall${S.checks && S.checks[c.n] ? " · done" : ""}</button></div>`;
+const ckHead = c => `<div class="ck-h"><button class="btn ghost sm ckbtn" data-ck="${c.n}">${S.checks && S.checks[c.n] ? "✓" : "🏁"} Checkpoint ${c.n} · units ${c.from}–${c.after} · mixed recall${S.checks && S.checks[c.n] ? " · done" : ""}</button></div>`;
 // before the first item of a unit: the checkpoint that closes the previous block of three units, then the unit header
 function unitLead(i, st) {
   const un = unitOf(i); if (!un || (st.u && st.u.n === un.n)) return "";
@@ -2056,7 +2056,7 @@ function oneHunter(t) { return t === "system2" || t === "system3" ? "system" : t
 const THEMES = [["system", "⚔️ Hunter System"], ["calm", "🌿 Calm"], ["ez", "🎓 Eurozeit"], ["classic", "🟢 Classic"]];
 const themeOptions = cur => THEMES.map(([v, l]) => `<option value="${v}" ${cur === v ? "selected" : ""}>${l}</option>`).join("");
 const auraPref = () => { try { const v = localStorage.getItem("a1.auraGlow"); return v === null ? null : v !== "0"; } catch { return null; } };
-const auraGlowOn = () => { const p = auraPref(); return p !== null ? p : (!S || S.settings.aura !== false); };
+const auraGlowOn = () => { const p = auraPref(); return p !== null ? p : !!(S && S.settings.aura === true); };
 const setAuraGlow = on => { try { localStorage.setItem("a1.auraGlow", on ? "1" : "0"); } catch { /* ignore */ } if (S) { S.settings.aura = !!on; save(); } };
 const auraToggleRow = theme => `<label class="toggle" id="aurarow"${theme === "system" ? "" : " hidden"}><span>✨ Aura glow <small class="muted" style="font-weight:400">· language tracks</small></span><input type="checkbox" id="ag" ${auraGlowOn() ? "checked" : ""}></label>`;
 function wireThemeBox(root, selectId, onThemeChange) {
@@ -2165,7 +2165,7 @@ function questStatus(due) {
   const q = [
     { ok: x >= g, txt: `Earn ${g} XP`, v: `${x}/${g}` },
     { ok: newToday >= pg, txt: `Finish ${pg} short part${pg > 1 ? "s" : ""} of any lesson`, v: `${newToday}/${pg}` },
-    { ok: revGoal === 0 || revDone >= revGoal, txt: revGoal ? (due.length ? `Review all ${revGoal} words to remember` : `Review ${revGoal} grammar items`) : "Review words (none due yet)", v: revGoal ? `${revDone}/${revGoal}` : "✓" },
+    { ok: revGoal === 0 || revDone >= revGoal, txt: revGoal ? (due.length ? `Review all ${revGoal} words to remember` : `Review ${revGoal} grammar items`) : "Review words (none due yet)", v: revGoal ? `${Math.min(revDone, revGoal)}/${revGoal}` : "✓" },
   ];
   return { q, all: q.every(i => i.ok), x, g };
 }
@@ -3319,7 +3319,7 @@ function widgetSnapshot() {
   return { ...base, questMode: questMode(), setup: true,
     xpGoal: qs.g, partsToday: partsToday(), partsGoal: partsGoal(), dueCount: due.length,
     fadingCount: memoryIds().overdue.length,
-    revDone: S.reviews[t] || 0, revGoal: Math.min(20, due.length + (S.reviews[t] || 0)), questCleared: qs.all,
+    revDone: Math.min(S.reviews[t] || 0, 20), revGoal: Math.min(20, due.length + (S.reviews[t] || 0)), questCleared: qs.all,
     missedPenalty: (S.pen || {})[addDays(t, -1)] || null,
     level: Lv.lv, a1Pct: Math.round(pc.total * 10) / 10, rank: rk.r, rankName: info.name || "", rankCan: info.can || "",
     rankFromPct: rkFrom, nextRank: rk.next, nextRankPct: rk.nextPct, aura: aura(Lv.lv) * GLOW, auraName: auraName(Lv.lv),

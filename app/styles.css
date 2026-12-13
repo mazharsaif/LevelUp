@@ -1646,6 +1646,9 @@ body.mus-play #bugbtn{top:2px;height:34px}
 .exfield{display:block;margin:10px 0}.exfield>span:first-child{display:block;font-weight:700;margin-bottom:4px}
 .ex-ok{color:var(--green)}.ex-no{color:var(--red)}
 .wpic { font-size: 1.1em; }
+.card.qbox { border: 2px solid var(--blue); }
+.qlab { font-size: calc(12px*var(--fs)); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); margin-bottom: 6px; }
+.fb-say { vertical-align: middle; margin-left: 10px; }
 /* German A1 workbook */
 .gaptext p { line-height: 2.4; margin: 0; }
 input.gap { font: inherit; background: transparent; color: inherit; border: 0; border-bottom: 2px solid var(--blue); padding: 0 4px; max-width: 100%; text-align: center; }
