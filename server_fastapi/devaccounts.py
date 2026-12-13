@@ -16,6 +16,7 @@ from datetime import date
 from typing import Any
 
 import auth
+import push
 
 PREFIX = "_"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -63,10 +64,12 @@ def nudge(frm: str, to: str) -> None:
     d.setdefault("gates", {})
     d.setdefault("nudges", [])
     now = int(time.time() * 1000)
-    d["nudges"].append({"id": "n" + format(now, "x"), "from": frm, "to": to, "gate": "_test", "title": "Test notification",
-                        "icon": "🔔", "day": date.today().isoformat(), "at": now, "seen": False})
+    n = {"id": "n" + format(now, "x"), "from": frm, "to": to, "gate": "_test", "title": "Test notification",
+         "icon": "🔔", "day": date.today().isoformat(), "at": now, "seen": False}
+    d["nudges"].append(n)
     _write(PGATES, d)
-    print(f"nudge queued from {frm} to {to}")
+    pushed = push.send(DATA, to, push.nudge_payload(n, us[frm]["name"]))
+    print(f"nudge queued from {frm} to {to}; pushed to {pushed} device(s)")
 
 
 if __name__ == "__main__":

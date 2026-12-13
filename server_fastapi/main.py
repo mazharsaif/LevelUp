@@ -23,7 +23,8 @@ from typing import Annotated, Any, Literal
 import ask
 import auth
 import cardtime
-from fastapi import FastAPI, HTTPException, Path, Query, Request
+import push
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Path, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
@@ -815,7 +816,7 @@ def leave_pgate(request: Request, gid: str = Path(..., pattern=ID_RE)):
 
 
 @app.post("/api/nudges", tags=["party gates"], responses={404: {"model": ErrorOut}, 429: {"model": ErrorOut}})
-def send_nudge(request: Request, body: NudgeIn):
+def send_nudge(request: Request, body: NudgeIn, tasks: BackgroundTasks):
     """Nudge a party member to check in on a gate you share. One nudge per person per gate per day."""
     denied = need(request)
     if denied:
@@ -829,11 +830,28 @@ def send_nudge(request: Request, body: NudgeIn):
         today = date.today().isoformat()
         if any(n["from"] == who and n["to"] == body.to and n["gate"] == body.gate and n["day"] == today for n in d["nudges"]):
             return err("you already nudged them about this gate today", 429)
-        d["nudges"].append({"id": "n" + format(int(time.time() * 1000), "x"), "from": who, "to": body.to, "gate": body.gate,
-                            "title": g["title"], "icon": g["icon"], "day": today, "at": int(time.time() * 1000), "seen": False})
+        nudge = {"id": "n" + format(int(time.time() * 1000), "x"), "from": who, "to": body.to, "gate": body.gate,
+                 "title": g["title"], "icon": g["icon"], "day": today, "at": int(time.time() * 1000), "seen": False}
+        d["nudges"].append(nudge)
         d["nudges"] = d["nudges"][-NUDGE_KEEP:]
         save_pg(d)
-        return {"ok": True}
+    name = next((u["name"] for u in users_snapshot()[0] if u["id"] == who), "Your party")
+    tasks.add_task(push.send, DATA, body.to, push.nudge_payload(nudge, name))   # after the response
+    return {"ok": True}
+
+
+class PushTokenIn(BaseModel):
+    token: str = Field(..., min_length=20, max_length=4096)
+
+
+@app.post("/api/push/token", tags=["party gates"], responses={401: {"model": ErrorOut}})
+def push_token(request: Request, body: PushTokenIn):
+    """The Android app registers its Firebase device token for the signed-in learner."""
+    denied = need(request)
+    if denied:
+        return denied
+    push.register(DATA, signed_in(request), body.token, request.cookies.get(auth.COOKIE) or "")
+    return {"ok": True}
 
 
 # ---------- study helper (see ask.py and docs/design/chatbot/) ----------

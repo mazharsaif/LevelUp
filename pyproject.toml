@@ -7,6 +7,8 @@ dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",
     "edge-tts>=7.0",   # tools/fetch_audio.py
+    "google-auth>=2.63.5",
+    "requests>=2.34.2",
 ]
 
 [tool.uv]

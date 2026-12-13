@@ -104,6 +104,16 @@ def _th(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+def token_hash(token: str) -> str:
+    return _th(token)
+
+
+def session_alive(data: str, token_hash_: str, uid: str) -> bool:
+    """True while the session with this hash is valid for uid."""
+    rec = _load(_paths(data)[1]).get(token_hash_)
+    return bool(rec) and rec.get("uid") == uid and rec.get("exp", 0) >= time.time()
+
+
 def new_session(data: str, uid: str) -> str:
     token = secrets.token_urlsafe(32)
     _, sess_file = _paths(data)

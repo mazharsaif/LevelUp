@@ -147,7 +147,7 @@ class MainActivity : ComponentActivity() {
     }
 
     // a confirmation left unanswered, or a version downloaded while the app was in the background: let the page look again
-    override fun onResume() { super.onResume(); updates.resumed() }
+    override fun onResume() { super.onResume(); updates.resumed(); Push.register(this) }
 
     /** widget tap: levelup://open/<route> → the web route #/<route> (e.g. go/next, go/review, ranks) */
     private fun routeOf(i: Intent?): String? = i?.data?.takeIf { it.scheme == "levelup" }?.path?.trim('/')?.takeIf { it.isNotBlank() }
@@ -214,7 +214,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() { updates.destroy(); recognizer?.destroy(); recognizer = null; super.onDestroy() }
 
     override fun onSaveInstanceState(out: Bundle) { super.onSaveInstanceState(out); web.saveState(out) }
-    override fun onPause() { super.onPause(); CookieManager.getInstance().flush() }
+    override fun onPause() { super.onPause(); CookieManager.getInstance().flush(); Push.register(this) }   // also right after a log-in
 
     fun openExternal(url: String) {
         try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }

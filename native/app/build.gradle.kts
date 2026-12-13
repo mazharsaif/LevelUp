@@ -1,5 +1,6 @@
 plugins {
     id("com.android.application")
+    id("com.google.gms.google-services")          // reads app/google-services.json
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")   // Jetpack Glance (home-screen widgets) is written in Compose
 }
@@ -69,6 +70,8 @@ dependencies {
     // home-screen widgets (app/src/main/java/.../widget, designs in docs/design/widgets)
     implementation("androidx.glance:glance-appwidget:1.1.1")
     implementation("androidx.work:work-runtime-ktx:2.9.1")   // party-gate nudges checked in the background
+    implementation(platform("com.google.firebase:firebase-bom:33.16.0"))
+    implementation("com.google.firebase:firebase-messaging")   // party-gate nudges at once (Push.kt)
     "playImplementation"("com.google.android.play:app-update:2.1.0")   // Google Play's in-app update popup
-    "playImplementation"("androidx.fragment:fragment:1.8.6")   // newer than the one that library brings (lint needs 1.3+)
+    implementation("androidx.fragment:fragment:1.8.6")   // newer than the one Firebase and Play bring (lint needs 1.3+)
 }

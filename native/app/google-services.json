@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "986945026953",
+    "project_id": "levelup-16e30",
+    "storage_bucket": "levelup-16e30.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:986945026953:android:fa0170196d36dbea2b3f58",
+        "android_client_info": {
+          "package_name": "com.LevelUp.myapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAksXvRy5D_1_VXU5zNF-h5YVXMiuwNaW8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:986945026953:android:4914d6b69e1b29e02b3f58",
+        "android_client_info": {
+          "package_name": "de.com.levelup.app.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAksXvRy5D_1_VXU5zNF-h5YVXMiuwNaW8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:986945026953:android:97fbd40a463a4aa92b3f58",
+        "android_client_info": {
+          "package_name": "de.com.levelup.app.native"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAksXvRy5D_1_VXU5zNF-h5YVXMiuwNaW8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

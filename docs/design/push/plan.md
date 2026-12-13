@@ -1,6 +1,6 @@
 # Notifications when the app is closed (feedback taha-8f9e)
 
-Date of this plan: 2026-12-09. Status: waiting for a test on the phone. Nothing is built.
+Date of this plan: 2026-12-09. Status (12-13): Step 3 code for party nudges is written, not released. Reminders on a server timer are not built. The phone test of Step 1 is still open.
 
 ## What works now (Android app only)
 
