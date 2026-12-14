@@ -1,6 +1,6 @@
 # Textbooks vs LevelUp German A1: comparison and plan (2026-12-08)
 
-**Status (2026-12-08):** all four phases and the small ideas are built and live. See `PROJECT_LOG.md`. Exception: Words by topic exists already. The counts below are from before the work.
+**Status (2026-12-08):** all four phases and the small ideas are built and live. Exception: Words by topic exists already. The counts below are from before the work.
 
 ## What was read
 

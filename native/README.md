@@ -85,4 +85,4 @@ no APK download, no install permissions. It works only for an app installed from
 * When an alarm fires, the receiver re-arms it and checks the last course status: goal done, streak safe or nothing due = no
   notification. Alarms are set again after a restart, an app update, a clock or time zone change.
 * The old single Hunter's Path reminder (`lifeRem`) becomes the first list item on the first start.
-* Widgets: see Changelog 11-22 in PROJECT_LOG.md and `../docs/design/widgets/`.
+* Widgets: see `../docs/design/widgets/`.

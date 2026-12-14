@@ -1,4 +1,4 @@
-// Hunter's Path: personal tracks (quests and dungeons) for your own goals. Design: docs/design/personal-tracks.md
+// Hunter's Path: personal tracks (quests and dungeons) for your own goals.
 // Four kinds: daily (do it on scheduled days), abstain (a clean run: check in "still clean"), target (an amount per week
 // or in total), milestone (steps by a date). A track with a length is a gate (dungeon) ranked E–S by that length.
 //

@@ -175,7 +175,7 @@ echo 'restrict,command="/usr/local/bin/levelup-deploy" ssh-ed25519 AAAA… level
 ### Step 5. GitHub secrets
 ```bash
 ssh-keyscan -t ed25519 203.0.113.10 > kh
-ssh-keygen -lf kh     # compare with the fingerprint in PROJECT_LOG.md
+ssh-keygen -lf kh     # compare with the server's own fingerprint
 gh secret set DEPLOY_SSH_KEY < ~/.ssh/levelup_actions
 gh secret set DEPLOY_HOST --body 203.0.113.10
 gh secret set DEPLOY_KNOWN_HOSTS < kh

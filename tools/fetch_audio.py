@@ -3,7 +3,7 @@
 Run:  uv run tools/fetch_audio.py [--lang de|fr|los] [--engine edge|azure] [--voice de-DE-KatjaNeural] [--out DIR] [--limit N]
   --lang fr: French A1 (tools/audio_manifest_fr.json from build_fr_content.py, voice fr-FR-DeniseNeural).
              French ids include the voice in the hash, so they never collide with German clips in app/audio.
-  edge  (default): edge-tts, free but unofficial (personal use only; see PROJECT_LOG "Before selling").
+  edge  (default): edge-tts, free but unofficial (personal use only).
   azure: licensed Azure AI Speech, same voices. Needs env AZURE_SPEECH_KEY and AZURE_SPEECH_REGION.
   --out: write somewhere else (e.g. a fresh folder to regenerate everything with Azure, then swap it in).
   --limit: only the first N clips (for trying a voice).

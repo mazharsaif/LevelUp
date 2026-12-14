@@ -66,10 +66,10 @@ restrict,command="/usr/local/bin/levelup-deploy" ssh-ed25519 AAAA... levelup-act
 | Name | Value |
 |---|---|
 | `DEPLOY_SSH_KEY` | Contents of `~/.ssh/levelup_actions` (the private key) |
-| `DEPLOY_HOST` | `203.0.113.10` |
-| `DEPLOY_KNOWN_HOSTS` | Output of `ssh-keyscan -t ed25519 203.0.113.10` |
+| `DEPLOY_HOST` | `<droplet-ip>` |
+| `DEPLOY_KNOWN_HOSTS` | Output of `ssh-keyscan -t ed25519 <droplet-ip>` |
 
-Check the host key line against the fingerprint in `PROJECT_LOG.md` before you save it.
+Check the host key line against the droplet's own fingerprint before you save it.
 
 **6. Test**
 

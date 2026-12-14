@@ -16,8 +16,14 @@ app/audio/
 # Old workspace material (job hunting, source PDFs, notes) moved to ../legacy; ignored in case it ever lands in the repo
 legacy/
 
-# Personal Claude Code settings (shared ones are in .claude/settings.json)
-.claude/settings.local.json
+# Internal working notes: kept on the laptop, never published
+/PROJECT_LOG.md
+/TODOS.md
+/CLAUDE.md
+/.claude/
+/docs/decisions/
+/docs/reviews/
+/docs/design/personal-tracks.md
 
 # Android (TWA) build outputs; the TWA is parked (11-22), its last signed APK is android/parked/levelup.apk
 android/.gradle/

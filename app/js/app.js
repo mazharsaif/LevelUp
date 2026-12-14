@@ -3535,7 +3535,7 @@ const endTourIfAny = () => { if (tourRunning()) endTour(true); };
 // ------------------------------------------------------------------ Hunter's Path (personal tracks; engine in js/life.js)
 // Routes (tiles, design H1 + Q2, 12-01): #/home (tile home), #/quests (today's quests), #/gates (gate board), #/record,
 // #/new[/template] (builder), #/track/<id>, #/hunter (license), #/settings, #/guide. No bottom bar.
-// Design: docs/design/personal-tracks.md. Life rules (anti-abuse) live in life.js.
+// Life rules (anti-abuse) live in life.js.
 const isLife = () => courseInfo(COURSE).type === "life";
 const lifeTemplates = () => C.content.templates || [];
 const DAYNAMES = ["M", "T", "W", "T", "F", "S", "S"];

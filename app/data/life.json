@@ -1,5 +1,5 @@
 {
-  "_help": "Hunter's Path (personal tracks). templates = the gate board; every field can be changed in the builder. kind: daily | abstain | target | milestone. days: gate length (null = no end). schedule: Mon..Sun (daily). amount/unit: per day (daily) or per period (target). period: week | total. stat: body | mind | discipline | health. Design: docs/design/personal-tracks.md",
+  "_help": "Hunter's Path (personal tracks). templates = the gate board; every field can be changed in the builder. kind: daily | abstain | target | milestone. days: gate length (null = no end). schedule: Mon..Sun (daily). amount/unit: per day (daily) or per period (target). period: week | total. stat: body | mind | discipline | health.",
   "title": "Hunter's Path",
   "templates": [
     { "id": "book4", "title": "1 book a week for a month", "icon": "📚", "kind": "target", "days": 28, "period": "week", "amount": 1, "unit": "book", "stat": "mind",

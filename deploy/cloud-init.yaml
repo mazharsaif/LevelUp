@@ -3,7 +3,7 @@
 # Paste into: Create Droplet -> Advanced Options -> Add Initialization scripts.
 #
 # GitHub access uses SSH agent forwarding: no private key ever lives on the droplet.
-# Only the my-laptop personal key can log in (as mazhar). other keys get no access:
+# Only your personal key can log in (as mazhar). Other keys get no access:
 # root login is off and any key DigitalOcean installs for root is deleted.
 # After boot, from the laptop:   ssh -A mazhar@<droplet-ip>   then run:   levelup-deploy
 # (first run clones the repo and starts the app; later runs pull + restart)
@@ -23,7 +23,7 @@ users:
     shell: /bin/bash
     sudo: "ALL=(ALL) NOPASSWD:ALL"
     ssh_authorized_keys:
-      # your my-laptop's personal key: lets you `ssh mazhar@<droplet-ip>`
+      # your laptop's personal key: lets you `ssh mazhar@<droplet-ip>`
       - &personal_pub ssh-ed25519 AAAA_YOUR_PUBLIC_KEY my-laptop
 
 ssh_pwauth: false
@@ -149,7 +149,7 @@ runcmd:
   - ufw allow 80/tcp
   - ufw allow 443/tcp
   - ufw --force enable
-  # remove any key DigitalOcean installed for root at creation (e.g. another key)
+  # remove any key DigitalOcean installed for root at creation (e.g. a team key added by default)
   - rm -f /root/.ssh/authorized_keys
   # daily automatic security updates
   - dpkg-reconfigure -f noninteractive unattended-upgrades
