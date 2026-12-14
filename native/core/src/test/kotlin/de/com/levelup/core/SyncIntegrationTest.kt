@@ -13,12 +13,14 @@ import org.junit.Test
 
 /**
  * Talks to the LOCAL test server only (never the live site):
- *   cd server_fastapi && A1_DATA=<tmpdir> LU_MASTER_PASSWORD=admin uv run main.py 8899
- *   LU_TEST_SERVER=http://127.0.0.1:8899 ./gradlew :core:test
- * Skipped when LU_TEST_SERVER is not set. Uses the default test learners (taha / alex) with the master password.
+ *   cd server_fastapi && A1_DATA=<tmpdir> uv run main.py 8899        # creates the default users taha and alex
+ *   A1_DATA=<tmpdir> LU_PASSWORD=<pw> uv run python auth.py taha
+ *   LU_TEST_SERVER=http://127.0.0.1:8899 LU_TEST_PASSWORD=<pw> ./gradlew :core:test
+ * Skipped when LU_TEST_SERVER or LU_TEST_PASSWORD is not set.
  */
 class SyncIntegrationTest {
     private val base = System.getenv("LU_TEST_SERVER").orEmpty()
+    private val password = System.getenv("LU_TEST_PASSWORD").orEmpty()
     private fun engine(kv: MemoryKeyValue = MemoryKeyValue(), course: String = "de-a1-classic"): SyncEngine {
         val cd = Golden.course(course)
         return SyncEngine(ApiClient(base, kv), kv, Store(cd)).also { it.selectCourse(course) }
@@ -27,10 +29,11 @@ class SyncIntegrationTest {
     @Test fun loginLoadSaveAndConflict() {
         assumeTrue("set LU_TEST_SERVER to run", base.startsWith("http://127.0.0.1") || base.startsWith("http://localhost"))
         val kvA = MemoryKeyValue(); val a = engine(kvA)
+        assumeTrue("set LU_TEST_PASSWORD to run", password.isNotEmpty())
         assertEquals("on", a.checkAuth())
-        // wrong password, then the master password
+        // wrong password, then the right one
         assertTrue(a.login("taha", "nope") is Net.Err)
-        val r = a.login("taha", "admin"); assertTrue("login: $r", r is Net.Ok)
+        val r = a.login("taha", password); assertTrue("login: $r", r is Net.Ok)
         assertTrue("session cookie kept", a.api.cookies.hasSession())
         assertEquals("on", a.checkAuth()); assertEquals("taha", a.user)
         a.loadUsers()
@@ -43,7 +46,7 @@ class SyncIntegrationTest {
         val p1 = a.push(); assertEquals(PutResult.Saved, p1); assertFalse(a.pending)
         // a second device (fresh cookie jar + cache) sees the same file, unknown fields intact
         val kvB = MemoryKeyValue(); val b = engine(kvB)
-        assertTrue(b.login("taha", "admin") is Net.Ok); b.checkAuth(); b.loadUsers()
+        assertTrue(b.login("taha", password) is Net.Ok); b.checkAuth(); b.loadUsers()
         val SB = b.switchUser("taha")
         assertEquals(true, SB.obj("nativeTestField")["kept"])
         assertEquals("yes", b.store.settings()["setupByNative"])

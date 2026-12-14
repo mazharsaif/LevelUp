@@ -294,7 +294,7 @@
 <tr><td>iter</td><td>PBKDF2 iterations (200,000). Stored so the number can change later.</td></tr>
 <tr><td>changed</td><td>Date the password was set.</td></tr>
 </table>
-<p>Minimum password length is 6. Failed logins are throttled per IP and per name (HTTP 429, "wait 15 minutes"). The environment variable <code>LU_MASTER_PASSWORD</code> logs in as any user. It is for scratch servers only. Never set it on the droplet.</p>
+<p>Minimum password length is 6. Failed logins are throttled per IP and per name (HTTP 429, "wait 15 minutes").</p>
 
 <h2 id="sessions">sessions.json <span class="tag sec">secret · chmod 600</span></h2>
 <pre><code>{ "&lt;sha256 of cookie token&gt;": { "uid": "alex", "exp": 1804000000 } }</code></pre>
