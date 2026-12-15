@@ -6,7 +6,7 @@
 ? 1.1 | | You see a neighbour on the stairs.
 scene: meet
 + Hallo
-- Auf Wiederhören | Auf Wiederhören ends a phone call.
+- Auf Wiedersehen | Auf Wiedersehen is for leaving.
 - Gute Nacht | Gute Nacht is only for going to bed.
 ? 1.2 | | 14:00. You meet your new boss.
 scene: sun
@@ -28,26 +28,25 @@ scene: moon
 + Gute Nacht
 - Guten Abend | Guten Abend is a hello. Now somebody goes to sleep.
 - Guten Tag | Tag is the day. It is 22:30.
-? 1.6 | | You enter a shop in Munich. Use the greeting of the region.
-scene: south
-+ Grüß Gott
-- Tschüss | You arrive. Tschüss is for leaving.
-- Auf Wiedersehen | You arrive. Auf Wiedersehen is for leaving.
+? 1.6 | | Somebody asks: Wie heißt du?
+scene: meet
++ Ich heiße …
+- Ich möchte … | Ich möchte = I would like. It is for an order.
+- Wo ist …? | Wo ist …? asks for a place.
 ? 1.7 | | You leave the office of a doctor.
 scene: leave
 + Auf Wiedersehen
-- Auf Wiederhören | hören = to hear. That is for the phone. Here you see the person: sehen.
+- Hallo | Hallo is a hello. You leave.
 - Guten Tag | Guten Tag is a hello. You leave.
-? 1.8 | | You end a phone call with an office.
-scene: phone
-+ Auf Wiederhören
-- Auf Wiedersehen | sehen = to see. On the phone you only hear the person: hören.
-- Grüß Gott | Grüß Gott is a hello. The call ends.
+? 1.8 | | The waiter comes. You want a coffee.
++ Ich möchte …
+- Ich heiße … | Ich heiße … is for your name.
+- Auf Wiedersehen | Auf Wiedersehen is for leaving.
 ? 1.9 | | You leave a friend’s home.
 scene: leave
 + Tschüss
 - Hallo | Hallo is for meeting. You leave.
-- Auf Wiederhören | Auf Wiederhören ends a phone call.
+- Danke | Danke is for a thank you.
 
 == g2
 ? 2.1 | | You did not hear one word

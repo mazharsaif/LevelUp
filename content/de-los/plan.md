@@ -3,16 +3,21 @@
 # progress: a unit with other lessons needs a new id. "write" is the writing task of the unit check (exam.md).
 # The order puts one pattern family and one situation in each unit (docs/plans/german-patterns-first.md).
 # A file number never changes: it makes the word ids. A new lesson gets the next free number, in the right line.
+# "+ 1w1 7w3 *" under a lesson: the words that this lesson teaches, in this order. "*" = its own other words. A word that is
+# named here leaves its old lesson. Its id stays. After a change of these lines, change LAYOUT in build_los_content.py.
 # A lesson without a file in lessons/ shows as "coming soon" on the path. Progress counts against this whole list.
 == Hello | greet people, introduce myself and say numbers | hello | u1
-1 | Greetings and goodbyes
+1 | Hello, my name, a coffee
++ 1w1 7w3 6w2 1w18 2w1 2w4 5w13 1w19 1w13 2w20 2w21 2w6 1w3 1w4 1w5 1w11 1w20 1w21 1w2 1w6
 2 | Common phrases
++ * 1w15 1w16 1w17
 5 | The alphabet
 6 | Introducing yourself
 3 | Numbers 0-20
 4 | Numbers 21-100
 7 | Getting to know someone
 8 | How are you?
++ * 66w1 66w3 52w8 34w11
 == About me and you | make simple sentences and questions | about | u2
 11 | Personal pronouns
 12 | haben and sein
@@ -21,9 +26,12 @@
 9 | Sentence structure 1
 10 | Sentence structure 2
 78 | Useful everyday words
++ * 66w2 57w7 34w12 44w13 34w25 73w3 41w14 70w1
 29 | Question words
 84 | Keep the talk going
++ * 66w6
 18 | Introducing someone
++ * 1w7 1w8 1w9 1w10 1w14
 == My things and family | talk about my things and my family | things | u4
 19 | Definite articles
 20 | Indefinite articles
@@ -40,9 +48,11 @@
 68 | müssen, dürfen, sollen
 77 | Likes: gern and mögen
 74 | und, oder, aber, denn
++ 66w4 66w5 *
 15 | Irregular verbs
 == Food and shopping | order food and buy things | food | u5
 26 | The accusative case
++ * 66w7
 16 | Numbers above 100
 30 | Ordering in a café
 48 | At the supermarket
@@ -99,6 +109,7 @@
 55 | Buying clothes
 == Offices and exam | phone, write and use the post and the bank | office | u12
 58 | On the phone
++ * 1w12
 60 | A formal letter
 61 | Filling in a form
 83 | Offers, rules and announcements

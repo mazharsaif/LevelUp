@@ -66,11 +66,11 @@ MANIFEST = ROOT / "tools" / "audio_manifest_los.json"
 CARDS = ROOT / "content" / "de-los" / "cards.md"
 EXTRA = ROOT / "app" / "data" / "de-los-extra.json"
 SPLITS: dict[int, tuple[int, str]] = {}  # file number -> (parts in the first half, date)
-LAYOUT = 2  # change this number when lessons get other words: the app then works out the finished parts again (store.js relayout)
+LAYOUT = 3  # change this number when lessons get other words: the app then works out the finished parts again (store.js relayout)
 # announced once to learners who already have progress (app.js levelWatch)
-ADDED = {"v": "2026-12-15-speak", "title": "New in German A1: listen and speak",
-         "text": "Each unit has a long story and a guided talk now. Train numbers by ear, answer one question a day, and try three full mock exams. "
-                 "Five new lessons: emergency, school, office, media, and distances.",
+ADDED = {"v": "2026-12-15-start", "title": "New in German A1: a better start",
+         "text": "On day 1 you say your name and order a coffee. The useful small words (und, aber, sehr, heute) come early now. "
+                 "Each unit also has a long story and a guided talk.",
          "note": "Your words are safe. Your A1 % can be a little lower, because the course is longer now."}
 TYPES = {"noun", "verb", "adj.", "adv.", "number", "prep.", "pron.", "phrase", "question", "exclam.", "conj.", "det.", "article"}
 
@@ -269,6 +269,39 @@ def note_groups(cards: list[dict[str, Any]], words: list[dict[str, Any]], name: 
     return [{"at": at, "cards": group} for at, group in groups.items()]
 
 
+TEACH: dict[int, list[str]] = {}  # lesson -> the "+" line of plan.md: the words that it teaches ("*" = its own other words)
+
+
+def move_words(path: list[dict[str, Any]]) -> None:
+    """Apply the "+" lines of plan.md. A word keeps its id, and its teaching cards go with it."""
+    named = [w for ids in TEACH.values() for w in ids if w != "*"]
+    home = {w: it for it in path if it["kind"] == "vocab" for w in it["words"]}
+    ERRORS.extend(f"plan.md: the word {w} is named twice or is not on the path" for w in sorted(set(named)) if named.count(w) > 1 or w not in home)
+    moved = {w for w in named if w in home}
+    notes: dict[str, list[dict[str, Any]]] = {}
+    for it in path:
+        if it["kind"] != "vocab":
+            continue
+        for g in it.get("notes", []):
+            if g["at"] in moved:
+                notes[g["at"]] = g["cards"]
+        it["notes"] = [g for g in it.get("notes", []) if g["at"] not in moved]
+        it["words"] = [w for w in it["words"] if w not in moved]
+    for number, ids in TEACH.items():
+        it = next(i for i in path if i["id"] == f"l{number}v")
+        own = it["words"]
+        it["words"] = [x for w in ids for x in (own if w == "*" else [w])]
+        it["notes"] += [{"at": w, "cards": notes[w]} for w in it["words"] if w in notes]
+        if own and "*" not in ids:
+            ERRORS.append(f"plan.md: lesson {number} loses its own words {own}")
+    for it in path:
+        if it["kind"] == "vocab":
+            if not it["notes"]:
+                del it["notes"]
+            if len(it["words"]) < 3:
+                ERRORS.append(f"{it['id']}: fewer than 3 words are left in this lesson")
+
+
 def parse_plan() -> tuple[dict[int, str], list[dict[str, Any]]]:
     """Return file number -> title for the whole course, in teaching order, and the units."""
     plan: dict[int, str] = {}
@@ -283,6 +316,12 @@ def parse_plan() -> tuple[dict[int, str], list[dict[str, Any]]]:
                 ERRORS.append(f"plan.md:{k}: a unit needs title | goal | its own id | writing task")
                 continue
             sections.append({"n": len(sections) + 1, "key": cols[2], "title": cols[0], "cando": cols[1], "write": cols[3], "lessons": []})
+            continue
+        if line.startswith("+ "):
+            if not plan:
+                ERRORS.append(f"plan.md:{k}: a word line before the first lesson")
+            else:
+                TEACH[list(plan)[-1]] = [w if w == "*" else "l" + w for w in line[2:].split()]
             continue
         number, _, title = line.partition("|")
         if not number.strip().isdigit() or int(number) in plan or not title.strip():
@@ -434,6 +473,7 @@ def main() -> None:
     for entry in path:
         if entry["kind"] == "vocab":
             drop_off_path(entry, off)
+    move_words(path)
     seen: set[str] = set()
     for w in words:
         if w["de"] in seen:
