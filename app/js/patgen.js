@@ -1,4 +1,4 @@
-// Practice questions for the 24 patterns of German A1 (content/de-los/patterns.md). Each question is new: a checked sentence
+// Practice questions for the 26 patterns of German A1 (content/de-los/patterns.md). Each question is new: a checked sentence
 // with one free slot, and a checked list of words for this slot. The learner cannot remember the answer. The rule gives it.
 // No DOM and no app state here, so node can test it: node tools/patterns_test.mjs
 //
@@ -272,7 +272,40 @@ Recht|right|gh → ch
 lachen|laugh|gh → ch
 gelb|yellow|y → g
 gestern|yesterday|y → g
-Garn|yarn|y → g`);
+Garn|yarn|y → g
+Fisch|fish|sh → sch
+Schuh|shoe|sh → sch
+waschen|wash|sh → sch
+frisch|fresh|sh → sch
+scharf|sharp|sh → sch
+Schulter|shoulder|sh → sch
+Schaf|sheep|sh → sch
+Kaffee|coffee|c → k
+Kamera|camera|c → k
+Karotte|carrot|c → k
+Onkel|uncle|c → k
+sonnig|sunny|-y → -ig
+windig|windy|-y → -ig
+hungrig|hungry|-y → -ig
+durstig|thirsty|-y → -ig
+eisig|icy|-y → -ig
+Universität|university|-ty → -tät
+Qualität|quality|-ty → -tät
+Aktivität|activity|-ty → -tät
+Realität|reality|-ty → -tät
+fantastisch|fantastic|-ic → -isch
+automatisch|automatic|-ic → -isch
+romantisch|romantic|-ic → -isch
+typisch|typical|-ical → -isch
+praktisch|practical|-ical → -isch
+politisch|political|-ical → -isch
+reparieren|repair|verb + -ieren
+reservieren|reserve|verb + -ieren
+telefonieren|telephone|verb + -ieren
+fotografieren|photograph|verb + -ieren
+gratulieren|congratulate|verb + -ieren
+diskutieren|discuss|verb + -ieren
+kopieren|copy|verb + -ieren`);
 export const FALSE_FRIENDS = rows(`bekommen|to get|to become|werden = to become
 also|so, therefore|also|auch = also
 fast|almost|fast|schnell = fast
@@ -341,7 +374,10 @@ const CLUES = [
   ["-ment is nearly always das", "n", "Medikament|medicine;Dokument|document;Instrument|instrument;Experiment|experiment"],
   ["days, months and seasons are always der", "m", "Montag|Monday;Freitag|Friday;Januar|January;Mai|May;Juli|July;Oktober|October;Sommer|summer;Winter|winter;Herbst|autumn"],
   ["rain, snow and wind are der", "m", "Regen|rain;Schnee|snow;Wind|wind;Sturm|storm;Nebel|fog"],
-  ["a job for a man with -er is der", "m", "Bäcker|baker;Verkäufer|salesman;Fahrer|driver;Maler|painter;Sänger|singer;Arbeiter|worker"]]
+  ["a job for a man with -er is der", "m", "Bäcker|baker;Verkäufer|salesman;Fahrer|driver;Maler|painter;Sänger|singer;Arbeiter|worker"],
+  ["-ei is nearly always die", "f", "Bäckerei|bakery;Bücherei|library;Polizei|police;Metzgerei|butcher's shop;Türkei|Turkey"],
+  ["Ge- at the start is nearly always das", "n", "Geschenk|present;Gemüse|vegetables;Getränk|drink;Gespräch|conversation;Gepäck|luggage;Gewitter|thunderstorm;Geschäft|shop;Gebäude|building;Gesicht|face"],
+  ["a verb that becomes a noun is always das", "n", "Essen|food;Leben|life;Schwimmen|swimming;Kochen|cooking;Tanzen|dancing;Lesen|reading;Rauchen|smoking"]]
   .flatMap(([clue, g, w]) => nouns(w.split(";").map(x => `${{ m: "der", f: "die", n: "das" }[g]} ${x}`).join(";")).map(x => ({ ...x, clue })));
 const ART = { m: "der", f: "die", n: "das" };
 const E_DER = new Set(["Name", "Käse", "Kaffee", "Tee", "Junge", "Kollege", "Kunde", "Löwe", "Schnee", "See", "Erwachsene", "Jugendliche"]);
@@ -356,6 +392,9 @@ export function genderClue(w) {
   if (/(um|ment)$/.test(n) && !/(baum|raum)$/i.test(n)) return ok("n") ? `-${/um$/.test(n) ? "um" : "ment"} → nearly always das` : "";
   if (WEATHER.test(n) && ok("m")) return "day, month, season or weather → der";
   if (/in$/.test(n) && ok("f") && /female|woman|\(f|waitress|boss|doctor|partner|neighbour/i.test(w.en)) return "-in for a woman → always die";
+  if (/ei$/.test(n) && n.length > 4 && ok("f")) return "-ei → nearly always die";
+  if (/^Ge(?!ld|burt|heim|gen|neral|schäfts|schwister)/.test(n) && n.length > 5 && ok("n")) return "Ge- at the start → nearly always das";
+  if (/^(Essen|Leben|Schwimmen|Kochen|Tanzen|Lesen|Rauchen)$/.test(n) && ok("n")) return "a verb that becomes a noun → always das";
   if (/e$/.test(n)) return ok("f") ? "ends in -e → usually die" : E_DER.has(n) || ok("m") ? "Careful: it ends in -e, but it is der" : "";
   return "";
 }
@@ -458,6 +497,87 @@ Wir arbeiten heute.|Wir arbeiten heute nicht`);
 const DAYS = "Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag Abend Morgen Nachmittag Wochenende".split(" ");
 const MONTHS = "Januar Februar März April Mai Juni Juli August September Oktober November Dezember Sommer Winter Herbst Frühling".split(" ");
 const OWNER = [["my", "mein", "belongs to ich"], ["your, du", "dein", "belongs to du"], ["our", "unser", "belongs to wir"], ["their", "ihr", "belongs to sie (they)"], ["your, formal", "Ihr", "belongs to Sie"], ["his", "sein", "the owner is er"], ["her", "ihr", "the owner is sie (she)"]];
+
+// verb | small word | base verb | English | base English | sentence with the gap | English sentence
+const FRONT = rows(`aufmachen|auf|machen|to open|to make|Ich mache die Tür ___.|I open the door.
+zumachen|zu|machen|to close|to make|Ich mache das Fenster ___.|I close the window.
+anmachen|an|machen|to switch on|to make|Ich mache das Licht ___.|I switch on the light.
+ausmachen|aus|machen|to switch off|to make|Ich mache das Licht ___.|I switch off the light.
+mitmachen|mit|machen|to join in|to make|Wir spielen Fußball. Machst du ___?|We are playing football. Are you joining in?
+einsteigen|ein|steigen|to get on|to climb|Der Bus ist da. Wir steigen ___.|The bus is here. We get on.
+aussteigen|aus|steigen|to get off|to climb|Hier ist unser Hotel. Wir steigen ___.|Here is our hotel. We get off.
+umsteigen|um|steigen|to change trains|to climb|In Köln steigen wir ___.|We change trains in Cologne.
+ankommen|an|kommen|to arrive|to come|Der Zug kommt um acht ___.|The train arrives at eight.
+mitkommen|mit|kommen|to come along|to come|Ich gehe ins Kino. Kommst du ___?|I am going to the cinema. Are you coming along?
+zurückkommen|zurück|kommen|to come back|to come|Er ist im Urlaub. Er kommt am Montag ___.|He is on holiday. He comes back on Monday.
+zurückfahren|zurück|fahren|to drive back|to drive|Am Sonntag fahren wir nach Hause ___.|On Sunday we drive back home.
+mitnehmen|mit|nehmen|to take along|to take|Es regnet. Nimm den Schirm ___!|It is raining. Take the umbrella along!
+mitbringen|mit|bringen|to bring along|to bring|Ich komme zur Party und bringe einen Kuchen ___.|I am coming to the party and bringing a cake along.
+zurückbringen|zurück|bringen|to bring back|to bring|Ich bringe das Buch morgen ___.|I bring the book back tomorrow.
+zurückrufen|zurück|rufen|to call back|to call out|Ich habe jetzt keine Zeit. Ich rufe dich ___.|I have no time now. I will call you back.
+anrufen|an|rufen|to phone|to call out|Ich rufe dich heute Abend ___.|I will phone you this evening.
+aufstehen|auf|stehen|to get up|to stand|Ich stehe um sieben Uhr ___.|I get up at seven o'clock.
+abholen|ab|holen|to pick up|to fetch|Ich hole dich am Bahnhof ___.|I will pick you up at the station.
+abfahren|ab|fahren|to depart|to drive|Der Zug fährt um neun ___.|The train departs at nine.
+auspacken|aus|packen|to unpack|to pack|Wir sind im Hotel und packen den Koffer ___.|We are at the hotel and unpack the suitcase.
+umziehen|um|ziehen|to move to another flat|to pull|Die Wohnung ist zu klein. Wir ziehen ___.|The flat is too small. We are moving to another one.`);
+const IDEA = { auf: "open or up", zu: "closed", an: "on, or arrive", aus: "out or off", ein: "in", mit: "along", zurück: "back", ab: "away", um: "change" };
+// adjective | English | un-word | English
+const UN = rows(`freundlich|friendly|unfreundlich|unfriendly
+möglich|possible|unmöglich|impossible
+gesund|healthy|ungesund|unhealthy
+glücklich|happy|unglücklich|unhappy
+wichtig|important|unwichtig|unimportant
+höflich|polite|unhöflich|impolite
+pünktlich|on time|unpünktlich|not on time
+bekannt|known|unbekannt|unknown
+sicher|sure|unsicher|unsure
+bequem|comfortable|unbequem|uncomfortable
+interessant|interesting|uninteressant|not interesting
+sportlich|sporty|unsportlich|not sporty`);
+// base | English | new word | English | the part
+const PARTS = rows(`die Arbeit|work|arbeitslos|without work|los
+die Kinder|children|kinderlos|without children|los
+der Schlaf|sleep|schlaflos|sleepless|los
+das Ende|end|endlos|endless|los
+die Farbe|colour|farblos|colourless|los
+die Hoffnung|hope|hoffnungslos|hopeless|los
+die Sprache|language|sprachlos|speechless|los
+essen|to eat|essbar|you can eat it|bar
+trinken|to drink|trinkbar|you can drink it|bar
+lesen|to read|lesbar|you can read it|bar
+waschen|to wash|waschbar|you can wash it|bar
+bezahlen|to pay|bezahlbar|you can pay it|bar
+machen|to do|machbar|you can do it|bar
+erreichen|to reach|erreichbar|you can reach it|bar`);
+const FROM_VERB = rows(`fahren|to drive|der Fahrer|the driver|er
+lehren|to teach|der Lehrer|the teacher|er
+spielen|to play|der Spieler|the player|er
+arbeiten|to work|der Arbeiter|the worker|er
+malen|to paint|der Maler|the painter|er
+drucken|to print|der Drucker|the printer|er
+wecken|to wake|der Wecker|the alarm clock|er
+besuchen|to visit|der Besucher|the visitor|er
+mieten|to rent|der Mieter|the tenant|er
+wohnen|to live|die Wohnung|the flat|ung
+prüfen|to test|die Prüfung|the exam|ung
+üben|to practise|die Übung|the exercise|ung
+einladen|to invite|die Einladung|the invitation|ung
+bestellen|to order|die Bestellung|the order|ung
+lösen|to solve|die Lösung|the solution|ung
+heizen|to heat|die Heizung|the heating|ung
+meinen|to think|die Meinung|the opinion|ung
+reservieren|to reserve|die Reservierung|the reservation|ung`);
+// Ich … gern. | the activity | English
+const ACTIVITY = rows(`Ich schwimme gern.|Schwimmen|swimming
+Ich koche gern.|Kochen|cooking
+Ich tanze gern.|Tanzen|dancing
+Ich lese gern.|Lesen|reading
+Ich singe gern.|Singen|singing
+Ich reise gern.|Reisen|travelling
+Ich male gern.|Malen|painting
+Ich laufe gern.|Laufen|running`);
+const PART_TIP = { los: "-los = without", bar: "-bar = it can be done", er: "Verb + -er = the person or the tool: der", ung: "Verb + -ung = the thing: die" };
 
 // ---------- helpers ----------
 function tools(ctx) {
@@ -582,6 +702,10 @@ const G = {
     return { q: `Put the details in order: ${s} ${f} + ${t.shuf([p, h, w]).join(" + ")}`, a, note, say: a + "." };
   },
   p13(l, t) {
+    if (l < 2 && t.rnd() < 0.12) {
+      const [w, fresh] = t.word(THINGS), a = { m: "Er", f: "Sie", n: "Es" }[w.g];
+      return { q: `${up(w.art)} ${w.n} ist neu. ___ ist schön. (${w.en})`, a, ...(l ? {} : { opts: t.shuf(["Er", "Sie", "Es"]) }), note: `The last letter helps: der → er, die → sie, das → es. ${w.de} → ${a.toLowerCase()}.`, say: `${up(w.art)} ${w.n} ist neu. ${a} ist schön.`, fresh };
+    }
     const [w, fresh] = t.word(CLUES), note = up(w.clue) + ".";
     if (l === 2 || (l === 0 && t.rnd() < 0.3)) {
       const other = t.shuf(CLUES.filter(x => x.g !== w.g)), o = []; for (const x of other) if (o.length < 3) o.push(x.n);
@@ -679,6 +803,37 @@ const G = {
     const sound = { "i → u": ["a", "o"], "ei → ie": ["ei", "o"], "e → o": ["e", "u"], "ie → o": ["ie", "u"] }[fam];
     const wrong = [weak, sound ? a.replace({ "i → u": "u", "ei → ie": "ie", "e → o": "o", "ie → o": "o" }[fam], sound[0]) : inf + (NO_GE.test(inf) ? "t" : "")];
     return { q: `Ich ${help} ${rest} ___. (${inf})`, a, ...(l ? {} : { opts: t.opts(a, wrong) }), note, say: `Ich ${help} ${rest} ${a}.`, fresh };
+  },
+  p25(l, t) {
+    const [v, fresh] = t.word(FRONT, x => x[0]), [verb, pre, base, en, baseEn, s, sEn] = v, note = `${pre} = ${IDEA[pre]}: ${verb} = ${en}.`;
+    const same = FRONT.filter(x => x[2] === base && x[0] !== verb).map(x => x[3]), other = t.shuf(FRONT.filter(x => x[2] !== base && x[3] !== en)).map(x => x[3]);
+    if (l === 0 && t.rnd() < 0.5) return { q: `${base} = ${baseEn}. What does “${verb}” mean?`, a: en, opts: t.shuf([en, ...[...t.shuf(same), ...other].slice(0, 2)]), note, say: verb, fresh };
+    const say = s.replace("___", pre);
+    if (l === 0) return { q: `${s} (${sEn})`, a: pre, opts: t.opts(pre, Object.keys(IDEA).filter(x => base !== "ziehen" || !/aus|ein|weg/.test(x))), note, say, fresh };   // "Wir ziehen aus" is right too
+    if (l === 1) return { q: `Write the small word: ${s} (${sEn})`, a: verb === "abfahren" ? "ab / los" : pre, note, say, fresh };
+    return { q: `Write the verb in the dictionary form: ${base} = ${baseEn}, ___ = ${en}`, a: verb, note, say: verb, fresh };
+  },
+  p26(l, t) {
+    const k = t.rnd();
+    if (k < 0.3) {
+      const [r, fresh] = t.word(UN, x => x[2]), [adj, en, un, unEn] = r, note = `un- = not: ${un} = ${unEn}.`;
+      if (l === 0) return { q: `${adj} = ${en}. What does “${un}” mean?`, a: unEn, opts: t.opts(unEn, [en, ...UN.filter(x => x[2] !== un).map(x => x[3])]), note, say: un, fresh };
+      return { q: `${adj} = ${en}. Write the German word for “${unEn}”.`, a: un, note, say: un, fresh };
+    }
+    if (k < 0.55) {
+      const [r, fresh] = t.word(PARTS, x => x[2]), [from, en, w, wEn, p] = r, note = `${PART_TIP[p]}: ${w} = ${wEn}.`;
+      if (l === 0) return { q: `${from} = ${en}. What does “${w}” mean?`, a: wEn, opts: t.opts(wEn, PARTS.filter(x => x[2] !== w).map(x => x[3])), note, say: w, fresh };
+      return { q: `Finish the word, -los or -bar: ${w.slice(0, -p.length)}___ (${wEn})`, a: p, note, say: w, fresh };
+    }
+    if (k < 0.85) {
+      const [r, fresh] = t.word(FROM_VERB, x => x[2]), [verb, en, noun, nEn, p] = r, [art, n] = noun.split(" "), note = `${PART_TIP[p]}. ${verb} → ${noun}.`;
+      if (l === 0) return { q: `${verb} = ${en}. What is “${noun}”?`, a: nEn, opts: t.opts(nEn, FROM_VERB.filter(x => x[2] !== noun).map(x => x[3])), note, say: noun, fresh };
+      if (l === 1) return { q: `${verb} = ${en}. Which article? ___ ${n} (${nEn})`, a: art, note, say: noun, fresh };
+      return { q: `${verb} = ${en}. Make the noun, with its article: ${nEn}`, a: noun, note, say: noun, fresh };
+    }
+    const [r, fresh] = t.word(ACTIVITY, x => x[1]), [s, n, en] = r, note = `A verb with a capital letter is the activity: das ${n}.`;
+    if (l === 0) return { q: `${s} ___ macht Spaß. (${en} is fun)`, a: n, opts: t.opts(n, [s.split(" ")[1], `Die ${n}`]), note, say: `${n} macht Spaß.`, fresh };
+    return { q: `${s} ___ macht Spaß. (${en} is fun)`, a: `${n} / Das ${n}`, note, say: `${n} macht Spaß.`, fresh };
   },
 };
 export const IDS = Object.keys(G);

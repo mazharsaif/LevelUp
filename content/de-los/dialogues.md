@@ -522,3 +522,18 @@ A: Was machst du am liebsten am Wochenende? | What do you like doing most at wee
 B: Am liebsten spiele ich Basketball. | I like playing basketball best.
 ? Which colour does Emil prefer? | Black | Blue | Red | 2
 ? What does Emil like doing best? | Playing basketball | Shopping | Swimming | 6
+
+## d42 | 84 | 🍴 | Wie heißt das noch? | What is it called again?
+who: A=Frau Weber, B=Ravi
+A: Guten Tag! Was suchen Sie? | Hello! What are you looking for?
+B: Ich suche … Moment mal. | I am looking for … hang on.
+B: Wie heißt das noch? | What is it called again?
+A: Ist das Ding groß? | Is the thing big?
+B: Nein, das ist klein. Das ist so etwas wie ein Löffel. | No, it is small. It is something like a spoon.
+A: Ach so! Eine Gabel? | Oh, I see! A fork?
+B: Stimmt! Eine Gabel. Wie schreibt man das? | That's right! A fork. How do you spell that?
+A: G, a, b, e, l. | G, a, b, e, l.
+B: Alles klar, vielen Dank! | Got it, many thanks!
+? What is Ravi looking for? | A fork | A spoon | A bag | 7
+? How does Ravi describe it? | It is like a spoon | It is big and red | It is for drinking | 5
+? What does Ravi ask at the end? | How to spell the word | What it costs | Where it is | 7

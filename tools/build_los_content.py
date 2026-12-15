@@ -68,10 +68,10 @@ EXTRA = ROOT / "app" / "data" / "de-los-extra.json"
 SPLITS: dict[int, tuple[int, str]] = {}  # file number -> (parts in the first half, date)
 LAYOUT = 2  # change this number when lessons get other words: the app then works out the finished parts again (store.js relayout)
 # announced once to learners who already have progress (app.js levelWatch)
-ADDED = {"v": "2026-12-15-patterns", "title": "German A1 is new: patterns first",
-         "text": "The course now teaches 24 patterns: a short lesson shows the rule, then you use it on new words. "
-                 "The lessons have a new order, and you say more words aloud.",
-         "note": "Your words are safe. Your A1 % is different now, because the patterns are new, and the unit checks start again."}
+ADDED = {"v": "2026-12-15-words", "title": "New in German A1: build words, keep talking",
+         "text": "Two new patterns show you how to build and guess words. A new lesson helps you when a word is missing in a talk. "
+                 "You also get more word cousins and more clues for der, die and das.",
+         "note": "Your words are safe. Your A1 % can be a little lower, because the course is longer now."}
 TYPES = {"noun", "verb", "adj.", "adv.", "number", "prep.", "pron.", "phrase", "question", "exclam.", "conj.", "det.", "article"}
 
 ERRORS: list[str] = []

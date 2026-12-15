@@ -455,3 +455,21 @@ skip: 2.3
 + nach
 - zu | zu is for people and shops by name.
 - in | in Berlin tells where you are. Here you move.
+
+== g84
+? 2.1 | | Trinkst du gern Tee?
++ Ja, ich trinke gern Tee.
+- Ja, ich trinkst gern Tee. | "ich" takes -e: ich trinke.
+- Ja, du trinkst gern Tee. | Somebody asks you. Answer with "ich".
+? 2.2 | | Lernen Sie jeden Tag?
++ Ja, ich lerne jeden Tag.
+- Ja, ich lernen jeden Tag. | "ich" takes -e: ich lerne.
+- Ja, Sie lernen jeden Tag. | Somebody asks you. Answer with "ich".
+? 2.3 | | Wohnst du in Köln?
++ Ja, ich wohne in Köln.
+- Ja, du wohnst in Köln. | Somebody asks you. Answer with "ich".
+- Ja, ich wohnst in Köln. | "ich" takes -e: ich wohne.
+? 2.4 | | Haben Sie eine Frage?
++ Ja, ich habe eine Frage.
+- Ja, ich haben eine Frage. | "ich" takes -e: ich habe.
+- Ja, Sie haben eine Frage. | Somebody asks you. Answer with "ich".

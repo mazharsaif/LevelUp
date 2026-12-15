@@ -1,4 +1,4 @@
-# The 24 patterns of German A1. Build: uv run tools/build_los_content.py
+# The 26 patterns of German A1. Build: uv run tools/build_los_content.py
 # ## id | group | title | lesson | other lessons     the pattern comes on the path BEFORE this lesson (file number);
 #                                                    "other lessons" also use it: their grammar questions belong to the pattern
 # rule: one line          hook: the memory trick       hi: Hindi help (shown only when Hindi is on)
@@ -34,7 +34,7 @@ vs: "Wasser" starts like … | v in "very" | w in "water" | German w is always "
 
 ## p2 | A | Decode it: German words that you know | 2
 rule: English and German are cousins. Change one sound and you often see the English word.
-hook: T goes to Z or S. P goes to F. TH goes to D. D goes to T.
+hook: T goes to Z or S. P goes to F. TH goes to D. D goes to T. SH goes to SCH.
 hi: The help comes from English here. Say the German word aloud, then think of an English word.
 ex: *z*ehn | ten
 ex: *z*wei | two
@@ -50,6 +50,12 @@ ask: Compare the first letters. English starts with t. What does German start wi
 | v, f | b | have → ha**b**en, half → hal**b** |
 | gh | ch | night → Na**ch**t, eight → a**ch**t |
 | y | g | yellow → **g**elb, yesterday → **g**estern |
+| sh | sch | fish → Fi**sch**, shoe → **Sch**uh |
+| c | k | coffee → **K**affee, camera → **K**amera |
+| -y | -ig | sunny → sonn**ig**, hungry → hungr**ig** |
+| -ty | -tät | university → Universi**tät**, quality → Quali**tät** |
+| -ic, -ical | -isch | fantastic → fantast**isch**, typical → typ**isch** |
+| verb | verb + -ieren | repair → repar**ieren**, reserve → reserv**ieren** |
 vs: "bekommen" means … | to get | to become | A false friend. "to become" is "werden".
 vs: "wer" means … | who | where | They cross: wer = who, wo = where.
 vs: "also" means … | so, therefore | also | A false friend. "also" in the English sense is "auch".
@@ -240,7 +246,7 @@ ask: What comes first after the verb? | when | where | how
 vs: Which is right? | Ich fahre heute mit dem Zug nach Bonn. | Ich fahre nach Bonn mit dem Zug heute. | When (heute), how (mit dem Zug), where (nach Bonn).
 vs: Which is right? | Er geht am Montag allein ins Kino. | Er geht ins Kino allein am Montag. | When, how, where.
 
-## p13 | C | der, die, das: five clues | 19 | 20
+## p13 | C | der, die, das: the clues | 19 | 20
 rule: -ung, -heit, -keit, -schaft, -ion, -tät = die. -chen, -um, -ment = das. Days, months, seasons = der. Women = die.
 hook: Look at the END of the word, not the meaning. No clue? Store it with its colour: der blue, die red, das green.
 hi: Hindi has gender too (मेरा घर, मेरी किताब). German has a third one: das.
@@ -255,10 +261,16 @@ ask: What tells you der, die or das here? | the ending or the group (days, month
 | days, months, seasons; rain, snow, wind | **der** | always |
 | woman: -in | **die** | always |
 | ends in -e | **die** | 8 of 10 |
+| -ei | **die** | nearly always |
+| Ge- at the start | **das** | 9 of 10 |
+| a verb as a noun: das Essen | **das** | always |
 | job: -er | **der** | people only |
 vs: ___ Mädchen | das | die | -chen beats the meaning: das Mädchen.
 vs: ___ Name | der | die | One of the few -e words with der. Also der Käse, der Kaffee, der Tee.
 vs: ___ Lehrerin | die | der | -in = a woman: die.
+vs: ___ Geschenk | das | der | Ge- at the start is nearly always das: das Geschenk, das Gemüse. But: die Geschichte.
+vs: ___ Essen ist gut. | Das | Die | A verb that becomes a noun is always das: essen → das Essen.
+vs: Der Tisch ist neu. ___ ist groß. | Er | Es | The last letter helps: deR → eR, diE → siE, daS → eS.
 vs: ___ Wasser | das | der | -er is a clue only for people. Learn das Wasser, die Butter, das Zimmer.
 
 ## p14 | C | Plural in five lines | 76
@@ -482,3 +494,48 @@ ask: trinken → getrunken. What is "singen"? | gesungen | gesingt | gesangen
 vs: Ich habe Wasser ___. | getrunken | getrinkt | The i → u family, like English drunk.
 vs: Er hat mir ___. (helfen) | geholfen | gehelft | The e → o family, like sprechen.
 vs: Wir sind nach Wien ___. (fliegen) | geflogen | gefliegt | The ie → o family.
+
+## p25 | A | Small words in front: auf, zu, mit, ab | 80
+rule: The small word in front changes the meaning of the verb. auf = open or up, zu = closed, mit = along, zurück = back.
+hook: Think of a light switch: AN is on, AUS is off. Think of a door: AUF is open, ZU is closed.
+hi: Like चढ़ना and उतरना on a bus. German keeps one verb and changes the small word: *ein*steigen, *aus*steigen.
+ex: Ich mache die Tür *auf*. Ich mache die Tür *zu*. | I open the door. I close the door.
+ex: Ich mache das Licht *an*. Ich mache das Licht *aus*. | I switch on the light. I switch off the light.
+ex: Ich steige *ein*. Ich steige *um*. Ich steige *aus*. | I get on. I change. I get off.
+ask: "Kommst du?" is "Are you coming?". What is "Kommst du mit?" | Are you coming along? | Are you coming back? | Are you coming late?
+| Small word | Idea | Example |
+|---|---|---|
+| auf- | open, up | **auf**machen, **auf**stehen |
+| zu- | closed | **zu**machen |
+| an- | on, arrive | **an**machen, **an**kommen |
+| aus- | off, out | **aus**machen, **aus**steigen |
+| ein- | in | **ein**steigen, **ein**packen |
+| mit- | along | **mit**kommen, **mit**bringen |
+| zurück- | back | **zurück**kommen, **zurück**rufen |
+| ab- | away | **ab**fahren, **ab**holen |
+| um- | change | **um**steigen, **um**ziehen |
+vs: The shop closes the door. Which verb? | zumachen | aufmachen | zu = closed, auf = open.
+vs: You are on the train and you want to leave it. | aussteigen | einsteigen | aus = out, ein = in.
+vs: Der Zug fährt um neun ab. | It leaves at nine | It arrives at nine | ab = away. "It arrives" is: Er kommt an.
+vs: What helps you to guess the verb "mitsingen"? | mit = along, so: sing along | It has no meaning | It is the past of singen | The small word keeps its idea with most verbs. Check it with the sentence.
+
+## p26 | A | Build new words: un-, -los, -bar, -er, -ung | 79
+rule: un- = not. -los = without. -bar = you can do it. Verb + -er = the person or the tool. Verb + -ung = the thing (die).
+hook: -los is "-less": hopeLESS = hoffnungsLOS. -bar is "-able": readABLE = lesBAR.
+hi: un- is like अ- or बे-: संभव → असंभव, möglich → *un*möglich.
+ex: freundlich → *un*freundlich, gesund → *un*gesund | friendly → unfriendly, healthy → unhealthy
+ex: die Arbeit → arbeits*los*, lesen → les*bar* | work → without work, to read → readable
+ex: wohnen → die Wohn*ung*, fahren → der Fahr*er* | to live → the flat, to drive → the driver
+ask: "möglich" means "possible". What does "unmöglich" mean? | impossible | very possible | maybe
+| Part | Meaning | Example |
+|---|---|---|
+| un- | not | **un**freundlich, **un**möglich |
+| -los | without | arbeits**los**, kinder**los** |
+| -bar | can be done | les**bar**, ess**bar** |
+| verb + -er | person or tool, der | der Fahr**er**, der Druck**er** |
+| verb + -ung | the thing, die | die Wohn**ung**, die Prüf**ung** |
+| verb with a capital | the activity, das | das **E**ssen, das **S**chwimmen |
+vs: Ein Mann hat keine Arbeit. Er ist … | arbeitslos | unarbeit | -los = without. un- goes only in front of adjectives.
+vs: Das Wasser ist trinkbar. | You can drink it | You must drink it | -bar = it can be done.
+vs: prüfen → ___ Prüfung | die | der | -ung is always die.
+vs: Which word is the person? | der Fahrer | die Fahrt | Verb + -er = the person who does it.

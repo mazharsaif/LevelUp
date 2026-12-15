@@ -18,7 +18,7 @@ export function transfer(st = S) {
   const x = st.patx || {}, sum = end => Object.entries(x).reduce((a, [k, v]) => a + (k.endsWith(end) ? v : 0), 0);
   return [sum(".r"), sum(".n")];
 }
-export const patternsSub = () => { const n = pt.learnedIds().length; return n ? `${n} of ${Object.keys(C.pattern).length} learned` : "24 rules, many words"; };
+export const patternsSub = () => { const n = pt.learnedIds().length; return n ? `${n} of ${Object.keys(C.pattern).length} learned` : `${Object.keys(C.pattern).length} rules, many words`; };
 export const speakSub = () => { const s = sayStats(); return s.learned ? `${s.say} of ${s.learned} words` : "Learn words first"; };
 
 /** start: function(path item) that opens a pattern lesson (it handles the locks) */

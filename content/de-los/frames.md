@@ -1,4 +1,4 @@
-# 30 sentence frames. One frame + one new word = one new sentence. Build: uv run tools/build_los_content.py
+# 32 sentence frames. One frame + one new word = one new sentence. Build: uv run tools/build_los_content.py
 # ## id | German frame with … | English frame with … | lesson (file number) from which it is used
 # Then the fillers: German = English ; German = English     (already in the right form for this frame)
 
@@ -62,3 +62,7 @@ dem Bus = bus; dem Zug = train; der U-Bahn = underground; dem Auto = car; dem Fa
 zum Bahnhof = to the station; zur Apotheke = to the pharmacy; zum Flughafen = to the airport; nach Hause = home; ins Zentrum = to the centre; zur Schule = to the school
 ## f30 | Mir … | I … | 36
 ist kalt = am cold; ist warm = am warm; geht es gut = am fine; gefällt das = like that; ist langweilig = am bored
+## f31 | Das ist etwas zum … | That is something for … | 84
+Essen = eating; Trinken = drinking; Schreiben = writing; Schlafen = sleeping; Kochen = cooking; Spielen = playing
+## f32 | Das ist so etwas wie … | That is something like … | 84
+ein Löffel = a spoon; eine Tasche = a bag; ein Stuhl = a chair; eine Suppe = a soup; ein Brötchen = a bread roll
