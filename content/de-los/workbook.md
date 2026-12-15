@@ -204,3 +204,15 @@ Nach Österreich, bitte.
 Das kostet zwölf Euro.
 Kann ich mit Karte zahlen?
 Ja, natürlich.
+
+## sort | 49 | What do I wear?
+columns: Es ist kalt, Es ist heiß
+der Mantel = Es ist kalt; die Mütze = Es ist kalt; der Schnee = Es ist kalt; die Sonne = Es ist heiß; das T-Shirt = Es ist heiß; der Sommer = Es ist heiß; der Winter = Es ist kalt; das Eis = Es ist heiß
+
+## gaps | 55 | In the clothes shop
+Guten Tag! Ich {suche/möchte} eine Jacke.
+{Welche} Größe haben Sie? Ich glaube, 38.
+{Diese} Jacke hier ist neu. Möchten Sie die Jacke {anprobieren}?
+Ja, gern. Wo ist {die} Umkleidekabine?
+Dort links. {Wie} gefällt Ihnen die Farbe?
+Sehr gut, {aber} die Jacke ist zu groß.

@@ -1,6 +1,6 @@
 // "Use your German": the extras of the German A1 course (dialogues, exam practice, review tests, writing, sounds,
 // "Why ...?"). Data: data/de-los-extra.json (tools/build_los_extra.py). Only the tasks of a unit check count for progress.
-import { C, S, save, today, COURSE, checkTasks, syncChecks } from "./store.js";
+import { C, S, save, today, COURSE, checkTasks, syncChecks, checkId } from "./store.js";
 import { esc, shuffle, startSoundDrill, startBlockTest, PASS_ACC } from "./lesson.js";
 import { askOn } from "./ask.js";
 import { workbook, speaking, mock, tips, sheets, questions, taskBack, endPanel } from "./workbook.js";
@@ -46,7 +46,7 @@ export async function extraView(section, id, from) {
   view().querySelectorAll("[data-k]").forEach(b => (b.onclick = () => (location.hash = b.dataset.k === "dialogues" ? "#/stories" : b.dataset.k === "talk" ? "#/talk" : "#/extra/" + b.dataset.k)));
 }
 
-// ---------- unit check: four tasks at the end of a unit (a path item, see store.js addChecks) ----------
+// ---------- unit check: the tasks at the end of a unit (a path item, see store.js addChecks) ----------
 function unit(x, id) {
   const n = +id, s = (C.content.sections || []).find(u => u.n === n);
   if (!s || !s.check) return location.replace("#/path");
@@ -55,11 +55,12 @@ function unit(x, id) {
   const about = {
     dialogue: ["🎧", "Dialogue", key => (x.dialogues.find(d => d.id === key) || {}).title, key => "#/story/" + key],
     workbook: ["📓", "Exercise", key => (x.workbook.find(w => w.id === key) || {}).title, key => "#/extra/workbook/" + key],
+    hunt: ["🔎", "Pattern story", key => ((C.patterns || { hunts: [] }).hunts.find(h => h.id === key) || {}).title, key => "#/patterns/story/" + key],
     write: ["✍️", "Write", key => (x.writing.find(w => w.id === key) || {}).title, key => "#/extra/write/" + key],
     test: ["🔁", "Unit test", () => "Pass with 60%", null],
   };
   const all = tasks.every(t => t[2]);
-  view().innerHTML = `<a class="link" href="#/path">‹ Path</a><h1>Unit ${n} check</h1><p class="muted small">I can ${esc(s.cando)}. Do all four tasks. ${all ? "All done ✓" : `${tasks.filter(t => t[2]).length} of 4 done.`}</p>`
+  view().innerHTML = `<a class="link" href="#/path">‹ Path</a><h1>Unit ${n} check</h1><p class="muted small">I can ${esc(s.cando)}. Do all ${tasks.length} tasks. ${all ? "All done ✓" : `${tasks.filter(t => t[2]).length} of ${tasks.length} done.`}</p>`
     + tasks.map(([kind, key, ok]) => row(`data-t="${kind}"${ok ? " data-done" : ""}`, ok ? "✅" : about[kind][0], about[kind][1], (ok ? "Done · " : "") + (about[kind][2](key) || ""))).join("");
   view().querySelectorAll("[data-t]").forEach(b => (b.onclick = () => {
     const [kind, key] = tasks.find(t => t[0] === b.dataset.t);
@@ -73,13 +74,14 @@ const unitWords = n => C.content.path.filter(it => it.kind === "vocab" && it.sec
   .flatMap(it => it.words).filter(id => S.words[id]).map(id => C.word[id]);
 /** "Wie ___ Sie? (heißen)": the answer is the word in brackets. Such a question teaches in a lesson, but tests nothing. */
 const givesAway = q => (/\(([^)]*)\)/.exec(q.q)?.[1] || "").trim().toLowerCase() === String(q.a).toLowerCase();
+const lessonWords = n => [`l${n}v`, `l${n}v2`].flatMap(id => (C.item[id] || { words: [] }).words);
 /** start the test of unit n; false = not enough words learned yet */
 export function unitTest(n) {
   const s = C.content.sections.find(u => u.n === n), words = unitWords(n);
   if (!s || words.length < 6) return false;
-  const qs = C.content.grammar.filter(g => g.num >= s.from && g.num <= s.to && S.words[`l${g.id.slice(1)}w1`]).flatMap(g => g.q.filter(q => q.strict && !givesAway(q)));
+  const qs = C.content.grammar.filter(g => g.num >= s.from && g.num <= s.to && lessonWords(g.id.slice(1)).some(id => S.words[id])).flatMap(g => g.q.filter(q => q.strict && !givesAway(q)));
   startBlockTest(`Unit ${n} test: ${s.title}`, shuffle(words).slice(0, 12).map(w => w.id), shuffle(qs).slice(0, 8), (r, acc) => {
-    if (acc >= PASS_ACC) { S.utest = S.utest || {}; S.utest[n] = today(); save(); syncChecks(); }
+    if (acc >= PASS_ACC) { S.utest = S.utest || {}; S.utest[checkId(s)] = today(); save(); syncChecks(); }
     return 0;
   });
   return true;

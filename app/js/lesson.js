@@ -1,5 +1,6 @@
 // Exercise engine: vocab lessons, reviews, grammar practice, phrase sections.
-import { C, S, USER, COURSE, courseInfo, save, today, addXP, xpToday, totalXP, level, rank, progress, learnWord, gradeWord, practiceMiss, nextIvl, recallDue, recogDue, schedOf, addPenalty, GRADES, completeItem, bitsOf, completeBit, goalFor, XPR, nameSpellQuestion, grammarKey, markGrammar, dueGrammar } from "./store.js";
+import { C, S, USER, COURSE, courseInfo, save, today, addXP, xpToday, totalXP, level, rank, progress, learnWord, gradeWord, practiceMiss, nextIvl, recallDue, recogDue, schedOf, addPenalty, GRADES, completeItem, bitsOf, completeBit, goalFor, XPR, nameSpellQuestion, grammarKey, markGrammar, dueGrammar, markTransfer, markSpoke, canSay, addDays } from "./store.js";
+import * as pt from "./patterns.js";
 import { play, blip, stopAudio, playSoon, prefetch } from "./audio.js";
 import { L } from "./lang.js";
 import { askOn, mountBefore, mountExplain, mountAfter } from "./ask.js";
@@ -122,6 +123,11 @@ function distractors(w, field, n = 3) {
   const val = x => field === "en" ? x.en : x.de;
   const seen = new Set([norm(val(w))]);
   const bad = x => overlaps(x.en, w.en) || baseDe(x.de) === baseDe(w.de);
+  // with patterns on, one option looks like the right word ("der Kuchen" for "die Küche"), so a glance is not enough
+  if (pt.on()) {
+    const near = shuffle(pt.lookAlikes(w, all).filter(x => S.words && S.words[x.id] && !bad(x)))[0];
+    if (near && n > 1) { seen.add(norm(val(near))); out.push(near); }
+  }
   const pools = [all.filter(x => x.topic === w.topic && x.type === w.type), all.filter(x => x.type === w.type), all];
   const out = [];
   // A wrong option is a word the learner has met: learned before, or shown earlier in this lesson (feedback alex-cfe4).
@@ -180,6 +186,7 @@ export function wordCard(w, { examples = 3 } = {}) {
   if (w.pl) meta.push(`<div><b>Plural:</b> ${esc(w.pl)}</div>`);
   if (w.vf) meta.push(`<div><b>Forms:</b> ${esc(w.vf)}</div>`);
   if (w.with) meta.push(`<div><b>Often:</b> ${esc(w.with)}</div>`);
+  const clues = pt.wordClues(w).map(([i, t]) => `<div class="clue"><span aria-hidden="true">${i}</span> ${esc(t)}</div>`).join("");
   if (w.opt) meta.push(`<div class="muted tiny">Extra word: it does not come back in review.</div>`);
   if (w.forms) meta.push(`<div><b>Forms:</b> ${esc(w.forms)}</div>`);
   if (w.perf) meta.push(`<div><b>${L.perfLabel}:</b> ${esc(w.perf)}</div>`);
@@ -200,7 +207,7 @@ export function wordCard(w, { examples = 3 } = {}) {
       <div class="de">${deHTML(w)}${w.pic ? ` <span class="wpic" aria-hidden="true">${w.pic}</span>` : ""}</div></div>
       <button class="spk" data-a="${w.a || ""}" data-t="${esc(w.de)}" aria-label="Listen">🔊</button></div>
     <div class="hint">🗣 ${esc(w.hint || "")}${S.settings.hindi && w.hintHi ? ` · <span class="hi">${esc(w.hintHi)}</span>` : ""}</div>
-    ${soundTip(w)}
+    ${soundTip(w)}${clues ? `<div class="clues">${clues}</div>` : ""}
     ${senses ? "" : `<div class="en">${esc(w.en)}</div>`}
     ${senses ? senses.map((m, i) => `<div class="sense"><div class="en">${i + 1}. ${esc(m)}</div>${exRow(w.ex[i])}</div>`).join("") : firstEx}
     ${moreParts.length ? `<details class="wmore"><summary>${moreLbl} ▾</summary>${moreParts.join("")}</details>` : ""}
@@ -554,6 +561,37 @@ export function vocabBitSteps(item, bit) {
   if (cap) add("Say it", cap); else { const g = shuffle(ws).map(w => buildFor(w, ws, ctxAll)).filter(x => x && !bs.slice(0, 2).includes(x))[0]; if (g) add("Say it", g); }
   return steps;
 }
+/** One part (4 words) with patterns: about half of the answers are written, built or said. Meet (card + check) → Rule
+ *  (a gap, a sentence to hear, two pattern questions) → Say it (a frame, typing, a sentence, aloud). A word that is marked
+ *  `later` is only understood here; its recall review makes it a speaking word. */
+export function patternBitSteps(item, bit) {
+  const ids = bitsOf(item)[bit], ws = ids.map(id => C.word[id]), steps = [], add = (ph, x) => x && steps.push({ ...x, ph });
+  const notes = (item.notes || []).filter(n => (n.at === "start" ? bit === 0 : ids.includes(n.at))), startAt = (ws.find(w => w.g) || ws[0] || {}).id;
+  const ctx = { known: [...knownList([]), ...ws], gt: gramTokens(item) }, say = shuffle(ws.filter(w => !w.later)), front = say.length ? say : shuffle(ws);
+  ws.forEach((w, i) => {
+    add("Meet", st.intro(w));
+    notes.filter(n => (n.at === "start" ? w.id === startAt : n.at === w.id)).forEach(n => n.cards.forEach(c => steps.push({ t: "note", c })));
+    add("Meet", i % 2 && !w.later ? st.en_de(w) : st.de_en(w));
+    if (i === 1 || i === 3) { const prev = ws[Math.floor(Math.random() * i)]; add("Meet", canGender(prev) ? st.gender(prev) : prev.a ? st.listen(prev) : st.en_de(prev)); }
+  });
+  const cl = shuffle(ws).map(w => clozeFor(w, ctx)).find(Boolean);
+  add("Use it", cl);
+  add("Use it", shuffle(ws).map(w => slistenFor(w, ctx)).find(Boolean));
+  pt.forPart(item, bit).forEach(x => add("Pattern", x));
+  const fr = pt.frameSentences(item).filter(f => sentFair(f.de, ctx)).slice(0, 4), pool = [...fr, ...ws.flatMap(x => x.ex || []).filter(x => x.de && x.en)];
+  if (fr[0]) add("Say it", sayStep(fr[0], pool));
+  front.filter(w => w.type_ans).slice(0, 2).forEach(w => add("Say it", st.type(w)));
+  const b = front.map(w => buildFor(w, ws, ctx)).find(Boolean);
+  add("Say it", b);
+  add("Say it", sayItStep(front.find(w => speakable(w))));
+  const said = (S && S.say) || {}, used = new Set([cl, b].map(x => x && x.ex && x.ex.de));
+  for (const w of front) {
+    const ex = (w.ex || []).filter(x => !/\s[–—-]\s/.test(x.de) && !used.has(x.de)), e = fairSentence({ ...w, ex }, ws, undefined, ctx);
+    const sy = e && sayStep({ de: e.de, en: e.en, a: e.a }, pool, { forceType: !!said[e.de] });
+    if (sy) { add("Say it", { ...sy, w }); break; }
+  }
+  return steps;
+}
 export function vocabSteps(item) { return bitsOf(item).flatMap((_, i) => vocabBitSteps(item, i)); }
 // Active recall: retrieve the answer before seeing it, then grade yourself (Again / Hard / Good / Easy).
 // Two schedules per word (feedback taha-79e5): the recall card (English -> target language, or typing) and the
@@ -785,6 +823,8 @@ function finishFor(meta) {
     const g = C.grammar[meta.gid], it = meta.id ? C.item[meta.id] : null;
     return g ? grammarFinish(g, it) : null;
   }
+  if (meta.fn === "pattern") { const it = C.item[meta.id]; return it ? patternFinish(it) : null; }
+  if (meta.fn === "speak") return speakFinish();
   if (meta.fn === "review") return reviewFinish(meta.ids || []);
   if (meta.fn === "added") return addedFinish(meta.ids || []);
   if (meta.fn === "practice") return practiceFinish();
@@ -868,7 +908,7 @@ function render() {
   // can't listen (Settings switch, or "Can't listen now" for this lesson): the same word is asked as text instead, nothing is dropped
   if ((s.t === "listen" || s.t === "slisten") && ((S.settings && S.settings.noListen) || R.noListen)) { R.steps[R.i] = { t: "mc", w: s.w, dir: s.rv === "recog" ? "de_en" : "en_de", sub: "listen", ph: s.ph, rv: s.rv, key: s.key, _orig: s }; return render(); }
   if (s.w) R.words.add(s.w.id);
-  ({ intro, preview, note, mc, listen, slisten, type, gender, match, gq, gmc, flip, read, recall, build, cloze, say, speak, dictate, trans, scramble, errspot, conj, gpair }[s.t])(s, lb);
+  ({ intro, preview, note, mc, listen, slisten, type, gender, match, gq, gmc, flip, read, recall, build, cloze, say, speak, dictate, trans, scramble, errspot, conj, gpair, pnotice, prule, sayit }[s.t])(s, lb);
   if (!lb.dataset.gwWired) { lb.dataset.gwWired = 1; wireGloss(lb); }
   colorRegister(lb);
   if (s.ph && !s.retry) lb.insertAdjacentHTML("afterbegin", `<div class="phase">${s.ph}</div>`);
@@ -907,7 +947,7 @@ function foot(html) {
 
 // feedback 895a: go back to earlier cards. Word, phrase and teaching cards are kept as you leave them and can be looked at
 // again (read-only, 🔊 works); exercises aren't replayed, so a lesson's score can't change by going back.
-const CARD_STEPS = ["intro", "note", "flip", "recall", "mc", "type", "listen", "slisten", "gender", "match", "gq", "gmc", "read", "build", "cloze", "say", "dictate", "trans", "scramble", "errspot", "conj", "gpair"];
+const CARD_STEPS = ["intro", "note", "flip", "recall", "mc", "type", "listen", "slisten", "gender", "match", "gq", "gmc", "read", "build", "cloze", "say", "dictate", "trans", "scramble", "errspot", "conj", "gpair", "pnotice", "prule", "sayit"];
 function keepCard() {
   const s = R && R.steps[R.i], lb = document.getElementById("lb");
   if (!s || !lb || !CARD_STEPS.includes(s.t)) return;
@@ -971,14 +1011,17 @@ function answered(s, ok, { correctHTML = "", note = "", allowOverride = false, g
   if (wasRev) gradeReview(s.w.id, revG, s.rv);   // mixed review: the app grades the answer
   R.combo = ok ? R.combo + 1 : 0; R.best = Math.max(R.best, R.combo);
   if (s.gkey && !s.retry) { markGrammar(s.gkey, ok); R.gramTotal = (R.gramTotal || 0) + 1; if (ok) R.gramRight = (R.gramRight || 0) + 1; }
+  if (s.pid && s.fresh && !s.retry) markTransfer(s.pid, ok);
+  if (s.t === "sayit" && s.w && !s.rv && !s.retry) markSpoke(s.w.id, ok);
   const comboMsg = ok && COMBO[R.combo] ? COMBO[R.combo].replace("{lang}", L.name) : "";
   if (!ok && s.w) R.wrongIds.add(s.w.id);
   const sayKey = s.t === "say" ? s.de : s.sayDe;
   if (sayKey && !s.retry) (R.say = R.say || {})[sayKey] = ok;
   let pushedRetry = false;
-  if (!ok && (s.w || sayKey || s.gkey || s.t === "gq" || s.t === "gmc" || s.t === "gpair") && !s.retry && !R.retried.has(key)) {
+  if (!ok && (s.w || sayKey || s.gkey || s.pid || s.t === "gq" || s.t === "gmc" || s.t === "gpair") && !s.retry && !R.retried.has(key)) {
     R.retried.add(key);
-    R.steps.push(s.t === "say" ? { ...s, retry: true, mode: "tiles" } : s.sayDe ? { ...s, retry: true } : s.w ? { ...s, retry: true, t: s.t === "type" ? "mc" : s.t, dir: s.dir || "en_de" } : { ...s, retry: true });
+    const renew = s.pid ? pt.again(s) : null;   // a pattern comes back with another question, not the same one
+    R.steps.push(renew ? renew : s.t === "say" ? { ...s, retry: true, mode: "tiles" } : s.sayDe ? { ...s, retry: true } : s.w ? { ...s, retry: true, t: s.t === "type" ? "mc" : s.t, dir: s.dir || "en_de" } : { ...s, retry: true });
     R.total++;
     pushedRetry = true;
   }
@@ -1137,6 +1180,64 @@ function note(s, lb) {
   foot(`<button class="btn" id="go">Got it</button>`).querySelector("#go").onclick = next;
 }
 
+// ---------- pattern lesson cards ----------
+const exLine = e => `<div class="ex"><button class="spk sm" data-a="${e.a || ""}" data-t="${esc(e.de)}" aria-label="Listen">🔊</button><div class="t"><div class="pat-ex">${e.html}</div><div class="muted small">${esc(e.en)}</div></div></div>`;
+export const patternCardHTML = p => `<p class="pat-rule">${p.rule}</p><p class="pat-hook">💡 ${p.hook}</p>${S.settings.hindi ? `<p class="hi pat-hi">${p.hi}</p>` : ""}
+    <div class="pat-tabw"><table class="pat-tab">${p.table.map((r, i) => `<tr>${r.map(c => (i ? `<td>${c}</td>` : `<th>${c}</th>`)).join("")}</tr>`).join("")}</table></div>`;
+// Look at the examples first and guess the rule. A guess never counts as a mistake.
+function pnotice(s, lb) {
+  const p = C.pattern[s.pid];
+  lb.innerHTML = `<div class="q-title">What do you notice?</div><div class="card">${p.ex.map(exLine).join("")}</div><h3 class="pat-ask">${esc(p.ask.q)}</h3>`;
+  wireSpeakers(lb);
+  const opts = shuffle(p.ask.opts);
+  options(lb, opts.map(esc), opts.indexOf(p.ask.a), ok => {
+    blip(ok);
+    foot(`<p class="pat-fb">${ok ? "<b>Yes, you found it.</b>" : `Good try. It is: <b>${esc(p.ask.a)}</b>`}</p><button class="btn" id="go">See the rule</button>`).querySelector("#go").onclick = next;
+  });
+}
+function prule(s, lb) {
+  const p = C.pattern[s.pid];
+  lb.innerHTML = `<div class="q-title">${esc(p.title)}</div><div class="card pat-card">${patternCardHTML(p)}</div>`;
+  foot(`<button class="btn" id="go">Use it on new words</button>`).querySelector("#go").onclick = next;
+}
+// Say it: the English is on the screen, the learner says the German. The app listens when it can; else the learner checks it.
+function sayit(s, lb) {
+  const p = s.w || s.p, target = s.w ? s.w.de : s.p.de, art = s.w && L.splitArt(target);
+  lb.innerHTML = `<div class="q-title">Say it in ${L.name}</div>${enPrompt(p.en, s.w && s.w.g ? "Say it with der, die or das." : "")}
+    <p class="small" id="heard" aria-live="polite">${speakOn() ? "Tap the microphone and say it." : "Say it aloud. Then check."}</p>`;
+  const heard = lb.querySelector("#heard"), shown = s.w ? deHTML(s.w) : esc(target);
+  let tries = 0, rec = null, over = false;
+  const done = (ok, note = "") => {
+    if (over) return; over = true;
+    if (rec) rec.abort();
+    if (!s.w) playSoon(p.a, target);
+    answered(s, ok, { correctHTML: shown, html: ok ? `<b>${shown}</b>` : "", note });
+  };
+  const self = () => {
+    lb.insertAdjacentHTML("beforeend", `<div class="answer-box"><span class="tiny muted">Answer</span><div>${shown}</div></div>`);
+    play(p.a, target);
+    document.querySelectorAll(".lesson-foot").forEach(x => x.remove());
+    const f = foot(`<div class="small muted" style="text-align:center;margin-bottom:8px">Did you say it right?</div><div class="row"><button class="btn ghost grow" id="no" style="margin-top:0">Not yet</button><button class="btn grow" id="yes" style="margin-top:0">Yes</button></div>`);
+    f.querySelector("#yes").onclick = () => done(true); f.querySelector("#no").onclick = () => done(false);
+  };
+  if (!speakOn()) { foot(`<button class="btn" id="show">Show the answer</button>`).querySelector("#show").onclick = self; return; }
+  const f = foot(`<button class="btn" id="mic">🎤 Tap and speak</button><button class="btn ghost" id="show">I can't speak now: show the answer</button>`), mic = f.querySelector("#mic");
+  f.querySelector("#show").onclick = () => { if (rec) rec.abort(); self(); };
+  mic.onclick = () => {
+    rec = new SpeechRec(); rec.lang = L.bcp; rec.interimResults = false; rec.maxAlternatives = 5;
+    mic.disabled = true; mic.textContent = "Listening…";
+    rec.onresult = e => {
+      const alts = [...e.results[0]].map(a => a.transcript), r = heardCheck(alts, target); tries++;
+      if (r.ok || (s.w && sameMeaningDe(s.w).some(x => heardCheck(alts, x).ok))) return done(true);   // "letter" = der Buchstabe or der Brief
+      const noun = art && heardCheck(alts, art[1]).ok;
+      heard.innerHTML = `I heard: <b>${esc(r.alt || alts[0] || "…")}</b><br>${noun ? "The word is right. Now say it with the article." : tries < 2 ? "Try again." : "Try again, or look at the answer."}`;
+    };
+    rec.onerror = e => { heard.textContent = MIC_ERRORS[e.error] || "Couldn't listen just now. Try again or look at the answer."; };
+    rec.onend = () => { rec = null; if (mic.isConnected) { mic.disabled = false; mic.textContent = tries ? "🎤 Try again" : "🎤 Tap and speak"; } };
+    try { rec.start(); } catch { mic.disabled = false; }
+  };
+}
+
 // hear the dialogue of the lesson before its words: tune in first, optional peek & slow speed
 function preview(s, lb) {
   const d = s.d, n = d.lines.length, src = i => `audio/${d.lines[i].a}.mp3`, GAP = 0.3;
@@ -1276,7 +1377,7 @@ function gender(s, lb) {
   lb.innerHTML = `<div class="q-title">${G.title}</div>
     <div class="prompt"><div class="big">___ ${esc(G.shown || nounOnly(w))}</div></div><p class="muted">${esc(w.en)}</p>`;
   options(lb, G.opts.map((a, i) => `<span class="art ${G.cls[i]}">${a}</span>`), G.opts.indexOf(G.ans),
-    ok => answered(s, ok, { correctHTML: deHTML(w), note: G.note }), G.opts.length === 3 ? "g3" : G.opts.length === 4 ? "g2 g4" : "g2");
+    ok => answered(s, ok, { correctHTML: deHTML(w), note: G.note || pt.genderNote(w) }), G.opts.length === 3 ? "g3" : G.opts.length === 4 ? "g2 g4" : "g2");
 }
 
 function type(s, lb) {
@@ -1339,7 +1440,8 @@ function match(s, lb) {
 
 // grammar question (typed, lenient, with override)
 function gq(s, lb) {
-  lb.innerHTML = `<div class="q-title">${s.label || `Practice ${s.n}/${s.of}`}</div><div class="card"><div class="gqtext" style="font-size:calc(19px*var(--fs));font-weight:700">${glossQ(s.q.q)}</div></div>
+  // a pattern question has no tap-for-meaning: the word list would show the answer ("der Tisch")
+  lb.innerHTML = `<div class="q-title">${esc(s.label || `Practice ${s.n}/${s.of}`)}</div><div class="card"><div class="gqtext" style="font-size:calc(19px*var(--fs));font-weight:700">${s.pid ? esc(s.q.q) : glossQ(s.q.q)}</div></div>
     <input class="type" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer">
     ${keysHTML()}`;
   const inp = lb.querySelector("#inp");
@@ -1350,6 +1452,8 @@ function gq(s, lb) {
     // a strict question tests the form itself: "einem" for "einen" is wrong, not a typo
     const vars = answerVariants(s.q.a);
     const r = s.q.strict ? { ok: vars.some(a => norm(a) === norm(inp.value)) } : checkTyped(inp.value, vars);
+    if (s.pid && s.q.say) playSoon("", s.q.say);
+    if (s.pid) return answered(s, r.ok, { correctHTML: esc(vars[vars.length > 1 ? 1 : 0]), note: s.q.note, title: !r.ok && vars.some(a => nearly(inp.value, a)) ? "Almost. Look at the form." : "", allowOverride: s.level === 2 });
     if (r.ok && r.note) answered(s, true, { warn: true, title: "Right. Watch the spelling.", note: r.note });
     else if (!r.ok && vars.some(a => nearly(inp.value, a))) answered(s, false, { title: "Almost. Check the spelling.", correctHTML: esc(s.q.a), note: "If yours is a small typo, tap “I was right”.", allowOverride: true });
     else answered(s, r.ok, { correctHTML: esc(s.q.a), note: r.note, allowOverride: true });
@@ -1417,11 +1521,11 @@ function recall(s, lb) {
 // grammar multiple choice, optionally with a listening prompt (e.g. "which letter do you hear?")
 function gmc(s, lb) {
   const q = s.q, opts = shuffle(q.opts);
-  lb.innerHTML = `<div class="q-title">Practice ${s.n}/${s.of}</div><div class="card qbox"><div class="qlab">Question</div><div class="gqtext" style="font-size:calc(19px*var(--fs));font-weight:700">${glossQ(q.q)}</div></div>
+  lb.innerHTML = `<div class="q-title">${esc(s.label || `Practice ${s.n}/${s.of}`)}</div><div class="card qbox"><div class="qlab">Question</div><div class="gqtext" style="font-size:calc(19px*var(--fs));font-weight:700">${s.pid ? esc(q.q) : glossQ(q.q)}</div></div>
     ${q.audio ? `<button class="spk xl" data-a="${q.audio}" data-t="${esc(q.say || "")}">🔊</button>` : ""}`;
   wireSpeakers(lb);
   if (q.audio) playSoon(q.audio, q.say);
-  options(lb, opts.map(o => esc(o)), opts.indexOf(q.a), ok => answered(s, ok, { correctHTML: esc(q.a), note: q.note || "" }), q.opts.every(o => o.length <= 2) ? "g2" : "");
+  options(lb, opts.map(o => esc(o)), opts.indexOf(q.a), ok => { if (s.pid && q.say) playSoon("", q.say); answered(s, ok, { correctHTML: esc(q.a), note: q.note || "" }); }, q.opts.every(o => o.length <= 2) ? "g2" : "");
 }
 
 // grammar matching question (feedback taha-6a8a): tap a left card, then the right card that goes with it
@@ -1924,11 +2028,13 @@ export const setBeforeHook = f => { BEFORE_HOOK = f; };
 // the words of the part, plus (a) the lesson's dialogue before the first part and (b) one typed grammar question
 // from an earlier finished practice, so old grammar comes back inside new lessons
 function lessonSteps(item, bit) {
-  const steps = vocabBitSteps(item, bit);
+  const steps = pt.on() ? patternBitSteps(item, bit) : vocabBitSteps(item, bit);
   const first = bit === 0 && !S.done[item.id] && BEFORE_HOOK && BEFORE_HOOK(item);
   const old = (C.content.grammar || []).filter(g => g.num < item.n && ((C.gparts || {})[g.id] || [g.id]).every(id => S.done[id]))
     .flatMap(g => g.q.filter(q => q.strict).map(q => ({ q, key: grammarKey(g.id, q) })));
-  if (old.length) {
+  const weak = pt.on() && pt.weakQuestion("From an earlier lesson");
+  if (weak) steps.push(weak);
+  else if (old.length) {
     const due = new Set(dueGrammar().map(x => x.key));
     const one = shuffle(old.filter(x => due.has(x.key)))[0] || shuffle(old)[0];
     steps.push({ t: "gq", label: "From an earlier lesson", q: one.q, key: one.key, gkey: one.key, free: true });
@@ -2017,7 +2123,18 @@ export function startPracticeSteps(steps, words, onDone) {
     onFinish: r => { const xp = practiceFinish()(r); if (onDone) onDone(r); return xp; } });
 }
 const GR_PER_REVIEW = 6;
-const grammarCards = () => dueGrammar().slice(0, GR_PER_REVIEW).map(x => ({ t: "gq", label: "Grammar", q: x.q, key: x.key, gkey: x.key }));
+const PAT_PER_REVIEW = 4;
+const grammarCards = () => {
+  const pats = pt.dueSteps(PAT_PER_REVIEW);
+  return [...pats, ...dueGrammar().slice(0, GR_PER_REVIEW - pats.length).map(x => pt.renewGrammar(x) || { t: "gq", label: "Grammar", q: x.q, key: x.key, gkey: x.key })];
+};
+// Speaking inside the review: up to 4 recall cards are said aloud (English → German). The app listens and grades.
+const SAY_PER_REVIEW = 4;
+function spokenCards(steps) {
+  if (!pt.on() || !speakOn()) return steps;
+  let n = 0;
+  return steps.map(s => (s.t === "recall" && s.dir === "en_de" && n < SAY_PER_REVIEW && speakable(s.w) && Math.random() < 0.5 ? (n++, { t: "sayit", w: s.w, rv: "recall", key: s.w.id + ":say" }) : s));
+}
 const reviewFinish = ids => r => {
   if (!ids.length) {
     const n = r.answered || 1, rate = r.right / n;
@@ -2040,9 +2157,51 @@ const reviewFinish = ids => r => {
 export function startReview(ids) {
   const gram = grammarCards();
   runLesson({
-    title: ids.length ? `${ids.length} words reviewed` : "Grammar review", kind: "review", steps: [...reviewSteps(ids), ...gram],
+    title: ids.length ? `${ids.length} words reviewed` : "Grammar review", kind: "review", steps: [...spokenCards(reviewSteps(ids)), ...gram],
     meta: { fn: "review", ids }, onFinish: reviewFinish(ids),
   });
+}
+// ---------- pattern lessons ----------
+const patternFinish = item => (r, acc) => {
+  if (acc < PASS_ACC && !S.done[item.id]) return failedPart(r, acc, () => startPattern(item));
+  const repeat = !!S.done[item.id];
+  pt.seedReview(item.pid, n => addDays(today(), n));
+  completeItem(item.id, acc, 0);
+  const xp = repeat ? XPR.repeat : XPR.grammarPart + (acc >= 100 ? XPR.perfect : 0) + XPR.lesson;
+  S.log.at(-1).xp = xp; r.lessonDone = !repeat;
+  addXP(xp);
+  return xp;
+};
+export function startPattern(item) {
+  runLesson({ title: `Pattern: ${item.title}`, kind: "pattern", steps: pt.lessonSteps(item.pid), meta: { fn: "pattern", id: item.id }, onFinish: patternFinish(item) });
+}
+/** extra practice of some patterns: no path progress, but answers on new words count for the pattern */
+export function startPatternPractice(pids, title = "Pattern practice") {
+  const steps = shuffle(pids.flatMap(p => pt.questions(p, pids.length > 2 ? [1, 2] : [0, 1, 1, 2, 2])));
+  runLesson({ title, kind: "pattern", toCaller: true, steps, onFinish: () => 0 });
+}
+
+// ---------- speaking vocabulary: English → say the German aloud ----------
+const sayItStep = w => (w ? { t: "sayit", w, key: w.id + ":say" } : null);
+const speakFinish = () => r => {
+  recordSay(r);
+  const xp = Math.round(XPR.recall * r.right + (r.answered && r.right / r.answered >= 0.8 ? XPR.reviewBonus : 0));
+  if (xp) addXP(xp);
+  return xp;
+};
+/** words that the learner knows but cannot say yet come first, then the words said least */
+export function speakQueue(n = 10) {
+  const sp = S.spoke || {};
+  return Object.keys(S.words).map(id => C.word[id]).filter(w => w && !w.opt && speakable(w))
+    .map(w => [w, (canSay(w.id) ? 10 : 0) + (S.words[w.id].reps ? 0 : w.later ? 3 : 1) + (sp[w.id] || 0) * 2 + Math.random()]).sort((a, b) => a[1] - b[1]).slice(0, n).map(x => x[0]);
+}
+export function startSpeak(n = 10) {
+  const ws = speakQueue(n), ctx = { known: knownList([]), gt: gramTokens(null) };
+  const fr = pt.frameSentences(null).filter(f => sentFair(f.de, ctx)).slice(0, 4).map(f => ({ t: "sayit", p: { de: f.de, en: f.en, a: f.a }, sayDe: f.de, key: "sp:" + f.de }));
+  const steps = [...shuffle(ws).map(sayItStep), ...fr];
+  if (!steps.length) return false;
+  runLesson({ title: "Speak: say it aloud", kind: "speak", steps, meta: { fn: "speak" }, onFinish: speakFinish() });
+  return true;
 }
 /** "Which do you hear?" for sound pairs, then sentences to say. No XP, no progress. */
 export function startSoundDrill(d) {
@@ -2087,11 +2246,17 @@ const grammarFinish = (g, item) => (r, acc) => {
   if (item && acc < PASS_ACC && !S.done[item.id]) return failedPart(r, acc, () => startGrammarPractice(g, item));
   const xp = grammarXP(g, item, acc); addXP(xp); return xp;
 };
+export const GRAMMAR_MAX = 10;
 export function startGrammarPractice(g, item) {
   const P = item && item.gid ? g.parts[item.part] : null, idx = P ? P.q : g.q.map((_, i) => i); // a part asks only its own questions
   let qs = idx.map(qi => { const q = g.q[qi].myName ? { ...g.q[qi], ...nameSpellQuestion() } : g.q[qi]; return { t: q.pairs ? "gpair" : q.opts ? "gmc" : "gq", q }; });
   // easy to hard: pick-the-answer first, then type it yourself (the mock papers keep their paper order)
   const mock = g.id === "g27" || g.id === "g28" || (C.content.ordered && g.id === "g66");
+  // with patterns on, a practice is short: the pattern questions and the review train the same rules again
+  if (pt.on() && !mock && qs.length > GRAMMAR_MAX) {
+    const typed = shuffle(qs.filter(x => x.t === "gq")), other = shuffle(qs.filter(x => x.t !== "gq"));
+    qs = [...typed.slice(0, Math.max(6, GRAMMAR_MAX - other.length)), ...other].slice(0, GRAMMAR_MAX);
+  }
   if (!mock) qs = [...qs.filter(x => x.t === "gmc"), ...qs.filter(x => x.t === "gpair"), ...qs.filter(x => x.t === "gq")];
   qs = qs.map(x => (x.q.strict ? { ...x, gkey: grammarKey(g.id, x.q) } : x));
   qs = qs.map((x, i) => ({ ...x, n: i + 1, of: qs.length, ph: mock ? "Mock exam" : x.t === "gmc" ? "Pick it" : x.t === "gpair" ? "Match it" : "Type it" }));

@@ -1,33 +1,29 @@
 # All lessons of the course in teaching order (the line order): file number | title.
-# "== title | goal" starts a unit. The goal ends the sentence "I can …".
+# "== title | goal | id | write" starts a unit. The goal ends the sentence "I can …". The id names the unit check in saved
+# progress: a unit with other lessons needs a new id. "write" is the writing task of the unit check (exam.md).
+# The order puts one pattern family and one situation in each unit (docs/plans/german-patterns-first.md).
 # A file number never changes: it makes the word ids. A new lesson gets the next free number, in the right line.
 # A lesson without a file in lessons/ shows as "coming soon" on the path. Progress counts against this whole list.
-== Hello | greet people and introduce myself
+== Hello | greet people, introduce myself and say numbers | hello | u1
 1 | Greetings and goodbyes
 2 | Common phrases
 5 | The alphabet
 6 | Introducing yourself
+3 | Numbers 0-20
+4 | Numbers 21-100
 7 | Getting to know someone
 8 | How are you?
-3 | Numbers 0-20
-== I and you | make simple sentences and questions
+== About me and you | make simple sentences and questions | about | u2
 11 | Personal pronouns
 12 | haben and sein
 13 | What is a verb?
 14 | Regular verbs
 9 | Sentence structure 1
 10 | Sentence structure 2
+78 | Useful everyday words
 29 | Question words
 18 | Introducing someone
-== Numbers and time | say numbers, the time and the date
-4 | Numbers 21-100
-16 | Numbers above 100
-22 | Official time
-23 | Everyday time
-33 | Ordinal numbers
-34 | Time questions
-73 | Time words
-== Things and family | talk about things and my family
+== My things and family | talk about my things and my family | things | u4
 19 | Definite articles
 20 | Indefinite articles
 76 | Plural, gender and long words
@@ -35,59 +31,71 @@
 75 | nicht or kein?
 24 | Possessive articles
 25 | The family
-== Eating and shopping | order food and buy things
-15 | Irregular verbs
-26 | The accusative case
-27 | Possessives in the accusative
+17 | Adjectives and opposites
+79 | More describing words
+== What I can, want and like | say what I can, want, must and like | modal | u11
 28 | möchten and modal verbs
 67 | können and wollen
 68 | müssen, dürfen, sollen
-31 | Accusative pronouns
+77 | Likes: gern and mögen
+74 | und, oder, aber, denn
+15 | Irregular verbs
+== Food and shopping | order food and buy things | food | u5
+26 | The accusative case
+16 | Numbers above 100
 30 | Ordering in a café
 48 | At the supermarket
-== My day | describe my day and make a plan
+27 | Possessives in the accusative
+31 | Accusative pronouns
+69 | Prepositions with the accusative
+== My day | tell the time, describe my day and make a plan | day | u6
+22 | Official time
+23 | Everyday time
+34 | Time questions
+73 | Time words
+33 | Ordinal numbers
 37 | Separable verbs
 38 | Daily routine
-69 | Prepositions with the accusative
+80 | In class and at work
 50 | Appointments
-== Yesterday | say what I did
+57 | Adverbs of time
+== Yesterday | say what I did | past | u7
 41 | war and hatte
 44 | Perfekt 1
 45 | Perfekt 2
 46 | Perfekt 3
 42 | Inseparable verbs
 47 | Your holiday
-== Where things are | say where something is and where I go
+== Where things are | say where something is and where I go | where | u8
 32 | Dative articles
 35 | Dative possessives
 36 | Dative pronouns
 70 | Prepositions with the dative
 71 | Where is it?
 72 | Where to?
-== In town | ask for the way and travel
+== In town | ask for the way and travel | town | u9
 39 | The imperative
 40 | Directions
+81 | Finding things in town
 56 | Taking a taxi
 65 | Buying a train ticket
-== Home and health | ask about a flat and talk to a doctor
+== Home and health | ask about a flat and talk to a doctor | health | u10
 64 | Looking for a flat
 43 | Being ill
 59 | At the doctor's
-== Free time | say what I like and buy clothes
-17 | Adjectives and opposites
-77 | Likes: gern and mögen
-74 | und, oder, aber, denn
+== Free time | talk about the weather, clothes and invitations | free | u13
 49 | The weather
 51 | Writing an invitation
+82 | Parties and people
 52 | Likes and dislikes
 53 | welch- (which)
 54 | dies- (this)
 55 | Buying clothes
-== Offices and letters | phone, write and use the post and the bank
-57 | Adverbs of time
+== Offices and exam | phone, write and use the post and the bank | office | u12
 58 | On the phone
 60 | A formal letter
 61 | Filling in a form
+83 | Offers, rules and announcements
 62 | At the post office
 63 | At the bank
 66 | Test your German

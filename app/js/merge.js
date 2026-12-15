@@ -103,6 +103,8 @@ export function mergeStates(local, server) {
   out.reviews = maxMap(local.reviews, server.reviews);
   out.pen = maxMap(local.pen, server.pen);
   out.say = maxMap(local.say, server.say);
+  for (const k of ["spoke", "patx"]) if (local[k] || server[k]) out[k] = maxMap(local[k], server[k]);
+  if (local.layout !== server.layout) delete out.layout;              // one copy has old lesson parts: store.js works the parts out again
   out.time = {};
   for (const d of new Set([...Object.keys(local.time || {}), ...Object.keys(server.time || {})])) {
     const p = (local.time || {})[d] || [0, 0], q = (server.time || {})[d] || [0, 0];
@@ -122,7 +124,7 @@ export function mergeStates(local, server) {
   }
   if (local.games || server.games)                                    // best score and the day's game XP: the higher value
     out.games = { best: maxMap(local.games?.best, server.games?.best), xp: maxMap(local.games?.xp, server.games?.xp), slow: maxMap(local.games?.slow, server.games?.slow) };
-  for (const k of ["writing", "wb", "utest", "checks", "exam", "voice"])          // German A1 unit checks & exam tasks: done on either device
+  for (const k of ["writing", "wb", "utest", "checks", "exam", "voice", "hunt"])          // German A1 unit checks & exam tasks: done on either device
     if (local[k] || server[k]) out[k] = unionMap(n[k], o[k]);
   if (local.stories || server.stories) out.stories = bestOf(local.stories, server.stories);
   if (local.read || server.read) out.read = { ...o.read, ...n.read };

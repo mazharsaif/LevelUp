@@ -1,4 +1,5 @@
 // Per-language settings for the language courses. Every content file keeps the target-language text in the
+import { num } from "./patgen.js";
 // field `de` (German was first); `L` is the profile of the course that is loaded (set by loadContent in store.js).
 
 // ---------- German (unchanged behaviour of the original code) ----------
@@ -25,7 +26,7 @@ const DE = {
   norm: s => s.replace(/ß/g, "ss").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue"),
   fold: null,                          // German folds umlauts in norm (ä = ae), no separate accent check
   letters: /^[A-Za-zÄÖÜäöüß0-9,.!?'’ \-–]+$/,
-  numWord: n => DE_NUM[n] || null,
+  numWord: n => DE_NUM[n] || (n > 0 && n < 1000 ? num(n) : null),
   speechPre: t => t.replace(/[’']s\b/g, " es"),
   praise: ["Super!", "Richtig!", "Sehr gut!", "Genau!", "Prima!"],
   understood: "Verstanden!",

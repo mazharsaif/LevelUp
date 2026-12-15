@@ -143,74 +143,81 @@ check: You ask for the homework.
 check: You end with a greeting and your name.
 model: Liebe Frau Weber, am Donnerstag kann ich leider nicht zum Kurs kommen, denn ich muss arbeiten. Können Sie mir bitte die Hausaufgaben schicken? Viele Grüße, Sam
 
-## write | u1 | 6 | Unit 1: this is me
+## write | u1 | 6 | This is me
 task: Introduce yourself in four sentences: greeting, name, country, city.
 check: You say hello.
 check: You write your name, your country and your city.
 model: Hallo! Ich heiße Sam. Ich komme aus Indien. Ich wohne in Pune.
 
-## write | u2 | 18 | Unit 2: ask a new friend
+## write | u2 | 18 | Ask a new friend
 task: Write three questions for a new classmate. Then say one thing about yourself.
 check: Each question ends with a question mark.
 check: In a "W" question, the verb is in place 2.
 model: Wie heißt du? Woher kommst du? Was machst du gern? Ich lerne Deutsch.
 
-## write | u3 | 34 | Unit 3: your week
+## write | u3 | 34 | Your week
 task: Write when you work or learn. Use days and times.
 check: You use "am" before a day and "um" before a time.
 check: Each sentence starts with a capital letter, and each noun too.
 model: Am Montag lerne ich um acht Uhr Deutsch. Am Samstag stehe ich um zehn Uhr auf.
 
-## write | u4 | 25 | Unit 4: your family
+## write | u4 | 25 | Your family
 task: Describe your family in four sentences.
 check: You use "mein" and "meine" correctly.
 check: Each sentence starts with a capital letter, and each noun too.
 model: Meine Mutter heißt Sara. Mein Vater ist Lehrer. Ich habe einen Bruder. Er ist zwanzig Jahre alt.
 
-## write | u5 | 30 | Unit 5: your order
+## write | u5 | 30 | Your order
 task: You are in a café. Write your order and ask for the bill.
 check: You use "ich möchte" or "ich hätte gern".
 check: A masculine thing takes "einen".
 model: Ich möchte einen Kaffee und ein Stück Kuchen, bitte. Die Rechnung, bitte.
 
-## write | u6 | 38 | Unit 6: your day
+## write | u6 | 38 | Your day
 task: Write about your day in four sentences. Use one separable verb.
 check: The prefix is at the end of the sentence.
 check: Each sentence starts with a capital letter, and each noun too.
 model: Ich stehe um sieben Uhr auf. Dann frühstücke ich. Um neun beginnt die Arbeit. Am Abend sehe ich fern.
 
-## write | u7 | 47 | Unit 7: your last weekend
+## write | u7 | 47 | Your last weekend
 task: Write what you did last weekend. Use the past.
 check: You use "haben" or "sein" with the past form at the end.
 check: Each sentence starts with a capital letter, and each noun too.
 model: Am Samstag habe ich eingekauft. Am Sonntag bin ich in den Park gegangen. Das Wetter war schön.
 
-## write | u8 | 71 | Unit 8: your room
+## write | u8 | 71 | Your room
 task: Say where three things are in your room.
 check: After "Wo?" you use the dative.
 check: Each sentence starts with a capital letter, and each noun too.
 model: Das Bett steht am Fenster. Der Computer ist auf dem Tisch. Die Schuhe sind unter dem Stuhl.
 
-## write | u9 | 40 | Unit 9: the way to you
+## write | u9 | 40 | The way to you
 task: Write how a friend gets from the station to your home.
 check: You use "geh" or "fahr", and "links" or "rechts".
 check: Each sentence starts with a capital letter, and each noun too.
 model: Fahr mit dem Bus bis zum Markt. Geh dann geradeaus und an der Ampel links. Mein Haus ist rechts.
 
-## write | u10 | 64 | Unit 10: a flat advert
+## write | u10 | 64 | A flat advert
 task: Write to a landlord. Say that you are interested and ask two questions.
 check: You use "Sie".
 check: You ask two questions.
 model: Guten Tag, ich interessiere mich für Ihre Wohnung. Wie hoch ist die Miete? Wann kann ich die Wohnung sehen? Viele Grüße, Sam
 
-## write | u11 | 52 | Unit 11: what you like
+## write | u11 | 77 | What you like to do
 task: Write what you like doing and what you do not like.
 check: You use "gern" and "nicht gern".
 check: Each sentence starts with a capital letter, and each noun too.
-model: Ich spiele gern Fußball. Ich koche nicht gern. Am liebsten treffe ich Freunde.
+model: Ich spiele gern Fußball. Ich koche nicht gern. Ich mag Musik. Am Wochenende treffe ich gern Freunde.
 
-## write | u12 | 60 | Unit 12: a formal message
+## write | u12 | 60 | A formal message
 task: Write to an office. You need an appointment next week.
 check: You start with "Sehr geehrte Damen und Herren".
 check: You end with "Mit freundlichen Grüßen".
 model: Sehr geehrte Damen und Herren, ich brauche nächste Woche einen Termin. Haben Sie am Dienstag Zeit? Mit freundlichen Grüßen, Sam Sharma
+
+## write | u13 | 51 | An invitation
+task: Invite a friend to your party. Say when and where it is. Ask the friend to bring something.
+check: You use "am" before the day and "um" before the time.
+check: You ask with "Kannst du …?"
+check: You start with "Liebe" or "Lieber" and end with a greeting.
+model: Liebe Anna, ich mache am Samstag eine Party. Sie beginnt um acht Uhr bei mir zu Hause. Kannst du einen Salat mitbringen? Viele Grüße, Sam

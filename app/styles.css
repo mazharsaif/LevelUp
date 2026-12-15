@@ -73,6 +73,7 @@ h3{font-size:calc(16px*var(--fs));margin:16px 0 6px}
 .node.vocab.avail{background:var(--green);box-shadow:0 6px 0 var(--green-d);color:#fff}
 .node.grammar.avail{background:var(--blue);box-shadow:0 6px 0 #125ca3;color:#fff}
 .node.phrases.avail{background:#ce82ff;box-shadow:0 6px 0 #a568cc;color:#fff}
+.node.pattern.avail{background:#0f9fa8;box-shadow:0 6px 0 #0a737a;color:#fff}
 .node.practice.avail{background:#e8a100;box-shadow:0 6px 0 #a87400;color:#fff}
 .node.done{background:#ffc800;box-shadow:0 6px 0 #e0a800;color:#fff}
 .node.cur{outline:6px solid rgba(88,167,0,.25);animation:pulse 1.6s infinite}
@@ -688,6 +689,7 @@ body.theme-calm{--kv:#2f6f73;--kg:#3d5a98;--kp:#c8704f}
 .kicon.k-vocab{--c:var(--kv);background:var(--kv)}
 .kicon.k-grammar{--c:var(--kg);background:var(--kg)}
 .kicon.k-phrases{--c:var(--kp);background:var(--kp)}
+.kicon.k-pattern{--c:var(--kt);background:var(--kt)}
 .kicon.k-practice{--c:#e8a100;background:#e8a100}
 .kdone{position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;border-radius:50%;background:#ffc800;color:#3a2a00;font-size:calc(11px*var(--fs));font-weight:900;display:grid;place-items:center;border:2px solid var(--card)}
 body.theme-sl .kicon{background:transparent;color:var(--c);box-shadow:0 0 0 1.5px var(--c),0 0 10px color-mix(in srgb,var(--c),transparent 60%);border-radius:8px;--kbg:#0a1428}
@@ -1843,3 +1845,27 @@ body.theme-sl .rcard,body.theme-sl .gram,body.theme-sl .note,body.theme-sl .vc-m
 @media (prefers-reduced-motion:reduce){
   .node.cur,.theme-sl .node.cur::before,.theme-sl .next-card .btn,.giftbadge,.giftbox.shake,#aura-fx::before,.btn.mic-live,.vc-avatar.speaking .vc-mouth,.vc-avatar.speaking .vc-waves i{animation:none !important;transition:none !important}
 }
+
+/* ---------- patterns (12-15): pattern cards, word clues, My patterns, pattern stories ---------- */
+:root{--kt:#0f8f98}
+body.theme-sl{--kt:#4fd8df}
+.clues{display:grid;gap:4px;margin:8px 0}
+.clue{font-size:calc(14px*var(--fs));line-height:1.35;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--kt) 12%,transparent)}
+.pat-ex{font-weight:700}.pat-ex b{color:var(--kt)}
+.pat-ask{margin:16px 2px 10px}
+.pat-rule{font-size:calc(19px*var(--fs));font-weight:700;margin:0 0 8px}.pat-rule b,.pat-tab b{color:var(--kt)}
+.pat-hook{margin:0 0 8px}.pat-hi{margin:0 0 8px;line-height:1.6}
+.pat-fb{margin:0 0 10px;text-align:center}
+.pat-tabw{overflow-x:auto}.pat-tab{border-collapse:collapse;width:100%;font-size:calc(15px*var(--fs))}
+.pat-tab th,.pat-tab td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.pat-tab th{font-size:calc(13px*var(--fs));color:var(--muted)}
+.patrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;margin:0 0 8px;cursor:pointer}
+.patrow .grow>b{display:block}.patrow .hbar{display:block;height:6px;margin-top:7px}.patrow .hbar>span{display:block;height:100%;border-radius:inherit;background:var(--kt)}
+.patrow.locked{opacity:.72}
+.cz{display:inline-block;margin:2px 14px 2px 0}
+.frame summary{cursor:pointer}
+.hunt{line-height:2}.hl{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.hw{font:inherit;color:inherit;background:none;border:0;padding:1px 2px;border-radius:6px;cursor:pointer}
+.hw.hit{background:color-mix(in srgb,var(--green) 30%,transparent);font-weight:700}.hw.miss{background:color-mix(in srgb,var(--red) 30%,transparent)}
+.hw.shown{outline:2px dashed var(--kt);font-weight:700}
+.hunt-ask{position:sticky;top:8px;z-index:3}

@@ -1,7 +1,7 @@
 // State per user (saved on the Mac via server.py, cached in the browser), spaced repetition, A1 progress / pace maths.
 import { setLang } from "./lang.js";
 import { mergeStates } from "./merge.js";
-export const C = { content: null, course: null, word: {}, item: {}, grammar: {}, phrases: {} };
+export const C = { content: null, course: null, word: {}, item: {}, grammar: {}, phrases: {}, patterns: null, pattern: {} };
 
 // ---------- courses (German A1 now; more languages / subjects later) ----------
 export let COURSES = [];
@@ -20,6 +20,10 @@ export async function loadContent(courseId = COURSE) {
   if (C.content && C.course && C.course.id === info.id) return C.content;
   const r = await fetch(info.content || "data/content.json");
   const c = await r.json();
+  // the patterns of the course are in their own file. Without it (offline, first start) the course works as a plain word course.
+  let pats = null;
+  if (c.patterns) try { const pr = await fetch(c.patterns); if (pr.ok) pats = await pr.json(); } catch { /* keep null */ }
+  C.patterns = pats; C.pattern = Object.fromEntries(((pats || {}).patterns || []).map(x => [x.id, x]));
   C.content = c; C.course = info; COURSE = info.id;
   setLang(c.lang || info.lang || (info.type === "language" ? "de" : "en")); // target-language profile (field `de` holds the target language in every file); "en" = no language taught
   C.word = {}; C.item = {}; C.grammar = {}; C.phrases = {};
@@ -28,7 +32,7 @@ export async function loadContent(courseId = COURSE) {
   (c.grammar || []).forEach(g => (C.grammar[g.id] = g));
   C.gparts = {};
   // unit content (situation-first roadmap) is already in teaching order: split long chapters into parts but do not re-spread topics (the same for `ordered` content, e.g. the video-lesson course)
-  if (c.grammar && c.path && !c._expanded) { c.path = expandGrammar(c.path); if (!c.units && !c.ordered) c.path = spreadPath(c.path); c.path = addChecks(c); c._expanded = true; }
+  if (c.grammar && c.path && !c._expanded) { c.path = expandGrammar(c.path); if (!c.units && !c.ordered) c.path = spreadPath(c.path); c.path = addChecks(c, pats); c._expanded = true; }
   (c.path || []).forEach(p => { if (p.gid) (C.gparts[p.gid] = C.gparts[p.gid] || []).push(p.id); });
   numberTopics(c.path || []);
   (c.path || []).forEach(p => (C.item[p.id] = p));
@@ -98,29 +102,43 @@ function expandGrammar(path) {
   }
   return out;
 }
-// Unit checks: one path item at the end of each unit. The app makes them here, so the data file keeps only the kinds
-// that the Android core knows. A check counts like one lesson of the course.
-function addChecks(c) {
-  const units = (c.sections || []).filter(s => s.check);
-  if (!units.length) return c.path;
-  const scale = c.lessons / (c.lessons + units.length), share = 100 / (c.lessons + units.length);
+// Unit checks (one path item at the end of each unit) and pattern lessons (one path item before the lesson that needs the
+// pattern). The app makes them here, so the data file keeps only the kinds that the Android core knows.
+// A check counts like one lesson of the course, a pattern like half a lesson.
+const PATTERN_SIZE = 0.5;
+const courseSize = c => c.lessons + (c.sections || []).filter(s => s.check).length + PATTERN_SIZE * Object.keys(C.pattern).length;
+export const checkId = s => `u-${s.key || s.n}`;
+function addChecks(c, pats) {
+  const units = (c.sections || []).filter(s => s.check), list = (pats || {}).patterns || [];
+  if (!units.length && !list.length) return c.path;
+  const size = courseSize(c), scale = c.lessons / size, share = 100 / size;
   const out = c.path.map(it => ({ ...it, weight: it.weight * scale }));
+  for (const p of list) {
+    const k = out.findIndex(it => it.id === `l${p.lessons[0]}v`), first = out[k];
+    if (!first) continue;
+    const it = { id: `pt${p.id.slice(1)}`, kind: "pattern", pid: p.id, sec: first.sec, title: p.title, weight: share * PATTERN_SIZE, week: first.week, day: first.day, words: [] };
+    if (first.after) it.after = first.after;
+    first.after = it.id;
+    out.splice(k, 0, it);
+  }
   for (const s of units) {
     const k = out.reduce((a, it, i) => (it.sec === s.n ? i : a), -1), last = out[k];
     if (k < 0 || !last) continue;
-    out.splice(k + 1, 0, { id: `u${s.n}x`, kind: "practice", sec: s.n, title: `Unit ${s.n} check: ${s.title}`,
+    out.splice(k + 1, 0, { id: checkId(s), kind: "practice", sec: s.n, title: `Unit ${s.n} check: ${s.title}`,
       after: last.gid || last.id, weight: share, week: last.week, day: last.day, words: [] });
   }
   return out;
 }
-/** the four tasks of the check of unit n: [kind, id, done] */
+/** the tasks of the check of unit n: [kind, id, done] */
 export function checkTasks(n, st = S) {
-  const c = ((C.content.sections || []).find(s => s.n === n) || {}).check;
+  const s = (C.content.sections || []).find(x => x.n === n) || {}, c = s.check;
   if (!c) return [];
-  return [["dialogue", c.dialogue, !!(st.stories || {})[c.dialogue]], ["workbook", c.workbook, !!(st.wb || {})[c.workbook]],
-    ["write", c.write, !!(st.writing || {})[c.write]], ["test", n, !!(st.utest || {})[n]]];
+  const t = [["dialogue", c.dialogue, !!(st.stories || {})[c.dialogue]], ["workbook", c.workbook, !!(st.wb || {})[c.workbook]],
+    ["write", c.write, !!(st.writing || {})[c.write]], ["test", n, !!(st.utest || {})[checkId(s)]]];
+  if (C.patterns && c.hunt) t.splice(1, 0, ["hunt", c.hunt, !!(st.hunt || {})[c.hunt]]);
+  return t;
 }
-/** finish every unit check whose four tasks are done; returns the finished items */
+/** finish every unit check whose tasks are all done; returns the finished items */
 export function syncChecks() {
   const done = ((C.content && C.content.path) || []).filter(it => it.kind === "practice" && !S.done[it.id] && checkTasks(it.sec).every(t => t[2]));
   for (const it of done) { completeItem(it.id, null, XPR.lesson); addXP(XPR.lesson); }
@@ -335,6 +353,9 @@ export const blank = () => ({
   checks: {},     // German A1 checkpoints: checkpoint number -> date finished
   exam: {},       // German A1 exam trainer tasks: task key -> date finished
   voice: {},      // Voice role-play scenarios finished -> date
+  hunt: {},       // pattern stories: story id -> date finished
+  spoke: {},      // word id -> times said aloud from English with a right result
+  patx: {},       // patterns on new words: "p17.r" right answers, "p17.n" all answers
 });
 // Situation-first A1 roadmap (11-24): every learner starts German A1 again, once. Gems, streak days, activity and other courses stay.
 const ROADMAP_V = 2;
@@ -364,7 +385,7 @@ function normalize(st) {
   // grammar chapters finished before they were split into parts: every part counts as done
   for (const [gid, ids] of Object.entries(C.gparts || {})) if (st.done[gid]) ids.forEach(id => { if (!st.done[id]) st.done[id] = { ...st.done[gid] }; });
   if (!st.settings.pb3) migratePhraseBits(st);
-  moveSplit(st);
+  moveSplit(st); relayout(st);
   // streak rule from 11-20: a day counts when the daily goal is reached (Quest Mode); days before still count with any XP
   if (!st.settings.streakFrom) st.settings.streakFrom = today();
   if (st.setup && C.content && C.content.path) markGoal(st);
@@ -621,9 +642,20 @@ function ensureRg(s) {
   if (!s.rg) { s.rg = {}; for (const k of RG_KEYS) if (s[k] !== undefined) s.rg[k] = s[k]; }
   return s.rg;
 }
+const LATER_DAYS = 14;
+// Every word ends in the speaking vocabulary. A `later` word that the learner understood two times starts its recall review.
+function wakeRecall(id, w) {
+  const next = addDays(today(), 1);
+  if ((C.word[id] || {}).later && !w.last && w.rg && w.rg.reps >= 2 && w.due > next) w.due = next;
+}
 export function learnWord(id) {
   if (S.words[id]) return;
   const t = today();
+  if ((C.word[id] || {}).later) {   // a word that is not in the official A1 list: understand it first, say it later (see wakeRecall)
+    S.words[id] = { ivl: 0, ef: 2.5, reps: 0, lapses: 0, due: addDays(t, LATER_DAYS), since: t, r: 0, w: 0,
+      rg: { ivl: 0, ef: 2.5, reps: 0, lapses: 0, due: addDays(t, 1), since: t, r: 0, w: 0 } };
+    return;
+  }
   // recognition starts 3 days after the first recall review, so a new word does not bring two cards on day 1
   S.words[id] = { ivl: 0, ef: 2.5, reps: 0, lapses: 0, due: addDays(t, 1), since: t, r: 0, w: 0,
     rg: { ivl: 0, ef: 2.5, reps: 0, lapses: 0, due: addDays(t, 3), since: t, r: 0, w: 0 } };
@@ -657,6 +689,7 @@ export function gradeWord(id, g, kind = "recall") {
     if (g >= 3) s.lapsed = false;
   }
   s.ivl = ivl; s.due = addDays(today(), ivl); s.last = today();
+  if (kind === "recog") wakeRecall(id, w);
   save();
   return ivl;
 }
@@ -680,6 +713,42 @@ export function dueGrammar(st = S) {
     return q ? { key, q } : null;
   }).filter(Boolean);
 }
+// Pattern review: the key "pt17|p|0" is a schedule of pattern p17 (0 = build it, 1 = use it in a sentence). The question is new each time.
+export const patternKeys = pid => [0, 1].map(k => `pt${pid.slice(1)}|p|${k}`);
+/** [{ key, pid, k }] of the patterns that are due, oldest first */
+export function duePatterns(st = S) {
+  const rev = st.rev || {}, t = today();
+  return Object.keys(rev).filter(x => x.includes("|p|") && rev[x].due <= t).sort((a, b) => rev[a].due.localeCompare(rev[b].due))
+    .map(key => ({ key, pid: "p" + key.split("|")[0].slice(2), k: +key.split("|")[2] })).filter(x => C.pattern[x.pid]);
+}
+/** count an answer on a word that the pattern never showed (the real test of a pattern) */
+export function markTransfer(pid, ok) {
+  const x = S.patx || (S.patx = {});
+  x[pid + ".n"] = (x[pid + ".n"] || 0) + 1;
+  if (ok) x[pid + ".r"] = (x[pid + ".r"] || 0) + 1;
+  save();
+}
+/** 0–1: how strong a pattern is (its two review schedules and the right answers on new words), or null before its lesson */
+export function patternStrength(pid, st = S) {
+  const rev = patternKeys(pid).map(k => (st.rev || {})[k]);
+  if (!rev.some(Boolean)) return null;
+  const steps = rev.reduce((a, r) => a + (r ? r.s + 1 : 0), 0) / (2 * GR_DAYS.length), x = st.patx || {}, n = x[pid + ".n"] || 0;
+  return Math.min(1, 0.6 * steps + 0.4 * (n ? (x[pid + ".r"] || 0) / n : 0));
+}
+
+// ---------- speaking vocabulary: the words that the learner can say, not only understand ----------
+export const courseWords = () => C.content.words.filter(w => !w.off);
+export const canSay = (id, st = S) => { const w = st.words[id]; return !!w && ((w.reps >= 2 && !w.lapsed) || ((st.spoke || {})[id] || 0) >= 2); };
+export function sayStats(st = S) {
+  const all = courseWords(), learned = all.filter(w => st.words[w.id]);
+  return { say: learned.filter(w => canSay(w.id, st)).length, learned: learned.length, total: all.length };
+}
+/** a word said aloud from its English meaning. A miss brings the word back tomorrow. */
+export function markSpoke(id, ok) {
+  if (!S.words[id]) return;
+  if (ok) { S.spoke = S.spoke || {}; S.spoke[id] = (S.spoke[id] || 0) + 1; save(); } else practiceMiss(id);
+}
+
 /** words that were added to a lesson (or part) the learner had already finished */
 export function addedWords(st = S) {
   const out = [];
@@ -731,7 +800,7 @@ export function itemWeights() {
 }
 // total = memory-adjusted A1 % (drives level, rank, aura); coverage = lessons completed, ignoring memory.
 export function progress(st = S) {
-  const w = itemWeights(), out = { total: 0, vocab: 0, grammar: 0, phrases: 0, practice: 0, coverage: 0 };
+  const w = itemWeights(), out = { total: 0, vocab: 0, grammar: 0, phrases: 0, practice: 0, pattern: 0, coverage: 0 };
   const perWord = WEIGHTS.vocab / C.content.words.length;
   for (const it of C.content.path) {
     const n = bitsDone(it, st); if (!n) continue;
@@ -774,10 +843,10 @@ export function memory(st = S) {
   return { overdue, lapsed, health: h, due: dueWords(st).length };
 }
 export function retention(st = S) {
-  const ids = Object.keys(st.words);
+  const ids = Object.keys(st.words).filter(id => !(C.word[id] || {}).off);
   const c = { learning: 0, known: 0, mastered: 0 };
   ids.forEach(id => c[wordStatus(id, st)]++);
-  return { ...c, learned: ids.length, total: C.content.words.length };
+  return { ...c, learned: ids.length, total: courseWords().length };
 }
 
 // cumulative progress by day, from the completion log
@@ -812,8 +881,7 @@ export function pace(st = S) {
   const actualPerDay = recent / win;
   const projDays = actualPerDay > 0 ? Math.ceil((100 - p) / actualPerDay) : null;
   const projected = projDays != null ? addDays(t, projDays) : null;
-  const checkN = (C.content.sections || []).filter(s => s.check).length;
-  const avgItem = 100 / ((C.content.lessons || C.content.path.length) + checkN); // translate % into lessons + unit checks
+  const avgItem = 100 / (C.content.lessons ? courseSize(C.content) : C.content.path.length); // translate % into lessons (with unit checks and patterns)
   const gap = p - expected; // + ahead, – behind
   return { expected, actual: progress(st).total, coverage: p, needPerDay, actualPerDay, projected, left, gap, gapLessons: gap / avgItem,
            needLessonsPerWeek: needPerDay * 7 / avgItem, actualLessonsPerWeek: actualPerDay * 7 / avgItem, span, el };
@@ -841,7 +909,7 @@ export const PHRASE_BIT = 3; // phrases per part (was 5 until 11-20: parts felt 
 export function bitsOf(it) {
   if (it.kind === "vocab") return chunk(it.words, 4, 3);
   if (it.kind === "phrases") return chunk(C.phrases[it.id].items.map((_, i) => i), PHRASE_BIT, 2);
-  return [[0]]; // grammar: one part
+  return [[0]]; // grammar, pattern, unit check: one part
 }
 // Phrase parts were 5 phrases each (until 11-20); now 3. Keep finished phrases finished: a new part is done when every
 // phrase in it was in a finished old part. Old content also had "Danke, gut. Und Ihnen? / Und dir?" as one phrase (now two).
@@ -880,6 +948,19 @@ export function moveSplit(st) {
     const day = bitsOf(it).every((_, k) => mine[k]) ? mine.at(-1) : first && first.date < date ? first.date : null;
     if (day) st.done[it.id] = { ...(first || {}), date: day };
   }
+}
+// The lessons got other words (content `layout`): work out the finished parts again from the learned words, once.
+// A finished lesson stays finished. No word and no review date changes.
+function relayout(st) {
+  const v = C.content && C.content.layout;
+  if (!v || st.layout === v) return;
+  if (Object.keys(st.words).length) for (const it of C.content.path || []) {
+    if (it.kind !== "vocab" || st.done[it.id]) continue;
+    const bits = bitsOf(it).map(ids => (ids.every(id => st.words[id]) ? ids.map(id => st.words[id].since || today()).sort().at(-1) : null));
+    if (bits.some(Boolean)) st.bits[it.id] = bits; else delete st.bits[it.id];
+    if (bits.every(Boolean)) st.done[it.id] = { date: bits.slice().sort().at(-1), score: null };
+  }
+  st.layout = v;
 }
 // grammar terms and rare words (content `opt`): learned in their lesson, then never due and never fading
 const parked = id => !!((C.word || {})[id] || {}).opt;
@@ -987,6 +1068,7 @@ export function remainingXP(st = S) {
   for (const it of C.content.path) {
     if (st.done[it.id]) continue;
     if (it.kind === "practice") { xp += XPR.lesson; continue; }
+    if (it.kind === "pattern") { xp += XPR.grammarPart + XPR.perfect / 2 + XPR.lesson; continue; }
     if (it.kind === "grammar") { xp += XPR.grammarPart + XPR.perfect / 2 + (!it.gid || it.part === it.of - 1 ? XPR.lesson : 0); continue; }
     const B = bitsOf(it), b = (st.bits || {})[it.id] || [];
     B.forEach((ids, k) => { if (!b[k]) xp += PART_XP + ids.length * XPR.newItem; });
@@ -1012,12 +1094,13 @@ export function goalFor(st = S) {
   return st.goalDay.v;
 }
 
+const onePart = it => it.kind === "grammar" || it.kind === "practice" || it.kind === "pattern";
 // Lesson parts still to do (a grammar part, phrase part or vocab part each count 1)
 export function remainingParts(st = S) {
   let n = 0;
   for (const it of C.content.path) {
     if (st.done[it.id]) continue;
-    if (it.kind === "grammar" || it.kind === "practice") { n++; continue; }
+    if (onePart(it)) { n++; continue; }
     const b = (st.bits || {})[it.id] || [];
     n += bitsOf(it).filter((_, k) => !b[k]).length;
   }
@@ -1040,7 +1123,7 @@ export function partsToday(st = S) {
   const t = today();
   let n = 0;
   for (const it of C.content.path) {
-    if (it.kind === "grammar" || it.kind === "practice") { if (st.done[it.id] && st.done[it.id].date === t) n++; continue; }
+    if (onePart(it)) { if (st.done[it.id] && st.done[it.id].date === t) n++; continue; }
     n += ((st.bits || {})[it.id] || []).filter(d => d === t).length;
   }
   return n;
@@ -1086,7 +1169,7 @@ export function planParts(n, st = S) {
     const B = bitsOf(it), b = bits[it.id] || (bits[it.id] = [...((st.bits || {})[it.id] || [])]);
     let k = B.findIndex((_, x) => !b[x]); if (k < 0) k = 0;
     b[k] = 1; out.push({ it, k, ids: B[k] });
-    if (it.kind === "grammar" || B.every((_, x) => b[x])) done.add(it.id);
+    if (onePart(it) || B.every((_, x) => b[x])) done.add(it.id);
     last = it.id;
   }
   return out;

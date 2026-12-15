@@ -1,6 +1,9 @@
 # Extra card data for German A1, joined to the words by their exact German text. Build: uv run tools/build_los_content.py
 # ## verbs     infinitive | du | er, sie, es | Perfekt   (every verb card needs a line, except past forms such as "hat gegessen")
-# ## optional  words that stay in their lesson but never come back in review (grammar terms, rare words)
+# ## off path  words without a card in a lesson. They stay in the dictionary. A pattern covers them, or nobody needs them.
+# ## later     words that are not in the official A1 list (Goethe): first understand, then say. The recall review starts when
+#              the learner understood the word two times, or after two weeks. All words end in the speaking vocabulary.
+#              both sections: word; word; ...
 # ## with      word | the words that usually go with it
 # ## pictures  symbol word; symbol word; ...
 
@@ -235,65 +238,67 @@ verdienen | verdienst | verdient | hat verdient
 regnen | - | regnet | hat geregnet
 schneien | - | schneit | hat geschneit
 scheinen | scheinst | scheint | hat geschienen
+gehen | gehst | geht | ist gegangen
+leben | lebst | lebt | hat gelebt
+lachen | lachst | lacht | hat gelacht
+bedeuten | - | bedeutet | hat bedeutet
+bitten | bittest | bittet | hat gebeten
+ankreuzen | kreuzt an | kreuzt an | hat angekreuzt
+anklicken | klickst an | klickt an | hat angeklickt
+abgeben | gibst ab | gibt ab | hat abgegeben
+drücken | drückst | drückt | hat gedrückt
+reparieren | reparierst | repariert | hat repariert
+gratulieren | gratulierst | gratuliert | hat gratuliert
+mitmachen | machst mit | macht mit | hat mitgemacht
+gewinnen | gewinnst | gewinnt | hat gewonnen
+riechen | riechst | riecht | hat gerochen
+anbieten | bietest an | bietet an | hat angeboten
+sich anmelden | meldest dich an | meldet sich an | hat sich angemeldet
+erlauben | erlaubst | erlaubt | hat erlaubt
+unterschreiben | unterschreibst | unterschreibt | hat unterschrieben
+abfliegen | fliegst ab | fliegt ab | ist abgeflogen
 
-## optional
-die Satzstruktur
-das Subjekt
-das Verb
-das Pronomen
-der Infinitiv
-die Endung
-die Konjugation
-der Verbstamm
-der Singular
-der Plural
-der Nominativ
-das Nomen
-der Artikel
-der unbestimmte Artikel
-der bestimmte Artikel
-der Akkusativ
-das Objekt
-das Modalverb
-der Dativ
-die Ordinalzahl
-das trennbare Verb
-das Präfix
-der Imperativ
-das Präteritum
-das untrennbare Verb
-das Perfekt
-das Hilfsverb
-das Partizip II
-das Xylophon
-die Yacht
-der Familienbaum
-die Taxizentrale
-das Taxameter
-das Navigationssystem
-das Knabberzeug
-die Feinkost
-die Tiefkühlkost
-die Fleischtheke
-das Getreide
-das Gebäck
-das Bestimmungsland
-das Einschreiben
-die Sendungsnummer
-der Paketaufkleber
-der Briefmarkenautomat
-das Postamt
-der Kontoinhaber
-das Sparkonto
-die Grußformel
-das Sparangebot
-die Umsteigezeit
-das Antibiotikum
-die Kapsel
-das Asthma
-missbrauchen
-entleeren
-zerkleinern
+## off path
+# grammar terms: the pattern card explains them
+die Satzstruktur;das Subjekt;das Verb;das Pronomen;der Infinitiv;die Endung;die Konjugation;der Verbstamm;der Singular;der Plural
+der Nominativ;das Nomen;der Artikel;der unbestimmte Artikel;der bestimmte Artikel;der Akkusativ;das Objekt;das Modalverb;der Dativ;die Ordinalzahl
+das trennbare Verb;das Präfix;der Imperativ;das Präteritum;das untrennbare Verb;das Perfekt;das Hilfsverb;das Partizip II
+# numbers that the learner builds with pattern p4
+vierzehn;fünfzehn;achtzehn;neunzehn;dreiundzwanzig;vierundzwanzig;sechsundzwanzig;siebenundzwanzig;achtundzwanzig;neunundzwanzig
+einunddreißig;elftausend;hunderttausend;vierte;fünfte;sechste;neunte;zehnte;einundzwanzigste;hundertste
+tausendste
+# only there for their first letter
+das Xylophon;die Yacht
+
+## later
+das Alphabet;die Couch;der Elefant;der Igel;der Löwe;der Nagel;der Pinguin;das Quiz;die Wolke;das Zebra
+der Bär;die Mathematik;Italienisch;der Mechaniker;der Techniker;der Journalist;der Handwerker;der Schauspieler;der Krankenpfleger;der Vertrag
+die Bewerbung;Australien;die Mitternacht;die Tageszeit;die Jahreszeit;die Veranstaltung;der Punkt;die Zeitschrift;der Zettel;die Notiz
+die Datei;das Passwort;speichern;die Homepage;die Tischlampe;der Kuli;der Familienbaum;Spanisch;das Sandwich;der Wunsch
+beschreiben;vergleichen;kontrollieren;die Erlaubnis;die Baustelle;der Architekt;das Menü;der Cappuccino;der Hamburger;das Trinkgeld
+die Einkaufsliste;der Einkaufswagen;der Einkaufskorb;der Kassierer;die Kassiererin;die Abteilung;der Kassenbon;der Becher;die Tafel;der Beutel
+das Waschmittel;die Backwaren;die Gewürze;die Tiefkühlkost;die Chips;die Drogerie;der Kassenzettel;das Knabberzeug;die Fleischtheke;das Getreide
+das Gebäck;die Feinkost;trennen;losgehen;zurückfahren;beantworten;die Präsentation;zubereiten;träumen;der Tunnel
+die Verabredung;eine Verabredung treffen;bestätigen;verabredet sein;der Vorschlag;vorschlagen;annehmen;ablehnen;festlegen;der Treffpunkt
+nichts vorhaben;die Vergangenheit;die Gegenwart;die Zukunft;die Philosophie;entscheiden;die Betonung;empfangen;entdecken;entleeren
+erkennen;missbrauchen;missverstehen;zerstören;zerkleinern;sich erholen;Zeit verbringen;rennen;genießen;die Insel
+die Ostsee;die Natur;die Weltreise;die Jugendherberge;das Zelt;die Gastfamilie;das Souvenir;der Stadtbummel;der Roman;der Kuss
+der Ring;das Haustier;der Knochen;die Friseurin;die Werkstatt;die Hauptstadt;der Flug;das Geschirr;hängen;die Ausstellung
+der Tierpark;abbiegen;der Kreisverkehr;die Bücherei;der Taxistand;die Taxizentrale;das Taxameter;die Quittung;das Stadtzentrum;das Navigationssystem
+anhalten;die Taxifahrerin;der Busbahnhof;der Fahrkartenautomat;die Hinfahrt;die Sitzplatzreservierung;das Sparangebot;die Regionalbahn;die Umsteigezeit;die Wohngemeinschaft
+der Mieter;der Makler;die Kaution;die Nebenkosten;das Erdgeschoss;das Obergeschoss;das Dachgeschoss;die Einbauküche;der Altbau;der Besichtigungstermin
+die Lage;das Ferienhaus;die Ohrenschmerzen;die Nackenschmerzen;der Schnupfen;das Asthma;der Durchfall;der Blutdruck;das Übergewicht;sich verletzen
+der Ratschlag;die Diät;der Patient;die Arztpraxis;die Versichertenkarte;die Krankschreibung;die Kapsel;die Tropfen;die Salbe;das Antibiotikum
+untersuchen;Blutdruck messen;verschreiben;der Hustensaft;der Stiefel;die Mode;der Basketball;das Tennis;der Regenbogen;der Blitz
+der Donner;der Nebel;der Sturm;die Grußformel;der Hochzeitstag;zusagen;die Herrenabteilung;die Damenabteilung;die Kinderabteilung;die Umkleidekabine
+verreisen;der Apparat;melden;verbinden;ausrichten;die Geschäftsreise;die Pension;das Extrabett;der Meeresblick;das Kulturprogramm
+die Touristeninformation;das Reiseziel;die Anreise;die Abreise;der Prüfungstermin;der Kursbeginn;der Lebenslauf;merken;die Postfiliale;das Postamt
+der Briefträger;der Paketbote;der Briefmarkenautomat;das Päckchen;der Briefumschlag;der Paketaufkleber;das Bestimmungsland;das Einschreiben;die Sendungsnummer;aufkleben
+abschicken;einwerfen;die Sparkasse;der Geldschein;einzahlen;abheben;anlegen;eröffnen;sperren;das Girokonto
+das Sparkonto;der Kontoinhaber;der Kontoauszug;der Kontostand;die Einnahmen;die Ausgaben;die Girokarte;die Geheimzahl;ausdrucken;die IBAN
+eingeben;ausgezeichnet;miserabel;furchtbar;unregelmäßig;offiziell;inoffiziell;elegant;schick;munter
+vorsichtig;verfügbar;inklusive;zentral;intelligent;lila;regnerisch;bewölkt;stürmisch;neblig
+feucht;schwül;traumhaft;altmodisch;erreichbar;geschieden;verwitwet
 
 ## with
 die Angst | Angst haben vor …

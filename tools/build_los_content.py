@@ -37,7 +37,8 @@ content/de-los/plan.md lists every unit ("== title | goal") and lesson of the co
 
 German clip ids are sha1(text)[:12], the same as the other German course, so equal texts share one clip.
 
-content/de-los/cards.md adds verb forms, "usually with", pictures and the "not in review" mark to the words.
+content/de-los/cards.md adds verb forms, "usually with", pictures and the word groups "off path" and "later".
+patterns.md, frames.md, hunts.md and families.md make app/data/de-los-patterns.json (tools/build_los_patterns.py).
 A lesson with a "split: PARTS DATE" line becomes two path items (l48v, l48v2): the first PARTS parts of 4 words,
 then the rest. Never change a split line: saved progress points at these parts (store.js moveSplit).
 
@@ -52,6 +53,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import build_los_patterns
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "content" / "de-los" / "lessons"
 PLAN = ROOT / "content" / "de-los" / "plan.md"
@@ -61,10 +64,12 @@ MANIFEST = ROOT / "tools" / "audio_manifest_los.json"
 CARDS = ROOT / "content" / "de-los" / "cards.md"
 EXTRA = ROOT / "app" / "data" / "de-los-extra.json"
 SPLITS: dict[int, tuple[int, str]] = {}  # file number -> (parts in the first half, date)
+LAYOUT = 2  # change this number when lessons get other words: the app then works out the finished parts again (store.js relayout)
 # announced once to learners who already have progress (app.js levelWatch)
-ADDED = {"v": "2026-12-08-checks", "title": "The course has units now",
-         "text": "The lessons are in 12 units. Each unit ends with a unit check: a dialogue, an exercise, a writing task and a test.",
-         "note": "Your A1 % and level are lower now, because the unit checks are new. Nothing you did is lost."}
+ADDED = {"v": "2026-12-15-patterns", "title": "German A1 is new: patterns first",
+         "text": "The course now teaches 24 patterns: a short lesson shows the rule, then you use it on new words. "
+                 "The lessons have a new order, and you say more words aloud.",
+         "note": "Your words are safe. Your A1 % is different now, because the patterns are new, and the unit checks start again."}
 TYPES = {"noun", "verb", "adj.", "adv.", "number", "prep.", "pron.", "phrase", "question", "exclam.", "conj.", "det.", "article"}
 
 ERRORS: list[str] = []
@@ -271,10 +276,11 @@ def parse_plan() -> tuple[dict[int, str], list[dict[str, Any]]]:
         if not line.strip() or line.startswith("#"):
             continue
         if line.startswith("== "):
-            title, _, goal = line[3:].partition("|")
-            if not goal.strip():
-                ERRORS.append(f"plan.md:{k}: a unit needs title | goal")
-            sections.append({"n": len(sections) + 1, "title": title.strip(), "cando": goal.strip(), "lessons": []})
+            cols = [c.strip() for c in line[3:].split("|")]
+            if len(cols) != 4 or not all(cols) or cols[2] in {s["key"] for s in sections}:
+                ERRORS.append(f"plan.md:{k}: a unit needs title | goal | its own id | writing task")
+                continue
+            sections.append({"n": len(sections) + 1, "key": cols[2], "title": cols[0], "cando": cols[1], "write": cols[3], "lessons": []})
             continue
         number, _, title = line.partition("|")
         if not number.strip().isdigit() or int(number) in plan or not title.strip():
@@ -303,13 +309,14 @@ def card_data(words: list[dict[str, Any]]) -> None:
             continue
         if section == "pictures":
             entries = [(part.strip().partition(" ")[2], {"pic": part.strip().partition(" ")[0]}) for part in line.split(";")]
+        elif section in ("off path", "later"):
+            mark = {"off": True, "opt": True} if section == "off path" else {"later": True}
+            entries = [(part.strip(), mark) for part in line.split(";")]
         else:
             cols = [c.strip() for c in line.split("|")]
             if section == "verbs" and len(cols) == 4:
                 forms = ("es " + cols[2] if cols[1] == "-" else f"du {cols[1]} · er {cols[2]}") + ("" if cols[3] == "-" else f" · {cols[3]}")
                 entries = [(cols[0], {"vf": forms})]
-            elif section == "optional" and len(cols) == 1:
-                entries = [(cols[0], {"opt": True})]
             elif section == "with" and len(cols) == 2:
                 entries = [(cols[0], {"with": cols[1]})]
             else:
@@ -332,8 +339,25 @@ def card_data(words: list[dict[str, Any]]) -> None:
                     w["labels"] = ["regular"]
 
 
+def drop_off_path(item: dict[str, Any], off: set[str]) -> None:
+    """Take the words "off path" out of a lesson. A teaching card of such a word moves to the word before it."""
+    ids: list[str] = item["words"]
+    item["words"] = [i for i in ids if i not in off]
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for g in item.pop("notes", []):
+        at = g["at"]
+        if at in off:
+            before = [i for i in ids[:ids.index(at)] if i not in off]
+            at = before[-1] if before else "start"
+        groups.setdefault(at, []).extend(g["cards"])
+    if groups:
+        item["notes"] = [{"at": at, "cards": cards} for at, cards in groups.items()]
+    if len(item["words"]) < 3:
+        ERRORS.append(f"{item['id']}: fewer than 3 words are left in this lesson")
+
+
 def split_item(item: dict[str, Any], number: int) -> list[dict[str, Any]]:
-    """Cut a lesson with a split line into two items on a part boundary."""
+    """Cut a lesson with a split line into two items on a part boundary (counted with all the words of the lesson)."""
     ids: list[str] = item["words"]
     if number not in SPLITS:
         return [item]
@@ -402,13 +426,19 @@ def main() -> None:
                          "weight": share - vocab_weight, "sec": unit_of.get(number, 0), **when})
 
     card_data(words)
+    off = {w["id"] for w in words if w.get("off")}
+    for entry in path:
+        if entry["kind"] == "vocab":
+            drop_off_path(entry, off)
     seen: set[str] = set()
     for w in words:
         if w["de"] in seen:
             ERRORS.append(f"duplicate word: {w['de']}")
         seen.add(w["de"])
+    build_los_patterns.build(words, order, say, ERRORS, "--check" not in sys.argv)
     print(f"lessons {len(built)} of {len(plan)} · words {len(words)} · practice chapters {len(grammar)} · "
           f"path items {len(path)} · audio clips {len(AUDIO)}")
+    print(f"words to say first {sum(not w.get('later') and not w.get('off') for w in words)} · later {sum(bool(w.get('later')) for w in words)} · off the path {len(off)}")
     if ERRORS:
         print(f"{len(ERRORS)} problem(s):", *ERRORS, sep="\n  - ")
         sys.exit(1)
@@ -424,12 +454,12 @@ def main() -> None:
     for s in sections:
         inside = {k: [x["id"] for x in sorted(extras[k], key=lambda x: x["lesson"]) if s["from"] <= x["lesson"] <= s["to"]]
                   for k in ("dialogues", "workbook")}
-        if not inside["dialogues"] or not inside["workbook"] or f"u{s['n']}" not in {w["id"] for w in extras["writing"]}:
-            sys.exit(f"unit {s['n']}: the unit check needs a dialogue, a workbook exercise and the writing task u{s['n']}")
-        s["check"] = {"dialogue": inside["dialogues"][-1], "workbook": inside["workbook"][-1], "write": f"u{s['n']}"}
+        if not inside["dialogues"] or not inside["workbook"] or s["write"] not in {w["id"] for w in extras["writing"]}:
+            sys.exit(f"unit {s['n']}: the unit check needs a dialogue, a workbook exercise and the writing task {s['write']}")
+        s["check"] = {"dialogue": inside["dialogues"][-1], "workbook": inside["workbook"][-1], "write": s.pop("write"), "hunt": f"h{s['n']}"}
     data = {"version": 1, "lang": "de", "ordered": True, "planStart": "2026-11-30", "goals": [], "words": words,
             "grammar": grammar, "phrases": [], "path": path, "roadmap": [], "lessons": len(plan), "planned": planned,
-            "shares": SHARES, "grammarLabel": "Practice", "added": ADDED, "sections": sections}
+            "shares": SHARES, "grammarLabel": "Practice", "added": ADDED, "layout": LAYOUT, "patterns": "data/de-los-patterns.json", "sections": sections}
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     MANIFEST.write_text(json.dumps(AUDIO, ensure_ascii=False, indent=0), encoding="utf-8")
     print("wrote", OUT.relative_to(ROOT), "and", MANIFEST.relative_to(ROOT))

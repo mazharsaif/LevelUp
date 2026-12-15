@@ -90,6 +90,9 @@ jobs:
       - name: Check the syntax of every app script
         run: for f in app/js/*.js; do node --check "$f"; done
 
+      - name: Test the German pattern questions
+        run: node tools/patterns_test.mjs
+
   native-core:
     name: Kotlin core tests (golden tests against the JS)
     runs-on: ubuntu-latest
