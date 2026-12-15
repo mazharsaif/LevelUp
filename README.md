@@ -83,4 +83,24 @@ Sign up in the browser to make an account. Optional:
 - `uv run tools/fetch_audio.py` creates the audio clips (they are not in Git). Without them the app uses the browser voice.
 - The microphone, installation and offline mode need HTTPS or localhost.
 
+## Check a change
+
+```sh
+for f in app/js/*.js; do node --check "$f"; done
+node tools/patterns_test.mjs                    # German pattern questions
+uv run --group typecheck pyrefly check          # must report 0 errors
+```
+
+German A1 is made from `content/de-los/`. Build in this order:
+
+```sh
+uv run tools/build_los_extra.py                 # dialogues, exam, workbook: always first
+uv run tools/build_los_content.py               # lessons and patterns (--check = validate only)
+uv run tools/fetch_audio.py --lang los          # only the missing clips
+uv run tools/build_los_docs.py                  # study documents in docs/german/los/
+```
+
+`fetch_audio.py` has no `--help`. Any call starts a download, and the default is the old German course.
+A change under `app/` needs a new `SHELL` number in `app/sw.js`. Without it, phones keep the old code.
+
 Android: see `native/README.md`. Server setup: see `deploy/README.md`.

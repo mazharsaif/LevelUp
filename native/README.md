@@ -43,15 +43,33 @@ File inputs (backup import) open Android's file picker.
 ## Build, test
 
 ```sh
-export JAVA_HOME=<~/.levelup-android/jdk/…/Contents/Home> ANDROID_HOME=~/.levelup-android/sdk
+# Java 17 is not on the PATH. On a Mac, add /Contents/Home to JAVA_HOME.
+export JAVA_HOME=$(ls -d ~/.levelup-android/jdk/jdk-17* | tail -1) ANDROID_HOME=~/.levelup-android/sdk
 ./gradlew :app:assembleDirectDebug  # de.com.levelup.app.dev, "LevelUp dev", installs next to everything
 ./gradlew :app:bundlePlayRelease    # Google Play file (.aab), NOT signed yet
 ./gradlew test                      # core golden + engine tests (server tests skip without LU_TEST_SERVER)
-LU_TEST_SERVER=http://127.0.0.1:8899 ./gradlew test   # with the scratch server (never the live site)
+LU_TEST_SERVER=http://127.0.0.1:8899 LU_TEST_PASSWORD=<pw> ./gradlew :core:test   # with the scratch server (never the live site); without BOTH variables the test is skipped
 ../tools/android/build_native.sh    # signed beta → app/download/levelup-native.apk (de.com.levelup.app.native, "LevelUp")
 ```
 
 Regenerate the goldens after changing web logic: `cd tools/golden && npm install && node gen.mjs`.
+Green core tests do not prove that Kotlin matches the web app: they compare Kotlin with the saved goldens. To see
+a difference, run `gen.mjs` in a copy of the repo and compare the files.
+
+### Try the app on the emulator
+
+```sh
+export ANDROID_AVD_HOME=~/.levelup-android/avd PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
+emulator -avd lu_test -no-window -no-audio -no-snapshot-save &
+./gradlew :app:assembleDirectDebug -Plevelup.server=http://localhost:8899   # localhost = secure, so the mic button shows
+adb reverse tcp:8899 tcp:8899                                               # the emulator reaches the scratch server
+adb install -r -d app/build/outputs/apk/direct/debug/app-direct-debug.apk   # -d: the debug version code is 1
+adb shell pm grant de.com.levelup.app.dev android.permission.RECORD_AUDIO   # no permission dialog over the page
+adb forward tcp:9333 localabstract:webview_devtools_remote_$(adb shell pidof de.com.levelup.app.dev)   # DevTools of the page
+adb emu kill
+```
+
+The emulator has no voice input. Test real speech on a phone.
 
 ## Known limits of the WebView
 
