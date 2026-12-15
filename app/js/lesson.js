@@ -121,7 +121,7 @@ function sameMeaningDe(w) {
 function distractors(w, field, n = 3) {
   const all = C.content.words;
   const val = x => field === "en" ? x.en : x.de;
-  const seen = new Set([norm(val(w))]);
+  const seen = new Set([norm(val(w))]), out = [];
   const bad = x => overlaps(x.en, w.en) || baseDe(x.de) === baseDe(w.de);
   // with patterns on, one option looks like the right word ("der Kuchen" for "die Küche"), so a glance is not enough
   if (pt.on()) {
@@ -129,7 +129,6 @@ function distractors(w, field, n = 3) {
     if (near && n > 1) { seen.add(norm(val(near))); out.push(near); }
   }
   const pools = [all.filter(x => x.topic === w.topic && x.type === w.type), all.filter(x => x.type === w.type), all];
-  const out = [];
   // A wrong option is a word the learner has met: learned before, or shown earlier in this lesson (feedback alex-cfe4).
   // Words not met yet fill the list only when there are not enough met words. Every wrong option is then also a review.
   const shown = new Set((R?.steps || []).slice(0, R?.i || 0).filter(s => s.t === "intro").map(s => s.w.id));
