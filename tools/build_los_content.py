@@ -41,6 +41,7 @@ content/de-los/cards.md adds verb forms, "usually with", pictures and the word g
 patterns.md, frames.md, hunts.md and families.md make app/data/de-los-patterns.json (tools/build_los_patterns.py).
 A lesson with a "split: PARTS DATE" line becomes two path items (l48v, l48v2): the first PARTS parts of 4 words,
 then the rest. Never change a split line: saved progress points at these parts (store.js moveSplit).
+sheets.md corrects the "fill the sheet" questions of the practice pages (tools/build_los_sheet.py).
 
 The teaching order is the line order of plan.md. The file number only makes ids (l67w1, g67), so it never changes.
 The app shows the place in plan.md as the lesson number ("n" of a path item, "num" of a practice chapter).
@@ -54,6 +55,7 @@ from pathlib import Path
 from typing import Any
 
 import build_los_patterns
+import build_los_sheet
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "content" / "de-los" / "lessons"
@@ -436,8 +438,9 @@ def main() -> None:
             ERRORS.append(f"duplicate word: {w['de']}")
         seen.add(w["de"])
     build_los_patterns.build(words, order, say, ERRORS, "--check" not in sys.argv)
+    sheets = build_los_sheet.build(grammar, say, ERRORS)
     print(f"lessons {len(built)} of {len(plan)} · words {len(words)} · practice chapters {len(grammar)} · "
-          f"path items {len(path)} · audio clips {len(AUDIO)}")
+          f"path items {len(path)} · sheet questions {sheets} · audio clips {len(AUDIO)}")
     print(f"words to say first {sum(not w.get('later') and not w.get('off') for w in words)} · later {sum(bool(w.get('later')) for w in words)} · off the path {len(off)}")
     if ERRORS:
         print(f"{len(ERRORS)} problem(s):", *ERRORS, sep="\n  - ")

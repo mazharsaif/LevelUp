@@ -10,6 +10,7 @@ import * as pt from "./patterns.js";
 import { patternsView, patternsSub, speakSub } from "./patternsui.js";
 import { extraView, hasExtra, loadExtra, EXTRA, unitTest } from "./extra.js";
 import { play, stopAudio } from "./audio.js";
+import { mountSheet } from "./sheet.js";
 import { mountTranslator, closeTranslator } from "./translate.js";
 import { gamesCard, gamesSummary, wireGames, openGame, gameOn, stopGame, weakWords } from "./games.js";
 import { markFrom, goBack } from "./nav.js";
@@ -735,22 +736,6 @@ function colorEndings(root) {
     });
   });
 }
-const ROW_TIP = {
-  ich: "Pattern: stem + -e (I)",
-  du: "Pattern: stem + -st (you, 1 friend)",
-  "er, sie, es": "Pattern: stem + -t (he / she / it)",
-  wir: "Pattern: stem + -en — same as infinitive (we)",
-  ihr: "Look! Same -t ending as er/sie/es (you all)",
-  "sie, Sie": "Same -en ending as wir / infinitive (they / formal you)",
-  der: "Masculine article 'der' (changes to 'den' as direct object)",
-  die: "Feminine / plural article 'die'",
-  das: "Neuter article 'das'",
-};
-const SKIP_COL = /^(english|meaning|rule|use|when|topic|situation|feeling|asks for|person|case|gender|need|type|like|ending or group|word for word|step|lessons|pack|with|place|weather|part|field|task|question|pattern)$/i;
-const SKIP_QUIZ_COL = /^(letter|pronoun|infinitive|noun|number|situation|topic|subject|first|w word|with|place|weather|part|field|task|question|pattern)$/i;
-const PROMPT_COL = /^(pronoun|situation|topic|number|letter|infinitive|word|subject|first|w word|position 1|owner)$/i;
-const EN_PROSE = /^["“(]|\b(with round lips|any time|daily life|does not|a thing|a person|phone calls only|word order|same as|more than one|the vowel|can change)\b|^(the|a|an|yes|no|pronoun|noun|verb)$/i;
-const REG_VERB_HDR = /^(ending|wohnen|spielen|reisen|tanzen|arbeiten|warten)$/i;
 function clipForText(txt) {
   if (!C.content) return "";
   if (!C._clipMap) {
@@ -769,185 +754,11 @@ function clipForText(txt) {
       put(it.de, it.a);
       (it.ex || []).forEach(e => put(e.de, e.a));
     }));
-    (C.content.grammar || []).forEach(g => (g.ex || []).forEach(e => put(e.de, e.a)));
+    (C.content.grammar || []).forEach(g => { (g.ex || []).forEach(e => put(e.de, e.a)); (g.sheet || []).forEach(x => put(x.say, x.a)); });
     C._clipMap = m;
   }
   const clean = String(txt || "").trim().replace(/[.,!?…]+$/, "").toLowerCase();
   return C._clipMap.get(clean) || "";
-}
-function enhanceGrammarTables(root) {
-  if (!root || C.content.lang !== "de") return;
-  root.querySelectorAll("table").forEach(tbl => {
-    const bodyRows = [...tbl.querySelectorAll("tbody tr")];
-    if (!bodyRows.length) return;
-    const ths = [...tbl.querySelectorAll("thead th")].map(th => th.textContent.trim());
-    const letterTbl = /^letter$/i.test(ths[0] || "");
-    const regVerbTbl = ths.some(h => REG_VERB_HDR.test(h));
-    const speakCols = ths.map((h, ci) => (!h ? false : !SKIP_COL.test(h)) && !(letterTbl && /^say$/i.test(h)));
-    const quizCols = ths.map((h, ci) => speakCols[ci] && !SKIP_QUIZ_COL.test(h) && (ci > 0 || !PROMPT_COL.test(h)));
-    bodyRows.forEach(tr => [...tr.cells].forEach((td, ci) => {
-      const txt = td.textContent.trim();
-      if (!txt || !/[a-zäöüß]/i.test(txt)) return;
-      if (ths.length && !speakCols[ci]) return;
-      if (EN_PROSE.test(txt)) return;
-      if (ci === 0 && !PRONOUN.test(txt) && txt.split(/\s+/).length > 3) return;
-      td.classList.add("gtbl-spk");
-      if ((!ths.length && ci > 0) || quizCols[ci]) td.classList.add("gtbl-quiz");
-      td.title = "Tap to hear";
-      td.addEventListener("click", () => {
-        if (td.classList.contains("gtbl-hide")) { td.classList.remove("gtbl-hide"); td.classList.add("gtbl-pop"); }
-        const clean = txt.replace(/[.,!?]+$/, "");
-        play(clipForText(clean), clean);
-      });
-    }));
-    const canQuiz = bodyRows.some(tr => [...tr.cells].some(td => td.classList.contains("gtbl-quiz")));
-    const canStep = bodyRows.length >= 6;
-    if (!canStep && !canQuiz) return;
-    let shown = canStep ? Math.min(2, bodyRows.length) : bodyRows.length, timer = 0, testing = false;
-    const bar = document.createElement("div"); bar.className = "gtbl-bar";
-    const tip = document.createElement("div"); tip.className = "gtbl-tip tiny";
-    tbl.parentNode.insertBefore(bar, tbl);
-    tbl.parentNode.insertBefore(tip, tbl);
-    const syncQuiz = () => {
-      bodyRows.forEach((tr, idx) => [...tr.cells].forEach(td => {
-        if (td.classList.contains("gtbl-quiz")) td.classList.toggle("gtbl-hide", testing && idx < shown);
-      }));
-    };
-    const draw = (justShown = -1) => {
-      bodyRows.forEach((tr, idx) => {
-        const show = idx < shown;
-        tr.hidden = !show;
-        tr.classList.toggle("gtbl-in", show && idx === justShown);
-      });
-      syncQuiz();
-      const curRow = bodyRows[Math.max(0, shown - 1)];
-      const k = curRow ? curRow.cells[0]?.textContent.trim() : "";
-      const rowTip = ROW_TIP[k] && (regVerbTbl || !PRONOUN.test(k)) ? ROW_TIP[k] : "";
-      tip.textContent = rowTip || (canStep ? `Showing ${shown} of ${bodyRows.length} rows — tap any German cell to hear it` : "Tap any German cell to hear it, or Test me to hide answers");
-      bar.innerHTML = `${canStep ? `<span class="tiny muted"><b>${shown}/${bodyRows.length}</b> rows</span>
-        ${shown < bodyRows.length ? `<button type="button" class="btn ghost sm" data-a="step">+ Next row</button><button type="button" class="btn ghost sm" data-a="anim">${timer ? "⏸ Pause" : "▶ Build"}</button>` : `<button type="button" class="btn ghost sm" data-a="reset">↺ Reset</button>`}
-        ${shown < bodyRows.length ? `<button type="button" class="btn ghost sm" data-a="all">Show all</button>` : ""}` : `<span class="tiny muted grow">Interactive table</span>`}
-        ${canQuiz ? `<button type="button" class="btn ghost sm ${testing ? "on" : ""}" data-a="test">${testing ? "👀 Reveal all" : "👁 Test me"}</button>` : ""}`;
-      bar.querySelectorAll("button").forEach(b => (b.onclick = () => {
-        const a = b.dataset.a;
-        if (a === "step" && shown < bodyRows.length) {
-          shown++; draw(shown - 1);
-          const cell = [...(bodyRows[shown - 1]?.cells || [])].find(td => td.classList.contains("gtbl-spk"));
-          if (cell && !testing) play(clipForText(cell.textContent), cell.textContent.trim());
-        } else if (a === "anim") {
-          if (timer) { clearInterval(timer); timer = 0; return draw(); }
-          timer = setInterval(() => {
-            if (!tbl.isConnected || shown >= bodyRows.length) { clearInterval(timer); timer = 0; return draw(); }
-            shown++; draw(shown - 1);
-            const cell = [...(bodyRows[shown - 1]?.cells || [])].find(td => td.classList.contains("gtbl-spk"));
-            if (cell && !testing) play(clipForText(cell.textContent), cell.textContent.trim());
-          }, 750);
-          draw();
-        } else if (a === "all") { clearInterval(timer); timer = 0; shown = bodyRows.length; draw(); }
-        else if (a === "reset") { clearInterval(timer); timer = 0; shown = 2; testing = false; draw(); }
-        else if (a === "test") { testing = !testing; draw(); }
-      }));
-    };
-    draw();
-  });
-}
-function mountSyntaxCard(root, g) {
-  if (!root || !g || C.content.lang !== "de") return;
-  if (g.id === "g1") {
-    const scenes = [
-      ["08:00 🌅", "Morning bakery", "Guten Morgen!", "GOO-ten MOR-gen", "Morning until ~11:00"],
-      ["14:00 🏢", "Office / Boss", "Guten Tag!", "GOO-ten TAHK", "Daytime formal"],
-      ["19:00 🌆", "Dinner invite", "Guten Abend!", "GOO-ten AH-bent", "From ~18:00 onward"],
-      ["22:30 🌙", "Bedtime", "Gute Nacht!", "GOO-te NAKHT", "Only when leaving to sleep"],
-      ["📞", "End phone call", "Auf Wiederhören!", "owf VEE-duh-hoeh-ren", "Phone calls only"],
-      ["👋", "Leaving friends", "Tschüss!", "TCHYOOS", "Casual goodbye everywhere"],
-      ["🥨", "Bavaria / Austria", "Grüß Gott!", "GREWS GOT", "Polite southern greeting"],
-    ];
-    let cur = 0;
-    const card = document.createElement("div"); card.className = "card lego-card";
-    const draw = () => {
-      const [ic, label, de, hint, note] = scenes[cur];
-      card.innerHTML = `<div class="tiny muted" style="font-weight:800;letter-spacing:.08em">⚡ INTERACTIVE TIMELINE · TAP A MOMENT</div>
-        <div class="lego-pills">${scenes.map((s, i) => `<button type="button" class="chipx ${i === cur ? "on" : ""}" data-i="${i}">${s[0]}</button>`).join("")}</div>
-        <div class="lego-stage"><div class="small muted">${esc(label)}</div>
-          <div class="lego-big"><span>${esc(de)}</span> <button type="button" class="spk sm" data-a="${clipForText(de)}" data-t="${esc(de)}">🔊</button></div>
-          <div class="tiny muted">🗣 ${esc(hint)} · ${esc(note)}</div></div>`;
-      card.querySelectorAll("[data-i]").forEach(b => (b.onclick = () => { cur = +b.dataset.i; draw(); play(clipForText(scenes[cur][2].replace(/!$/, "")), scenes[cur][2]); }));
-      wireSpeakers(card);
-    };
-    draw(); root.prepend(card);
-  } else if (g.id === "g7" || g.id === "g9" || g.id === "g11" || g.id === "g14" || g.id === "g67" || g.id === "g68" || g.id === "g26") {
-    const decks = {
-      g7: {
-        head: "⚡ YES/NO QUESTION FLIP · SWAP SUBJECT & VERB",
-        modes: [
-          ["Statement", [{ t: "Du", r: "Subject" }, { t: "wohnst", r: "VERB (Slot 2)", v: 1 }, { t: "in Berlin.", r: "Rest" }], "Du wohnst in Berlin.", "Normal statement: verb sits in Slot 2."],
-          ["Yes/No Question", [{ t: "Wohnst", r: "VERB FIRST!", v: 1 }, { t: "du", r: "Subject" }, { t: "in Berlin?", r: "Rest" }], "Wohnst du in Berlin?", "Move the verb to Slot 1 to turn any statement into a question!"],
-        ]
-      },
-      g11: {
-        head: "⚡ PRONOUNS · ONE VS MORE THAN ONE",
-        modes: [
-          ["1st person (I / we)", [{ t: "ich", r: "I (1 person)" }, { t: "↔", r: "singular / plural" }, { t: "wir", r: "we (2+ people)", acc: 1 }], "ich, wir", "'ich' adds -e; 'wir' uses -en (infinitive)."],
-          ["2nd person (you)", [{ t: "du", r: "you (1 friend)" }, { t: "ihr", r: "you all (friends)" }, { t: "Sie", r: "you (formal)", v: 1 }], "du, ihr, Sie", "Use 'du' for 1 friend, 'ihr' for 2+ friends, and capital 'Sie' formally."],
-          ["3rd person (he/she/they)", [{ t: "er / sie / es", r: "he / she / it" }, { t: "↔", r: "sits with -t vs -en" }, { t: "sie", r: "they (2+)", acc: 1 }], "er, sie, es", "Lowercase 'sie' = she (with verb -t) OR they (with verb -en)!"],
-        ]
-      },
-      g14: {
-        head: "⚡ REGULAR VERB ENDINGS · STEM (wohn-) + ENDING",
-        modes: [
-          ["ich (-e)", [{ t: "ich", r: "I" }, { t: "wohn", r: "Stem" }, { t: "-e", r: "Ending · -e", v: 1 }], "ich wohne", "Stem + -e."],
-          ["du (-st)", [{ t: "du", r: "you (1)" }, { t: "wohn", r: "Stem" }, { t: "-st", r: "Ending · -st", v: 1 }], "du wohnst", "Stem + -st."],
-          ["er / sie / es (-t)", [{ t: "er / sie / es", r: "he/she/it" }, { t: "wohn", r: "Stem" }, { t: "-t", r: "Ending · -t", v: 1 }], "er wohnt", "Stem + -t."],
-          ["wir / sie / Sie (-en)", [{ t: "wir / sie / Sie", r: "we/they/formal" }, { t: "wohn", r: "Stem" }, { t: "-en", r: "Ending · -en", v: 1 }], "wir wohnen", "Matches the infinitive (wohnen)."],
-          ["ihr (-t)", [{ t: "ihr", r: "you all" }, { t: "wohn", r: "Stem" }, { t: "-t", r: "Same -t as er!", v: 1 }], "ihr wohnt", "Notice 'ihr' shares the same -t ending as er/sie/es!"],
-        ]
-      },
-      g9: {
-        head: "⚡ VERB-SECOND (V2) RULE · TAP TO SWAP",
-        modes: [
-          ["Subject first", [{ t: "Ich", r: "Slot 1 · Subject" }, { t: "wohne", r: "Slot 2 · VERB", v: 1 }, { t: "heute", r: "Slot 3 · Time" }, { t: "in Berlin.", r: "Rest" }], "Ich wohne heute in Berlin.", "Verb sits in Slot 2."],
-          ["Time first", [{ t: "Heute", r: "Slot 1 · Time" }, { t: "wohne", r: "Slot 2 · VERB", v: 1 }, { t: "ich", r: "Slot 3 · Subject" }, { t: "in Berlin.", r: "Rest" }], "Heute wohne ich in Berlin.", "Time moved to Slot 1 -> Subject hops behind the verb!"],
-          ["Place first", [{ t: "In Berlin", r: "Slot 1 · Place" }, { t: "wohne", r: "Slot 2 · VERB", v: 1 }, { t: "ich", r: "Slot 3 · Subject" }, { t: "heute.", r: "Rest" }], "In Berlin wohne ich heute.", "Verb NEVER leaves Slot 2."],
-        ]
-      },
-      g67: {
-        head: "⚡ MODAL BRACKET · WATCH THE INFINITIVE FLY TO THE END",
-        modes: [
-          ["1 verb", [{ t: "Ich", r: "Slot 1" }, { t: "spreche", r: "Slot 2 · VERB", v: 1 }, { t: "gut Deutsch.", r: "Middle" }], "Ich spreche gut Deutsch.", "Normal single verb in Slot 2."],
-          ["+ Modal (kann)", [{ t: "Ich", r: "Slot 1" }, { t: "kann", r: "Slot 2 · MODAL", v: 1 }, { t: "gut Deutsch", r: "Middle" }, { t: "sprechen.", r: "END · Infinitive", end: 1 }], "Ich kann gut Deutsch sprechen.", "Modal takes Slot 2 and sends the main verb to the END!"],
-        ]
-      },
-      g68: {
-        head: "⚡ MODAL BRACKET · WATCH THE INFINITIVE FLY TO THE END",
-        modes: [
-          ["1 verb", [{ t: "Du", r: "Slot 1" }, { t: "lernst", r: "Slot 2 · VERB", v: 1 }, { t: "heute Wörter.", r: "Middle" }], "Du lernst heute Wörter.", "Normal single verb in Slot 2."],
-          ["+ Modal (musst)", [{ t: "Du", r: "Slot 1" }, { t: "musst", r: "Slot 2 · MODAL", v: 1 }, { t: "heute Wörter", r: "Middle" }, { t: "lernen.", r: "END · Infinitive", end: 1 }], "Du musst heute Wörter lernen.", "musst takes Slot 2; lernen goes unchanged to the END."],
-        ]
-      },
-      g26: {
-        head: "⚡ CASE RIBBON · ONLY MASCULINE CHANGES (der → den)",
-        modes: [
-          ["Normal order", [{ t: "Der Mann", r: "Subject (Nom)", m: 1 }, { t: "sieht", r: "Verb", v: 1 }, { t: "den Hund.", r: "Object (Acc)", acc: 1 }], "Der Mann sieht den Hund.", "Subject keeps 'der', direct object takes 'den'."],
-          ["Swapped for focus", [{ t: "Den Hund", r: "Object (Acc)", acc: 1 }, { t: "sieht", r: "Verb", v: 1 }, { t: "der Mann.", r: "Subject (Nom)", m: 1 }], "Den Hund sieht der Mann.", "Meaning stays 'The man sees the dog' because 'den' marks the object!"],
-        ]
-      },
-    };
-    const cfg = decks[g.id]; if (!cfg) return;
-    let m = 0;
-    const card = document.createElement("div"); card.className = "card lego-card";
-    const draw = () => {
-      const [label, blocks, de, note] = cfg.modes[m];
-      card.innerHTML = `<div class="tiny muted" style="font-weight:800;letter-spacing:.08em">${cfg.head}</div>
-        <div class="lego-pills">${cfg.modes.map((x, i) => `<button type="button" class="chipx ${i === m ? "on" : ""}" data-m="${i}">${esc(x[0])}</button>`).join("")}
-          <button type="button" class="spk sm" data-a="${clipForText(de)}" data-t="${esc(de)}" style="margin-left:auto">🔊</button></div>
-        <div class="lego-row">${blocks.map(b => `<div class="lego-slot ${b.v ? "verb" : b.end ? "endv" : b.acc ? "acc" : ""}"><b>${esc(b.t)}</b><small>${esc(b.r)}</small></div>`).join("")}</div>
-        <div class="tiny muted" style="margin-top:6px">💡 ${esc(note)}</div>`;
-      card.querySelectorAll("[data-m]").forEach(b => (b.onclick = () => { m = +b.dataset.m; draw(); play(clipForText(cfg.modes[m][2]), cfg.modes[m][2]); }));
-      wireSpeakers(card);
-    };
-    draw(); root.prepend(card);
-  }
 }
 function grammarView(id) {
   const it = C.item[id], g = it && grammarOf(it);
@@ -970,6 +781,7 @@ function grammarView(id) {
   ${P ? `<div class="gparts">${Array.from({ length: it.of }, (_, k) => `<span class="${S.done[`${g.id}.${k + 1}`] ? "ok" : ""} ${k === it.part ? "cur" : ""}"></span>`).join("")}</div>
     ${P.t.startsWith(g.title) ? "" : `<p class="small muted" style="margin-top:4px">${esc(g.title)}</p>`}` : ""}
   ${first ? `<p>${esc(g.intro)}</p>` : ""}
+  <div id="sheet"></div>
   <div class="gram">${personalize(P ? P.html : g.body + (g.after || ""))}</div>
   ${last ? `${g.ex.length ? "<h2>Examples</h2>" : ""}${g.ex.map(e => `<div class="ex"><button class="spk sm" data-a="${e.a || ""}" data-t="${esc(e.de)}">🔊</button>
     <div class="t"><div>${esc(e.de)}</div><div class="muted small">${esc(e.en)}</div></div></div>`).join("")}
@@ -981,14 +793,17 @@ function grammarView(id) {
   ${nextPart && !questMode() ? `<button class="btn ghost" id="np">Next part · ${esc(gPart(nextPart).t)} ›</button>` : ""}`;
   wireSpeakers(view());
   colorArticles(view().querySelector(".gram")); colorRegister(view().querySelector(".gram")); colorEndings(view().querySelector(".gram"));
-  enhanceGrammarTables(view().querySelector(".gram"));
-  if (first) mountSyntaxCard(view().querySelector(".gram"), g);
   view().querySelector("#back").onclick = () => (location.hash = "#/path");
   view().querySelector("#prac").onclick = () => {
     if (nq) return startGrammarPractice(g, it);
     const first = !S.done[id], xp = grammarXP(g, it, null); addXP(xp);
     toast(first ? `Part done · +${xp} XP` : `Read again · +${xp} XP`); location.hash = questMode() || !nextPart ? "#/path" : "#/grammar/" + nextPart.id;
   };
+  if (!P && (g.sheet || []).length) {
+    const prac = view().querySelector("#prac"), label = prac.textContent;
+    mountSheet({ root: view().querySelector(".gram"), host: view().querySelector("#sheet"), g, done: !!S.done[id], clipOf: clipForText, label,
+      practise: () => prac.click(), onState: full => { prac.classList.toggle("ghost", !full); prac.textContent = full ? label : "Skip to the practice"; } });
+  }
   const np = view().querySelector("#np"); if (np) np.onclick = () => (location.hash = "#/grammar/" + nextPart.id);
 }
 
