@@ -340,9 +340,9 @@ export const blank = () => ({
   penLog: [],  // {d, xp, why}
   penChecked: null, // last day checked for missed reviews
   lastLv: 1,
-  gems: 0,        // 💎 balance
+  gems: 0,        // not used since 12-15 (diamonds removed). gems, gifts and gemLog stay, so old saves and old app copies keep working
   gifts: [],      // {id, m (streak milestone), tier, earned, opened, amount}
-  questDays: {},  // date -> true when the daily-quest diamonds were paid
+  questDays: {},  // date -> true when the "quest cleared" message was shown
   gemLog: [],     // {d, n, why}
   bits: {},       // path item id -> [date per finished bit]
   tree: {},       // skill-tree courses: node id -> date learned
@@ -576,53 +576,16 @@ export function rank(pct) {
   return { r: r[0], next: nx ? nx[0] : null, nextAt: nx ? nx[1] : null, nextPct: nx ? pctOfLevel(nx[1]) : null };
 }
 
-// ---------- diamonds & gift boxes ----------
-export const QUEST_GEMS = 5;
+// ---------- daily quest and streak messages ----------
 export const MILESTONES = [7, 14, 21, 30, 45, 60, 75, 90, 120, 150, 180, 365];
-export const TIERS = {
-  common: { name: "Common", min: 15, max: 30, color: "#5aa9ff" },
-  rare: { name: "Rare", min: 40, max: 80, color: "#b48cff" },
-  epic: { name: "Epic", min: 100, max: 180, color: "#ff6bd5" },
-  legendary: { name: "Legendary", min: 250, max: 400, color: "#ffcc4d" },
-};
-export const tierFor = m => m < 14 ? "common" : m < 30 ? "rare" : m < 90 ? "epic" : "legendary";
-function addGems(n, why) {
-  S.gems = (S.gems || 0) + n;
-  S.gemLog.push({ d: today(), n, why });
-  if (S.gemLog.length > 100) S.gemLog = S.gemLog.slice(-100);
-}
-// Pays daily-quest diamonds and hands out streak gift boxes. Returns what was newly earned.
-export function checkRewards(questDone) {
-  const out = { gems: 0, gifts: [] };
-  if (!S || !S.setup) return out;
+/** once a day, when all three daily quests are done: {streak, milestone}. Diamonds and gift boxes were removed 12-15 (feedback 5f92). */
+export function questNews(questDone) {
   const t = today();
-  if (questDone && !S.questDays[t]) { S.questDays[t] = true; addGems(QUEST_GEMS, "Daily quest cleared"); out.gems = QUEST_GEMS; }
+  if (!S || !S.setup || !questDone || S.questDays[t]) return null;
+  S.questDays[t] = true; save();
   const n = streak();
-  if (n > 0) {
-    let end = S.xp[t] ? t : addDays(t, -1);
-    const runStart = addDays(end, -(n - 1)); // a new streak run can earn the boxes again
-    for (const m of MILESTONES) {
-      const id = `${runStart}:${m}`;
-      if (n >= m && !S.gifts.some(g => g.id === id)) {
-        const g = { id, m, tier: tierFor(m), earned: t, opened: false, amount: 0 };
-        S.gifts.push(g); out.gifts.push(g);
-      }
-    }
-  }
-  if (out.gems || out.gifts.length) save();
-  return out;
+  return { streak: n, milestone: MILESTONES.includes(n) };
 }
-export function openGift(id) {
-  const g = S.gifts.find(x => x.id === id);
-  if (!g || g.opened) return 0;
-  const T = TIERS[g.tier];
-  g.amount = T.min + Math.floor(Math.random() * (T.max - T.min + 1));
-  g.opened = true; g.openedOn = today();
-  addGems(g.amount, `${T.name} gift box (${g.m}-day streak)`);
-  save();
-  return g.amount;
-}
-export const nextMilestone = () => MILESTONES.find(m => m > streak()) || null;
 
 // ---------- spaced repetition (Leitner boxes) ----------
 // SM-2 style spaced repetition (as used by SuperMemo / Anki): grades 1 Again · 2 Hard · 3 Good · 4 Easy
@@ -893,7 +856,7 @@ export function summary(st) {
   if (!st || !st.setup || !C.content.path) return null;
   st = normalize(st);
   const pc = pace(st);
-  return { gems: st.gems || 0, lv: level(pc.actual, st).lv, rank: rank(pc.actual).r, xpToday: xpToday(st), xp: totalXP(st), streak: streak(st), lessons: Object.keys(st.done).filter(id => C.item[id]).length,
+  return { lv: level(pc.actual, st).lv, rank: rank(pc.actual).r, xpToday: xpToday(st), xp: totalXP(st), streak: streak(st), lessons: Object.keys(st.done).filter(id => C.item[id]).length,
            of: C.content.path.length, pct: pc.actual, expected: pc.expected, gapLessons: pc.gapLessons, words: Object.keys(st.words).length,
            goal: goalFor(st), target: st.settings.targetDate };
 }

@@ -3,7 +3,7 @@
 // or in total), milestone (steps by a date). A track with a length is a gate (dungeon) ranked E–S by that length.
 //
 // Each day (or week, for weekly targets) is a "slot". Once a slot is over it is settled.
-// LIVES (feedback fc61/195a, 11-26; replaces shields, cracks and the 💎 heal): every gate has ❤️ lives by rank:
+// LIVES (feedback fc61/195a, 11-26; replaces shields, cracks and the heal): every gate has ❤️ lives by rank:
 //   E/D 1, C/B 2, A/S 3, open-ended tracks 2, hard mode 0.
 //   good slot → run +1; after 7 good days in a row (2 good weeks for weekly targets) a lost life comes back
 //   bad slot  → you lose a life; with none left, the gate fails (an open-ended track starts a new run with full lives)
@@ -17,7 +17,7 @@ export const STATS = { body: ["💪", "Body"], mind: ["🧠", "Mind"], disciplin
 export const GATES = [[7, "E"], [14, "D"], [30, "C"], [45, "B"], [60, "A"], [90, "S"]];
 export const LEGACY_GATES = [[7, "E"], [14, "D"], [30, "C"], [60, "B"], [90, "A"], [180, "S"]]; // gates created before 11-24 keep these
 export const RULES_V = 2; // `tr.v`: rule set a gate was created under (2 = 11-24: hard mode fails on the first miss)
-export const GATE_REWARD = { E: [50, 5], D: [100, 10], C: [250, 25], B: [500, 50], A: [900, 80], S: [2000, 150] }; // [XP, 💎]
+export const GATE_REWARD = { E: 50, D: 100, C: 250, B: 500, A: 900, S: 2000 }; // XP
 export const LIVES = { E: 1, D: 1, C: 2, B: 2, A: 3, S: 3 }, LIVES_OPEN = 2, HEAL_DAYS = 7, HEAL_WEEKS = 2;
 export const XP = { day: 5, unit: 2, week: 15, urge: 2, penalty: 3, step: 20, allDone: 5 };
 export const TITLES = [[1, "Gate Opener"], [3, "Dungeon Runner"], [5, "Gatebreaker"], [10, "Raid Leader"], [20, "Monarch"]]; // gates cleared
@@ -52,7 +52,6 @@ export function award(n, stat, why) {
   const h = H(); if (stat) h.stats[stat] = (h.stats[stat] || 0) + n;
   if (why) note(t, why, n);
 }
-export const gems = (n, why) => { S.gems = (S.gems || 0) + n; (S.gemLog = S.gemLog || []).push({ d: today(), n, why }); };
 
 // ---------- Hunter level and rank (from personal XP) ----------
 export function hunterLevel(xp) {
@@ -204,12 +203,12 @@ function resettle(tr) {
 function clear(tr, d) {
   tr.status = "cleared"; tr.ended = d;
   if (tr.reward) { ev(tr, d, "clear", `${tr.reward.g}-rank gate cleared`); return; }   // already paid (e.g. re-checked after a merge)
-  const g = (tr.days && tr.rank) || gateRank(tr.days || daysBetween(tr.start, d) + 1) || "E", [x, dm] = GATE_REWARD[g];   // a raised rank (feedback 951f) pays its own reward
-  award(x, tr.stat, `Gate cleared: ${shown(tr)}`); gems(dm, `${g}-rank gate cleared`);
+  const g = (tr.days && tr.rank) || gateRank(tr.days || daysBetween(tr.start, d) + 1) || "E", x = GATE_REWARD[g];   // a raised rank (feedback 951f) pays its own reward
+  award(x, tr.stat, `Gate cleared: ${shown(tr)}`);
   const h = H(); h.cleared++;
   for (const [n, name] of TITLES) if (h.cleared >= n && !h.titles.includes(name)) h.titles.push(name);
-  ev(tr, d, "clear", `${g}-rank gate cleared · +${x} XP · 💎 ${dm}`);
-  tr.reward = { g, x, dm };
+  ev(tr, d, "clear", `${g}-rank gate cleared · +${x} XP`);
+  tr.reward = { g, x };
 }
 
 // ---------- check-ins ----------
@@ -248,11 +247,11 @@ export function penaltyDone(tr) {
   const t = today(); tr.pen[t] = true; tr.st.pendingPen = null;
   award(XP.penalty, tr.stat, "Penalty quest done"); save();
 }
-/** all of today's quests done → 💎 2 and a small XP bonus, once a day */
+/** all of today's quests done → a small XP bonus, once a day */
 function dailyAll() {
   const t = today(), h = H(), list = todayList();
   if (!list.length || h.allDone[t]) return;
-  if (list.every(tr => doneToday(tr, t))) { h.allDone[t] = true; gems(2, "All daily quests done"); award(XP.allDone, null, "All daily quests done"); }
+  if (list.every(tr => doneToday(tr, t))) { h.allDone[t] = true; award(XP.allDone, null, "All daily quests done"); }
 }
 export const active = () => Object.values(H() && S.tracks).filter(tr => tr.status === "active" && tr.start <= today());
 export const todayList = () => active().filter(tr => tr.kind === "target" || tr.kind === "milestone" || scheduled(tr, today()));
@@ -269,7 +268,7 @@ export function reenter(tr) {
 export const cleanDays = (tr, n = 30) => { let c = 0; for (let k = 1; k <= n; k++) { const d = addDays(today(), -k); if (d < tr.start) break; if (dayValue(tr, d) === true) c++; } return c; };
 
 // ---------- party gates (server: /api/party-gates): the full team must survive ----------
-export const TEAM_BONUS = { xp: 150, gems: 20 };
+export const TEAM_BONUS = { xp: 150 };
 export function teamFail(tr, who) {
   if (tr.status !== "active") return;
   tr.status = "failed"; tr.ended = today(); tr.st.pendingPen = null;
@@ -278,8 +277,8 @@ export function teamFail(tr, who) {
 export function teamClear(tr) {
   if (tr.teamBonus) return false;
   tr.teamBonus = true;
-  award(TEAM_BONUS.xp, tr.stat, `Party gate cleared together: ${shown(tr)}`); gems(TEAM_BONUS.gems, "Party gate cleared together");
-  ev(tr, today(), "clear", `The whole party survived · +${TEAM_BONUS.xp} XP · 💎 ${TEAM_BONUS.gems}`);
+  award(TEAM_BONUS.xp, tr.stat, `Party gate cleared together: ${shown(tr)}`);
+  ev(tr, today(), "clear", `The whole party survived · +${TEAM_BONUS.xp} XP`);
   return true;
 }
 /** what this member reports to the party gate */

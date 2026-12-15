@@ -79,7 +79,7 @@ B: Er arbeitet in einem Restaurant. | He works in a restaurant.
 
 ## d06 | 22 | 🕗 | Wann kommt der Zug? | When does the train come?
 who: A=Frau Klein, B=Herr Müller
-B: Entschuldigung, wie spät ist es? | Excuse me, what time is it?
+B: Entschuldigung, wie spät ist es? | Excuse me, what time is it? (word for word: how late is it?)
 A: Es ist achtzehn Uhr zehn. | It is 18:10.
 B: Wann kommt der Zug nach Köln? | When does the train to Cologne come?
 A: Um achtzehn Uhr dreißig. | At 18:30.
@@ -327,7 +327,7 @@ B: Super, bis dann! | Great, see you!
 
 ## d24 | 23 | ⏰ | Wie spät ist es? | What time is it?
 who: A=Mia, B=Paul
-A: Entschuldigung, wie spät ist es? | Excuse me, what time is it?
+A: Entschuldigung, wie spät ist es? | Excuse me, what time is it? (word for word: how late is it?)
 B: Es ist Viertel vor acht. | It is quarter to eight.
 A: Oh nein! Mein Kurs beginnt um acht. | Oh no! My course starts at eight.
 B: Der Bus kommt in fünf Minuten. | The bus comes in five minutes.

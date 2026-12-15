@@ -1,7 +1,7 @@
 import { C, S, USERS, USER, SYNC, userInfo, loadUsers, switchUser, signOut, COURSES, COURSE, loadCourses, courseInfo, canOpen, RENAMED, renameLocal, lastCourse, startedLocal, startedRemote, setCourse, switchCourse, fetchAllStates, summary, refreshFromServer,
   save, loadContent, addXP, today, addDays, daysBetween, fmtDate, parse, streak, xpToday, totalXP,
   dueWords, memoryIds, masterEta, wordStatus, progress, retention, pace, history, nextItem, learnWord, resetAll, exportState,
-  importState, lockedBy, chapterKind, WEIGHTS, itemWeights, level, rank, A1_LEVEL, POST_A1_XP, memory, weekPlan, weekOf, thisWeek, goalFor, autoGoal, remainingXP, bitsOf, bitCount, bitsDone, nextBit, phraseTopics, mondayOf, checkRewards, openGift, nextMilestone, tierFor, TIERS, QUEST_GEMS, grammarOf, gPart, questMode, completeItem, health, AUTH, checkAuth, login, signup, changePassword, logout, isGuest, hasGuestData, startGuest, leaveGuest, claimGuest, forgetLocal, personalize, partsGoal, partsToday, nextPick, planParts, startTimeTracking, dayCounts , unitOf, addedWords, syncChecks, courseWords, sayStats, canSay } from "./store.js";
+  importState, lockedBy, chapterKind, WEIGHTS, itemWeights, level, rank, A1_LEVEL, POST_A1_XP, memory, weekPlan, weekOf, thisWeek, goalFor, autoGoal, remainingXP, bitsOf, bitCount, bitsDone, nextBit, phraseTopics, mondayOf, questNews, grammarOf, gPart, questMode, completeItem, health, AUTH, checkAuth, login, signup, changePassword, logout, isGuest, hasGuestData, startGuest, leaveGuest, claimGuest, forgetLocal, personalize, partsGoal, partsToday, nextPick, planParts, startTimeTracking, dayCounts , unitOf, addedWords, syncChecks, courseWords, sayStats, canSay } from "./store.js";
 import { setAskHost, loadQuota, askOn, askCap, askLimited, openAsk, mountReasons } from "./ask.js";
 import { setRemindHost, remindOn, remindersSheet, pushStatus, getList, moveReminders } from "./remind.js";
 import * as ct from "./cardtime.js";
@@ -322,16 +322,15 @@ function hubStrip(cells, { head = null, foot = "", href = "", tile = "" } = {}) 
 }
 // today's numbers on the language home; a tap opens the Today page
 function todayStrip(due) {
-  const gifts = unopened().length, gift = gifts ? `<span class="giftbadge">🎁${gifts > 1 ? gifts : ""}</span>` : "";
   const share = v => (v === "✓" ? 1 : +v.split("/")[0] / (+v.split("/")[1] || 1));
   const x = xpToday(), g = goalFor();
   if (!questMode()) return hubStrip([["XP today", x, x / g, "var(--n)"], ["Lesson parts", partsToday(), partsToday() ? 1 : 0, "var(--blue)"], ["Words due", due.length, due.length ? 0 : 1, "var(--pl)"]],
-    { head: ["⚡ Today", due.length ? `${due.length} due` : "All caught up ✓"], href: "#/quests", tile: "today", foot: gift });
+    { head: ["⚡ Today", due.length ? `${due.length} due` : "All caught up ✓"], href: "#/quests", tile: "today" });
   const { q, all } = questStatus(due), st = streak(), hit = (S.hit || {})[today()];
   return hubStrip([["XP today", `${x} / ${g}`, x / g, "var(--n)"], ["Lesson parts", q[1].v, share(q[1].v), "var(--blue)"], ["Reviews", q[2].v, share(q[2].v), "var(--pl)"]],
     { head: ["⚡ Daily Quest", all ? "Quest complete ✓" : `<span id="tleft">${leftToday()}</span> left`],
       href: "#/quests", tile: "today",
-      foot: `${!all && !hit && st > 0 ? "Keep your streak" : ""}${gift ? ` ${gift}` : ""}`.trim() });
+      foot: !all && !hit && st > 0 ? "Keep your streak" : "" });
 }
 const partyRequests = () => (partyOK() && PARTY && PARTY.mine ? PARTY.mine.requests.length : 0);
 const partySub = () => { const n = partyRequests(); return n ? `${n} request${n > 1 ? "s" : ""}` : (partyOK() && PARTY && PARTY.mine && PARTY.mine.name) || "Learn with friends"; };
@@ -389,11 +388,8 @@ function todayWatch(due) {
   wireTop();
   maybeTour();
   if (!questMode()) return;
-  const rw = checkRewards(questStatus(due).all);
-  if (!rw.gems && !rw.gifts.length) return;
-  const chip = view().querySelector("#gem"); if (chip) { chip.outerHTML = gemChip(); wireTop(); }
-  if (rw.gifts.length) giftEarnedSheet(rw.gifts);
-  else toast(`💎 +${rw.gems} – daily quest cleared!`);
+  const news = questNews(questStatus(due).all);
+  if (news) toast(news.milestone ? `🔥 ${news.streak}-day streak! Daily quest cleared.` : "Daily quest cleared ✓");
 }
 function gamesView() {
   view().innerHTML = `<h1>Games</h1>${gamesCard() || `<div class="card">Finish your first lesson to open the games.</div>`}`;
@@ -422,10 +418,9 @@ const allDoneCard = () => `<div class="card next-card"><div style="font-size:cal
 const showXPHelp = () => sheet(XP_HELP + `<button class="btn" id="ok">Got it</button>`, el => (el.querySelector("#ok").onclick = closeSheet));
 // under the ring: quest complete, the streak at risk, or the goal reached; then the time left and the reward
 function questState(all, st, hit) {
-  const paid = S.questDays && S.questDays[today()];
   const title = all ? "Quest complete ✓" : hit ? "Daily goal done ✓" : st > 0 ? `${st}-day streak at stake` : "";
   return `<div class="today-state${!all && !hit && st > 0 ? " risk" : ""}">${title ? `<b>${title}</b>` : ""}
-    <span>${all ? `💎 +${QUEST_GEMS}${paid ? " collected" : ""}` : `<span id="tleft">${leftToday()}</span> left · reward 💎 ${QUEST_GEMS}`}</span></div>`;
+    ${all ? "" : `<span><span id="tleft">${leftToday()}</span> left</span>`}</div>`;
 }
 // one of the three quests as a small tile
 const questTile = (id, value, label, done) => `<button type="button" class="qt qt-${id}${done ? " done" : ""}" data-q="${id}"><b>${value}</b><span>${label}${done && value !== "✓" ? " ✓" : ""}</span></button>`;
@@ -476,7 +471,7 @@ function questsView() {
   const it = nextPick(), due = dueWords();
   const { q, all, x, g } = questStatus(due), st = streak(), hit = (S.hit || {})[today()];
   const pct = Math.min(100, Math.round(100 * x / g));
-  view().innerHTML = `${todayHead(gemChip())}
+  view().innerHTML = `${todayHead(xpChip())}
   <button type="button" class="today-ring" data-q="xp" style="--p:${pct}" aria-label="${x} of ${g} XP today: how XP works"><span><b>${x}</b><small>of ${g} XP today</small></span></button>
   ${questState(all, st, hit)}
   <div class="q3">
@@ -1246,7 +1241,7 @@ function settingsView() {
   <p class="muted small" style="margin:-4px 0 8px">These settings are for this track only. Other tracks keep their own.</p>
   <div class="card"><div class="sys-h">Mode</div><div class="classic-only" style="font-weight:800">⚔️ Quest Mode</div>
     <label class="toggle">Follow the quest system <input type="checkbox" id="qm" ${questMode() ? "checked" : ""}></label>
-    <p class="muted small" style="margin:6px 0 0">${questMode() ? "<b>On:</b> a guided day-by-day Path with a daily goal, daily quests, 💎 diamonds and streak gifts. Missed review days cost XP."
+    <p class="muted small" style="margin:6px 0 0">${questMode() ? "<b>On:</b> a guided day-by-day Path with a daily goal, daily quests and streaks. Missed review days cost XP."
       : "<b>Off:</b> a skill map like the Software Engineering track: pick any skill and finish its parts at your own pace. No daily goal, quests or penalties. XP, level and reviews still count."} Your progress is the same either way, so you can switch any time.</p></div>
   <div class="card"><div class="sys-h">Goal & pace</div><div class="classic-only" style="font-weight:800">🎯 Goal & pace</div>
     <label class="f">Target completion date (A1 reached)</label><input type="date" id="tg" value="${S.settings.targetDate}" min="${addDays(today(), 7)}">
@@ -1334,7 +1329,7 @@ function settingsView() {
   // feedback 11-22: first person, says exactly what is lost, and asks twice (the second time you type RESET)
   v.querySelector("#reset").onclick = () => {
     const cn = esc(C.course.title);
-    sheet(`<h2 style="margin-top:0">Reset my progress?</h2><p>Your progress in <b>${cn}</b> will be reset: your lessons, words, XP, 💎 and streak start again from zero.</p>
+    sheet(`<h2 style="margin-top:0">Reset my progress?</h2><p>Your progress in <b>${cn}</b> will be reset: your lessons, words, XP and streak start again from zero.</p>
       <p class="muted small">Your other courses and your settings are not touched. Export a backup first if you might want it back.</p>
       <button class="btn red" id="yes">Yes, reset my progress</button><button class="btn ghost" id="no">Cancel</button>`, el => {
       el.querySelector("#no").onclick = closeSheet;
@@ -2284,71 +2279,19 @@ window.addEventListener("a1:rank", async () => {
   if (location.hash !== "#/lesson" && !document.body.classList.contains("in-lesson")) route();
 });
 
-// ------------------------------------------------------------------ diamonds & gift boxes
-const unopened = () => (S.gifts || []).filter(g => !g.opened);
-function gemChip() {
-  const n = unopened().length;
-  return `<button class="gemchip" id="gem" aria-label="Total XP and diamonds">⚡ <b>${totalXP()}</b><span class="sep"></span>💎 <b>${S.gems || 0}</b>${n ? `<span class="giftbadge">🎁${n > 1 ? n : ""}</span>` : ""}</button>`;
-}
-const boxHTML = (tier, cls = "") => `<div class="giftbox ${cls}" style="--c:${TIERS[tier].color}"><div class="lid"></div><div class="body"></div></div>`;
-function giftEarnedSheet(gifts) {
-  const g = gifts[gifts.length - 1];
-  sheet(`<div style="text-align:center"><div class="sysbanner">🎁 Reward</div>
-    <h2 style="margin-top:0">${g.m}-day streak!</h2>${boxHTML(g.tier, "shake")}
-    <p>You earned ${gifts.length > 1 ? `${gifts.length} gift boxes` : `a <b style="color:${TIERS[g.tier].color}">${TIERS[g.tier].name}</b> gift box`}.</p>
-    <button class="btn" id="open">Open now</button><button class="btn ghost" id="later">Later</button></div>`, el => {
-    el.querySelector("#open").onclick = () => openGiftSheet(g.id);
-    el.querySelector("#later").onclick = closeSheet;
-  });
-}
-function openGiftSheet(id) {
-  const g = S.gifts.find(x => x.id === id); if (!g) return;
-  const T = TIERS[g.tier];
-  sheet(`<div style="text-align:center"><div class="small muted" style="letter-spacing:2px;text-transform:uppercase">${T.name} gift box · ${g.m}-day streak</div>
-    <div id="gb" style="cursor:pointer">${boxHTML(g.tier, "shake big")}</div>
-    <p class="muted" id="hint">Tap the box to open it</p><div id="res"></div></div>`, el => {
-    const gb = el.querySelector("#gb");
-    gb.onclick = () => {
-      if (gb.dataset.done) return; gb.dataset.done = 1;
-      const amt = openGift(g.id);
-      gb.querySelector(".giftbox").classList.remove("shake"); gb.querySelector(".giftbox").classList.add("opened");
-      el.querySelector("#hint").textContent = "";
-      setTimeout(() => {
-        el.querySelector("#res").innerHTML = `<div class="gemburst">💎 +<span id="cnt">0</span></div>
-          <p class="muted small">New balance: ${S.gems} 💎</p><button class="btn" id="ok">Collect</button>`;
-        let c = 0; const step = Math.max(1, Math.ceil(amt / 25));
-        const iv = setInterval(() => { c = Math.min(amt, c + step); const e = document.getElementById("cnt"); if (e) e.textContent = c; if (c >= amt) clearInterval(iv); }, 30);
-        el.querySelector("#ok").onclick = () => { closeSheet(); route(); };
-      }, 550);
-    };
-  });
-}
-function treasureSheet() {
-  const box = unopened(), nm = nextMilestone(), st = streak();
-  const prevM = [0, ...[7, 14, 21, 30, 45, 60, 75, 90, 120, 150, 180, 365].filter(m => m <= st)].pop();
-  const recent = (S.gemLog || []).slice(-5).reverse();
+// ------------------------------------------------------------------ XP chip and sheet
+const xpChip = () => `<button class="gemchip" id="xpchip" aria-label="Total XP">⚡ <b>${totalXP()}</b></button>`;
+function xpSheet() {
   const g = goalFor(), xt = xpToday(), wk = [0, 1, 2, 3, 4, 5, 6].reduce((a, i) => a + (S.xp[addDays(today(), -i)] || 0), 0);
-  sheet(`<div class="sys-h">XP &amp; Diamonds</div>
-    <div class="stat-grid" style="grid-template-columns:1fr 1fr;margin:6px 0 14px">
-      <div class="tile" style="text-align:center"><span>Total XP</span><b style="font-size:calc(30px*var(--fs))">⚡ ${totalXP()}</b></div>
-      <div class="tile" style="text-align:center"><span>Diamonds</span><b style="font-size:calc(30px*var(--fs))">💎 ${S.gems || 0}</b></div></div>
-    <div style="font-weight:800;margin-bottom:4px">⚡ XP</div>
+  sheet(`<div class="sys-h">XP</div>
+    <div class="tile" style="text-align:center;margin:6px 0 14px"><span>Total XP</span><b style="font-size:calc(30px*var(--fs))">⚡ ${totalXP()}</b></div>
     <div class="small muted">Today: <b style="color:var(--ink)">${xt} / ${g} XP</b> daily goal</div>
     <div class="hbar" style="margin:4px 0"><div style="width:${Math.min(100, 100 * xt / g)}%;background:var(--blue, #4fb3ff)"></div></div>
-    <div class="small muted">Last 7 days: <b style="color:var(--ink)">${wk} XP</b> · 🔥 ${st}-day streak</div>
+    <div class="small muted">Last 7 days: <b style="color:var(--ink)">${wk} XP</b> · 🔥 ${streak()}-day streak</div>
     <div class="small muted" style="margin:4px 0 8px">1 XP ≈ one new word learned. Finishing parts and lessons adds a bonus; reviews add a little.</div>
-    <button class="btn ghost sm" id="xpmore" style="margin-top:4px">How XP works ›</button>
-    <div style="font-weight:800;margin:16px 0 4px">💎 Diamonds</div>
-    ${box.length ? `<div style="font-weight:800;margin-bottom:6px">🎁 Unopened gift boxes</div>
-      <div class="giftgrid">${box.map(g => `<button class="giftcell" data-id="${g.id}">${boxHTML(g.tier, "shake")}<div class="tiny">${TIERS[g.tier].name}<br>${g.m}-day</div></button>`).join("")}</div>` : ""}
-    ${nm ? `<div style="font-weight:800;margin:14px 0 4px">Next gift box: ${nm}-day streak <span class="muted small">(${TIERS[tierFor(nm)].name})</span></div>
-      <div class="hbar"><div style="width:${100 * (st - prevM) / (nm - prevM)}%;background:var(--amber)"></div></div>
-      <div class="muted small" style="margin-top:4px">🔥 ${st} / ${nm} days</div>` : `<p class="muted">You've collected every streak box. Legendary!</p>`}
-    <div class="small muted" style="margin-top:10px">Daily quest cleared: +${QUEST_GEMS} 💎 each day.</div>
-    ${recent.length ? `<div style="font-weight:800;margin:14px 0 4px">Recent</div>${recent.map(r => `<div class="small muted">${fmtDate(r.d)} · <b style="color:var(--ink)">+${r.n} 💎</b> · ${esc(r.why)}</div>`).join("")}` : ""}
-    <button class="btn" id="ok" style="margin-top:16px">Close</button>`, el => {
-    el.querySelectorAll(".giftcell").forEach(b => (b.onclick = () => openGiftSheet(b.dataset.id)));
-    el.querySelector("#xpmore").onclick = () => sheet(XP_HELP + `<button class="btn" id="ok">Got it</button>`, e2 => (e2.querySelector("#ok").onclick = closeSheet));
+    <button class="btn ghost" id="xpmore">How XP works</button>
+    <button class="btn" id="ok">Close</button>`, el => {
+    el.querySelector("#xpmore").onclick = showXPHelp;
     el.querySelector("#ok").onclick = closeSheet;
   });
 }
@@ -2366,7 +2309,6 @@ const XP_HELP = `<h2 style="margin-top:0">⚡ How XP works</h2>
   <p class="small">Repeating a part you already finished gives +1. A failed part (under 60 % right) gives +1 for the effort. A quit lesson gives nothing.</p>
   <p class="small"><b>Daily goal</b> = the XP you aim for each day (one new lesson ≈ 20 XP).
   <b>Streak</b> = days in a row you reach your daily XP goal (with Quest Mode off: any XP that day; days before 20 Nov 2026 count with any XP). XP is added per day to your progress on the server, which also feeds the Party comparison.</p>
-  <p class="small"><b>💎 Diamonds</b>: +${QUEST_GEMS} for clearing all three daily quests. Streak milestones (7, 14, 21, 30, 45, 60, 75, 90, 120, 150, 180, 365 days) give a gift box – tap it to open: Common 15–30 💎, Rare 40–80, Epic 100–180, Legendary 250–400.</p>
   <p class="small muted">XP measures effort. Your A1 % measures how much of the course you've covered.</p>
   <p class="small"><b>Level</b> follows your A1 %, not XP: level 1 at the start, <b>level 100 = A1 reached</b>: every lesson done and remembered (about one level per lesson). After that you keep levelling: every ${POST_A1_XP} XP from reviews and practice adds another level (101, 102 …). Your rank (E → S) and its purple aura grow with it.</p>
   <p class="small"><b>Levels can drop.</b> Each learned word only counts fully while you keep it alive: once a review is overdue it counts 1/14 less every day (down to 25 %), and a word you mark "Again" counts half until you recall it. Catch up on reviews to win the levels back.</p>
@@ -2458,8 +2400,8 @@ function wireTop() {
   wireApk();
   const uc = view().querySelector("#uc");
   if (uc) uc.onclick = userSheet;
-  const gm = view().querySelector("#gem");
-  if (gm) gm.onclick = treasureSheet;
+  const xc = view().querySelector("#xpchip");
+  if (xc) xc.onclick = xpSheet;
   const cc = view().querySelector("#cc");
   if (cc) cc.onclick = () => { unpick(); courseView(); };
   const xr = view().querySelector("#xpring");
@@ -2545,7 +2487,7 @@ function introView() {
     <div class="card">
       ${f("📚", "Courses", "German A1 (12 units with dialogues and exam practice), French A1, Czech A1, Software Engineering, Data Science, Mathematics, Piano, and Hunter's Path.")}
       ${f("🧠", "Spaced repetition", "Every word comes back for review just before you would forget it. Words you know well return less often, hard ones more often.")}
-      ${f("🎯", "Targets that fit you", "Pick a finish date and the app sets your daily goal. Choose Quest Mode (levels, ranks, streaks, diamonds, daily quests) or a plain mode with just the lessons.")}
+      ${f("🎯", "Targets that fit you", "Pick a finish date and the app sets your daily goal. Choose Quest Mode (levels, ranks, streaks, daily quests) or a plain mode with just the lessons.")}
       ${f("🔊", "Hear and speak", "Native-style audio for every word and phrase, and optional speaking practice.")}
       ${f("📈", "See your progress", "Level, rank and pace show if you're on track. Your progress is saved to your account and works on any device.")}
     </div>
@@ -2924,7 +2866,6 @@ async function fillCompare() {
     <div class="tablewrap"><table class="cmp"><tr><th></th>${rows.map(r => `<th>${avatar(r.u.id, true, r.s ? { ...(userInfo(r.u.id).avatar || {}), rank: r.s.rank } : undefined)}<div class="tiny">${esc(r.u.name)}</div></th>`).join("")}</tr>
     <tr class="sl-only-row"><td>Level · Rank</td>${rows.map(r => !r.s ? `<td class="muted">–</td>` : `<td><b>Lv ${r.s.lv}</b> <span class="rank ${r.s.rank}" style="display:inline-grid;width:24px;height:24px;font-size:calc(14px*var(--fs));border-width:1.5px;vertical-align:middle">${r.s.rank}</span></td>`).join("")}</tr>
     <tr><td>XP today</td>${rows.map(r => cell(r, "xpToday", (v, s) => `${v}<span class="tiny muted">/${s.goal}</span>`)).join("")}</tr>
-    <tr><td>Diamonds</td>${rows.map(r => cell(r, "gems", v => `💎 ${v}`)).join("")}</tr>
     <tr><td>Total XP</td>${rows.map(r => cell(r, "xp", v => v)).join("")}</tr>
     <tr><td>Streak</td>${rows.map(r => cell(r, "streak", v => `🔥 ${v}`)).join("")}</tr>
     <tr><td>Lessons done</td>${rows.map(r => cell(r, "lessons", (v, s) => `${v}<span class="tiny muted">/${s.of}</span>`)).join("")}</tr>
@@ -3302,8 +3243,8 @@ function widgetSnapshot() {
   const ci = courseInfo(COURSE), tree = ci.type === "tree", t = today();
   const base = { v: 1, signedIn: true, guest: isGuest(), userName: userInfo(USER).name, courseId: COURSE, courseTitle: ci.short || ci.title,
     courseType: tree ? "tree" : "language", lang: tree ? null : L.code, theme: W_THEME(S.settings.theme), generatedAt: Date.now(), day: t,
-    syncedAt: SYNC.last || null, offline: !SYNC.online, totalXP: totalXP(), diamonds: S.gems || 0, xpToday: xpToday(),
-    streak: streak(), bestStreak: bestStreakOf(), todayHit: dayCounts(t), nextGiftAt: nextMilestone() };
+    syncedAt: SYNC.last || null, offline: !SYNC.online, totalXP: totalXP(), xpToday: xpToday(),
+    streak: streak(), bestStreak: bestStreakOf(), todayHit: dayCounts(t) };
   const from = addDays(mondayOf(t), -28);
   base.days = Array.from({ length: 35 }, (_, k) => { const d = addDays(from, k);
     return d > t ? "F" : dayCounts(d) ? "H" : (S.xp[d] || 0) > 0 ? "P" : "M"; }).join("");
@@ -3414,7 +3355,7 @@ function langSteps() {
     { sel: "#uc", title: "Your profile", text: "Your account: invite friends, text size, password, log out, and the app version." },
     { sel: "#cc", title: "Your course", text: "Tap to switch courses: German, French, Maths, Software Engineering. Each one keeps its own progress." },
     { sel: ".home-cta", title: "Your next lesson", text: "Lessons come in short parts of a few minutes. Tap <b>Start</b>; every part counts for today's quest." },
-    { sel: '[data-tile="today"]', title: "Today", text: quest ? "Three goals a day: earn the XP goal, finish a few short parts, review the words that are due. Reaching the XP goal keeps your 🔥 streak. ⚡ XP and 💎 diamonds are here too; long streaks earn gift boxes 🎁." : "Your next lesson and the words to review. No daily goal." },
+    { sel: '[data-tile="today"]', title: "Today", text: quest ? "Three goals a day: earn the XP goal, finish a few short parts, review the words that are due. Reaching the XP goal keeps your 🔥 streak. Your ⚡ XP is here too." : "Your next lesson and the words to review. No daily goal." },
     { sel: '[data-tile="review"]', title: "Review", text: "Learned words come back right before you'd forget them. Review them so they stay fresh." },
     { sel: '[data-tile="path"]', title: quest ? "Path" : "Skills", text: quest ? "The whole course, week by week, up to your target date." : "Every lesson as a skill map: pick any one, at your own pace." },
     hasExtra() && { sel: '[data-tile="extra"]', title: "Use your German", text: "Dialogues, workbook drills, pronunciation & unit checks tied to every unit." },
@@ -3509,7 +3450,7 @@ function guideView() {
     ${step("Review the words that are due", "2–5 min", "Always first. Overdue words start to fade from your progress, and a missed review day costs a little XP.")}
     ${step(quest ? "Finish today's parts" : "Finish a part or two", "5 min each", quest ? "The daily quest says how many parts keep you on track for your date. Lessons alternate so you don't get stuck on one topic." : "Pick any lesson from the skill map and finish one part at a time.")}
     ${step("Say it out loud", "as you go", "Answer before you reveal, out loud or in your head. 🎤 Speak it checks your pronunciation in phrase lessons.")}
-    ${quest ? step("Hit the goal, keep the streak", "done", "Reaching the XP goal banks the day: 🔥 +1, diamonds 💎 for the quest, gift boxes for long streaks.") : ""}
+    ${quest ? step("Hit the goal, keep the streak", "done", "Reaching the XP goal banks the day: 🔥 +1.") : ""}
   </ol>`
     : music ? `<ol class="groutine">
     ${step("Warm up due notes & chords", "2 min", "Keep finger memory and ear intervals fresh.")}
@@ -3711,7 +3652,7 @@ let rankSent = "", showDone = false, gateStat = "";
 // a cleared or failed gate that the learner has not dismissed yet
 function endTiles() {
   return Object.values(S.tracks).filter(tr => (tr.status === "cleared" || tr.status === "failed") && !tr.seen).map(tr => `<div class="card endcard ${tr.status}"><div class="grow"><b>${tr.status === "cleared" ? `🏆 Gate cleared: ${esc(LF.shown(tr))}` : `Gate failed: ${esc(LF.shown(tr))}`}</b>
-    <div class="small muted">${tr.status === "cleared" && tr.reward ? `${tr.reward.g}-rank · +${tr.reward.x} XP · 💎 ${tr.reward.dm}` : `${esc((tr.st.events.at(-1) || {}).txt || "")}${/keep the XP/.test((tr.st.events.at(-1) || {}).txt || "") ? "" : " You keep the XP you earned."}`}</div></div>
+    <div class="small muted">${tr.status === "cleared" && tr.reward ? `${tr.reward.g}-rank · +${tr.reward.x} XP` : `${esc((tr.st.events.at(-1) || {}).txt || "")}${/keep the XP/.test((tr.st.events.at(-1) || {}).txt || "") ? "" : " You keep the XP you earned."}`}</div></div>
     ${tr.status === "failed" ? `<button class="btn sm" data-re="${tr.id}" style="width:auto;margin:0">Re-enter</button>` : ""}<button class="link" data-seen="${tr.id}" aria-label="Dismiss">✕</button></div>`).join("");
 }
 // nudges and ended gates show on the home page and on Today
@@ -3789,7 +3730,7 @@ function lifeToday() {
   const t = today(), list = LF.todayList(), pens = penaltyList(), back = yesterdayList();
   const done = list.filter(tr => LF.doneToday(tr)), rest = LF.active().filter(tr => !list.includes(tr)), soon = LF.upcoming();
   const quit = list.find(tr => tr.kind === "abstain"), st = streak();
-  view().innerHTML = `<div class="row today-head" style="gap:8px"><h1 class="grow">Today</h1><button type="button" class="gemchip" id="shl">❤️ Lives</button><span class="gemchip" style="cursor:default">💎 <b>${S.gems || 0}</b></span></div>
+  view().innerHTML = `<div class="row today-head" style="gap:8px"><h1 class="grow">Today</h1><button type="button" class="gemchip" id="shl">❤️ Lives</button></div>
   ${list.length ? `${questRing(list)}<p class="small muted lstreak">🔥 ${st} day streak</p>` : ""}
   ${nudgeBanner()}${endTiles()}
   ${pens.map(tr => `<div class="lalert bad"><span class="grow"><b>⚡ Penalty quest</b><small>${esc(tr.penalty)} · for ${esc(LF.shown(tr))}</small></span><button type="button" class="lq-btn" data-pen="${tr.id}">Done</button></div>`).join("")}
@@ -3816,8 +3757,8 @@ function lifeToday() {
 const gateTile = (attrs, tag, emb, title, sub, cls = "") => `<${tag} class="gtile ${cls}" ${attrs}>${emb}<b>${title}</b><small>${sub}</small></${tag}>`;
 const endLabel = tr => `${tr.status === "cleared" ? "Cleared ✓" : tr.status === "failed" ? "Failed" : "Gave up"}${tr.ended ? " " + fmtDate(tr.ended) : ""}`;
 function ranksSheet() {
-  sheet(`<h2 style="margin-top:0">Ranks and lives</h2><p class="small">The longer the gate, the higher its rank. Higher ranks pay more XP and 💎, and give more ❤️ lives.</p>
-    <div class="tl">${LF.GATES.map(([d, g]) => `<div class="tl-row"><span class="gbadge g-${g}">${g}</span><span class="grow">${d} days</span><span class="tiny muted">+${LF.GATE_REWARD[g][0]} XP · 💎 ${LF.GATE_REWARD[g][1]} · ${"❤️".repeat(LF.LIVES[g])}</span></div>`).join("")}</div>
+  sheet(`<h2 style="margin-top:0">Ranks and lives</h2><p class="small">The longer the gate, the higher its rank. Higher ranks pay more XP and give more ❤️ lives.</p>
+    <div class="tl">${LF.GATES.map(([d, g]) => `<div class="tl-row"><span class="gbadge g-${g}">${g}</span><span class="grow">${d} days</span><span class="tiny muted">+${LF.GATE_REWARD[g]} XP · ${"❤️".repeat(LF.LIVES[g])}</span></div>`).join("")}</div>
     <button class="btn ghost" id="lv">❤️ How lives work</button><button class="btn ghost" data-tour>🧭 Take the tour</button><button class="btn" id="cx">Close</button>`, el => {
     el.querySelector("#lv").onclick = () => { closeSheet(); livesSheet(); };
     el.querySelector("#cx").onclick = closeSheet;
@@ -3836,7 +3777,7 @@ function lifeGates() {
     if (act) return openTile(act);
     const g = LF.gateRank(tp.days), emb = gateEmb(tp.days, null, tp.stat, 56), title = `${tp.icon} ${esc(tp.title)}`;
     return old ? gateTile(`type="button" data-again="${tp.id}"`, "button", emb, title, `${endLabel(old)} · enter again`, `gs-${tp.stat} old`)
-      : gateTile(`href="#/new/${tp.id}"`, "a", emb, title, `${facts}${g ? ` · ${LF.GATE_REWARD[g][0]} XP` : ""}`, `gs-${tp.stat}`);
+      : gateTile(`href="#/new/${tp.id}"`, "a", emb, title, `${facts}${g ? ` · ${LF.GATE_REWARD[g]} XP` : ""}`, `gs-${tp.stat}`);
   });
   view().innerHTML = `<h1>Gates</h1>
   <div class="gfilter" role="group" aria-label="Filter by stat">${[["", "All"], ...Object.entries(LF.STATS).map(([k, [, l]]) => [k, l])].map(([k, l]) => `<button type="button" class="${k ? `gs-${k}` : ""}" data-f="${k}" aria-pressed="${gateStat === k}">${l}</button>`).join("")}</div>
@@ -3885,7 +3826,7 @@ function lifeBuilder(arg) {
         <div class="chips" style="margin-top:8px">${[["week", "Every week"], ["total", "In total"]].map(([k, l]) => `<button class="chipx ${f.period === k ? "on" : ""}" data-p="${k}">${l}</button>`).join("")}</div>` : ""}
       ${f.kind === "milestone" ? `<label class="f">Steps <span class="muted">(one per line)</span></label><textarea id="st" rows="4" placeholder="Run 3 km&#10;Run 5 km&#10;Run 10 km">${esc(f.steps || "")}</textarea>` : ""}
       <label class="f">${f.kind === "milestone" ? "Finish within" : "How long? (the gate)"}</label><div class="chips">${lens.map(([d, l]) => `<button class="chipx ${(f.days || 0) === d ? "on" : ""}" data-l="${d}">${l} ${d ? gateBadge(d) : ""}</button>`).join("")}</div>
-      <p class="tiny muted" style="margin:6px 0 0">Longer gates rank higher (E 7 days → S 90 days), pay more XP and 💎, and give more ❤️ lives (E/D 1, C/B 2, A/S 3).</p>
+      <p class="tiny muted" style="margin:6px 0 0">Longer gates rank higher (E 7 days → S 90 days), pay more XP and give more ❤️ lives (E/D 1, C/B 2, A/S 3).</p>
       ${f.days ? `<div class="row" style="gap:8px;align-items:center;margin-top:10px"><span class="grow small">Rank: ${gateBadge(f.days, { days: f.days, rank: LF.raisedRank(f.days, f.rank) })} ${LF.raisedRank(f.days, f.rank) !== LF.gateRank(f.days) ? `<span class="muted">raised from ${LF.gateRank(f.days)} (length)</span> <button class="link" id="rkx" style="padding:0">undo</button>` : `<span class="muted">from its length</span>`}</span>
         ${LF.gateRank(f.days) !== "S" ? `<button class="btn ghost sm" id="rku" style="width:auto;margin:0">⬆ Raise rank</button>` : ""}</div>` : ""}</div>
     <div class="card"><label class="f">Why are you doing this? <span class="muted">(shown when it gets hard)</span></label><textarea id="wy" rows="2" placeholder="${f.kind === "abstain" ? "For the moment an urge hits…" : "What will be better when you've done it?"}">${esc(tp && tp.why && tp.why.startsWith("Why do you") ? "" : f.why || "")}</textarea>
@@ -4010,7 +3951,7 @@ function lifeTrack(id) {
   ${counts && act ? `<div class="card lcount">${act}</div>` : ""}
   ${stats ? `<div class="sgrid">${stats}</div>` : ""}
   <div class="sgrid two">${lives ? `<button type="button" class="stile tap ${LF.healLeft(tr) ? "crk" : ""}" id="tlv"><b>${LF.livesMax(tr) ? hearts(tr) : "Hard"}</b><span>${LF.livesMax(tr) ? `${LF.livesLeft(tr)} of ${LF.livesMax(tr)} ${LF.livesMax(tr) === 1 ? "life" : "lives"} left` : "One miss ends it"}</span></button>` : ""}
-    <div class="stile"><b>${end ? fmtDate(live ? end : tr.ended || end, { day: "numeric", month: "short" }) : "∞"}</b><span>${end ? (live ? "Ends" : "Ended") : "No end date"}${reward ? ` · ${reward[0]} XP, 💎 ${reward[1]}` : ""}</span></div></div>
+    <div class="stile"><b>${end ? fmtDate(live ? end : tr.ended || end, { day: "numeric", month: "short" }) : "∞"}</b><span>${end ? (live ? "Ends" : "Ended") : "No end date"}${reward ? ` · ${reward} XP` : ""}</span></div></div>
   ${lives && LF.healLeft(tr) ? `<p class="small crk">${livesText(tr)}</p>` : ""}
   ${tr.kind === "milestone" ? `<div class="card">${tr.steps.map((s, i) => `<label class="toggle"><span>${s.d ? "✅" : "⬜"} ${esc(s.t)}${s.d ? ` <span class="tiny muted">${fmtDate(s.d)}</span>` : ""}</span><input type="checkbox" data-step="${i}" ${s.d ? "checked" : ""} ${live ? "" : "disabled"}></label>`).join("")}</div>` : ""}
   ${tr.pgate ? `<div id="tpg"></div>` : ""}
@@ -4026,7 +3967,7 @@ function lifeTrack(id) {
   const on = (idn, fn) => { const b = v.querySelector("#" + idn); if (b) b.onclick = fn; };
   on("tlv", livesSheet);
   on("why", () => info("Why I'm doing this", `<p>${esc(tr.why)}</p>`));
-  on("hist", () => info("History", st.events.slice(-8).reverse().map(e => `<div class="small" style="margin:4px 0"><span class="muted">${fmtDate(e.d)}</span> · ${esc(e.txt)}</div>`).join("")));
+  on("hist", () => info("History", st.events.slice(-8).reverse().map(e => `<div class="small" style="margin:4px 0"><span class="muted">${fmtDate(e.d)}</span> · ${esc(e.txt.replace(/ · 💎 \d+/, ""))}</div>`).join("")));
   on("ed", () => editTrackSheet(tr, rr));
   on("grm", () => remindersSheet(gateRem(tr)));
   // party gate: who has checked in today, with a Nudge button for the ones who haven't (feedback 11-23)
@@ -4056,8 +3997,8 @@ function raiseRankSheet(days, cur, pick) {
   const own = LF.gateRank(days), ks = Object.keys(LF.GATE_REWARD), up = ks.slice(ks.indexOf(own) + 1), sel = LF.raisedRank(days, cur);
   sheet(`<h2 style="margin-top:0">⬆ Raise this gate's rank?</h2>
     <p class="small">Its length gives it <b>${own}-rank</b>. Raise it only if you truly believe the challenge is harder than that. Example: 150 push-ups a day for a week is easily A- or B-rank, even though 7 days alone is E.</p>
-    <div class="warnbox"><b>⚠️ Don't raise it for XP or streaks.</b><div class="small muted">A higher rank pays more XP and 💎 when you clear it. Ranking an easy gate up only inflates your numbers, and you can't lower it later.</div></div>
-    <div class="chips">${up.map(r => `<button class="chipx ${r === sel ? "on" : ""}" data-r="${r}"><span class="gbadge g-${r}">${r}</span> ${LF.GATE_REWARD[r][0]} XP · ${LF.GATE_REWARD[r][1]} 💎</button>`).join("")}</div>
+    <div class="warnbox"><b>⚠️ Don't raise it for XP or streaks.</b><div class="small muted">A higher rank pays more XP when you clear it. Ranking an easy gate up only inflates your numbers, and you can't lower it later.</div></div>
+    <div class="chips">${up.map(r => `<button class="chipx ${r === sel ? "on" : ""}" data-r="${r}"><span class="gbadge g-${r}">${r}</span> ${LF.GATE_REWARD[r]} XP</button>`).join("")}</div>
     <button class="btn" id="ry" style="margin-top:12px" disabled>Raise rank</button><button class="btn ghost" id="rn">Keep ${own}-rank</button>`, el => {
     let r = sel !== own ? sel : null; const go = el.querySelector("#ry"); go.disabled = !r;
     el.querySelectorAll("[data-r]").forEach(b => (b.onclick = () => { r = b.dataset.r; el.querySelectorAll("[data-r]").forEach(x => x.classList.toggle("on", x === b)); go.disabled = false; go.textContent = `Raise to ${r}-rank`; }));
@@ -4069,7 +4010,7 @@ function editTrackSheet(tr, done) {
   sheet(`<h2 style="margin-top:0">Edit</h2><label class="f">Name</label><input id="ti" value="${esc(tr.title)}" maxlength="60">
     <label class="f">Name on widgets and in Party</label><input id="al" value="${esc(tr.alias || "")}" placeholder="optional">
     <label class="toggle">Private <input type="checkbox" id="pv" ${tr.private ? "checked" : ""}></label>
-    ${tr.days ? (() => { const cur = LF.rankOf(tr), all = Object.keys(LF.GATE_REWARD), up = all.slice(all.indexOf(cur)); return `<label class="f">Gate rank <span class="muted">(you can make it harder, not easier: a higher rank pays more XP and 💎)</span></label><select id="rk">${up.map(r => `<option value="${r}" ${r === cur ? "selected" : ""}>${r}-rank${r === cur ? " (current)" : ` · ${LF.GATE_REWARD[r][0]} XP · ${LF.GATE_REWARD[r][1]} 💎`}</option>`).join("")}</select>`; })() : ""}
+    ${tr.days ? (() => { const cur = LF.rankOf(tr), all = Object.keys(LF.GATE_REWARD), up = all.slice(all.indexOf(cur)); return `<label class="f">Gate rank <span class="muted">(you can make it harder, not easier: a higher rank pays more XP)</span></label><select id="rk">${up.map(r => `<option value="${r}" ${r === cur ? "selected" : ""}>${r}-rank${r === cur ? " (current)" : ` · ${LF.GATE_REWARD[r]} XP`}</option>`).join("")}</select>`; })() : ""}
     <label class="f">Why</label><textarea id="wy" rows="2">${esc(tr.why || "")}</textarea>
     <label class="f">Penalty quest</label><input id="pq" value="${esc(tr.penalty || "")}">
     <label class="f">Icon</label><div class="icons">${ICONS.map(i => `<button class="ico ${tr.icon === i ? "on" : ""}" data-i="${i}">${i}</button>`).join("")}</div>
@@ -4167,18 +4108,18 @@ function lifeSnapshot() {
   const items = LF.todayList().map(tr => ({ id: tr.id, icon: tr.icon, title: tr.private ? (tr.alias || "Private quest") : LF.shown(tr), kind: tr.kind,
     done: LF.doneToday(tr, t), tickable: (tr.kind === "daily" && !tr.amount && !tr.auto) || tr.kind === "abstain", slip: tr.log[t] === "slip",
     line: trackLine(tr), cracked: !!LF.healLeft(tr), lives: LF.livesLeft(tr), day: Math.min(LF.dayNo(tr, t), tr.days || 9999), days: tr.days || 0 }));
-  return { items, level: hu.lv, rank: hu.rk, frac: hu.frac, lives: items.reduce((a, i) => a + i.lives, 0), shields: items.reduce((a, i) => a + i.lives, 0), streak: streak(), gems: S.gems || 0, open: items.filter(i => !i.done).length };
+  return { items, level: hu.lv, rank: hu.rk, frac: hu.frac, lives: items.reduce((a, i) => a + i.lives, 0), shields: items.reduce((a, i) => a + i.lives, 0), streak: streak(), open: items.filter(i => !i.done).length };
 }
 
 // Hunter's Path tour (feedback 11-22: explain what gates are and what the ranks mean)
 function lifeSteps() {
-  const ladder = LF.GATES.map(([d, g]) => `<div class="tl-row"><span class="gbadge g-${g}">${g}</span><span class="grow">${d} days</span><span class="tiny muted">+${LF.GATE_REWARD[g][0]} XP · 💎 ${LF.GATE_REWARD[g][1]}${` · ${"❤️".repeat(LF.LIVES[g])}`}</span></div>`).join("");
+  const ladder = LF.GATES.map(([d, g]) => `<div class="tl-row"><span class="gbadge g-${g}">${g}</span><span class="grow">${d} days</span><span class="tiny muted">+${LF.GATE_REWARD[g]} XP${` · ${"❤️".repeat(LF.LIVES[g])}`}</span></div>`).join("");
   const hr = [["E", 1], ["D", 10], ["C", 25], ["B", 45], ["A", 70], ["S", 95]].map(([g, l]) => `<span class="tl-chip"><span class="gbadge g-${g}">${g}</span> Lv ${l}</span>`).join("");
   return [
     { title: "Welcome to Hunter's Path ⚔️", text: "Your own goals, played like a game: habits to build, things to quit, targets and big goals. A 1-minute tour." },
     { title: "What is a gate? 🌀", text: "A <b>gate</b> is a challenge you enter for a set number of days, like <i>Gym 3× a week for 8 weeks</i> or <i>Read every day for 30 days</i>.<br><br>Check in on every day you do it. Reach the last day without breaking your run and the gate is <b>cleared</b> 🏆." },
     { title: "Gate ranks: E to S", text: `The longer the gate, the higher its rank and the bigger the reward:<div class="tl">${ladder}</div><span class="tiny muted">❤️ = lives: misses the gate can take.</span>` },
-    { sel: '[data-tile="today"]', title: "Today's quests", text: "Your check-ins for today. One or two taps for each quest. Finish them all for 💎 2. Forgot yesterday? You can still answer it today." },
+    { sel: '[data-tile="today"]', title: "Today's quests", text: "Your check-ins for today. One or two taps for each quest. Finish them all for bonus XP. Forgot yesterday? You can still answer it today." },
     { sel: '[data-tile="license"]', title: "Your Hunter rank", text: `Separate from gate ranks: every check-in earns XP, XP raises your <b>level</b>, and your level sets your rank.<div class="tl-chips">${hr}</div>` },
     { title: "Miss a day? ❤️", text: "Every gate has <b>lives</b>: E/D 1, C/B 2, A/S 3. A miss costs one; miss with none left and the gate fails. A lost life comes back after 7 good days in a row.<br><br>In <b>hard mode</b> a single miss fails it. You keep all XP you earned and can re-enter." },
     { sel: '[data-tile="party"]', title: "Party", text: "Run gates together. The whole team must survive." },
@@ -4198,7 +4139,7 @@ function lifeGuide() {
     ${idea(2, "🛡", "Quit", "A clean run: no sugar, no smoking, no phone after 22:00. Check in “still clean” each day.")}
     ${idea(3, "🎯", "Target", "An amount per week or in total: 1 book a week, gym 3 times a week.")}
     ${idea(4, "🏔", "Big goal", "Steps by a date: run a 10K.")}`)}
-  ${sec("🌀", "Gates and ranks", `<p>Longer gates rank higher: <b>E</b> 7 days, <b>D</b> 14, <b>C</b> 30, <b>B</b> 45, <b>A</b> 60, <b>S</b> 90. Clearing one pays XP and 💎. Fail a gate and you keep the XP you earned; re-enter it right away.</p>`)}
+  ${sec("🌀", "Gates and ranks", `<p>Longer gates rank higher: <b>E</b> 7 days, <b>D</b> 14, <b>C</b> 30, <b>B</b> 45, <b>A</b> 60, <b>S</b> 90. Clearing one pays XP. Fail a gate and you keep the XP you earned; re-enter it right away.</p>`)}
   ${sec("❤️", "Lives", `<ul class="gtips">
     ${tip(true, "Every gate has <b>lives</b>, and longer gates get more: <b>1</b> for an E or D gate, <b>2</b> for C or B, <b>3</b> for A or S, and <b>2</b> for a gate with no end date.")}
     ${tip(true, "A missed or slipped day costs <b>one life</b>. The run goes on.")}
@@ -4240,7 +4181,7 @@ function applyPartyGates() {
     }
     if (tr.pgate !== g.id) { tr.pgate = g.id; changed = true; }
     if (g.status === "failed" && tr.status === "active") { LF.teamFail(tr, g.failedBy === USER ? "Your" : `${g.failedByName}'s`); changed = true; }
-    if (g.status === "cleared" && LF.teamClear(tr)) { changed = true; toast(`👥 The whole party cleared ${g.title}! +${LF.TEAM_BONUS.xp} XP · 💎 ${LF.TEAM_BONUS.gems}`); }
+    if (g.status === "cleared" && LF.teamClear(tr)) { changed = true; toast(`👥 The whole party cleared ${g.title}! +${LF.TEAM_BONUS.xp} XP`); }
   }
   if (changed) save();
   reportPartyGates();

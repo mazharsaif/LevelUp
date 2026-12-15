@@ -53,7 +53,6 @@ class Snap(private val j: JSONObject, val now: LocalDateTime = LocalDateTime.now
     val revGoal = j.optInt("revGoal", 0)
     val revDone = if (newDay) 0 else j.optInt("revDone", 0)
     val questCleared = !newDay && j.optBoolean("questCleared", false)
-    val diamonds = j.optInt("diamonds", 0)
     val missedPenalty: Int? = j.optInt("missedPenalty", 0).takeIf { it > 0 && !newDay }
     val totalXP = j.optInt("totalXP", 0)
     val todayHit = !newDay && j.optBoolean("todayHit", false)
@@ -66,7 +65,6 @@ class Snap(private val j: JSONObject, val now: LocalDateTime = LocalDateTime.now
     }
     val streakLost = newDay && streak == 0 && snapStreak > 0
     val bestStreak = j.optInt("bestStreak", 0)
-    val nextGiftAt: Int? = j.optInt("nextGiftAt", 0).takeIf { it > 0 }
     /** 35 days, Monday-aligned, ending this week: H goal day, P some XP, M missed, F future (shifted for a new day) */
     val days: String = shiftDays(j.optString("days", ""), day, now.toLocalDate())
 

@@ -14,9 +14,9 @@ rule: ei sounds like "eye". ie sounds like "ee". w = v, v = f, z = ts. sp- and s
 hook: For ei and ie, say the second letter in English: e-I = "eye", i-E = "ee".
 hi: ei = आइ, ie = ई, z = त्स, w = व.
 ex: Mein W*ei*n ist aus W*ie*n. | My wine is from Vienna.
-ex: *W*ir *w*ohnen in *W*ien. | We live in Vienna.
-ex: Der *Z*ug fährt um *z*ehn. | The train leaves at ten.
-ask: Listen to the first sentence. How do you say "ei" in Wein? | like "eye" | like "ee" | like "ay" in "day"
+ex: Ich h*ei*ße Sof*ie*. | My name is Sofie.
+ex: Dr*ei* Br*ie*fe sind h*ie*r. | Three letters are here.
+ask: Listen to the sentences. How do you say "ei" in Wein, heiße and drei? | like "eye" | like "ee" | like "ay" in "day"
 | Letters | Sound | Example |
 |---|---|---|
 | ei | eye | **ei**ns, m**ei**n |
@@ -36,10 +36,10 @@ vs: "Wasser" starts like … | v in "very" | w in "water" | German w is always "
 rule: English and German are cousins. Change one sound and you often see the English word.
 hook: T goes to Z or S. P goes to F. TH goes to D. D goes to T.
 hi: The help comes from English here. Say the German word aloud, then think of an English word.
-ex: *z*ehn, *z*wei, *Z*eit | ten, two, tide (time)
-ex: *d*rei, *d*anke, *d*enken | three, thanks, think
-ex: Schi*ff*, A*pf*el, *Pf*und | ship, apple, pound
-ask: English "ten" is "zehn". English "to" is "zu". What does English t become? | z | d | p
+ex: *z*ehn | ten
+ex: *z*wei | two
+ex: *z*u | to
+ask: Compare the first letters. English starts with t. What does German start with? | z | d | p
 | English | German | Examples |
 |---|---|---|
 | t | z, ss, ß | ten → **z**ehn, water → Wa**ss**er, foot → Fu**ß** |
@@ -120,7 +120,7 @@ hi: sein = होना (हूँ, हो, है, हैं). For haben, Hindi
 ex: Ich *bin* müde. Er *ist* müde. | I am tired. He is tired.
 ex: Wir *sind* zu Hause. | We are at home.
 ex: Ich *habe* Hunger. Du *hast* Zeit. | I am hungry (I have hunger). You have time.
-ask: German says "Ich habe Hunger". What does it say word for word? | I have hunger | I am hunger | I make hunger
+ask: English uses "am" two times: I am tired, I am hungry. Where does German use "haben"? | with Hunger | with müde | with both
 | Person | sein | haben |
 |---|---|---|
 | ich | **bin** | habe |
@@ -155,8 +155,8 @@ rule: Yes or no question: verb first. W-question: W-word, then verb.
 hook: No "do" in German. You flip: "Du wohnst" becomes "Wohnst du?" And cross the Ws: wer = who, wo = where.
 hi: wo = कहाँ, wer = कौन, was = क्या, wann = कब, wie = कैसे, warum = क्यों.
 ex: *Wohnst* du in Köln? | Do you live in Cologne?
+ex: *Lernst* du Deutsch? | Are you learning German?
 ex: Wo *wohnst* du? | Where do you live?
-ex: *Wer* ist das? *Wo* ist Tom? | Who is that? Where is Tom?
 ask: Where is the verb in a yes-or-no question? | first | second | at the end
 | Word | Meaning | Word | Meaning |
 |---|---|---|---|
@@ -247,7 +247,7 @@ hi: Hindi has gender too (मेरा घर, मेरी किताब). Ge
 ex: *die* Zeit*ung*, *die* Wohn*ung* | the newspaper, the flat
 ex: *das* Mäd*chen*, *das* Bröt*chen* | the girl, the bread roll
 ex: *der* Mon*tag*, *der* Mai, *der* Regen | (the) Monday, May, the rain
-ask: "Wohnung" and "Zeitung" are both "die". What is the clue? | the ending -ung | the first letter | the meaning
+ask: What tells you der, die or das here? | the ending or the group (days, months, weather) | the first letter | the length of the word
 | Clue | Article | Sure? |
 |---|---|---|
 | -ung, -heit, -keit, -schaft, -ion, -tät | **die** | always |
@@ -309,7 +309,7 @@ hi: Hindi uses नहीं for both. German splits it: no thing = kein, not doi
 ex: Ich habe *kein* Auto. | I have no car.
 ex: Ich habe *keine* Zeit. | I have no time.
 ex: Ich komme heute *nicht*. | I am not coming today.
-ask: "Ich habe Zeit." How do you say no? | Ich habe keine Zeit. | Ich habe nicht Zeit. | Ich nicht habe Zeit.
+ask: When does German say "kein" and not "nicht"? | before a noun, like Auto or Zeit | before a verb | always at the end
 | Yes | No |
 |---|---|
 | Ich habe **ein** Auto. | Ich habe **kein** Auto. |
@@ -449,7 +449,7 @@ hook: Put the verb in a ge…t sandwich: ge-kauf-t. Go, come, get up, fall aslee
 hi: Like गया है, किया है: a main form and a helper verb.
 ex: Ich habe Brot *ge*kauf*t*. | I bought bread.
 ex: Ich habe Musik *ge*hör*t*. | I listened to music.
-ex: Ich *bin* nach Köln gefahren. | I went to Cologne.
+ex: Ich habe Deutsch *ge*lern*t*. | I learned German.
 ask: How do you make "gekauft" from "kaufen"? | ge + kauf + t | ge + kaufen | kauf + te
 | Verb | Past form | Why |
 |---|---|---|

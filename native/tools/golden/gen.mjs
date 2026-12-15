@@ -188,8 +188,6 @@ function stateOutputs(raw) {
   // mutations, in this order, on the live state
   const lost = SJ.checkMissed();
   o.checkMissed = { lost, pen: clone(S.pen), penLog: clone(S.penLog), penChecked: S.penChecked };
-  const rw = SJ.checkRewards(true);
-  o.checkRewards = { gems: rw.gems, gifts: rw.gifts.map(g => ({ id: g.id, m: g.m, tier: g.tier })), total: S.gems };
   o.after = clone(S);
   return o;
 }

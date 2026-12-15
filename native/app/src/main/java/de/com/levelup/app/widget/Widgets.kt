@@ -113,7 +113,7 @@ class QuestWidget : LuWidget() {
                 B.SQUARE -> {
                     Header(look, "Today", "🔥 ${s.streak}")
                     Box(GlanceModifier.fillMaxWidth().defaultWeight(), contentAlignment = Alignment.Center) { Ring(ctx, s, look, 96, 26, "/ ${s.xpGoal} XP") }
-                    if (cleared) Row(GlanceModifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { Pill("Cleared · +5 💎", look, look.goodC) }
+                    if (cleared) Row(GlanceModifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { Pill("Quest cleared", look, look.goodC) }
                     else if (risk) Row(GlanceModifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { Pill("🌙 ${s.leftText}", look, look.badC, onClick = Go.open(ctx, Go.next)) }
                     else Row(GlanceModifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                         Pill("▦ ${s.partsToday}/${s.partsGoal}", look); HGap(6); Pill("${s.dueCount} due", look, onClick = Go.open(ctx, Go.review))
@@ -137,7 +137,7 @@ class QuestWidget : LuWidget() {
                         Box(GlanceModifier.defaultWeight()) {
                             when {
                                 risk -> Pill("🌙 Streak at risk · ${s.leftText}", look, look.badC)
-                                cleared -> T("Quest cleared · +5 💎 · streak +1", look, 11.sp, look.goodC, bold = true)
+                                cleared -> T("Quest cleared · streak +1", look, 11.sp, look.goodC, bold = true)
                                 else -> T("${s.leftText} · goal resets at midnight", look, 11.sp, look.mutedC)
                             }
                         }
@@ -483,14 +483,13 @@ class StreakWidget : LuWidget() {
                         T(if (lost) "Start a new streak today" else if (risk) "At risk · ${s.leftText}" else "day streak", look, 11.sp, if (risk) look.badC else look.mutedC, align = TextAlign.Center)
                     }
                     WeekStrip(look, s, 16)
-                    s.nextGiftAt?.let { Gap(4); T("🎁 at $it days · ${it - s.streak} to go", look, 10.sp, look.mutedC, align = TextAlign.Center, modifier = GlanceModifier.fillMaxWidth()) }
                 }
                 else -> {
                     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         T("$flame ${s.streak}", look, 26.sp, numColor, bold = true, display = true); HGap(8)
                         Column(GlanceModifier.defaultWeight()) {
                             T(if (lost) "Start a new streak today" else if (risk) "Streak at risk · ${s.leftText}" else "day streak", look, 12.sp, if (risk) look.badC else look.textC, bold = true)
-                            T("Best ${s.bestStreak}${s.nextGiftAt?.let { " · 🎁 at $it days" } ?: ""}", look, 11.sp, look.mutedC)
+                            T("Best ${s.bestStreak}", look, 11.sp, look.mutedC)
                         }
                         StaleBadge(s, look)
                     }

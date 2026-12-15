@@ -226,10 +226,12 @@ function clipIds(steps) {
   for (const s of steps) { add(s.w); add(s.p); add(s.ex); (s.ws || []).forEach(add); (s.words || []).forEach(add); if (s.w) (s.w.ex || []).slice(0, 4).forEach(add); }
   return [...out];
 }
+// 🐢 the same clip, slowly (feedback ali1-3772). wireSpeakers reads data-slow.
+const slowBtn = (a, de, cls = "") => `<button type="button" class="spk sm slow ${cls}" data-slow data-a="${a || ""}" data-t="${esc(de)}" aria-label="Hear it slowly" title="Slowly">🐢</button>`;
 export function wireSpeakers(root) {
   root.querySelectorAll("[data-a],[data-t]").forEach(b => {
     if (b.tagName !== "BUTTON") return;
-    b.onclick = e => { e.stopPropagation(); play(b.dataset.a, b.dataset.t); };
+    b.onclick = e => { e.stopPropagation(); play(b.dataset.a, b.dataset.t, b.hasAttribute("data-slow")); };
   });
 }
 
@@ -476,9 +478,14 @@ const CONTR = [[/\bi'm\b/g, "i am"], [/\bit's\b/g, "it is"], [/\bhe's\b/g, "he i
   [/\bwhat's\b/g, "what is"], [/\bwhere's\b/g, "where is"], [/\bwho's\b/g, "who is"], [/\bwe're\b/g, "we are"], [/\byou're\b/g, "you are"], [/\bthey're\b/g, "they are"],
   [/\bdon't\b/g, "do not"], [/\bdoesn't\b/g, "does not"], [/\bisn't\b/g, "is not"], [/\bcan't\b/g, "cannot"], [/\bcan not\b/g, "cannot"], [/\bi'd\b/g, "i would"], [/\bi'll\b/g, "i will"], [/\blet's\b/g, "let us"],
   [/\bthank you\b/g, "thanks"], [/\b(cell|mobile) phone\b/g, "mobile"], [/\b(tele)?phone number\b/g, "mobile number"], [/\b(ms|miss)\b/g, "mrs"]];
+const EN_NUM = Object.fromEntries("zero two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ").map((w, i) => [w, i ? i + 1 : 0])
+  .concat("twenty thirty forty fifty sixty seventy eighty ninety".split(" ").map((w, i) => [w, 20 + 10 * i]), [["one", 1]]));
+const EN_TENS = /\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[ -](one|two|three|four|five|six|seven|eight|nine))?\b/g;
+const EN_ONES = /\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen)\b/g;   // not "one": it is also a pronoun
 export function normEn(s) {
   let t = String(s).toLowerCase().replace(/[’‘]/g, "'");
   for (const [r, v] of CONTR) t = t.replace(r, v);
+  t = t.replace(/€\s*(\d+)/g, "$1 euros").replace(/(\d)\s*€/g, "$1 euros").replace(EN_TENS, (m, a, b) => String(EN_NUM[a] + (b ? EN_NUM[b] : 0))).replace(EN_ONES, m => String(EN_NUM[m]));   // "forty euros" = "40 euros"
   return t.replace(/[…‑–—.,!?;:"“”()]/g, " ").replace(/'/g, "").replace(/\s+/g, " ").trim();
 }
 const dropArt = t => t.replace(/\b(a|an|the)\b/g, " ").replace(/\s+/g, " ").trim();
@@ -1026,11 +1033,11 @@ function answered(s, ok, { correctHTML = "", note = "", allowOverride = false, g
     pushedRetry = true;
   }
   blip(ok);
-  if (s.w && s.t !== "listen" && s.t !== "slisten" && s.t !== "dictate" && s.t !== "trans" && s.t !== "build" && (s.t !== "mc" || s.dir === "en_de" || !ok)) play(s.w.a, s.w.de);
+  if (s.w && s.t !== "listen" && s.t !== "slisten" && s.t !== "dictate" && s.t !== "trans" && s.t !== "build" && s.t !== "say" && (s.t !== "mc" || s.dir === "en_de" || !ok)) play(s.w.a, s.w.de);
   const f = document.createElement("div");
   f.className = "feedback " + (ok ? (warn ? "warn" : "ok") : "bad");
   const said = s.t === "build" ? s.ex : s.t === "say" ? { a: s.a, de: s.de } : null;   // the sentence the learner just built
-  f.innerHTML = `<h3>${esc(title) || (ok ? pick(L.praise, 1)[0] : "Not quite")}${said ? ` <button class="spk sm fb-say" data-a="${said.a || ""}" data-t="${esc(said.de)}" aria-label="Hear the sentence">🔊</button>` : ""}</h3>
+  f.innerHTML = `<h3>${esc(title) || (ok ? pick(L.praise, 1)[0] : "Not quite")}${said ? ` <button class="spk sm fb-say" data-a="${said.a || ""}" data-t="${esc(said.de)}" aria-label="Hear the sentence">🔊</button>${slowBtn(said.a, said.de, "fb-say")}` : ""}</h3>
     ${correctHTML && !ok ? `<p>Correct answer: <b>${correctHTML}</b></p>` : ""}
     ${html ? `<p>${html}</p>` : ""}
     ${note ? `<p>${esc(note)}</p>` : ""}
@@ -1089,7 +1096,8 @@ export const speakAvailable = () => !!SpeechRec && window.isSecureContext;
 export const speakOn = () => speakAvailable() && S && S.settings.speak !== false;
 export const speakable = p => !!p && !/[…()]/.test(p.de) && p.de.length <= 70;
 // digits the recogniser writes ("3") count as the number word; French "vingt-deux" → two words, like the target
-const words = t => norm(L.speechPre(String(t))).replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean)
+// "100 Kč" and "40 €" are how the recogniser writes "sto korun" and "vierzig Euro" (feedback mufaddal-aea8)
+const words = t => norm(L.speechPre(String(t)).replace(/€/g, ` ${L.euro || "euro"} `)).replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean)
   .flatMap(w => (/^\d+$/.test(w) && L.numWord(+w) ? norm(L.numWord(+w)).split(" ") : [w])).map(w => (L.fold ? L.fold(w) : w));
 // best of the recogniser's alternatives: which of the phrase's words were heard, and whether that's enough
 function heardCheck(alts, target) {
@@ -1122,7 +1130,7 @@ export function wireMic(mic, input, note, before) {
 }
 function speak(s, lb) {
   lb.innerHTML = `<div class="q-title">🎤 Say it out loud</div>${enPrompt(s.p.en)}
-    <div class="card speakcard"><button class="spk" data-a="${s.p.a || ""}" data-t="${esc(s.p.de)}">🔊</button><div class="de">${esc(s.p.de)}</div></div>
+    <div class="card speakcard"><button class="spk" data-a="${s.p.a || ""}" data-t="${esc(s.p.de)}">🔊</button>${slowBtn(s.p.a, s.p.de)}<div class="de">${esc(s.p.de)}</div></div>
     <p class="small" id="heard" aria-live="polite">Listen first if you like, then tap the microphone and say it.</p>`;
   wireSpeakers(lb);
   if (S.settings.autoplay) play(s.p.a, s.p.de);
@@ -1315,7 +1323,7 @@ function preview(s, lb) {
 }
 
 function intro(s, lb) {
-  lb.innerHTML = `<div class="q-title">New word</div><div class="card">${wordCard(s.w)}</div>${tidbitBtn(s.w.tidbit)}`;
+  lb.innerHTML = `<div class="q-title">New word</div><div class="card">${wordCard(s.w)}<div class="slow-row say-row">${slowBtn(s.w.a, s.w.de)}<span class="small muted">Hear it slowly</span></div></div>${tidbitBtn(s.w.tidbit)}`;
   wireSpeakers(lb); wireTidbit(lb, s.w.tidbit);
   if (S.settings.autoplay) play(s.w.a, s.w.de);
   foot(`<button class="btn" id="go">Got it</button>`).querySelector("#go").onclick = next;
