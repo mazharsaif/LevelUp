@@ -68,9 +68,9 @@ EXTRA = ROOT / "app" / "data" / "de-los-extra.json"
 SPLITS: dict[int, tuple[int, str]] = {}  # file number -> (parts in the first half, date)
 LAYOUT = 2  # change this number when lessons get other words: the app then works out the finished parts again (store.js relayout)
 # announced once to learners who already have progress (app.js levelWatch)
-ADDED = {"v": "2026-12-15-words", "title": "New in German A1: build words, keep talking",
-         "text": "Two new patterns show you how to build and guess words. A new lesson helps you when a word is missing in a talk. "
-                 "You also get more word cousins and more clues for der, die and das.",
+ADDED = {"v": "2026-12-15-speak", "title": "New in German A1: listen and speak",
+         "text": "Each unit has a long story and a guided talk now. Train numbers by ear, answer one question a day, and try three full mock exams. "
+                 "Five new lessons: emergency, school, office, media, and distances.",
          "note": "Your words are safe. Your A1 % can be a little lower, because the course is longer now."}
 TYPES = {"noun", "verb", "adj.", "adv.", "number", "prep.", "pron.", "phrase", "question", "exclam.", "conj.", "det.", "article"}
 
@@ -321,6 +321,8 @@ def card_data(words: list[dict[str, Any]]) -> None:
                 entries = [(cols[0], {"vf": forms})]
             elif section == "with" and len(cols) == 2:
                 entries = [(cols[0], {"with": cols[1]})]
+            elif section == "hooks" and len(cols) == 2:
+                entries = [(cols[0], {"hook": cols[1]})]
             else:
                 ERRORS.append(f"cards.md:{k}: bad line")
                 continue
@@ -459,7 +461,12 @@ def main() -> None:
                   for k in ("dialogues", "workbook")}
         if not inside["dialogues"] or not inside["workbook"] or s["write"] not in {w["id"] for w in extras["writing"]}:
             sys.exit(f"unit {s['n']}: the unit check needs a dialogue, a workbook exercise and the writing task {s['write']}")
-        s["check"] = {"dialogue": inside["dialogues"][-1], "workbook": inside["workbook"][-1], "write": s.pop("write"), "hunt": f"h{s['n']}"}
+        tale = [x["id"] for x in extras["tales"] if s["from"] <= x["lesson"] <= s["to"]]
+        talk = [x["id"] for x in extras["talks"] if x["key"] == s["key"]]
+        if len(tale) != 1 or len(talk) != 1:
+            sys.exit(f"unit {s['n']}: needs one long story (tales.md) and one guided talk (talks.md), not {tale} and {talk}")
+        s["check"] = {"dialogue": inside["dialogues"][-1], "workbook": inside["workbook"][-1], "write": s.pop("write"), "hunt": f"h{s['n']}",
+                      "tale": tale[0], "talk": talk[0]}
     data = {"version": 1, "lang": "de", "ordered": True, "planStart": "2026-11-30", "goals": [], "words": words,
             "grammar": grammar, "phrases": [], "path": path, "roadmap": [], "lessons": len(plan), "planned": planned,
             "shares": SHARES, "grammarLabel": "Practice", "added": ADDED, "layout": LAYOUT, "patterns": "data/de-los-patterns.json", "sections": sections}

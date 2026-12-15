@@ -219,40 +219,6 @@ export function speaking(task) {
   });
 }
 
-// ---------- mock test: one task of each written part, a score at the end ----------
-export function mock(x) {
-  const one = list => shuffle(list)[0];
-  const r2 = shuffle(x.reading).slice(0, 2);
-  const lesen1 = r2.flatMap(r => r.q.map((s, i) => ({ head: i ? null : r.text, q: s.q, opts: s.a ? ["True", "False"] : ["False", "True"] })));
-  const parts = [
-    ...[1, 2, 3].map(n => ({ name: `Hören ${n}`, plays: n === 2 ? 1 : 2, q: one(x.listening.filter(l => l.part === n))?.q })),
-    { name: "Lesen 1", plays: 0, q: lesen1 },
-    { name: "Lesen 2", plays: 0, q: one(x.ads)?.q },
-    { name: "Lesen 3", plays: 0, q: one(x.signs)?.q },
-  ].filter(p => p.q && p.q.length);
-  const score = {};
-  view().innerHTML = back("#/extra/exam", "Exam practice") + `<h1>Mock test</h1><p class="muted small">Listening and reading, as in the exam. Take about 45 minutes. Do the writing and speaking parts from the exam page.</p>
-    <p class="tiny muted" id="clock"></p>${parts.map((p, i) => `<h3>${p.name}</h3><div id="part${i}"></div>`).join("")}<div class="card" id="total" hidden></div>`;
-  const started = Date.now(), clock = view().querySelector("#clock");
-  const timer = setInterval(() => {
-    if (!clock.isConnected) return clearInterval(timer);
-    const s = Math.floor((Date.now() - started) / 1000);
-    clock.textContent = `Time: ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-  }, 1000);
-  parts.forEach((p, i) => questions(p.q, view().querySelector(`#part${i}`), {
-    plays: p.plays,
-    onDone: (right, of) => {
-      score[i] = [right, of];
-      if (Object.keys(score).length < parts.length) return;
-      clearInterval(timer);
-      const [r, n] = Object.values(score).reduce((a, [r1, n1]) => [a[0] + r1, a[1] + n1], [0, 0]);
-      const total = view().querySelector("#total");
-      total.hidden = false;
-      total.innerHTML = `<h2 style="margin-top:0">${Math.round(100 * r / n)}%</h2>${parts.map((q, k) => `<div class="row"><span class="grow">${q.name}</span><b>${score[k][0]} / ${score[k][1]}</b></div>`).join("")}<p class="muted tiny">The exam needs 60% to pass.</p>`;
-    },
-  }));
-}
-
 // ---------- tips: how to learn, and life in German-speaking countries ----------
 export function tips(x) {
   const groups = [...new Set(x.tips.map(t => t.group))];

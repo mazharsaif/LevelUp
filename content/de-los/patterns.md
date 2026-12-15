@@ -1,4 +1,4 @@
-# The 26 patterns of German A1. Build: uv run tools/build_los_content.py
+# The 29 patterns of German A1. Build: uv run tools/build_los_content.py
 # ## id | group | title | lesson | other lessons     the pattern comes on the path BEFORE this lesson (file number);
 #                                                    "other lessons" also use it: their grammar questions belong to the pattern
 # rule: one line          hook: the memory trick       hi: Hindi help (shown only when Hindi is on)
@@ -6,6 +6,7 @@
 # ask: question | right | wrong | wrong                 (the learner guesses the rule from the examples)
 # | a | b |                                             a table for the cheat sheet
 # vs: question | right | wrong | [wrong |] why          ("this or that": two forms that are easy to confuse)
+# chant: words | what it helps with          a short rhythm with audio, to say aloud many times
 # New practice questions are made by app/js/patgen.js (one generator per id). Ids never change: saved progress uses them.
 # Groups: A Sounds and free words · B The sentence engine · C Nouns · D Cases · E The past
 
@@ -101,6 +102,7 @@ vs: the 3rd of May: am … Mai | dritten | dreiten | dritte is one of the four o
 ## p5 | B | Six endings for nearly every verb | 14 | 13, 10
 rule: ich -e, du -st, er/sie/es -t, wir -en, ihr -t, sie/Sie -en.
 hook: Say it like a beat: e, st, t, en, t, en.
+chant: ich mache, du machst, er macht, wir machen, ihr macht, sie machen | Six endings.
 hi: Hindi verbs change too: मैं जाता हूँ, तुम जाते हो. German changes only the ending.
 ex: Ich lern*e*. Du lern*st*. | I learn. You learn.
 ex: Er lern*t*. Ihr lern*t*. | He learns. You (all) learn.
@@ -215,6 +217,7 @@ vs: Which is right? | Ich rufe dich morgen an. | Ich anrufe dich morgen. | The s
 ## p11 | B | Joiners that change nothing: ADUSO | 74
 rule: After aber, denn, und, sondern and oder, the next sentence keeps its normal order.
 hook: ADUSO: Aber, Denn, Und, Sondern, Oder. They sit between the chairs: they are number zero.
+chant: aber, denn, und, sondern, oder | ADUSO: these joiners change nothing.
 hi: aber = लेकिन, denn = क्योंकि, und = और, oder = या, sondern = बल्कि.
 ex: Ich bin müde, *aber* ich lerne. | I am tired, but I learn.
 ex: Ich bleibe hier, *denn* ich bin krank. | I am staying here because I am ill.
@@ -356,6 +359,7 @@ vs: Ich esse ___ Apfel. | einen | ein | The apple is the object, and it is "der"
 ## p18 | D | The receiver: M, R, M, N | 32 | 35
 rule: Dative: der and das → dem, die → der, plural → den + n on the noun.
 hook: RESE NESE MRMN: the last letters of the articles. deR diE daS diE, deN diE daS diE, deM deR deM deN.
+chant: der, dem; die, der; das, dem; die, den | The receiver forms.
 hi: मुझे, उसको: *to* a person. Das gefällt *mir* = *मुझे* यह पसंद है.
 ex: Ich helfe *dem* Mann. | I help the man.
 ex: Ich helfe *der* Frau. | I help the woman.
@@ -398,6 +402,7 @@ vs: Wie geht es ___, Herr Koch? | Ihnen | Sie | "Wie geht es …?" takes the dat
 ## p20 | D | Small words that choose the case | 70 | 69
 rule: durch, ohne, gegen, für, um → den. aus, bei, mit, nach, seit, von, zu → dem.
 hook: DOGFU for the object case: Durch, Ohne, Gegen, Für, Um. Sing the dative ones to the Blue Danube: aus, bei, mit, nach, seit, von, zu.
+chant: aus, bei, mit, nach, seit, von, zu | These seven always take the dative.
 hi: In Hindi the small word comes after: दोस्त *के साथ*. In German it comes before: *mit* dem Freund.
 ex: Das ist *für den* Mann. | That is for the man.
 ex: Ich fahre *mit dem* Bus. | I go by bus.
@@ -438,6 +443,7 @@ vs: Ich gehe ___ Hause. | nach | zu | nach Hause = going home.
 ## p22 | D | Time: um, am, im | 22 | 23, 73, 50, 57
 rule: um + clock, am + day, im + month or season.
 hook: Small to big: UM the clock, AM the day, IM the month. And "halb vier" is half TO four: 3:30.
+chant: um acht, am Abend, im August | Clock: um. Day: am. Month: im.
 hi: Careful: halb vier (3:30) = साढ़े *तीन*. German counts to the next hour.
 ex: Der Kurs beginnt *um* neun Uhr. | The course begins at nine o'clock.
 ex: *Am* Montag habe ich Zeit. | On Monday I have time.
@@ -539,3 +545,60 @@ vs: Ein Mann hat keine Arbeit. Er ist … | arbeitslos | unarbeit | -los = witho
 vs: Das Wasser ist trinkbar. | You can drink it | You must drink it | -bar = it can be done.
 vs: prüfen → ___ Prüfung | die | der | -ung is always die.
 vs: Which word is the person? | der Fahrer | die Fahrt | Verb + -er = the person who does it.
+
+## p27 | B | Me, myself: verbs with sich | 43 | 18, 83, 86, 87, 88
+rule: Some verbs need a second small word for the same person: ich → mich, du → dich, er, sie, es → sich, wir → uns, ihr → euch, sie → sich.
+hook: English does it too: I hurt MYself. German does it with more verbs: ich freue MICH.
+hi: अपने आप जैसा: ich wasche *mich* = मैं अपने आप को धोता हूँ. German uses it with many verbs.
+ex: Ich freue *mich*. | I am happy.
+ex: Freust du *dich*? | Are you happy?
+ex: Sam erholt *sich*. | Sam is resting.
+ex: Wir treffen *uns* um acht. | We meet at eight.
+ask: "Ich freue mich." What is right for "du"? | Du freust dich. | Du freust mich. | Du freust sich.
+| Person | Small word | Example |
+|---|---|---|
+| ich | **mich** | Ich ziehe **mich** an. |
+| du | **dich** | Du ziehst **dich** an. |
+| er, sie, es | **sich** | Er zieht **sich** an. |
+| wir | **uns** | Wir ziehen **uns** an. |
+| ihr | **euch** | Ihr zieht **euch** an. |
+| sie, Sie | **sich** | Sie ziehen **sich** an. |
+vs: Ich interessiere ___ für Musik. | mich | sich | ich goes with mich. sich is for er, sie, es and Sie.
+vs: Möchten Sie ___ anmelden? | sich | Sie | With polite "Sie", the small word is "sich".
+vs: Ich wasche das Auto. Is "mich" missing? | No, I wash the car, not myself | Yes, it always needs mich | The small word comes only when you do it to yourself.
+
+## p28 | B | To know: kennen, wissen, können | 31 | 15, 28
+rule: kennen = a person, a place or a thing. wissen = a fact or an answer. können = a skill or a language.
+hook: KENnen: you know KEN, a person. WISsen: you are WISe, you know facts. KÖNnen: you CAN do it.
+hi: जान-पहचान = kennen, जानकारी = wissen, आना (मुझे तैरना आता है) = können.
+ex: Ich *kenne* Anna. | I know Anna.
+ex: Ich *weiß* das nicht. | I do not know that.
+ex: Ich *kann* Deutsch. | I know German.
+ask: "I know this man." Which verb? | kennen: Ich kenne den Mann. | wissen: Ich weiß den Mann. | können: Ich kann den Mann.
+| You know | Verb | Example |
+|---|---|---|
+| a person | **kennen** | Kennst du Lukas? |
+| a place or a film | **kennen** | Ich kenne Berlin gut. |
+| a fact, an answer | **wissen** | Weißt du, wo Anna ist? |
+| a skill, a language | **können** | Ich kann schwimmen. |
+vs: Wo ist Anna? Ich ___ es nicht. | weiß | kenne | An answer is a fact: wissen.
+vs: ___ du Berlin? | Kennst | Weißt | A place: kennen.
+vs: ___ Sie Englisch? | Können | Kennen | A language is a skill: können.
+
+## p29 | D | Is it there, or do you put it there? | 72 | 71
+rule: liegen, stehen and hängen tell where a thing is. legen, stellen and hängen tell that you put it there.
+hook: liEgen has an extra i: it Is there. lEgen: you lay it like an Egg. Things that can stand: stehen and stellen.
+hi: पड़ा है = liegen, रखना (लिटाकर) = legen. खड़ा है = stehen, रखना (खड़ा करके) = stellen.
+ex: Das Buch *liegt* auf dem Tisch. | The book is lying on the table.
+ex: Ich *lege* das Buch auf den Tisch. | I put the book on the table.
+ex: Die Flasche *steht* auf dem Tisch. | The bottle is standing on the table.
+ex: Ich *stelle* die Flasche auf den Tisch. | I put the bottle on the table.
+ask: You put a bottle on the table. It stands. Which verb? | stellen | stehen | liegen
+| | It is there (Wo?) | You put it there (Wohin?) |
+|---|---|---|
+| flat things | **liegen** | **legen** |
+| things that stand | **stehen** | **stellen** |
+| on the wall | **hängen** | **hängen** |
+vs: Das Handy ___ auf dem Sofa. | liegt | legt | Nobody moves it: liegen.
+vs: Ich ___ die Lampe neben das Bett. | stelle | stehe | You move it: stellen.
+vs: Come in! (to me) | Kommen Sie herein! | Gehen Sie hinaus! | her = to me. hin = away from me.

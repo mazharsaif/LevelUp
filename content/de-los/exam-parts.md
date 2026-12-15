@@ -90,3 +90,69 @@ Answer the request. | Ja, natürlich. Hier bitte.
 Picture: salt. Ask for it at the table. | Gib mir bitte das Salz.
 Picture: a phone. Ask someone to call you. | Rufen Sie mich bitte morgen an.
 Picture: no music. Ask someone to be quiet. | Mach bitte die Musik leise.
+
+## listen | 1 | Plans and prices
+Was kosten die Äpfel? Ein Kilo kostet zwei Euro neunzig, zwei Kilo kosten fünf Euro. | What do two kilos of apples cost? | 5 € | 2,90 € | 5,80 €
+Treffen wir uns um halb acht? Das ist zu früh. Lieber um acht. | When do they meet? | At 8:00 | At 7:30 | At 8:30
+Fährst du mit dem Auto in den Urlaub? Nein, das Auto ist kaputt. Wir nehmen den Zug. | How do they travel? | By train | By car | By plane
+Wo ist Frau Klein? In Zimmer dreizehn? Nein, Frau Klein ist jetzt in Zimmer dreißig. | Where is Mrs Klein? | Room 30 | Room 13 | Room 3
+
+## listen | 1 | Home and health
+Hast du am Montag Zeit? Nein, da habe ich Deutschkurs. Aber am Dienstag bin ich frei. | On which day is the person free? | Tuesday | Monday | Thursday
+Was fehlt Ihnen denn? Ich habe seit gestern Bauchschmerzen, aber kein Fieber. | What hurts? | The stomach | The head | The throat
+Ist die Wohnung im ersten Stock? Nein, ganz oben, im vierten. | On which floor is the flat? | 4th | 1st | 3rd
+Nimmst du die rote oder die blaue Jacke? Die rote ist schön, aber zu klein. Ich nehme die blaue. | Which jacket does the person take? | The blue one | The red one | No jacket
+
+## listen | 2 | Travel announcements
+Der Zug nach Hamburg fährt heute von Gleis sieben, nicht von Gleis elf. | The train to Hamburg leaves from platform 7. | True | False
+Verehrte Fahrgäste, in wenigen Minuten erreichen wir Frankfurt. Dieser Zug endet dort. | The train goes on to another city after Frankfurt. | False | True
+Liebe Gäste, das Restaurant im Zug ist jetzt geöffnet. Sie finden es in Wagen vier. | You can eat something on the train now. | True | False
+Achtung, eine Durchsage: Herr Martin Schulz, bitte kommen Sie zur Information. | Mr Schulz should go to the exit. | False | True
+
+## listen | 2 | In the building and in town
+Liebe Besucher, das Museum schließt heute schon um sechzehn Uhr. | The museum closes at four in the afternoon. | True | False
+Liebe Kinder, das Schwimmbad macht um achtzehn Uhr zu. Bitte kommt jetzt aus dem Wasser. | The children can swim for a long time. | False | True
+Der Aufzug ist leider kaputt. Bitte nehmen Sie die Treppe links. | You should use the stairs. | True | False
+Heute im Angebot: ein Kilo Tomaten für nur neunundneunzig Cent! | The tomatoes cost more than one euro. | False | True
+
+## listen | 3 | Messages from friends
+Hallo, hier ist Anna. Das Konzert beginnt um acht, aber wir treffen uns schon um sieben vor dem Kino. | Where do they meet? | In front of the cinema | At the concert | At Anna's home
+Hi, ich bin's, Jan. Ich habe mein Buch bei dir vergessen. Kannst du es morgen in den Kurs mitbringen? | What should you do? | Bring a book tomorrow | Buy a book | Come to Jan's home
+Hallo Mama! Ich bin gut in Wien angekommen. Das Hotel ist klein, aber sehr schön. Ich rufe am Abend wieder an. | When does the person call again? | In the evening | Tomorrow | At midday
+Hallo, hier ist Nina. Am Samstag geht es nicht, meine Schwester kommt. Passt dir Sonntag? | What does Nina want? | To meet on Sunday | To meet on Saturday | To meet her sister
+
+## listen | 3 | Messages from offices
+Guten Tag, hier ist die Sprachschule. Ihr Kurs beginnt nicht am ersten, sondern am achten März. | When does the course start? | 8 March | 1 March | 18 March
+Hier ist die Bücherei. Ihr Buch ist da. Wir haben heute bis neunzehn Uhr auf. | How long is the library open today? | Until 7 pm | Until 9 pm | Until 5 pm
+Guten Tag, Firma Meier. Sie haben Ihre Tasche bei uns vergessen. Sie ist an der Rezeption. | Where is the bag? | At the reception | In the office | In the car
+Guten Tag, hier spricht Doktor Lang. Die Praxis ist diese Woche geschlossen. Bei einem Notfall wählen Sie die eins eins zwei. | What do you do in an emergency? | Call 112 | Go to the practice | Wait until next week
+
+## ads | Shopping and services
+You need a doctor on Saturday. | Praxis Dr. Roth, Mo–Fr 8–16 Uhr | Praxis am Markt, auch samstags 9–12 Uhr | B
+You want to learn to cook. | Kochkurs für Anfänger, jeden Mittwoch | Restaurant sucht Koch mit Erfahrung | A
+You look for a present for a child of five. | Spielzeug-Haus: Puppen, Autos, Bälle | Bücher für Beruf und Studium | A
+You want to eat without meat. | Grillhaus Max: Wurst und Steak | Café Grün: Suppen, Salate, Gemüse | B
+Your washing machine is broken. | Wir reparieren Ihre Waschmaschine, auch am Abend | Neue Fernseher, jetzt billig | A
+
+## ads | Holidays and free time
+You want to go to the sea with your family. | Ferienwohnung an der Ostsee, 4 Betten | Hotel in den Bergen, nur für Erwachsene | A
+You want to play football on Sundays. | Tanzschule: Kurse am Wochenende | Sportverein sucht Spieler, Training sonntags | B
+You look for a cheap bed for one night in Berlin. | Jugendherberge Berlin, 28 € mit Frühstück | Grand Hotel Berlin, ab 190 € | A
+You want to see a film in the afternoon. | Kino Stern, täglich ab 20 Uhr | Kino am Park, Vorstellungen 14 und 17 Uhr | B
+You want to fly to Vienna at the weekend. | Wien: Flug Freitag bis Sonntag, 120 € | Wien: Busreise, Montag bis Donnerstag | A
+
+## signs | In buildings
+Bitte leise sein! / Prüfung in Raum 3 | You should speak quietly here. | true
+Eingang um die Ecke | You can go in here. | false
+Heute kein Unterricht / Frau Weber ist krank | Mrs Weber is not at school today. | true
+Essen und Trinken verboten | You may drink water here. | false
+Bitte Tür schließen! | The door should stay open. | false
+Praxis im 2. Stock / Aufzug rechts | The lift is on the right. | true
+
+## signs | Shops and travel
+Wegen Urlaub geschlossen bis 15. August | The shop is open again after 15 August. | true
+Nur heute: 3 Pizzen, 2 bezahlen! | You get one pizza free today. | true
+Hier bitte nur mit Karte zahlen | You can pay with coins here. | false
+Fahrräder bitte nicht hier abstellen | You can leave your bike here. | false
+Bus 12 hält heute nicht am Rathaus | Bus 12 stops at the town hall today. | false
+Kinder unter 12 nur mit Eltern | A ten-year-old can go in alone. | false

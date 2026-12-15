@@ -1,4 +1,4 @@
-// Practice questions for the 26 patterns of German A1 (content/de-los/patterns.md). Each question is new: a checked sentence
+// Practice questions for the 29 patterns of German A1 (content/de-los/patterns.md). Each question is new: a checked sentence
 // with one free slot, and a checked list of words for this slot. The learner cannot remember the answer. The rule gives it.
 // No DOM and no app state here, so node can test it: node tools/patterns_test.mjs
 //
@@ -398,6 +398,36 @@ export function genderClue(w) {
   if (/e$/.test(n)) return ok("f") ? "ends in -e → usually die" : E_DER.has(n) || ok("m") ? "Careful: it ends in -e, but it is der" : "";
   return "";
 }
+// verb | rest | English | separable part            (the verb is regular, see present())
+const SICH = { ich: "mich", du: "dich", er: "sich", wir: "uns", ihr: "euch", sie: "sich" };
+const SELF = rows(`freuen|sehr|be glad|
+interessieren|für Musik|be interested in|
+kümmern|um das Kind|take care of|
+anmelden|für den Kurs|sign up for|an
+vorstellen|kurz|introduce oneself|vor
+ausruhen|am Abend|rest|aus
+setzen|auf das Sofa|sit down|
+beeilen|heute|hurry|
+duschen|am Morgen|have a shower|
+fühlen|gut|feel|`);
+// verb | what you know | English
+const KNOW = rows(`kennen|den Mann|the man
+kennen|Berlin gut|Berlin well
+kennen|den Film|the film
+kennen|das Restaurant|the restaurant
+kennen|meine Schwester|my sister
+wissen|die Antwort|the answer
+wissen|das nicht|not that
+wissen|alles|everything
+wissen|den Preis|the price
+können|Deutsch|German
+können|gut schwimmen|how to swim well
+können|ein bisschen Spanisch|a little Spanish
+können|Klavier spielen|how to play the piano`);
+const knows = (v, p) => v === "können" ? modal("können", p) : v === "kennen" ? present("kennen", p) : { ich: "weiß", du: "weißt", er: "weiß", wir: "wissen", ihr: "wisst", sie: "wissen" }[p];
+// things on a table: do they lie flat or stand?
+const PLACE = nouns(`das Buch|book|flat;das Handy|mobile phone|flat;die Zeitung|newspaper|flat;der Schlüssel|key|flat;die Karte|ticket|flat;das Messer|knife|flat;der Löffel|spoon|flat;die Brille|pair of glasses|flat;
+  die Flasche|bottle|up;die Lampe|lamp|up;die Tasse|cup|up;das Glas|glass|up;der Computer|computer|up;der Wecker|alarm clock|up;der Teller|plate|up;das Radio|radio|up`);
 // singular | plural | rule
 const PL_RULES = { s: "Ends in a, i, o, u or y: add -s.", n: "A die word: add -n or -en.", in: "-in becomes -innen.", 0: "der and das words on -er, -el, -en and -chen do not change.", e: "Other der and das words: add -e.", er: "The small das group: -er, and a, o, u get dots." };
 const PLURAL = [
@@ -834,6 +864,27 @@ const G = {
     const [r, fresh] = t.word(ACTIVITY, x => x[1]), [s, n, en] = r, note = `A verb with a capital letter is the activity: das ${n}.`;
     if (l === 0) return { q: `${s} ___ macht Spaß. (${en} is fun)`, a: n, opts: t.opts(n, [s.split(" ")[1], `Die ${n}`]), note, say: `${n} macht Spaß.`, fresh };
     return { q: `${s} ___ macht Spaß. (${en} is fun)`, a: `${n} / Das ${n}`, note, say: `${n} macht Spaß.`, fresh };
+  },
+  p27(l, t) {
+    const [s, p] = t.one(SUBJ.filter(x => !/\(/.test(x[0]))), [v, fresh] = t.word(SELF, x => x[0]), [inf, rest, en, pre] = v, a = SICH[p];
+    const bare = pre ? inf.slice(pre.length) : inf, verb = present(bare, p), tail = [rest, pre].filter(Boolean).join(" "), who = p === "er" ? `${s} = one person` : p === "sie" ? `${s} = they` : p;
+    const note = `${who} → ${a}.`, full = `${s} ${verb} ${a}${tail ? " " + tail : ""}`;
+    if (l === 2) return { q: `Make a sentence: ${s} + sich ${inf}${rest ? ` + ${rest}` : ""} (${en})`, a: full, note, say: full + ".", fresh };
+    return { q: `${s} ${verb} ___${tail ? " " + tail : ""}. (sich ${inf} = ${en})`, a, ...(l ? {} : { opts: t.opts(a, ["mich", "dich", "sich", "uns"]) }), note, say: full + ".", fresh };
+  },
+  p28(l, t) {
+    const [v, what, en] = t.one(KNOW), [s, p] = t.one(SUBJ.filter(x => !/\(/.test(x[0]))), a = knows(v, p);
+    const note = { kennen: "A person, a place or a thing: kennen.", wissen: "A fact or an answer: wissen.", können: "A skill or a language: können." }[v];
+    if (l === 2) return { q: `Say it in German: ${s} + know + ${what} (${en})`, a: `${s} ${a} ${what}`, note, say: `${s} ${a} ${what}.` };
+    return { q: `${s} ___ ${what}. (know: ${en})`, a, ...(l ? {} : { opts: t.opts(a, ["kennen", "wissen", "können"].map(x => knows(x, p))) }), note, say: `${s} ${a} ${what}.` };
+  },
+  p29(l, t) {
+    const [w, fresh] = t.word(PLACE), flat = w.x === "flat", put = t.rnd() < 0.5, a = put ? (flat ? "lege" : "stelle") : flat ? "liegt" : "steht";
+    const note = `${put ? "You put it there" : "It is there"}, and it ${flat ? "lies flat" : "stands"}: ${put ? (flat ? "legen" : "stellen") : flat ? "liegen" : "stehen"}.`;
+    const acc = DEF.acc[w.g], full = put ? `Ich ${a} ${acc} ${w.n} auf den Tisch` : `${up(w.art)} ${w.n} ${a} auf dem Tisch`;
+    if (l === 2) return { q: `Write the whole sentence: ${put ? `I put the ${w.en} on the table` : `The ${w.en} is on the table`}. (${w.de}, ${put ? (flat ? "legen" : "stellen") : flat ? "liegen" : "stehen"})`, a: full, note, say: full + ".", fresh };
+    const infinitive = put ? (flat ? "lege" : "stelle") : a;
+    return { q: `${full.replace(` ${infinitive} `, " ___ ")}. (${w.en}: it ${flat ? "lies flat" : "stands"})`, a, ...(l ? {} : { opts: t.opts(a, put ? ["lege", "stelle", "liege", "stehe"] : ["liegt", "steht", "legt", "stellt"]) }), note, say: full + ".", fresh };
   },
 };
 export const IDS = Object.keys(G);

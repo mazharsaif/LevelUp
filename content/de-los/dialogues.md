@@ -537,3 +537,79 @@ B: Alles klar, vielen Dank! | Got it, many thanks!
 ? What is Ravi looking for? | A fork | A spoon | A bag | 7
 ? How does Ravi describe it? | It is like a spoon | It is big and red | It is for drinking | 5
 ? What does Ravi ask at the end? | How to spell the word | What it costs | Where it is | 7
+
+## d43 | 85 | 🚑 | Ein Unfall | An accident
+who: A=Notruf, B=Sam
+A: Notruf, guten Tag. Wo sind Sie? | Emergency services, hello. Where are you?
+B: Ich bin in der Gartenstraße 5. | I am at 5 Gartenstraße.
+A: Was ist passiert? | What happened?
+B: Hier ist ein Unfall. Ein Auto und ein Fahrrad. | There is an accident here. A car and a bicycle.
+A: Wie viele Personen sind verletzt? | How many people are injured?
+B: Eine Person. Eine Frau liegt auf der Straße. | One person. A woman is lying on the street.
+A: Der Krankenwagen kommt sofort. Wie heißen Sie? | The ambulance is coming at once. What is your name?
+B: Ich heiße Sam Sharma. | My name is Sam Sharma.
+A: Gut. Warten Sie bitte dort. | Good. Please wait there.
+B: Ja, ich warte hier. | Yes, I will wait here.
+? What happened? | An accident | A fire | Somebody stole a bag | 4
+? How many people are injured? | One | Two | Nobody | 6
+? What should Sam do? | Wait there | Go home | Call the police | 9
+
+## d44 | 86 | 🎒 | Der erste Schultag | The first day of school
+who: A=Frau Berger, B=Arjun
+A: Guten Morgen! Ist das Ihre Tochter? | Good morning! Is that your daughter?
+B: Ja, das ist Mira. Heute ist ihr erster Tag. | Yes, this is Mira. Today is her first day.
+A: Hallo Mira! Du bist in der Klasse 1b. | Hello Mira! You are in class 1b.
+B: In welchem Raum ist die Klasse? | Which room is the class in?
+A: In Raum zwölf, oben. | In room twelve, upstairs.
+B: Und wann ist die Schule aus? | And when does school finish?
+A: Um halb zwölf. Wer holt Mira ab? | At half past eleven. Who is picking Mira up?
+B: Meine Frau holt sie ab. | My wife is picking her up.
+A: Gut. Mira, was ist dein Lieblingsfach? Sport? | Good. Mira, what is your favourite subject? Sport?
+B: Sie sagt: Lieblingsfach? Pause! | She says: favourite subject? Break!
+? Which room is the class in? | Room 12 | Room 2 | Room 1 | 5
+? When does school finish? | 11:30 | 12:30 | 12:00 | 7
+? Who picks Mira up? | Her mother | Her father | Her grandma | 8
+
+## d45 | 87 | 🤧 | Ich bin krank | I am ill
+who: A=Frau Berger, B=Sam
+B: Guten Morgen, Frau Berger. Hier ist Sam Sharma. | Good morning, Mrs Berger. This is Sam Sharma.
+A: Guten Morgen! Was gibt es? | Good morning! What is it?
+B: Ich bin leider krank. Ich kann heute nicht kommen. | I am ill, unfortunately. I cannot come today.
+A: Oh, das tut mir leid. Gehen Sie zum Arzt? | Oh, I am sorry. Are you going to the doctor?
+B: Ja, ich habe um zehn Uhr einen Termin. | Yes, I have an appointment at ten o'clock.
+A: Gut. Und die Besprechung um elf? | Good. And the meeting at eleven?
+B: Lukas macht das. Er hat alle Informationen. | Lukas is doing that. He has all the information.
+A: Sehr gut. Dann gute Besserung! | Very good. Get well soon, then!
+B: Danke. Ich rufe morgen wieder an. | Thank you. I will call again tomorrow.
+? Why does Sam call? | Sam is ill | Sam is late | Sam wants a holiday | 3
+? When is the doctor's appointment? | At ten | At eleven | Tomorrow | 5
+? Who goes to the meeting? | Lukas | Sam | Nobody | 7
+
+## d46 | 88 | 📺 | Was läuft heute? | What is on today?
+who: A=Anna, B=Arjun
+A: Ist der Fernseher an? | Is the television on?
+B: Ja, ich sehe die Nachrichten. | Yes, I am watching the news.
+A: Und danach? Interessierst du dich für Filme? | And after that? Are you interested in films?
+B: Ja! Um Viertel nach acht kommt ein Film. | Yes! There is a film at quarter past eight.
+A: Was für ein Film ist das? | What kind of film is it?
+B: Ein lustiger Film aus Österreich. | A funny film from Austria.
+A: Schön. Und wann ist er aus? | Nice. And when is it over?
+B: Um zehn. | At ten.
+A: Gut, dann mache ich uns einen Tee. | Good, then I will make us a tea.
+? What is Arjun watching now? | The news | A film | A series | 2
+? When does the film start? | 8:15 | 8:45 | 10:00 | 4
+? What kind of film is it? | A funny film | A sad film | A film for children | 6
+
+## d47 | 89 | 🚲 | Mit dem Rad oder mit dem Bus? | By bike or by bus?
+who: A=Anna, B=Arjun
+A: Wie weit ist es bis zum See? | How far is it to the lake?
+B: Zwölf Kilometer. Fahren wir Rad? | Twelve kilometres. Shall we cycle?
+A: Zwölf? Das ist weit. Ist der Bus schneller? | Twelve? That is far. Is the bus faster?
+B: Ja, aber das Rad ist schöner. Und billiger! | Yes, but the bike is nicer. And cheaper!
+A: Na gut. Aber mein Rad ist kleiner als dein Rad. | All right. But my bike is smaller than your bike.
+B: Kein Problem, wir fahren langsam. | No problem, we will go slowly.
+A: Ist das Café am See heute auf? | Is the café at the lake open today?
+B: Nein, montags ist es zu. Ich nehme Brot und Käse mit. | No, it is closed on Mondays. I will bring bread and cheese.
+? How far is the lake? | 12 kilometres | 2 kilometres | 20 kilometres | 2
+? How do they get there? | By bike | By bus | By car | 6
+? Is the café open? | No, it is closed | Yes, until six | Yes, all day | 8

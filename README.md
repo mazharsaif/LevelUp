@@ -88,6 +88,7 @@ Sign up in the browser to make an account. Optional:
 ```sh
 for f in app/js/*.js; do node --check "$f"; done
 node tools/patterns_test.mjs                    # German pattern questions
+node tools/speak_test.mjs                       # German: spoken answers and numbers by ear
 uv run --group typecheck pyrefly check          # must report 0 errors
 ```
 

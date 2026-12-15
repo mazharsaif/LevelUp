@@ -3,7 +3,9 @@
 import { C, S, save, today, COURSE, checkTasks, syncChecks, checkId } from "./store.js";
 import { esc, shuffle, startSoundDrill, startBlockTest, PASS_ACC } from "./lesson.js";
 import { askOn } from "./ask.js";
-import { workbook, speaking, mock, tips, sheets, questions, taskBack, endPanel } from "./workbook.js";
+import { workbook, speaking, tips, sheets, questions, taskBack, endPanel } from "./workbook.js";
+import { talkList, guidedTalk, numbers, minute } from "./speak.js";
+import { mock, placement } from "./examtest.js";
 
 const view = () => document.getElementById("view");
 export const hasExtra = () => COURSE === "de-a1-core";
@@ -19,16 +21,21 @@ export async function loadExtra() {
 }
 
 const SECTIONS = [
+  ["minute", "⏱️", "One minute of German", "One question a day. Answer aloud"],
+  ["speak", "🎭", "Guided talks", "The app plays the other person. Works offline"],
   ["talk", "🗣️", "Voice partner", "Talk with an AI partner in real A1 scenes"],
-  ["dialogues", "🎧", "Dialogues", "Listen, answer, then play one role"],
+  ["dialogues", "🎧", "Stories and dialogues", "Listen, answer, speak along, tell it again"],
+  ["numbers", "🔢", "Numbers by ear", "Prices, times, dates and phone numbers"],
+  ["practice", "🎯", "Practice", "Mixed drills with your own words"],
   ["workbook", "📓", "Workbook", "Gaps, tables, sorting, listening and more"],
   ["tests", "🔁", "Unit tests", "A mixed test for each unit"],
-  ["exam", "📝", "Exam practice", "All parts of the Goethe A1 exam, and a mock test"],
+  ["exam", "📝", "Exam practice", "All parts of the Goethe A1 exam, and three mock exams"],
   ["write", "✍️", "Write", "Short messages and texts about you"],
   ["sounds", "👄", "Sounds", "Umlauts, long and short vowels, r, ch"],
   ["why", "❓", "Why …?", "Answers to common grammar questions"],
   ["sheets", "📃", "Word sheets", "Cover one side and test yourself"],
   ["tips", "💡", "Tips", "How to learn, and life in German"],
+  ["place", "🧭", "Where do you start?", "A short test: skip the units that you know"],
 ];
 
 const row = (attrs, icon, title, sub) => `<button class="card storyrow" ${attrs}><span class="sc">${icon}</span>
@@ -40,10 +47,10 @@ export async function extraView(section, id, from) {
   const x = await loadExtra();
   if (!location.hash.startsWith("#/extra")) return;   // the learner left while the file loaded
   if (!x) { view().innerHTML = head("Use your German") + `<p class="muted">This needs the internet once. Connect and open it again.</p>`; return; }
-  const pages = { unit, tests, exam, write, sounds, why, workbook, tips, sheets: (_, i) => sheets(i) };
+  const pages = { speak: (d, i, f) => (i ? guidedTalk(d, i, f) : talkList(d, head)), numbers: (d, i, f) => numbers(d, i, f, head), minute: d => minute(d, head), place: placement, unit, tests, exam, write, sounds, why, workbook, tips, sheets: (_, i) => sheets(i) };
   if (pages[section]) return pages[section](x, id, from);
   view().innerHTML = head("Use your German") + SECTIONS.map(([k, icon, title, sub]) => row(`data-k="${k}"`, icon, title, sub)).join("");
-  view().querySelectorAll("[data-k]").forEach(b => (b.onclick = () => (location.hash = b.dataset.k === "dialogues" ? "#/stories" : b.dataset.k === "talk" ? "#/talk" : "#/extra/" + b.dataset.k)));
+  view().querySelectorAll("[data-k]").forEach(b => (b.onclick = () => (location.hash = b.dataset.k === "dialogues" ? "#/stories" : b.dataset.k === "talk" ? "#/talk" : b.dataset.k === "practice" ? "#/practice" : "#/extra/" + b.dataset.k)));
 }
 
 // ---------- unit check: the tasks at the end of a unit (a path item, see store.js addChecks) ----------
@@ -53,6 +60,8 @@ function unit(x, id) {
   syncChecks();
   const tasks = checkTasks(n);
   const about = {
+    tale: ["🎧", "Listen to the story", key => (x.tales.find(d => d.id === key) || {}).title, key => "#/story/" + key],
+    talk: ["🎭", "Speak", key => (x.talks.find(d => d.id === key) || {}).title, key => "#/extra/speak/" + key],
     dialogue: ["🎧", "Dialogue", key => (x.dialogues.find(d => d.id === key) || {}).title, key => "#/story/" + key],
     workbook: ["📓", "Exercise", key => (x.workbook.find(w => w.id === key) || {}).title, key => "#/extra/workbook/" + key],
     hunt: ["🔎", "Pattern story", key => ((C.patterns || { hunts: [] }).hunts.find(h => h.id === key) || {}).title, key => "#/patterns/story/" + key],
@@ -96,12 +105,12 @@ function tests() {
 
 // ---------- exam practice: the parts of the Goethe A1 exam ----------
 function exam(x, id) {
-  if (id === "mock") return mock(x);
+  if (/^mock/.test(id || "")) return mock(x, id);
   if (!id) {
     const done = S.exam || {};
     const part = (title, rows) => `<div class="sys-h" style="margin-top:12px">${title}</div>${rows}`;
     const list = (key, icon, items, sub) => items.map((it, i) => { const ok = !!done[key + i]; return row(`data-i="${key}${i}"${ok ? " data-done" : ""}`, ok ? "✅" : icon, it.title, (ok ? "Done · " : "") + sub(it)); }).join("");
-    view().innerHTML = head("Exam practice", "#/extra") + row(`data-i="mock"`, "⏱️", "Mock test", "Listening and reading with a score")
+    view().innerHTML = head("Exam practice", "#/extra") + row(`data-i="mock"`, "⏱️", "Mock exam", "Three full exams: four parts, a clock, one result")
       + [1, 2, 3].map(n => part(`Hören ${n}: ${["short talks", "announcements", "phone messages"][n - 1]}`, x.listening.map((l, i) => (l.part === n ? row(`data-i="h${i}"`, "🎧", l.title, `${l.q.length} questions`) : "")).join(""))).join("")
       + part("Lesen 1: short messages", list("r", "📄", x.reading, r => `${r.q.length} statements`))
       + part("Lesen 2: ads", list("a", "📰", x.ads, a => `${a.q.length} questions`))

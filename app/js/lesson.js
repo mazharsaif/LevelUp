@@ -1189,7 +1189,7 @@ function note(s, lb) {
 
 // ---------- pattern lesson cards ----------
 const exLine = e => `<div class="ex"><button class="spk sm" data-a="${e.a || ""}" data-t="${esc(e.de)}" aria-label="Listen">🔊</button><div class="t"><div class="pat-ex">${e.html}</div><div class="muted small">${esc(e.en)}</div></div></div>`;
-export const patternCardHTML = p => `<p class="pat-rule">${p.rule}</p><p class="pat-hook">💡 ${p.hook}</p>${S.settings.hindi ? `<p class="hi pat-hi">${p.hi}</p>` : ""}
+export const patternCardHTML = p => `<p class="pat-rule">${p.rule}</p><p class="pat-hook">💡 ${p.hook}</p>${p.chant ? `<div class="row" style="gap:8px;margin:8px 0"><button class="spk sm" data-a="${p.chant.a || ""}" data-t="${esc(p.chant.de)}" aria-label="Listen">🔊</button><div class="grow"><b lang="de">${esc(p.chant.de)}</b><div class="tiny muted">Say it aloud in a rhythm. ${esc(p.chant.en)}</div></div></div>` : ""}${S.settings.hindi ? `<p class="hi pat-hi">${p.hi}</p>` : ""}
     <div class="pat-tabw"><table class="pat-tab">${p.table.map((r, i) => `<tr>${r.map(c => (i ? `<td>${c}</td>` : `<th>${c}</th>`)).join("")}</tr>`).join("")}</table></div>`;
 // Look at the examples first and guess the rule. A guess never counts as a mistake.
 function pnotice(s, lb) {
@@ -2212,7 +2212,7 @@ export function startSpeak(n = 10) {
 }
 /** "Which do you hear?" for sound pairs, then sentences to say. No XP, no progress. */
 export function startSoundDrill(d) {
-  const hear = d.pairs.flatMap(pair => shuffle(pair).slice(0, 1).map(w => ({ t: "gmc", key: "sd:" + (w.a || w.de), q: { q: "Which word do you hear?", a: w.de, opts: pair.map(x => x.de), audio: w.a, say: w.de, note: pair.map(x => `${x.de} = ${x.en}`).join(" · ") } })));
+  const hear = d.pairs.flatMap(pair => shuffle(pair).slice(0, 1).map(w => ({ t: "gmc", key: "sd:" + (w.a || w.de), q: { q: "Which word do you hear?", a: w.de, opts: pair.map(x => x.de), audio: w.v ? shuffle(w.v)[0] : w.a, say: w.de, note: pair.map(x => `${x.de} = ${x.en}`).join(" · ") } })));
   const steps = shuffle(hear).map((s, i, all) => ({ ...s, n: i + 1, of: all.length }));
   d.say.forEach(p => steps.push(speakOn() ? { t: "speak", p, key: "speak:" + p.de } : { t: "flip", p, sec: "Listen and repeat aloud" }));
   runLesson({ title: d.title, kind: "grammar", steps: [{ t: "note", c: { h: d.title, p: d.how } }, ...steps], onFinish: () => 0 });

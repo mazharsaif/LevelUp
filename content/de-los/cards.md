@@ -5,6 +5,7 @@
 #              the learner understood the word two times, or after two weeks. All words end in the speaking vocabulary.
 #              both sections: word; word; ...
 # ## with      word | the words that usually go with it
+# ## hooks     word | a short memory picture for a word that is hard to remember
 # ## pictures  symbol word; symbol word; ...
 
 ## verbs
@@ -257,6 +258,17 @@ sich anmelden | meldest dich an | meldet sich an | hat sich angemeldet
 erlauben | erlaubst | erlaubt | hat erlaubt
 unterschreiben | unterschreibst | unterschreibt | hat unterschrieben
 abfliegen | fliegst ab | fliegt ab | ist abgeflogen
+passieren | - | passiert | ist passiert
+halten | hältst | hält | hat gehalten
+sich kümmern | kümmerst dich | kümmert sich | hat sich gekümmert
+sich krankmelden | meldest dich krank | meldet sich krank | hat sich krankgemeldet
+kriegen | kriegst | kriegt | hat gekriegt
+sich interessieren | interessierst dich | interessiert sich | hat sich interessiert
+an sein | bist an | ist an | ist an gewesen
+aus sein | bist aus | ist aus | ist aus gewesen
+auf sein | bist auf | ist auf | ist auf gewesen
+zu sein | bist zu | ist zu | ist zu gewesen
+Rad fahren | fährst Rad | fährt Rad | ist Rad gefahren
 
 ## off path
 # grammar terms: the pattern card explains them
@@ -299,6 +311,7 @@ das Sparkonto;der Kontoinhaber;der Kontoauszug;der Kontostand;die Einnahmen;die 
 eingeben;ausgezeichnet;miserabel;furchtbar;unregelmäßig;offiziell;inoffiziell;elegant;schick;munter
 vorsichtig;verfügbar;inklusive;zentral;intelligent;lila;regnerisch;bewölkt;stürmisch;neblig
 feucht;schwül;traumhaft;altmodisch;erreichbar;geschieden;verwitwet
+der Beamte;der Bogen;das Fax;die Halle;der Prospekt;kulturell;die CD;das Gehalt;die Besprechung
 
 ## with
 die Angst | Angst haben vor …
@@ -384,8 +397,61 @@ das Büro | im Büro
 der Bahnhof | am Bahnhof
 die Ecke | an der Ecke
 die Straße | in dieser Straße
+die Feuerwehr | die Feuerwehr rufen
+der Notruf | den Notruf wählen
+das Radio | Radio hören
+die Nachrichten | Nachrichten sehen
+
+## hooks
+der Löffel | Think of a LAUGHing spoon: LÖF-fel.
+die Gabel | A GABLE roof is pointed, like a fork.
+das Messer | Careful, a knife makes a MESS.
+der Schlüssel | The key SHOOTS the lock open: SCHLÜS-sel.
+die Tasche | You put your TAX papers in your bag.
+der Stuhl | A STOOL is a small chair.
+der Schrank | Your jumper SHRANK in the cupboard.
+der Teppich | You TAP your feet on the carpet: TEP-pich.
+die Treppe | Do not TRIP on the stairs.
+die Ecke | An ECHO comes from the corner.
+das Gepäck | All that you PACK is luggage.
+der Bahnhof | Bahn (train) + Hof (yard): the train yard.
+die Quittung | When you QUIT the shop, you get a receipt.
+die Rechnung | You RECKON up the bill.
+billig | One BILL in your pocket is enough: cheap.
+teuer | A TOUR of the world is expensive: TOY-er.
+müde | In a tired MOOD: MÜ-de.
+krank | A CRANKy person feels ill.
+gesund | SOUND in body: ge-SUND.
+langsam | It takes a LONG time: slow.
+schnell | A SNAIL is not "schnell".
+immer | ImmER = EVER: always.
+nie | NEver starts like NIE.
+bekommen | It COMEs to you, so you get it. (Not "to become".)
+vergessen | You FOR-GET: ver-GESS-en.
+brauchen | You need a BREAK: you BRAUCH it.
+suchen | You SEEK it: such-en.
+verstehen | You under-STAND: ver-STEH-en.
+anfangen | You catch (fangen) the start.
+aufhören | Stop HEARing it: it stops.
+helfen | The p of help becomes f: hel-F-en.
+der Regen | RAIN with a g in the middle: Re-g-en.
+die Wolke | A cloud WALKs over the sky: WOL-ke.
+der Arzt | The doctor ARTfully heals you: ARTST.
+die Miete | You MEET the landlord to pay the rent.
+die Ampel | An AMPLE light at the crossing.
+der Anzug | You pull it on: an + Zug (ziehen = pull).
+das Hemd | A shirt has a HEM.
+die Hose | A HOSE has the form of a trouser leg.
+der Rock | Dance to ROCK in a skirt.
+der Termin | The TERM in your calendar: an appointment.
+der Zettel | You SETTLE it with a note: TSET-tel.
+das Gehalt | You HOLD it (halten) at the end of the month.
+der Notruf | Not (need) + Ruf (call): the call in need.
+passieren | Something comes PAST you: it happens.
+verletzt | Somebody LET it happen: hurt.
 
 ## pictures
+🚒 die Feuerwehr; 🚑 der Krankenwagen; 🛂 der Pass; 📻 das Radio; 💿 die CD; 🏫 die Klasse; 📶 das WLAN; ⚖️ das Gewicht; 🌍 Europa; 🚴 Rad fahren; 📠 das Fax
 🍎 der Apfel; 🍌 die Banane; 🛋 die Couch; 🐘 der Elefant; 🐟 der Fisch; 🎸 die Gitarre; 🏠 das Haus; 🦔 der Igel; ☕ der Kaffee; 🦁 der Löwe; 👨 der Mann; 🍊 die Orange; 🐧 der Pinguin; ☀️ die Sonne; 🍵 der Tee; 🐦 der Vogel; ☁️ die Wolke; 🦓 das Zebra; 🐻 der Bär; 🚪 die Tür; 🦶 der Fuß
 👧 das Mädchen; 👦 der Junge; 👶 das Baby; 👩 die Frau; 📖 das Buch; 🚗 das Auto; 🐶 der Hund; 🍕 die Pizza; 🍷 der Wein; 🌸 die Blume; 👜 die Tasche; 🖊 der Kuli; ✏️ der Bleistift; ⭐ der Stern; ✈️ der Flughafen; 🚉 der Bahnhof; 🏢 das Büro; 📺 der Fernseher; 🐱 die Katze
 🥪 das Sandwich; 🧥 der Mantel; 👗 das Kleid; 🔑 der Schlüssel; 🥤 die Cola; 💧 das Wasser; 🧃 der Saft; 🚲 das Fahrrad; 🍺 das Bier; 🍲 die Suppe; 🥗 der Salat; 🍰 das Stück Kuchen; 🍟 die Pommes; 🍝 die Nudeln; 🍔 der Hamburger

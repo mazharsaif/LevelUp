@@ -1,4 +1,4 @@
-"""Build the extras of German A1: content/de-los/{dialogues,exam,exam-parts,workbook,sounds,why,tips}.md -> app/data/de-los-extra.json.
+"""Build the extras of German A1: content/de-los/{dialogues,tales,talks,exam,exam-parts,workbook,sounds,why,tips}.md -> app/data/de-los-extra.json.
 
 Run:  uv run tools/build_los_extra.py            (JSON only)
       uv run tools/build_los_extra.py --audio    (also fetch missing clips with edge-tts)
@@ -10,6 +10,7 @@ Clips are in app/audio/ (not in git: copy them to the server after a fetch).
 import asyncio
 import hashlib
 import json
+import random
 import re
 import sys
 from pathlib import Path
@@ -20,6 +21,9 @@ SRC = ROOT / "content" / "de-los"
 OUT = ROOT / "app" / "data" / "de-los-extra.json"
 AUDIO = ROOT / "app" / "audio"
 VOICES = {"A": "de-DE-KatjaNeural", "B": "de-DE-ConradNeural"}
+# Six voices that really sound different (12-15: the service gives the same voice for Katja, Amala, Tanja and Seraphina, and for
+# Conrad, Killian, Christoph and Florian). Ingrid and Jonas are Austrian, Leni and Jan are Swiss.
+CAST = {"N": VOICES["A"], "S": VOICES["B"], "A": "de-AT-IngridNeural", "L": "de-AT-JonasNeural", "F": "de-CH-LeniNeural", "M": "de-CH-JanNeural"}
 RATE, SLOW, WORD = "-8%", "-30%", "-12%"
 
 CLIPS: dict[str, tuple[str, str, str]] = {}
@@ -64,6 +68,127 @@ def dialogues() -> list[dict[str, Any]]:
             out[-1]["q"].append({"t": "mc", "q": question, "o": options, "a": 0, "line": int(number) - 1})
         else:
             ERRORS.append(f"{where}: unknown line")
+    return out
+
+
+def tales() -> list[dict[str, Any]]:
+    """The long listening stories (tales.md). The app shows them like a dialogue, with "keys" to tell the story again."""
+    out: list[dict[str, Any]] = []
+    names: dict[str, str] = {}
+    for where, line in lines_of("tales.md"):
+        key, _, rest = line.partition(":")
+        if line.startswith("## "):
+            ident, lesson, scene, title, title_en = cols(line[3:])
+            out.append({"id": ident, "lesson": int(lesson), "scene": scene, "title": title, "titleEn": title_en,
+                        "long": True, "pre": [], "lines": [], "q": [], "keys": []})
+        elif key == "who":
+            names = {k.strip(): v.strip() for k, _, v in (p.partition("=") for p in rest.split(","))}
+        elif key == "keys":
+            out[-1]["keys"] = [k.strip() for k in rest.split(";")]
+        elif key in CAST and key in names:
+            de, en = cols(rest)
+            out[-1]["lines"].append({"sp": names[key], "you": False, "de": de, "en": en,
+                                     "a": clip(de, RATE, CAST[key]), "s": clip(de, SLOW, CAST[key])})
+        elif line.startswith("? "):
+            question, *options, number = cols(line[2:])
+            if len(options) < 3 or not 1 <= int(number) <= len(out[-1]["lines"]):
+                ERRORS.append(f"{where}: bad question")
+            out[-1]["q"].append({"t": "mc", "q": question, "o": options, "a": 0, "line": int(number) - 1})
+        else:
+            ERRORS.append(f"{where}: unknown line")
+    return out
+
+
+def talks() -> list[dict[str, Any]]:
+    """Guided talks (talks.md): the partner speaks, the learner answers."""
+    out: list[dict[str, Any]] = []
+    voice = ""
+    for where, line in lines_of("talks.md"):
+        if line.startswith("## "):
+            ident, unit, icon, title, scene, who = cols(line[3:])
+            voice = CAST[who]
+            out.append({"id": ident, "key": unit, "icon": icon, "title": title, "scene": scene, "turns": []})
+        elif line.startswith("P:"):
+            de, en = cols(line[2:])
+            out[-1]["turns"].append({"de": de, "en": en, "a": clip(de, RATE, voice), "s": clip(de, SLOW, voice)})
+        elif line.startswith("> "):
+            cue, model, keys = line[2:].split(" | ")
+            groups = [] if keys.strip() == "*" else [[k.strip().lower() for k in g.split(",")] for g in keys.split(" / ")]
+            out[-1]["turns"][-1].update({"cue": cue.strip(), "model": model.strip(), "keys": groups, "ma": clip(model.strip(), RATE, VOICES["A"])})
+        else:
+            ERRORS.append(f"{where}: unknown line")
+    for t in out:
+        for turn in t["turns"]:
+            said = " " + re.sub(r"[^\wäöüß ]", " ", turn.get("model", "").lower()) + " "
+            if "keys" not in turn or not all(any(f" {k} " in re.sub(r"\s+", " ", said) or k in said for k in g) for g in turn["keys"]):
+                ERRORS.append(f"talks.md: {t['id']}: the model answer does not have the key words: {turn.get('model')}")
+    return out
+
+
+ONES = "null eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn".split()
+TENS = "- - zwanzig dreißig vierzig fünfzig sechzig siebzig achtzig neunzig".split()
+MONTHS = "Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split()
+ORDINALS = {1: "ersten", 3: "dritten", 7: "siebten", 8: "achten"}
+
+
+def number(n: int) -> str:
+    """0 to 999 in German words"""
+    if n < 20:
+        return ONES[n]
+    if n < 100:
+        ten, one = divmod(n, 10)
+        return (("ein" if one == 1 else ONES[one]) + "und" if one else "") + TENS[ten]
+    hundred, rest = divmod(n, 100)
+    return ("ein" if hundred == 1 else ONES[hundred]) + "hundert" + (number(rest) if rest else "")
+
+
+def numbers() -> list[dict[str, Any]]:
+    """Clips for the numbers-by-ear trainer. "want" holds the numbers that the learner must type: 14:30 -> [14, 30]."""
+    rnd = random.Random(1)  # the same numbers in each build, so the clips stay the same
+    voices = list(CAST.values())
+    out: list[dict[str, Any]] = []
+
+    def add(kind: str, title: str, hint: str, made: list[tuple[str, str, list[list[int]]]]) -> None:
+        items = []
+        for k, (say, show, want) in enumerate(made):
+            voice = voices[k % len(voices)]
+            items.append({"say": say, "show": show, "want": want, "a": clip(say, RATE, voice), "s": clip(say, SLOW, voice)})
+        out.append({"id": kind, "title": title, "hint": hint, "items": items})
+
+    tens = [n for n in range(21, 100) if n % 10 not in (0, n // 10)]
+    add("big", "Numbers 21 to 99", "The small number comes first: vierundzwanzig = four and twenty.",
+        [(number(n), str(n), [[n]]) for n in rnd.sample(tens, 24)])
+    add("price", "Prices", "First the euros, then the cents.",
+        [(f"{'ein' if e == 1 else number(e)} Euro {number(c)}", f"{e},{c:02d} €", [[e, c]]) for e, c in
+         zip(rnd.sample(range(1, 90), 20), [rnd.choice([10, 15, 20, 25, 30, 40, 45, 49, 50, 60, 75, 80, 90, 95, 99]) for _ in range(20)])])
+    clock = []
+    for h in rnd.sample(range(1, 24), 10):
+        m = rnd.choice([5, 10, 15, 20, 25, 30, 40, 45, 50, 55])
+        clock.append((f"{'ein' if h == 1 else number(h)} Uhr {number(m)}", f"{h}:{m:02d}", [[h, m]]))
+    for h in rnd.sample(range(1, 12), 5):
+        clock.append((f"halb {number(h + 1)}", f"{h}:30", [[h, 30], [h + 12, 30]]))
+    for h in rnd.sample(range(2, 12), 6):
+        before = rnd.random() < 0.5
+        hour = h - 1 if before else h
+        clock.append((f"Viertel {'vor' if before else 'nach'} {number(h)}", f"{hour}:{45 if before else 15}", [[hour, 45 if before else 15], [hour + 12, 45 if before else 15]]))
+    rnd.shuffle(clock)
+    add("time", "Clock times", "halb acht = half TO eight = 7:30.", clock)
+    dates = []
+    for _ in range(20):
+        day, month = rnd.randint(1, 28), rnd.randint(1, 12)
+        ordinal = ORDINALS.get(day) or number(day) + ("ten" if day < 20 else "sten")
+        dates.append((f"am {ordinal} {MONTHS[month - 1]}", f"{day}.{month}.", [[day, month]]))
+    add("date", "Dates", "The day comes before the month. Type 3.5. for 3 May.", dates)
+    phones: list[tuple[str, str, list[list[int]]]] = []
+    for _ in range(16):
+        digits = [0, rnd.choice([1, 2, 3, 6])] + [rnd.randint(0, 9) for _ in range(5)]
+        phones.append((", ".join(" ".join(ONES[d] for d in digits[i:j]) for i, j in ((0, 2), (2, 4), (4, 7))), "".join(map(str, digits)), [digits]))
+    add("phone", "Phone numbers", "Write each digit when you hear it. Do not wait for the end.", phones)
+    years = []
+    for y in [*rnd.sample(range(1950, 2000), 9), *rnd.sample(range(2001, 2030), 7)]:
+        words = f"neunzehnhundert{number(y - 1900)}" if y < 2000 else f"zweitausend{number(y - 2000)}"
+        years.append((words, str(y), [[y]]))
+    add("year", "Years", "Before 2000 you count the hundreds: neunzehnhundert… = nineteen hundred.", years)
     return out
 
 
@@ -121,7 +246,7 @@ def sounds() -> list[dict[str, Any]]:
             out[-1]["say"].append({"de": de, "en": en, "a": clip(de), "s": clip(de, SLOW)})
         elif "||" in line:
             pair = [cols(side) for side in line.split("||")]
-            out[-1]["pairs"].append([{"de": de, "en": en, "a": clip(de, WORD)} for de, en in pair])
+            out[-1]["pairs"].append([{"de": de, "en": en, "a": clip(de, WORD), "v": [clip(de, WORD, v) for v in CAST.values()]} for de, en in pair])
         else:
             ERRORS.append(f"{where}: unknown line")
     return out
@@ -280,7 +405,10 @@ def places() -> dict[int, int]:
 
 
 def main() -> None:
-    talks = dialogues()
+    scenes = dialogues()
+    stories = tales()
+    guided = talks()
+    trainer = numbers()
     reading, forms, writing = exam()
     drills = sounds()
     questions = why()
@@ -288,18 +416,18 @@ def main() -> None:
     book = workbook()
     advice = tips()
     place = places()
-    for entry in [*talks, *writing, *questions, *book]:
+    for entry in [*scenes, *stories, *writing, *questions, *book]:
         number = entry["lesson"]
         if number:
             entry["g"], entry["lesson"] = f"g{number}", place[number]
-    print(f"dialogues {len(talks)} · reading {len(reading)} · forms {len(forms)} · writing {len(writing)} · "
+    print(f"dialogues {len(scenes)} · long stories {len(stories)} · guided talks {len(guided)} · reading {len(reading)} · forms {len(forms)} · writing {len(writing)} · "
           f"sound drills {len(drills)} · why {len(questions)} · workbook {len(book)} · listening {len(extra['listening'])} · "
           f"audio clips {len(CLIPS)}")
     if ERRORS:
         print(*ERRORS, sep="\n  - ")
         sys.exit(1)
-    talks.sort(key=lambda d: d["lesson"])  # the app lists them in course order
-    data = {"dialogues": talks, "reading": reading, "forms": forms, "writing": writing, "sounds": drills, "why": questions, "workbook": book, "tips": advice, **extra}
+    scenes.sort(key=lambda d: d["lesson"])  # the app lists them in course order
+    data = {"dialogues": scenes, "tales": stories, "talks": guided, "numbers": trainer, "reading": reading, "forms": forms, "writing": writing, "sounds": drills, "why": questions, "workbook": book, "tips": advice, **extra}
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if "--audio" in sys.argv:
         asyncio.run(fetch())

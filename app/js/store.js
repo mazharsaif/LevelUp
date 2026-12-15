@@ -133,8 +133,11 @@ function addChecks(c, pats) {
 export function checkTasks(n, st = S) {
   const s = (C.content.sections || []).find(x => x.n === n) || {}, c = s.check;
   if (!c) return [];
-  const t = [["dialogue", c.dialogue, !!(st.stories || {})[c.dialogue]], ["workbook", c.workbook, !!(st.wb || {})[c.workbook]],
+  const heard = k => !!(st.stories || {})[k];
+  // the long story took the place of the dialogue on 12-15: a finished dialogue still counts
+  const t = [c.tale ? ["tale", c.tale, heard(c.tale) || heard(c.dialogue)] : ["dialogue", c.dialogue, heard(c.dialogue)], ["workbook", c.workbook, !!(st.wb || {})[c.workbook]],
     ["write", c.write, !!(st.writing || {})[c.write]], ["test", n, !!(st.utest || {})[checkId(s)]]];
+  if (c.talk) t.splice(1, 0, ["talk", c.talk, !!(st.talks || {})[c.talk]]);
   if (C.patterns && c.hunt) t.splice(1, 0, ["hunt", c.hunt, !!(st.hunt || {})[c.hunt]]);
   return t;
 }
@@ -353,6 +356,9 @@ export const blank = () => ({
   checks: {},     // German A1 checkpoints: checkpoint number -> date finished
   exam: {},       // German A1 exam trainer tasks: task key -> date finished
   voice: {},      // Voice role-play scenarios finished -> date
+  talks: {},      // guided talks (and "minute", the daily question) -> date
+  num: {},        // numbers by ear: kind -> {best, of, at, plays}
+  mock: {},       // mock exams: id -> {best, of, at, plays}
   hunt: {},       // pattern stories: story id -> date finished
   spoke: {},      // word id -> times said aloud from English with a right result
   patx: {},       // patterns on new words: "p17.r" right answers, "p17.n" all answers

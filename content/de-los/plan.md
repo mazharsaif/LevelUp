@@ -55,9 +55,11 @@
 34 | Time questions
 73 | Time words
 33 | Ordinal numbers
+86 | School and day nursery
 37 | Separable verbs
 38 | Daily routine
 80 | In class and at work
+87 | A day at the office
 50 | Appointments
 57 | Adverbs of time
 == Yesterday | say what I did | past | u7
@@ -79,16 +81,19 @@
 40 | Directions
 81 | Finding things in town
 56 | Taking a taxi
+89 | How far and how heavy?
 65 | Buying a train ticket
 == Home and health | ask about a flat and talk to a doctor | health | u10
 64 | Looking for a flat
 43 | Being ill
+85 | Emergency: 110 and 112
 59 | At the doctor's
 == Free time | talk about the weather, clothes and invitations | free | u13
 49 | The weather
 51 | Writing an invitation
 82 | Parties and people
 52 | Likes and dislikes
+88 | Radio, films and internet
 53 | welch- (which)
 54 | dies- (this)
 55 | Buying clothes

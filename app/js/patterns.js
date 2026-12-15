@@ -101,6 +101,7 @@ export function wordClues(w) {
   if (!on() || !w) return [];
   const out = [], bare = String(w.de).replace(/^(der|die|das) /, "");
   const g = genderClue(w); if (g) out.push(["🧭", g]);
+  if (w.hook) out.push(["🧠", w.hook]);
   const parts = C.patterns.lego[w.id]; if (parts) out.push(["🧩", `${parts[0]} + ${parts[1]}`]);
   const c = COUSINS.find(x => x[0].toLowerCase() === bare.toLowerCase()); if (c) out.push(["🔑", `English cousin: ${c[1]} (${c[2]})`]);
   const f = familyOf(w.id);

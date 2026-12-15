@@ -9,6 +9,7 @@ import { esc, wordCard, wireSpeakers, wireGloss, grammarXP, startVocab, startRev
 import * as pt from "./patterns.js";
 import { patternsView, patternsSub, speakSub } from "./patternsui.js";
 import { extraView, hasExtra, loadExtra, EXTRA, unitTest } from "./extra.js";
+import { speakAlong, retell } from "./speak.js";
 import { play, stopAudio } from "./audio.js";
 import { mountSheet } from "./sheet.js";
 import { mountTranslator, closeTranslator } from "./translate.js";
@@ -294,6 +295,7 @@ const HUB_IC = {
   guide: svg(`<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17v.5"/>`),
   extra: svg(`<path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/>`),
   talk: svg(`<path d="M12 1a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8"/>`),
+  minute: svg(`<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/>`),
   added: svg(`<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>`),
 };
 function homeHead() {
@@ -340,7 +342,7 @@ function reviewTileSub(due) { const g = rulesDue(); return due.length || g ? [du
 function homeView() {
   const quest = questMode(), due = dueWords(), it = quest ? nextPick() : nextItem();
   const week = quest ? thisWeek() : 0, added = hasExtra() ? addedWords().length : 0;
-  view().innerHTML = homeHead() + apkBanner() + (courseStarted() ? "" : guideCard()) + todayStrip(due)
+  view().innerHTML = homeHead() + apkBanner() + (courseStarted() ? "" : guideCard() + (hasExtra() ? `<a class="card storyrow" href="#/extra/place" style="text-decoration:none"><span class="sc">🧭</span><span class="grow"><b>You know some German already?</b><div class="tiny muted">Take a short test and skip what you know</div></span><span>›</span></a>` : "")) + todayStrip(due)
     + hubGroup("Study", [
       hubTile("path", quest ? "Path" : "Skills", !quest ? "Any skill" : week >= 1 && week <= weekPlan().nWeeks ? `Week ${week}` : "Lessons", { href: "#/path" }),
       hubTile("review", "Review", reviewTileSub(due), { hot: !!(due.length || rulesDue()) }),
@@ -349,7 +351,7 @@ function homeView() {
     + (pt.on() ? hubGroup("Speak", [
       hubTile("speak", "Say it aloud", speakSub()),
       hubTile("talk", "Voice talk", "AI partner", { href: "#/talk" }),
-      hubTile("practice", "Practice", "Mixed drills", { href: "#/practice" }),
+      hasExtra() ? hubTile("minute", "One minute", (S.talks || {}).minute === today() ? "Done today ✓" : "Today's question", { href: "#/extra/minute", hot: (S.talks || {}).minute !== today() }) : hubTile("practice", "Practice", "Mixed drills", { href: "#/practice" }),
     ]) : "")
     + hubGroup("Use it", [
       hasExtra() && hubTile("extra", "Use your German", "", { href: "#/extra" }),
@@ -2697,7 +2699,7 @@ async function fillCompare() {
 let STORIES = null;
 // German A1 has dialogues tied to lessons (all open). The classic course has stories that unlock by word count.
 async function loadStories() {
-  if (hasExtra()) { const x = await loadExtra(); return x ? x.dialogues : []; }
+  if (hasExtra()) { const x = await loadExtra(); return x ? [...(x.tales || []), ...x.dialogues] : []; }
   if (STORIES) return STORIES;
   try { STORIES = (await (await fetch("data/stories.json")).json()).stories; } catch { STORIES = []; }
   return STORIES;
@@ -2721,11 +2723,11 @@ async function appendStories() {
 }
 async function storiesView() {
   const st = await loadStories(), n = wordsKnown(), done = S.stories || {};
-  view().innerHTML = `<div class="row"><h1 class="grow">🎧 ${hasExtra() ? "Dialogues" : "Stories"}</h1>${hasExtra() ? `<button class="btn ghost xs" id="st-all">${storyAll ? "🔒 Unlock by lesson" : "🔓 Preview all"}</button>` : ""}${userChip()}</div>
+  view().innerHTML = `<div class="row"><h1 class="grow">🎧 ${hasExtra() ? "Stories and dialogues" : "Stories"}</h1>${hasExtra() ? `<button class="btn ghost xs" id="st-all">${storyAll ? "🔒 Unlock by lesson" : "🔓 Preview all"}</button>` : ""}${userChip()}</div>
     <p class="muted small" style="margin-top:0">${hasExtra() ? "Short scenes to train your ear. Listen first, answer, read along or role-play (+3 XP on first pass)." : "Short scenes to train your ear. Listen first without the text, answer a few questions, then read along. Optional: no XP, and your course progress doesn't change."}</p>
-    ${st.map(x => { const open = storyOpen(x), r = done[x.id];
+    ${st.map((x, i) => { const open = storyOpen(x), r = done[x.id], part = hasExtra() && (!i || st[i - 1].long !== x.long) ? `<div class="sys-h" style="margin-top:12px">${x.long ? "Sam in Köln: one long story for each unit" : "Dialogues"}</div>` : "";
       const lockWhy = x.lesson !== undefined ? `Unlocks at Lesson ${x.lesson}` : `Unlocks at ${x.minWords} words · ${x.minWords - n} to go`;
-      return `<button class="card storyrow ${open ? "" : "locked"}" data-s="${x.id}" data-locked="${open ? "" : "1"}"><span class="sc">${open ? x.scene : "🔒"}</span>
+      return `${part}<button class="card storyrow ${open ? "" : "locked"}" data-s="${x.id}" data-locked="${open ? "" : "1"}"><span class="sc">${open ? x.scene : "🔒"}</span>
         <span class="grow"><b>${esc(x.title)}</b><div class="tiny muted">${esc(x.titleEn)} · ${x.lines.length} lines</div>
         <div class="tiny ${open ? "muted" : ""}">${open ? (r ? `✓ Best ${r.best}/${r.of}${r.xp ? ` · +${r.xp} XP` : ""}` : x.lesson ? `Goes with lesson ${x.lesson}` : "New") : lockWhy}</div></span>${open ? "<span>›</span>" : ""}</button>`; }).join("")}`;
   const allBtn = view().querySelector("#st-all");
@@ -2804,13 +2806,19 @@ async function storyView(id, from) {
   const transcript = res => {
     const got = res.filter(Boolean).length;
     S.stories = S.stories || {}; const r = S.stories[x.id] || { best: 0, of: x.q.length, plays: 0 };
-    r.best = Math.max(r.best, got); r.of = x.q.length; r.at = today(); r.plays += plays;
+    r.best = Math.max(r.best, got); r.of = x.q.length; r.at = today(); r.plays += plays; plays = 0;
     if (hasExtra() && !r.xp && (got > 0 || !x.q.length)) { r.xp = 3; S.stories[x.id] = r; addXP(3); save(); toast("+3 XP · Dialogue complete"); }
     else { S.stories[x.id] = r; save(); }
+    if (hasExtra()) syncChecks();
     view().innerHTML = top(100, "4 / 4") + `<div class="reader story"><div class="q-title">${got} of ${x.q.length} right ${got === x.q.length ? "🏆" : ""}</div>
       <div class="row" style="justify-content:space-between;align-items:center"><div class="muted small">Now read along. Tap a line to hear it again.</div><label class="slowtog" style="margin:0"><input type="checkbox" id="slow" ${slow ? "checked" : ""}> 🐢 Slow</label></div>
       <div class="tlines">${x.lines.map((l, i) => `<button class="tline" data-l="${i}"><span class="tiny muted">${esc(l.sp)}</span><div><b>${esc(l.de)}</b></div><div class="small muted">${esc(l.en)}</div></button>`).join("")}</div></div>
       <div class="lesson-foot"><div class="row" style="gap:10px"><button class="btn ghost grow" id="pa" style="margin:0">▶ Play all</button>${x.lines.some(l => l.you) ? `<button class="btn ghost grow" id="role" style="margin:0">🎭 Your turn</button>` : ""}<button class="btn grow" id="dn" style="margin:0">Done</button></div></div>`;
+    if (hasExtra()) {
+      view().querySelector(".tlines").insertAdjacentHTML("beforebegin", `<div class="row" style="gap:8px;margin-top:10px"><button class="btn ghost sm" id="along">🗣 Speak along</button>${x.keys ? `<button class="btn ghost sm" id="retell">⏱ Tell it again</button>` : ""}</div>`);
+      const open = (b, f) => b && (b.onclick = () => { stopPlay(); f(x, () => transcript(res)); });
+      open(view().querySelector("#along"), speakAlong); open(view().querySelector("#retell"), retell);
+    }
     const role = view().querySelector("#role"); if (role) role.onclick = () => { stopPlay(); turn(0); };
     const mark = i => view().querySelectorAll(".tline").forEach(t => t.classList.toggle("on", +t.dataset.l === i));
     view().querySelectorAll(".tline").forEach(t => (t.onclick = () => playLines([+t.dataset.l], mark, () => mark(-1))));
@@ -2968,11 +2976,11 @@ function treeCompare(box, people, all) {
   startTimeTracking();
   setAfterHook(it => {
     if (!hasExtra() || !EXTRA || C.item[it.id + "2"]) return "";   // a split lesson: after its second half
-    const ds = EXTRA.dialogues.filter(x => x.lesson === it.n);
+    const ds = [...(EXTRA.tales || []), ...EXTRA.dialogues].filter(x => x.lesson === it.n);
     const wbs = (EXTRA.workbook || []).filter(x => x.lesson === it.n);
     const ws = EXTRA.writing.filter(x => x.lesson === it.n);
     const link = (to, label) => `<button class="btn ghost" data-go="${to}">${label}</button>`;
-    return ds.map(d => link(`#/story/${d.id}`, "🎧 Hear it in a dialogue")).join("")
+    return ds.map(d => link(`#/story/${d.id}`, d.long ? "🎧 Hear the story" : "🎧 Hear it in a dialogue")).join("")
       + wbs.map(wb => link(`#/extra/workbook/${wb.id}`, `📓 ${esc(wb.title)}`)).join("")
       + ws.map(w => link(`#/extra/write/${w.id}`, `✍️ ${esc(w.title)}`)).join("")
       + link(`#/extra/sheets/${it.id}`, "📃 Word sheet");

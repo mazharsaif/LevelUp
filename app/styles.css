@@ -1868,3 +1868,7 @@ body.theme-sl .fs-opt.bad{background:rgba(255,77,109,.2);border-color:#ff7f97}
 body.theme-sl .fs-msg.bad{color:#ffa3b5}body.theme-sl .fs-msg.good{color:#8ff0c2}
 body.theme-sl .fs-tile{border-radius:4px}
 body.theme-sl .fs-tile.open{background:rgba(47,140,255,.16);border-color:rgba(120,190,255,.5)}
+/* speaking, numbers, mock exam (12-15) */
+.quiz .hear{margin-top:18px}
+#view .playbig + div .btn{margin-bottom:14px}
+#view #fb .qfb{margin-top:12px}

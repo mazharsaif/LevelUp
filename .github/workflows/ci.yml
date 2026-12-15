@@ -91,7 +91,7 @@ jobs:
         run: for f in app/js/*.js; do node --check "$f"; done
 
       - name: Test the German pattern questions
-        run: node tools/patterns_test.mjs
+        run: node tools/patterns_test.mjs && node tools/speak_test.mjs
 
   native-core:
     name: Kotlin core tests (golden tests against the JS)

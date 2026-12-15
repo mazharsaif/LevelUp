@@ -51,6 +51,8 @@ def patterns(say: Say, errors: list[str]) -> list[dict[str, Any]]:
             p["ask"] = {"q": cols[0], "a": cols[1], "opts": cols[1:]}
         elif key == "vs" and len(cols) >= 4:
             p["vs"].append({"q": cols[0], "a": cols[1], "opts": cols[1:-1], "note": cols[-1]})
+        elif key == "chant" and len(cols) == 2:
+            p["chant"] = {"de": cols[0], "en": cols[1], "a": say(cols[0])}
         elif key in ("rule", "hook", "hi"):
             p[key] = marked(value.strip())[1]
         else:

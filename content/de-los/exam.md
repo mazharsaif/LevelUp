@@ -221,3 +221,68 @@ check: You use "am" before the day and "um" before the time.
 check: You ask with "Kannst du …?"
 check: You start with "Liebe" or "Lieber" and end with a greeting.
 model: Liebe Anna, ich mache am Samstag eine Party. Sie beginnt um acht Uhr bei mir zu Hause. Kannst du einen Salat mitbringen? Viele Grüße, Sam
+
+## read | An email from a new pen friend
+Liebe Mira,
+vielen Dank für deine E-Mail! Ich heiße Jonas, bin 26 Jahre alt und wohne in Graz. Das ist in Österreich.
+Ich arbeite in einer Bäckerei. Ich stehe jeden Tag um drei Uhr auf! Aber am Nachmittag habe ich frei.
+Dann fahre ich Rad oder treffe meine Freunde. Am Wochenende besuche ich oft meine Eltern. Sie wohnen auf dem Land und haben zwei Hunde.
+Im Sommer möchte ich nach Köln kommen. Hast du im Juli Zeit? Schreib mir bald!
+Viele Grüße, Jonas
+? Jonas gets up early. | true
+? Jonas works in the afternoon. | false
+? Jonas has two dogs in his flat. | false
+? Jonas wants to travel in summer. | true
+
+## read | News from the language school
+Liebe Kursteilnehmer,
+der Deutschkurs A1 beginnt am 2. September um 18 Uhr. Wir sind jetzt in einem neuen Haus: Schillerstraße 8, zweiter Stock.
+Bitte bringen Sie das Buch, ein Heft und einen Stift mit. Das Buch können Sie auch bei uns kaufen. Es kostet 22 Euro.
+In der Pause gibt es Kaffee und Tee. Am ersten Tag sind wir schon um 17.30 Uhr da. Dann können Sie Fragen stellen.
+Mit freundlichen Grüßen, Ihre Sprachschule
+? The course is in the morning. | false
+? The school has a new address. | true
+? You can buy the book at the school. | true
+? On the first day you can come at half past five. | true
+
+## read | A message about the weekend
+Hallo Sara,
+am Samstag fahren wir an den See. Kommst du mit? Wir treffen uns um neun Uhr am Bahnhof, vor dem Kiosk.
+Lukas bringt einen Ball mit, und ich mache einen Salat. Kannst du bitte Brot und etwas zu trinken mitbringen?
+Das Wetter wird schön, aber am Abend ist es noch kalt. Nimm bitte eine Jacke mit! Wir sind um acht Uhr wieder zu Hause.
+Liebe Grüße, Nina
+? They meet in front of the kiosk at the station. | true
+? Sara should make a salad. | false
+? It is warm in the evening. | false
+? They come home at eight. | true
+
+## read | House rules
+Willkommen in der Ferienwohnung Seeblick!
+Das Frühstück gibt es von 7.30 bis 10 Uhr im Erdgeschoss. Die Schlüssel für die Fahrräder bekommen Sie an der Rezeption.
+Bitte rauchen Sie nicht in der Wohnung. Nach 22 Uhr soll es im Haus ruhig sein.
+Am letzten Tag müssen Sie bis 11 Uhr ausziehen. Legen Sie den Schlüssel bitte auf den Tisch. Haben Sie Fragen? Wählen Sie die 9.
+Gute Erholung!
+? You can have breakfast at nine. | true
+? You may smoke in the flat. | false
+? On the last day you can stay until the evening. | false
+? The key should be on the table when you leave. | true
+
+## form | Become a member of a sports club
+task: Ali Demir wants to join a sports club. Fill in the form.
+text: Ali Demir wohnt in der Parkstraße 7 in 50667 Köln. Ali ist am 4. Juni 1998 geboren.
+text: Ali möchte am Montag Fußball spielen. Schwimmen mag Ali nicht.
+= Familienname | Demir
+= Postleitzahl | 50667
+= Geburtsdatum | 4. Juni 1998 / 04.06.1998 / 4.6.1998 / 4 Juni 1998
+= Sport | Fußball
+= Tag | Montag / am Montag
+
+## form | Lost and found
+task: Frau Eva Novak left her bag on the bus. Fill in the form for the lost-and-found office.
+text: Eva Novak ist am Dienstag mit dem Bus Linie 8 gefahren. Die Tasche ist braun und klein.
+text: In der Tasche sind ein Handy und ein Schlüssel. Die Telefonnummer von Eva Novak ist 0221 4455.
+= Vorname | Eva
+= Wann? (Tag) | Dienstag / am Dienstag
+= Buslinie | 8 / Linie 8
+= Farbe der Tasche | braun
+= Telefon | 0221 4455 / 02214455
