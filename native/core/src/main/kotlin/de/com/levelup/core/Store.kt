@@ -1,5 +1,7 @@
 package de.com.levelup.core
 
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -10,8 +12,9 @@ import kotlin.math.min
 fun jsRound(x: Double): Double = floor(x + 0.5)
 
 data class Level(val lv: Int, val a1: Boolean, val frac: Double, val toNext: Double, val xpInto: Double = 0.0, val xpNeed: Double = 0.0)
-data class Rank(val r: String, val next: String?, val nextAt: Int?)
-data class Progress(var total: Double = 0.0, var vocab: Double = 0.0, var grammar: Double = 0.0, var phrases: Double = 0.0, var coverage: Double = 0.0)
+data class Rank(val r: String, val next: String?, val nextAt: Int?, val nextPct: Double?)
+data class Progress(var total: Double = 0.0, var vocab: Double = 0.0, var grammar: Double = 0.0, var phrases: Double = 0.0, var coverage: Double = 0.0,
+                    var practice: Double = 0.0, var pattern: Double = 0.0)
 data class Memory(val overdue: Int, val lapsed: Int, val health: Double, val due: Int)
 data class Retention(val learning: Int, val known: Int, val mastered: Int, val learned: Int, val total: Int)
 data class Pace(val expected: Double, val actual: Double, val coverage: Double, val needPerDay: Double, val actualPerDay: Double, val projected: String?,
@@ -19,11 +22,8 @@ data class Pace(val expected: Double, val actual: Double, val coverage: Double, 
 data class Week(val n: Int, val from: String, val to: String, val items: MutableList<PathItem> = mutableListOf())
 data class WeekPlan(val weeks: List<Week>, val of: Map<String, Int>, val nWeeks: Int)
 data class PlannedPart(val it: PathItem, val k: Int, val ids: List<Any>)
-data class Summary(val gems: Double, val lv: Int, val rank: String, val xpToday: Double, val xp: Double, val streak: Int, val lessons: Int, val of: Int,
+data class Summary(val lv: Int, val rank: String, val xpToday: Double, val xp: Double, val streak: Int, val lessons: Int, val of: Int,
                    val pct: Double, val expected: Double, val gapLessons: Double, val words: Int, val goal: Double, val target: String)
-data class Gift(val id: String, val m: Int, val tier: String)
-data class Rewards(val gems: Int, val gifts: List<Gift>)
-data class Tier(val name: String, val min: Int, val max: Int, val color: String)
 
 /**
  * Port of app/js/store.js. The learner state `S` is the raw JSON object of the progress file (JObj), so fields this
@@ -42,16 +42,18 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
     // ---------- state ----------
     fun blank(): JObj = jobj(
         "v" to 2.0, "created" to today(), "updated" to 0.0, "setup" to false,
-        "settings" to jobj("startDate" to "2026-11-09", "targetDate" to "2027-01-31", "dailyGoal" to 20.0, "goalMode" to "auto", "hindi" to true,
+        "settings" to jobj("startDate" to today(), "targetDate" to Dates.addDays(today(), 90), "dailyGoal" to 20.0, "goalMode" to "auto", "hindi" to true,
             "autoplay" to true, "sound" to true, "theme" to "system", "quest" to true, "speak" to true, "xp2" to true),
         "words" to jobj(), "done" to jobj(), "log" to jarr(), "xp" to jobj(), "reviews" to jobj(), "pen" to jobj(), "penLog" to jarr(),
         "penChecked" to null, "lastLv" to 1.0, "gems" to 0.0, "gifts" to jarr(), "questDays" to jobj(), "gemLog" to jarr(), "bits" to jobj(),
         "tree" to jobj(), "parts" to jobj(), "say" to jobj(), "hit" to jobj(), "time" to jobj(),
         "checks" to jobj(),   // German A1 checkpoints: checkpoint number -> date finished
+        "exam" to jobj(), "voice" to jobj(), "talks" to jobj(), "num" to jobj(), "mock" to jobj(), "hunt" to jobj(), "spoke" to jobj(), "patx" to jobj(),
     )
 
     private fun startedState(st: JObj?): Boolean = st != null && (truthy(st["setup"]) || st.ro("done").isNotEmpty() || st.ro("tree").isNotEmpty() ||
-        st.ro("tracks").isNotEmpty() || (st["log"].asArr()?.isNotEmpty() == true))
+        st.ro("tracks").isNotEmpty() || (st["log"].asArr()?.isNotEmpty() == true) ||
+        (st["music"].asObj()?.get("done").asObj()?.isNotEmpty() == true))
 
     /** situation-first A1 roadmap (11-24): every learner starts German A1 again, once (store.js roadmapReset) */
     private fun roadmapReset(st: JObj) {
@@ -76,6 +78,7 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
         val oldXP = !truthy(st.ro("settings")["xp2"])
         val merged = LinkedHashMap<String, Any?>(b["settings"].asObj()!!)
         st["settings"].asObj()?.forEach { (k, v) -> merged[k] = v }
+        if (merged["theme"] == "system2" || merged["theme"] == "system3") merged["theme"] = "system"
         st["settings"] = merged
         for (k in b.keys) if (!st.containsKey(k)) st[k] = b[k]
         val set = settings(st)
@@ -83,6 +86,7 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
         val done = st.obj("done")
         c?.gparts?.forEach { (gid, ids) -> val d = done[gid]; if (truthy(d)) ids.forEach { id -> if (!truthy(done[id])) done[id] = LinkedHashMap(d.asObj()!!) } }
         if (!truthy(set["pb3"])) migratePhraseBits(st)
+        moveSplit(st); relayout(st)
         if (!truthy(set["streakFrom"])) set["streakFrom"] = today()
         if (truthy(st["setup"]) && c != null) markGoal(st)
         return st
@@ -171,50 +175,11 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
         return Level(lv, false, frac, ((1 - frac) * 100) / (A1_LEVEL - 1))
     }
     fun rank(pct: Double): Rank {
+        val lv = level(pct, null).lv
         var r = RANKS[0]; var nx: Pair<String, Int>? = RANKS[1]
-        RANKS.forEachIndexed { i, x -> if (pct >= x.second) { r = x; nx = RANKS.getOrNull(i + 1) } }
-        return Rank(r.first, nx?.first, nx?.second)
+        RANKS.forEachIndexed { i, x -> if (lv >= x.second) { r = x; nx = RANKS.getOrNull(i + 1) } }
+        return Rank(r.first, nx?.first, nx?.second, nx?.let { pctOfLevel(it.second) })
     }
-
-    // ---------- diamonds & gift boxes ----------
-    private fun addGems(n: Int, why: String) {
-        s["gems"] = s.num("gems") + n
-        val log = s.arr("gemLog"); log.add(jobj("d" to today(), "n" to n.toDouble(), "why" to why))
-        if (log.size > 100) s["gemLog"] = ArrayList(log.takeLast(100))
-    }
-    fun checkRewards(questDone: Boolean): Rewards {
-        val st = S ?: return Rewards(0, emptyList())
-        if (!truthy(st["setup"])) return Rewards(0, emptyList())
-        val t = today(); var gems = 0; val gifts = ArrayList<Gift>()
-        val qd = st.obj("questDays")
-        if (questDone && !truthy(qd[t])) { qd[t] = true; addGems(QUEST_GEMS, "Daily quest cleared"); gems = QUEST_GEMS }
-        val n = streak()
-        if (n > 0) {
-            val end = if (truthy(st.obj("xp")[t])) t else Dates.addDays(t, -1)
-            val runStart = Dates.addDays(end, -(n - 1))
-            val list = st.arr("gifts")
-            for (m in MILESTONES) {
-                val id = "$runStart:$m"
-                if (n >= m && list.none { it.asObj()?.get("id") == id }) {
-                    list.add(jobj("id" to id, "m" to m.toDouble(), "tier" to tierFor(m), "earned" to t, "opened" to false, "amount" to 0.0))
-                    gifts.add(Gift(id, m, tierFor(m)))
-                }
-            }
-        }
-        if (gems > 0 || gifts.isNotEmpty()) save()
-        return Rewards(gems, gifts)
-    }
-    fun openGift(id: String, random: kotlin.random.Random = kotlin.random.Random): Int {
-        val g = s.arr("gifts").firstOrNull { it.asObj()?.get("id") == id }.asObj() ?: return 0
-        if (truthy(g["opened"])) return 0
-        val t = TIERS[g.str("tier")] ?: return 0
-        val amount = t.min + random.nextInt(t.max - t.min + 1)
-        g["amount"] = amount.toDouble(); g["opened"] = true; g["openedOn"] = today()
-        addGems(amount, "${t.name} gift box (${g.num("m").toInt()}-day streak)")
-        save()
-        return amount
-    }
-    fun nextMilestone(): Int? = MILESTONES.firstOrNull { it > streak() }
 
     // ---------- spaced repetition (SM-2) ----------
     private fun srs(w: JObj): JObj {
@@ -239,6 +204,11 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
         val words = s.obj("words")
         if (truthy(words[id])) return
         val t = today()
+        fun sched(due: Int) = jobj("ivl" to 0.0, "ef" to 2.5, "reps" to 0.0, "lapses" to 0.0, "due" to Dates.addDays(t, due), "since" to t, "r" to 0.0, "w" to 0.0)
+        if (c?.word?.get(id)?.later.on()) {   // understand it first, say it later (see wakeRecall)
+            words[id] = sched(LATER_DAYS).also { it["rg"] = sched(1) }
+            return
+        }
         // recognition starts 3 days after the first recall review
         words[id] = jobj("ivl" to 0.0, "ef" to 2.5, "reps" to 0.0, "lapses" to 0.0, "due" to Dates.addDays(t, 1), "since" to t, "r" to 0.0, "w" to 0.0,
             "rg" to jobj("ivl" to 0.0, "ef" to 2.5, "reps" to 0.0, "lapses" to 0.0, "due" to Dates.addDays(t, 3), "since" to t, "r" to 0.0, "w" to 0.0))
@@ -268,14 +238,25 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
             if (g >= 3) w["lapsed"] = false
         }
         w["ivl"] = ivl.toDouble(); w["due"] = Dates.addDays(today(), ivl); w["last"] = today()
+        if (kind == "recog") wakeRecall(id, word)
         save()
         return ivl
     }
+    /** a `later` word that the learner understood two times starts its recall review */
+    private fun wakeRecall(id: String, w: JObj) {
+        val next = Dates.addDays(today(), 1)
+        val rg = w["rg"].asObj() ?: return
+        if (c?.word?.get(id)?.later.on() && w.str("last").isNullOrEmpty() && rg.num("reps") >= 2 && (w.str("due") ?: "") > next) w["due"] = next
+    }
+    /** grammar terms and rare words: learned in their lesson, then never due and never fading */
+    private fun parked(id: String) = c?.word?.get(id)?.opt.on()
+    private fun JsonElement?.on(): Boolean = this is JsonPrimitive && content !in listOf("false", "0", "", "null")
+
     /** a word is due when either schedule is due */
     fun dueWords(st: JObj = s): List<String> {
         val t = today()
         return st.obj("words").entries.mapNotNull { (id, v) -> v.asObj()?.let { w -> w.str("due")?.let { due -> Triple(id, w, due) } } }
-            .filter { recallDue(it.second, t) || recogDue(it.second, t) }
+            .filter { !parked(it.first) && (recallDue(it.second, t) || recogDue(it.second, t)) }
             .sortedBy { (_, w, due) -> (w["rg"].asObj()?.str("due")?.takeIf { it < due }) ?: due }.map { it.first }
     }
     fun overdueDays(w: Map<String, Any?>): Int = (w["due"] as? String)?.let { max(0, Dates.daysBetween(it, today()) - 1) } ?: 0
@@ -301,7 +282,7 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
         val nG = p.filter { it.kind == "grammar" }.map { it.gid ?: it.id }.toSet().size
         val nP = p.count { it.kind == "phrases" }
         val m = LinkedHashMap<String, Double>()
-        for (i in p) m[i.id] = when (i.kind) {
+        for (i in p) m[i.id] = i.weight?.let { it / (i.of ?: 1) } ?: when (i.kind) {
             "vocab" -> WEIGHTS_VOCAB * i.words.size / nWords
             "grammar" -> WEIGHTS_GRAMMAR / nG / (i.of ?: 1)
             else -> WEIGHTS_PHRASES / nP
@@ -320,27 +301,28 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
             out.coverage += w[it.id]!! * frac
             if (it.kind == "vocab") {
                 var v = 0.0
-                for (wid in it.words) v += if (truthy(words[wid])) perWord * health(words[wid].asObj()) else 0.0
+                val per = if (it.weight != null) w[it.id]!! / it.words.size else perWord
+                for (wid in it.words) v += if (truthy(words[wid])) per * (if (parked(wid)) 1.0 else health(words[wid].asObj())) else 0.0
                 out.vocab += v; out.total += v
             } else {
                 val x = w[it.id]!! * frac
-                if (it.kind == "grammar") out.grammar += x else out.phrases += x
+                when (it.kind) { "grammar" -> out.grammar += x; "practice" -> out.practice += x; "pattern" -> out.pattern += x; else -> out.phrases += x }
                 out.total += x
             }
         }
         return out
     }
     fun memory(st: JObj = s): Memory {
-        val ws = st.obj("words").values.mapNotNull { it.asObj() }
+        val ws = st.obj("words").entries.filter { !parked(it.key) }.mapNotNull { it.value.asObj() }
         val overdue = ws.count { overdueDays(it) > 0 }; val lapsed = ws.count { truthy(it["lapsed"]) }
         val h = if (ws.isNotEmpty()) ws.sumOf { health(it) } / ws.size else 1.0
         return Memory(overdue, lapsed, h, dueWords(st).size)
     }
     fun retention(st: JObj = s): Retention {
-        val ids = st.obj("words").keys
+        val ids = st.obj("words").keys.filter { !c?.word?.get(it)?.off.on() }
         var l = 0; var k = 0; var m = 0
         ids.forEach { when (wordStatus(it, st)) { "learning" -> l++; "known" -> k++; "mastered" -> m++ } }
-        return Retention(l, k, m, ids.size, c?.words?.size ?: 0)
+        return Retention(l, k, m, ids.size, c?.words?.count { !it.off.on() } ?: 0)
     }
     /** cumulative coverage by day, from the completion dates */
     fun history(st: JObj = s): List<Pair<String, Double>> {
@@ -371,7 +353,8 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
         }
         val actualPerDay = recent / win
         val projected = if (actualPerDay > 0) Dates.addDays(t, ceil((100 - p) / actualPerDay).toInt()) else null
-        val avgItem = 100.0 / max(1, path.size)
+        val cd = c
+        val avgItem = 100.0 / (if (cd?.content?.lessons.let { it != null && it != 0 }) cd!!.size else max(1, path.size).toDouble())
         val gap = p - expected
         return Pace(expected, pr.total, p, needPerDay, actualPerDay, projected, left, gap, gap / avgItem, needPerDay * 7 / avgItem, actualPerDay * 7 / avgItem, span, el)
     }
@@ -380,7 +363,7 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
         if (input == null || !truthy(input["setup"])) return null
         val st = normalize(input)
         val pc = pace(st)
-        return Summary(st.num("gems"), level(pc.actual, st).lv, rank(pc.actual).r, xpToday(st), totalXP(st), streak(st),
+        return Summary(level(pc.actual, st).lv, rank(pc.actual).r, xpToday(st), totalXP(st), streak(st),
             st.obj("done").keys.count { c?.item?.containsKey(it) == true }, path.size, pc.actual, pc.expected, pc.gapLessons,
             st.obj("words").size, goalFor(st), settings(st).str("targetDate") ?: "")
     }
@@ -449,6 +432,45 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
         settings(st)["pb3"] = true
     }
 
+    /** parts of the second half of a split lesson move to its new item (store.js moveSplit) */
+    private fun moveSplit(st: JObj) {
+        for (it in path) {
+            val split = it.split ?: continue
+            val bits = st.obj("bits")
+            val old = bits[split.from].asArr()
+            if (old != null && old.size > split.at) {
+                val mine = bits[it.id].asArr() ?: jarr().also { a -> bits[it.id] = a }
+                old.drop(split.at).forEachIndexed { k, d ->
+                    if (truthy(d)) { while (mine.size <= k) mine.add(null); if (!truthy(mine[k])) mine[k] = d }
+                }
+                while (old.size > split.at) old.removeAt(old.size - 1)
+            }
+            val done = st.obj("done")
+            if (truthy(done[it.id])) continue
+            val first = done[split.from].asObj(); val mine = bitsArr(st, it.id)
+            val day = if (bitsOf(it).indices.all { k -> truthy(mine.getOrNull(k)) }) mine.lastOrNull().asStr()
+                else first?.str("date")?.takeIf { d -> d < split.date }
+            if (day != null) done[it.id] = LinkedHashMap(first ?: jobj()).also { o -> o["date"] = day }
+        }
+    }
+    /** the lessons got other words (content `layout`): work out the finished parts again from the learned words, once */
+    private fun relayout(st: JObj) {
+        val v = c?.content?.layout ?: return
+        if (v == 0 || st["layout"].asNum() == v.toDouble()) return
+        val words = st.obj("words"); val done = st.obj("done")
+        if (words.isNotEmpty()) for (it in path) {
+            if (it.kind != "vocab" || truthy(done[it.id])) continue
+            val bits: MutableList<Any?> = wordBits(it).map { ids ->
+                if (ids.all { id -> truthy(words[id]) }) ids.map { id -> words[id].asObj()?.str("since") ?: today() }.maxOrNull() else null
+            }.toMutableList()
+            if (bits.any { b -> b != null }) st.obj("bits")[it.id] = bits else st.obj("bits").remove(it.id)
+            if (bits.all { b -> b != null }) done[it.id] = jobj("date" to bits.maxOf { b -> b as String }, "score" to null)
+        }
+        if (truthy(done["u-day"]) && !truthy(done["u-time"])) done["u-time"] = LinkedHashMap(done["u-day"].asObj()!!)
+        st["layout"] = v.toDouble()
+    }
+    private fun onePart(it: PathItem) = it.kind == "grammar" || it.kind == "practice" || it.kind == "pattern"
+
     // ---------- weekly plan ----------
     private var planCache: WeekPlan? = null
     private var planKey = ""
@@ -481,6 +503,8 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
         val done = st.obj("done")
         for (it in path) {
             if (truthy(done[it.id])) continue
+            if (it.kind == "practice") { xp += XPR_LESSON; continue }
+            if (it.kind == "pattern") { xp += XPR_GRAMMAR_PART + XPR_PERFECT / 2 + XPR_LESSON; continue }
             if (it.kind == "grammar") { xp += XPR_GRAMMAR_PART + XPR_PERFECT / 2 + (if (it.gid == null || it.part == (it.of ?: 1) - 1) XPR_LESSON else 0.0); continue }
             val b = bitsArr(st, it.id)
             bitsOf(it).forEachIndexed { k, ids -> if (!truthy(b.getOrNull(k))) xp += PART_XP + ids.size * XPR_NEW_ITEM }
@@ -509,7 +533,7 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
         var n = 0; val done = st.obj("done")
         for (it in path) {
             if (truthy(done[it.id])) continue
-            if (it.kind == "grammar") { n++; continue }
+            if (onePart(it)) { n++; continue }
             val b = bitsArr(st, it.id)
             n += bitsOf(it).indices.count { !truthy(b.getOrNull(it)) }
         }
@@ -531,7 +555,7 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
     fun partsToday(st: JObj = s): Int {
         val t = today(); var n = 0; val done = st.obj("done")
         for (it in path) {
-            if (it.kind == "grammar") { if (done[it.id].asObj()?.get("date") == t) n++; continue }
+            if (onePart(it)) { if (done[it.id].asObj()?.get("date") == t) n++; continue }
             n += bitsArr(st, it.id).count { it == t }
         }
         return n
@@ -573,7 +597,7 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
             var k = B.indices.indexOfFirst { x -> !truthy(b.getOrNull(x)) }; if (k < 0) k = 0
             while (b.size <= k) b.add(null)
             b[k] = 1.0; out.add(PlannedPart(it, k, B[k]))
-            if (it.kind == "grammar" || B.indices.all { x -> truthy(b.getOrNull(x)) }) done.add(it.id)
+            if (onePart(it) || B.indices.all { x -> truthy(b.getOrNull(x)) }) done.add(it.id)
             last = it.id
         }
         return out
@@ -613,7 +637,7 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
         const val A1_LEVEL = 100
         const val POST_A1_XP = 200
         const val MISSED_DAY_XP = 3
-        const val QUEST_GEMS = 5
+        const val LATER_DAYS = 14
         const val PHRASE_BIT = 3
         const val WEIGHTS_VOCAB = 55.0; const val WEIGHTS_GRAMMAR = 30.0; const val WEIGHTS_PHRASES = 15.0
         // XP scheme 2 (XPR in store.js)
@@ -622,11 +646,10 @@ class Store(var c: CourseData?, var clock: DayClock = DayClock.SYSTEM, var nowMs
         const val PART_XP = XPR_PART + XPR_PERFECT / 2
         val GRADES = listOf("", "Again", "Hard", "Good", "Easy")
         val LEITNER = listOf(0, 1, 3, 7, 14, 30, 60, 120)
-        val RANKS = listOf("E" to 0, "D" to 10, "C" to 25, "B" to 45, "A" to 70, "S" to 95)
+        /** ranks start at a level, not at a % */
+        val RANKS = listOf("E" to 1, "D" to 10, "C" to 25, "B" to 45, "A" to 70, "S" to 95)
         val MILESTONES = listOf(7, 14, 21, 30, 45, 60, 75, 90, 120, 150, 180, 365)
-        val TIERS = mapOf("common" to Tier("Common", 15, 30, "#5aa9ff"), "rare" to Tier("Rare", 40, 80, "#b48cff"),
-            "epic" to Tier("Epic", 100, 180, "#ff6bd5"), "legendary" to Tier("Legendary", 250, 400, "#ffcc4d"))
-        fun tierFor(m: Int) = if (m < 14) "common" else if (m < 30) "rare" else if (m < 90) "epic" else "legendary"
+        fun pctOfLevel(lv: Int) = ((lv - 1) * 100.0) / (A1_LEVEL - 1)
         val OLD_SPLIT = setOf("Danke, gut. Und Ihnen?")
 
         fun <T> chunk(arr: List<T>, size: Int, minLast: Int): List<List<T>> {

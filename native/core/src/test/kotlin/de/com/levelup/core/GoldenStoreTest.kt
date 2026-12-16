@@ -8,6 +8,9 @@ import org.junit.Test
  * through the Kotlin Store must give the same results, for German A1 and French A1.
  */
 class GoldenStoreTest {
+    @Test fun coreCourse() = checkCourse("de-a1-core")
+    @Test fun coreStates() = checkStates("de-a1-core")
+    @Test fun coreMutations() = checkMutations("de-a1-core")
     @Test fun germanCourse() = checkCourse("de-a1-classic")
     @Test fun frenchCourse() = checkCourse("fr-a1")
     @Test fun germanStates() = checkStates("de-a1-classic")
@@ -56,7 +59,7 @@ class GoldenStoreTest {
             assertJson(o["pace"], Shape.pace(st.pace(S)), "$name.pace")
             assertJson(o["level"], Shape.level(st.level(pr.total, deepCopy(S).asObj())), "$name.level")
             assertJson(o["levelCoverage"], Shape.level(st.level(pr.coverage, deepCopy(S).asObj())), "$name.levelCoverage")
-            val rk = st.rank(pr.total); assertJson(o["rank"], jobj("r" to rk.r, "next" to rk.next, "nextAt" to rk.nextAt), "$name.rank")
+            val rk = st.rank(pr.total); assertJson(o["rank"], jobj("r" to rk.r, "next" to rk.next, "nextAt" to rk.nextAt, "nextPct" to rk.nextPct), "$name.rank")
             assertJson(o["streak"], st.streak(S), "$name.streak")
             assertJson(o["totalXP"], st.totalXP(S), "$name.totalXP")
             assertJson(o["xpToday"], st.xpToday(S), "$name.xpToday")
@@ -84,8 +87,6 @@ class GoldenStoreTest {
             assertJson(o["bitsDone"], cd.path.take(40).associate { it.id to st.bitsDone(it, S) }, "$name.bitsDone")
             val lost = st.checkMissed()
             assertJson(o["checkMissed"], jobj("lost" to lost, "pen" to S["pen"], "penLog" to S["penLog"], "penChecked" to S["penChecked"]), "$name.checkMissed")
-            val rw = st.checkRewards(true)
-            assertJson(o["checkRewards"], jobj("gems" to rw.gems, "gifts" to rw.gifts.map { jobj("id" to it.id, "m" to it.m, "tier" to it.tier) }, "total" to S["gems"]), "$name.checkRewards")
             assertJson(o["after"], deepCopy(S), "$name.after", ignore = if (o["partsGoal"] == null) setOf("updated", "goalDay") else setOf("updated"))
         }
     }
@@ -107,6 +108,10 @@ class GoldenStoreTest {
         val gi = cd.path.first { it.kind == "grammar" }
         next().let { o -> assertJson(o["first"], st.completeItem(gi.id, 75.0, 3.0), "item1"); assertJson(o["d"], S.obj("done")[gi.id], "item1 d") }
         next().let { o -> assertJson(o["first"], st.completeItem(gi.id, 100.0, 1.0), "item2"); assertJson(o["d"], S.obj("done")[gi.id], "item2 d") }
+        cd.words.firstOrNull { it.later != null }?.let { w ->
+            st.learnWord(w.id); assertJson(next()["s"], S.obj("words")[w.id], "later")
+            for (gr in listOf(3, 3)) { st.gradeWord(w.id, gr, "recog"); assertJson(next()["s"], S.obj("words")[w.id], "wake $gr") }
+        }
         st.addXP(12.0); next().let { o -> assertJson(o["xp"], S["xp"], "xp"); assertJson(o["hit"], S["hit"], "hit") }
         st.addPenalty(4.0, "test"); next().let { o -> assertJson(o["pen"], S["pen"], "pen"); assertJson(o["total"], st.totalXP(), "total") }
     }

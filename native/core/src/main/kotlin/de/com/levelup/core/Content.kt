@@ -30,6 +30,8 @@ data class Word(
     val hint: String? = null, val hintHi: String? = null, val ex: List<Ex> = emptyList(), @SerialName("type_ans") val typeAns: String? = null,
     val a: String? = null, val g: String? = null, val pl: String? = null, val fem: String? = null, val forms: String? = null,
     val perf: String? = null, val labels: List<String> = emptyList(), val notes: List<String> = emptyList(), val alt: List<String> = emptyList(),
+    // not in the official list (understand first) / parked (never due) / out of the lessons
+    val later: JsonElement? = null, val opt: JsonElement? = null, val off: JsonElement? = null,
 )
 
 @Serializable
@@ -62,8 +64,23 @@ data class PathItem(
     // set when a grammar chapter is cut into parts
     val gid: String? = null, val part: Int? = null, val of: Int? = null,
     // opens only when this item (or every part of this grammar chapter) is done
-    val after: String? = null,
+    var after: String? = null,
+    val sec: Int? = null, var weight: Double? = null, val split: Split? = null, val pid: String? = null,
 )
+
+/** a long lesson cut in two: parts from number [at] of lesson [from] belong to this item */
+@Serializable
+data class Split(val from: String, val at: Int, val date: String = "")
+
+@Serializable
+data class Section(val n: Int = 0, val key: String? = null, val title: String = "", val check: JsonElement? = null)
+
+/** `lessons` of a pattern: lesson numbers, or ids of path items */
+@Serializable
+data class Pattern(val id: String, val title: String = "", val lessons: List<kotlinx.serialization.json.JsonPrimitive> = emptyList())
+
+@Serializable
+data class PatternFile(val patterns: List<Pattern> = emptyList())
 
 @Serializable
 data class LangContent(
@@ -72,6 +89,8 @@ data class LangContent(
     val path: List<PathItem> = emptyList(),
     // situation-first roadmap (German A1 from 11-24): the path is already in teaching order, so it is not spread
     val units: List<JsonElement>? = null,
+    val ordered: JsonElement? = null, val layout: Int? = null, val lessons: Int? = null,
+    val sections: List<Section> = emptyList(), val patterns: String? = null,
 )
 
 // ---------- skill-tree courses (Software Engineering, Maths) ----------
@@ -117,6 +136,7 @@ data class ChapterIndex(val chapters: Map<String, ChapterInfo> = emptyMap())
 object ContentParser {
     fun courses(json: String): List<Course> = contentJson.decodeFromString<CourseList>(json).courses
     fun lang(json: String): LangContent = contentJson.decodeFromString(json)
+    fun patterns(json: String): PatternFile = contentJson.decodeFromString(json)
     fun tree(json: String): TreeContent = contentJson.decodeFromString(json)
     fun chapter(json: String): Chapter = contentJson.decodeFromString(json)
     fun index(json: String): ChapterIndex = contentJson.decodeFromString(json)

@@ -207,6 +207,11 @@ function mutationScript() {
   const g = P.find(i => i.kind === "grammar");
   out.push({ op: "item", id: g.id, first: SJ.completeItem(g.id, 75, 3), d: clone(S.done[g.id]) });
   out.push({ op: "item", id: g.id, first: SJ.completeItem(g.id, 100, 1), d: clone(S.done[g.id]) });
+  const late = C.content.words.find(w => w.later);
+  if (late) {
+    SJ.learnWord(late.id); out.push({ op: "later", id: late.id, s: clone(S.words[late.id]) });
+    for (const g of [3, 3]) { SJ.gradeWord(late.id, g, "recog"); out.push({ op: "wake", id: late.id, g, s: clone(S.words[late.id]) }); }
+  }
   SJ.addXP(12); out.push({ op: "xp", xp: clone(S.xp), hit: clone(S.hit) });
   SJ.addPenalty(4, "test"); out.push({ op: "pen", pen: clone(S.pen), total: SJ.totalXP(S) });
   return out;
@@ -239,6 +244,11 @@ function lessonOutputs(course) {
     const cands = [w.de, typo(w.de), w.de.toUpperCase(), strip(w.de), "", "zzz", m ? m[1] : w.de + " x", m ? (m[0] === "der" ? "die" : m[0] === "le" ? "la" : "der") + " " + m[1] : w.en];
     for (const c of cands) typed.push({ input: c, answers: ans, r: LJ.checkTyped(c, ans) });
   }
+  // the German spelling rule: dots and ss are forgiven, another article, pronoun or ending is not
+  const rule = [["Tschus", ["Tschüs", "Tschüss"]], ["funfundvierzig", ["fünfundvierzig"]], ["du fahrst", ["du fährst"]], ["er fahrt", ["er fährt"]],
+    ["ich heisst Sam", ["ich heiße Sam"]], ["Ein Kaffee bitte", ["Einen Kaffee, bitte."]], ["mit den Bus", ["mit dem Bus"]], ["wir komme", ["wir kommen"]],
+    ["die Bucher", ["die Bücher"]], ["schon", ["schön"]], ["Ich mochte Wasser", ["Ich möchte Wasser."]], ["Ich heise Sam", ["Ich heiße Sam."]], ["Sam ich heisse", ["Ich heiße Sam"]]];
+  for (const [input, answers] of rule) typed.push({ input, answers, r: LJ.checkTyped(input, answers) });
   o.checkTyped = typed;
   o.sameMeaningDe = W.filter((_, i) => i % 5 === 0).map(w => [w.id, LJ.sameMeaningDe(w)]);
   // grammar answers
@@ -247,6 +257,7 @@ function lessonOutputs(course) {
   o.sayItems = C.content.phrases.flatMap(p => p.items.map(it => [it, LJ.sayItems(it)]));
   const says = [];
   for (const p of C.content.phrases.flatMap(p => p.items)) for (const x of LJ.sayItems(p)) for (const c of [x.de, typo(x.de), x.de.toLowerCase().replace(/[.!?]/g, ""), strip(x.de), "nein"]) says.push({ input: c, answers: x.answers, r: LJ.checkSay(c, x.answers) });
+  for (const [input, answers] of rule) says.push({ input, answers, r: LJ.checkSay(input, answers) });
   o.checkSay = says;
   // gloss (tap a word): every token of the first examples
   const toks = new Set();
@@ -272,7 +283,7 @@ function courseOutputs() {
 
 fs.mkdirSync(OUT, { recursive: true });
 await SJ.loadCourses();
-for (const course of ["de-a1-classic", "fr-a1"]) {
+for (const course of ["de-a1-classic", "de-a1-core", "fr-a1"]) {
   SJ.setCourse(course);
   await SJ.loadContent(course);
   const course_ = courseOutputs();

@@ -23,11 +23,12 @@ class Text(val c: CourseData) {
         val fold = L.fold
         for (a in answers) {
             val y = norm(a)
+            germanSpelling(input, x, y, a, answers)?.let { return it }
             if (x == y) return Check(true)
             if (fold != null && fold(x) == fold(y)) return Check(true, "Watch the accents: $a")
             val m = if (fold != null) L.splitArt(a) else null
             if (m != null && L.artStrip.containsMatchIn(x) && fold!!(L.artStrip.replaceFirst(x, "")) == fold(norm(m[1]))) return Check(false, "Wrong article – it's $a")
-            if (y.length >= 5 && lev(x, y) == 1) return Check(true, "Small typo – correct: $a")
+            if (y.length >= 5 && lev(x, y) == 1 && !wrongForm(x, y, a)) return Check(true, "Small typo – correct: $a")
         }
         for (a in answers) {
             val m = L.splitArt(a)
@@ -44,11 +45,61 @@ class Text(val c: CourseData) {
         if (x.isEmpty()) return Check(false)
         for (a in answers) {
             val y = norm(a)
+            germanSpelling(input, x, y, a, answers)?.let { return it }
             if (x == y) return Check(true)
             if (L.fold != null && L.fold!!(x) == L.fold!!(y)) return Check(true, "Watch the accents: $a")
-            if (y.length >= 5 && lev(x, y) <= maxOf(1, y.length / 12)) return Check(true, "Small typo – correct: $a")
+            if (y.length >= 5 && osa(x, y) <= maxOf(1, y.length / 9) && !endingOnly(x, y) && !wrongForm(x, y, a)) return Check(true, "Small typo – correct: $a")
         }
         return Check(false)
+    }
+
+    // German spelling: one rule for every typed answer (lang.js). Without the two dots, or ss for ß: right, with the correct
+    // spelling. Another article, pronoun or ending is grammar, so it is wrong.
+    private val DOUBLE = Regex("(.)\\1")
+    private fun germanSpelling(input: String, x: String, y: String, a: String, all: List<String>): Check? {
+        if (L.loose == null || !(x == y || dotsOnly(x, y, a)) || !marksDiffer(input, a)) return null
+        fun one(t: String) = DOUBLE.replace(norm(t), "$1")
+        val main = all.firstOrNull { !it.contains('/') && one(it) == one(a) }
+        return Check(true, "Watch the spelling: ${main ?: a}")
+    }
+    private val NOT_BARE = Regex("[^a-z0-9]")
+    private fun bare(t: String) = NOT_BARE.replace(German.norm(JsText.nfc(JsText.lower(t))), "")
+    private val CAPITAL = Regex("^[A-ZÄÖÜ]")
+    /** the nouns of a sentence, as far as the capital letter tells: not the first word */
+    private fun nouns(answer: String) = JsText.words(JsText.trim(answer)).drop(1).filter { CAPITAL.containsMatchIn(it) }.map { bare(it) }.toSet()
+    private val MARKS = Regex("[äöüß]")
+    private fun marksDiffer(input: String, answer: String): Boolean {
+        fun m(s: String) = MARKS.findAll(JsText.nfc(JsText.lower(s))).joinToString("") { it.value }
+        return m(input) != m(answer)
+    }
+    private val DOTS_T = Regex("(ae|oe|ue).*t$")
+    /** they differ only in the two dots. A verb on -t or -st keeps its dots: "fahrt" is not "fährt" */
+    private fun dotsOnly(x: String, y: String, answer: String): Boolean {
+        val dotless = L.loose ?: return false
+        val a = x.split(" "); val b = y.split(" "); val n = nouns(answer)
+        return a.size == b.size && a.indices.all { a[it] == b[it] || (dotless(a[it]) == dotless(b[it]) && (b[it] in n || !DOTS_T.containsMatchIn(b[it]))) }
+    }
+    /** a word differs in its article, pronoun or ending (German only) */
+    private fun wrongForm(x: String, y: String, answer: String): Boolean {
+        val dotless = L.loose ?: return false
+        val a = x.split(" "); val b = y.split(" "); val n = nouns(answer)
+        if (a.size != b.size) return false
+        return a.indices.any { i ->
+            val t = a[i]; val w = b[i]
+            if (dotless(t) == dotless(w)) t != w && w !in n && DOTS_T.containsMatchIn(w)
+            else if (t in GRAMMAR || w in GRAMMAR) true
+            else if (w in n) false
+            else {
+                var p = 0; while (p < t.length && p < w.length && t[p] == w[p]) p++
+                p >= 2 && t.substring(p) in ENDINGS && w.substring(p) in ENDINGS
+            }
+        }
+    }
+    /** a word that only lost or gained letters at its end is a wrong ending, not a typo */
+    private fun endingOnly(x: String, y: String): Boolean {
+        val a = x.split(" "); val b = y.split(" ")
+        if (a.size != b.size) return false
+        return a.indices.any { a[it] != b[it] && a[it].length >= 3 && b[it].length >= 3 && (b[it].startsWith(a[it]) || a[it].startsWith(b[it])) }
     }
 
     private val VARIANT_SPLIT = Regex("[$WS]+/[$WS]+|;[$WS]*|[$WS]+or[$WS]+")
@@ -71,11 +122,14 @@ class Text(val c: CourseData) {
         for (x in A) for (y in B) if (x == y || contains(x, y) || contains(y, x)) return true
         return false
     }
+    private val REGISTER = Regex("\\((in)?formal\\b", RegexOption.IGNORE_CASE)
+    private fun register(en: String) = REGISTER.find(en)?.value?.lowercase() ?: ""
     fun baseDe(de: String) = norm(de.replace(PAREN, ""))
     /** other words that are an equally correct answer for this English prompt */
     fun sameMeaningDe(w: Word): List<String> {
         val first = meanings(w.en).firstOrNull()
-        return w.alt + c.words.filter { x -> x.id != w.id && first != null && first in meanings(x.en) }.map { it.typeAns ?: it.de }
+        // a "(formal)" prompt must not accept the informal word and the other way round
+        return w.alt + c.words.filter { x -> x.id != w.id && first != null && first in meanings(x.en) && register(x.en) == register(w.en) }.map { it.typeAns ?: it.de }
     }
 
     // ---------- tokens / sentences ----------
@@ -168,7 +222,7 @@ class Text(val c: CourseData) {
     // ---------- 🎤 Speak it ----------
     private val NOT_WORD = Regex("[^\\p{L}\\p{N}$WS]")
     private val DIGITS = Regex("^\\d+$")
-    fun speechWords(t: String): List<String> = JsText.words(NOT_WORD.replace(norm(L.speechPre(t)), " "))
+    fun speechWords(t: String): List<String> = JsText.words(NOT_WORD.replace(norm(L.speechPre(t).replace("€", " ${L.euro} ")), " "))
         .flatMap { w -> val n = if (DIGITS.matches(w)) w.toIntOrNull()?.let { L.numWord(it) } else null; if (n != null) norm(n).split(" ") else listOf(w) }
         .map { L.fold?.invoke(it) ?: it }
     fun heardCheck(alts: List<String>, target: String): Heard {
@@ -185,6 +239,21 @@ class Text(val c: CourseData) {
     companion object {
         val SYN = mapOf("bye" to "goodbye", "hi" to "hello", "hey" to "hello", "thanks" to "thank you", "many thanks" to "thank you", "cheers" to "thank you",
             "ok" to "okay", "sorry" to "sorry", "youre welcome" to "no problem", "no worries" to "no problem", "my pleasure" to "no problem")
+        private val GRAMMAR = ("der die das den dem des ein eine einen einem einer eines kein keine keinen keinem keiner mein meine meinen meinem meiner " +
+            "dein deine deinen deinem deiner sein seine seinen seinem seiner ihr ihre ihren ihrem ihrer unser unsere unseren euer eure euren " +
+            "ich du er sie es wir mich dich mir dir ihn ihm uns euch am an im in zum zur").split(" ").toSet()
+        private val ENDINGS = setOf("", "e", "en", "er", "em", "es", "et", "est", "st", "t", "n", "s", "r", "m")
+        /** like [lev], but two swapped neighbour letters count as one edit */
+        fun osa(a: String, b: String): Int {
+            val d = Array(a.length + 1) { IntArray(b.length + 1) }
+            for (i in 0..a.length) d[i][0] = i
+            for (j in 0..b.length) d[0][j] = j
+            for (i in 1..a.length) for (j in 1..b.length) {
+                d[i][j] = minOf(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+                if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) d[i][j] = minOf(d[i][j], d[i - 2][j - 2] + 1)
+            }
+            return d[a.length][b.length]
+        }
         fun lev(a: String, b: String): Int {
             val d = Array(a.length + 1) { IntArray(b.length + 1) }
             for (i in 0..a.length) d[i][0] = i

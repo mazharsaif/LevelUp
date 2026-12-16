@@ -20,6 +20,9 @@ abstract class LangProfile {
     /** [article, noun, separator] or null */
     abstract fun splitArt(de: String): List<String>?
     abstract fun norm(s: String): String
+    /** on normalised text: a word without its two dots (German), else null */
+    open val loose: ((String) -> String)? = null
+    open val euro: String = "euro"
     /** accent folding (French) or null (German folds umlauts in norm) */
     abstract val fold: ((String) -> String)?
     abstract fun numWord(n: Int): String?
@@ -45,8 +48,17 @@ object German : LangProfile() {
     override val keys = listOf("ä", "ö", "ü", "ß")
     override fun norm(s: String) = s.replace("ß", "ss").replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")
     override val fold: ((String) -> String)? = null
+    override val loose: ((String) -> String)? = { it.replace("ae", "a").replace("oe", "o").replace("ue", "u") }
     override val letters = Regex("^[A-Za-zÄÖÜäöüß0-9,.!?'’ \\-–]+$")
-    override fun numWord(n: Int) = NUM.getOrNull(n)
+    override fun numWord(n: Int): String? = NUM.getOrNull(n) ?: if (n in 1..999) num(n) else null
+    private val ONES = NUM.take(10)
+    private val TENS = listOf("", "zehn", "zwanzig", "dreißig", "vierzig", "fünfzig", "sechzig", "siebzig", "achtzig", "neunzig")
+    private fun num(n: Int): String = when {
+        n < 13 -> NUM[n]
+        n < 20 -> (mapOf(6 to "sech", 7 to "sieb")[n - 10] ?: ONES[n - 10]) + "zehn"
+        n < 100 -> { val o = n % 10; val t = TENS[n / 10]; if (o != 0) (if (o == 1) "ein" else ONES[o]) + "und" + t else t }
+        else -> { val h = n / 100; val r = n % 100; (if (h == 1) "ein" else ONES[h]) + "hundert" + (if (r != 0) num(r) else "") }
+    }
     private val SPEECH = Regex("[’']s(?![A-Za-z0-9_])")
     override fun speechPre(t: String) = SPEECH.replace(t, " es")
     override val praise = listOf("Super!", "Richtig!", "Sehr gut!", "Genau!", "Prima!")
@@ -112,6 +124,7 @@ object French : LangProfile() {
     override fun speechPre(t: String) = t
     override val praise = listOf("Super !", "Bravo !", "Très bien !", "Exactement !", "Parfait !")
     override val understood = "Compris !"
+    override val euro = "euros"
     override val perfLabel = "Passé composé"
     override val forms = mapOf("suis" to "am", "es" to "are", "est" to "is", "sommes" to "are", "êtes" to "are", "sont" to "are", "ai" to "have", "as" to "have",
         "a" to "has", "avons" to "have", "avez" to "have", "ont" to "have", "vais" to "go", "vas" to "go", "va" to "goes", "allons" to "go", "allez" to "go",

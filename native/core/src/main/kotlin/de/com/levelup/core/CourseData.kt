@@ -11,7 +11,7 @@ import org.jsoup.nodes.TextNode
  * after the same load-time transforms: long grammar chapters cut into parts (splitGrammar), the path spread so
  * topics don't repeat back to back (spreadPath), and topics over several lessons numbered I, II, … (numberTopics).
  */
-class CourseData(val course: Course, val content: LangContent) {
+class CourseData(val course: Course, val content: LangContent, val patterns: List<Pattern> = emptyList()) {
     val lang: LangProfile = Langs.of(content.lang ?: course.lang)
     val words: List<Word> get() = content.words
     val word: Map<String, Word> = content.words.associateBy { it.id }
@@ -22,12 +22,42 @@ class CourseData(val course: Course, val content: LangContent) {
     val gparts: Map<String, List<String>>
 
     init {
-        path = expandGrammar(content.path).let { if (content.units == null) spreadPath(it) else it }   // like store.js loadContent
+        // like store.js loadContent. The French pattern pilot (developer accounts only) is not ported.
+        path = addChecks(expandGrammar(content.path).let { if (content.units == null && content.ordered == null) spreadPath(it) else it })
         val gp = LinkedHashMap<String, MutableList<String>>()
         path.forEach { p -> p.gid?.let { gp.getOrPut(it) { mutableListOf() }.add(p.id) } }
         gparts = gp
         numberTopics(path)
         item = path.associateBy { it.id }
+    }
+
+    /** lessons of the course, with a unit check as one lesson and a pattern as half a one */
+    val size: Double get() = (content.lessons ?: 0) + content.sections.count { it.check != null } + PATTERN_SIZE * patterns.size
+
+    /** store.js addChecks: unit checks and pattern lessons are path items that the app makes */
+    private fun addChecks(p: List<PathItem>): List<PathItem> {
+        val units = content.sections.filter { it.check != null }
+        if (units.isEmpty() && patterns.isEmpty()) return p
+        val lessons = content.lessons ?: 0
+        val own = lessons == 0   // a course without "lessons" works out its weights itself: its patterns have no share
+        val scale = lessons / size; val share = 100 / size
+        val out = p.map { it.copy(weight = if (own) it.weight else (it.weight ?: 0.0) * scale) }.toMutableList()
+        for (pt in patterns) {
+            val l = pt.lessons.firstOrNull() ?: continue
+            val k = out.indexOfFirst { if (l.isString) (it.gid ?: it.id) == l.content else it.id == "l${l.content}v" }
+            val first = out.getOrNull(k) ?: continue
+            val item = PathItem(id = "pt${pt.id.substring(1)}", kind = "pattern", pid = pt.id, sec = first.sec, title = pt.title,
+                weight = if (own) 0.0 else share * PATTERN_SIZE, week = first.week, day = first.day, after = first.after)
+            first.after = item.id
+            out.add(k, item)
+        }
+        for (s in units) {
+            val k = out.indexOfLast { it.sec == s.n }
+            val last = out.getOrNull(k) ?: continue
+            out.add(k + 1, PathItem(id = "u-${s.key ?: s.n}", kind = "practice", sec = s.n, title = "Unit ${s.n} check: ${s.title}",
+                after = last.gid ?: last.id, weight = share, week = last.week, day = last.day))
+        }
+        return out
     }
 
     fun grammarOf(it: PathItem): Grammar? = grammar[it.gid ?: it.id]
@@ -78,7 +108,7 @@ class CourseData(val course: Course, val content: LangContent) {
     }
 
     companion object {
-        const val GAP = 2; const val GAP_G = 3; const val LOOK = 8
+        const val PATTERN_SIZE = 0.5; const val GAP = 2; const val GAP_G = 3; const val LOOK = 8
         fun roman(n0: Int): String {
             var n = n0; val sb = StringBuilder()
             for ((v, r) in listOf(10 to "X", 9 to "IX", 5 to "V", 4 to "IV", 1 to "I")) while (n >= v) { sb.append(r); n -= v }

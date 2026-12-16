@@ -13,7 +13,9 @@ object Golden {
     private val courses by lazy { ContentParser.courses(File(appDir, "data/courses.json").readText()) }
     fun course(id: String): CourseData {
         val info = courses.first { it.id == id }
-        return CourseData(info, ContentParser.lang(File(appDir, info.content!!).readText()))
+        val content = ContentParser.lang(File(appDir, info.content!!).readText())
+        val patterns = content.patterns?.let { ContentParser.patterns(File(appDir, it).readText()).patterns } ?: emptyList()
+        return CourseData(info, content, patterns)
     }
     /** the JS fake clock: 21 Nov 2026 10:00 local */
     // UTC, like gen.mjs (TZ=UTC): the same value on every machine and in CI
@@ -50,11 +52,11 @@ fun assertJson(expected: Any?, actual: Any?, path: String = "$", ignore: Set<Str
 
 /** Kotlin results → the JSON shape gen.mjs writes */
 object Shape {
-    fun progress(p: Progress) = jobj("total" to p.total, "vocab" to p.vocab, "grammar" to p.grammar, "phrases" to p.phrases, "coverage" to p.coverage)
+    fun progress(p: Progress) = jobj("total" to p.total, "vocab" to p.vocab, "grammar" to p.grammar, "phrases" to p.phrases, "coverage" to p.coverage, "practice" to p.practice, "pattern" to p.pattern)
     fun level(l: Level) = jobj("lv" to l.lv, "a1" to l.a1, "frac" to l.frac, "toNext" to l.toNext).also { if (l.a1) { it["xpInto"] = l.xpInto; it["xpNeed"] = l.xpNeed } }
     fun pace(p: Pace) = jobj("expected" to p.expected, "actual" to p.actual, "coverage" to p.coverage, "needPerDay" to p.needPerDay, "actualPerDay" to p.actualPerDay,
         "projected" to p.projected, "left" to p.left, "gap" to p.gap, "gapLessons" to p.gapLessons, "needLessonsPerWeek" to p.needLessonsPerWeek,
         "actualLessonsPerWeek" to p.actualLessonsPerWeek, "span" to p.span, "el" to p.el)
-    fun summary(s: Summary?) = s?.let { jobj("gems" to it.gems, "lv" to it.lv, "rank" to it.rank, "xpToday" to it.xpToday, "xp" to it.xp, "streak" to it.streak,
+    fun summary(s: Summary?) = s?.let { jobj("lv" to it.lv, "rank" to it.rank, "xpToday" to it.xpToday, "xp" to it.xp, "streak" to it.streak,
         "lessons" to it.lessons, "of" to it.of, "pct" to it.pct, "expected" to it.expected, "gapLessons" to it.gapLessons, "words" to it.words, "goal" to it.goal, "target" to it.target) }
 }
