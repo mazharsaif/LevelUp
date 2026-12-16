@@ -2,10 +2,12 @@
 import { C, S, USER, COURSE, courseInfo, save, today, addXP, xpToday, totalXP, level, rank, progress, learnWord, gradeWord, practiceMiss, nextIvl, recallDue, recogDue, schedOf, addPenalty, GRADES, completeItem, bitsOf, completeBit, goalFor, XPR, nameSpellQuestion, grammarKey, markGrammar, dueGrammar, markTransfer, markSpoke, canSay, addDays } from "./store.js";
 import * as pt from "./patterns.js";
 import { play, blip, stopAudio, playSoon, prefetch } from "./audio.js";
-import { L } from "./lang.js";
+import { L, dotsOnly, wrongForm, marksDiffer, formHint } from "./lang.js";
 import { askOn, mountBefore, mountExplain, mountAfter } from "./ask.js";
 import * as ct from "./cardtime.js";
 import { applyAura, RANK_COLOR } from "./hero.js";
+import { understood } from "./speak.js";
+import { soundHelp } from "./soundhelp.js";
 
 // ---------- tiny helpers ----------
 export const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -63,18 +65,25 @@ function lev(a, b) {
     d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
   return d[a.length][b.length];
 }
+/** German: right, but without the two dots or with ss for ß: accepted, with the correct spelling */
+const germanSpelling = (input, x, y, a, all = []) => {
+  if (!(L.loose && (x === y || dotsOnly(x, y, a)) && marksDiffer(input, a))) return null;
+  const one = t => norm(t).replace(/(.)\1/g, "$1"), main = all.find(m => !m.includes("/") && one(m) === one(a));
+  return { ok: true, note: "Watch the spelling: " + (main || a) };
+};
 // returns {ok, note}
 export function checkTyped(input, answers) {
   const x = norm(input);
   if (!x) return { ok: false };
   for (const a of answers) {
-    const y = norm(a);
+    const y = norm(a), spelled = germanSpelling(input, x, y, a, answers);
+    if (spelled) return spelled;
     if (x === y) return { ok: true };
     if (L.fold && L.fold(x) === L.fold(y)) return { ok: true, note: "Watch the accents: " + a };
     // French le / la differ by one letter: a wrong article must not pass as a typo
     const m = L.fold && L.splitArt(a);
     if (m && L.artStrip.test(x) && L.fold(x.replace(L.artStrip, "")) === L.fold(norm(m[1]))) return { ok: false, note: `Wrong article – it's ${a}` };
-    if (y.length >= 5 && lev(x, y) === 1) return { ok: true, note: "Small typo – correct: " + a };
+    if (y.length >= 5 && lev(x, y) === 1 && !(L.loose && wrongForm(x, y, a))) return { ok: true, note: "Small typo – correct: " + a };
   }
   for (const a of answers) {
     const m = L.splitArt(a);
@@ -222,7 +231,7 @@ window.addEventListener("a1:audio-failed", e => audioHint(e.detail && e.detail.o
 // the clips this lesson will play (words, their first examples, phrases, sentences), for audio.js prefetch()
 function clipIds(steps) {
   const out = new Set(), add = x => { if (x && x.a) out.add(x.a); };
-  for (const s of steps) { add(s.w); add(s.p); add(s.ex); (s.ws || []).forEach(add); (s.words || []).forEach(add); if (s.w) (s.w.ex || []).slice(0, 4).forEach(add); }
+  for (const s of steps) { add(s.w); add(s.p); add(s.ex); add(s.q); if (s.q && s.q.ma) out.add(s.q.ma); (s.ws || []).forEach(add); (s.words || []).forEach(add); if (s.w) (s.w.ex || []).slice(0, 4).forEach(add); }
   return [...out];
 }
 // 🐢 the same clip, slowly (feedback ali1-3772). wireSpeakers reads data-slow.
@@ -240,6 +249,7 @@ const st = {
   de_en: w => ({ t: "mc", w, dir: "de_en" }),
   en_de: w => ({ t: "mc", w, dir: "en_de" }),
   listen: w => ({ t: "listen", w }),
+  hear: w => ({ t: "listen", w, mean: true }),   // hear the word, choose the meaning
   type: w => ({ t: "type", w }),
   gender: w => ({ t: "gender", w }),
 };
@@ -407,11 +417,12 @@ function checkSay(input, answers) {
   const x = norm(input);
   if (!x) return { ok: false };
   for (const a of answers) {
-    const y = norm(a);
+    const y = norm(a), spelled = germanSpelling(input, x, y, a, answers);
+    if (spelled) return spelled;
     if (x === y) return { ok: true };
     if (L.fold && L.fold(x) === L.fold(y)) return { ok: true, note: "Watch the accents: " + a };
     // typo: swapped neighbour letters count as one edit; a long sentence may have 2 (feedback taha-2717)
-    if (y.length >= 5 && osa(x, y) <= Math.max(1, Math.floor(y.length / 9)) && !endingOnly(x, y)) return { ok: true, note: "Small typo – correct: " + a };
+    if (y.length >= 5 && osa(x, y) <= Math.max(1, Math.floor(y.length / 9)) && !endingOnly(x, y) && !(L.loose && wrongForm(x, y, a))) return { ok: true, note: "Small typo – correct: " + a };
   }
   return { ok: false };
 }
@@ -438,10 +449,11 @@ function osa(a, b) {
 function checkDict(input, answer) {
   const x = norm(input); if (!x) return { ok: false };
   const y = norm(answer);
+  if (germanSpelling(input, x, y, answer)) return { ok: true, warn: true };
   if (x === y) return { ok: true };
   if (L.fold && L.fold(x) === L.fold(y)) return { ok: true, warn: true };
   const a = x.split(" "), b = y.split(" ");
-  if (a.length === b.length && a.every((t, i) => t === b[i] || slip(t, b[i]))) return { ok: true, warn: true };
+  if (a.length === b.length && a.every((t, i) => t === b[i] || slip(t, b[i])) && !(L.loose && wrongForm(x, y, answer))) return { ok: true, warn: true };
   return { ok: false };
 }
 // every word is close enough to be a spelling slip: still wrong, but the screen says it is the spelling
@@ -525,6 +537,15 @@ function slistenFor(w, ctx) {
   }
   return pool.length >= 2 ? { t: "slisten", w, ex: e, opts: [e.en, ...pool], key: "sl:" + e.de } : null;
 }
+// Teaching cards: at most one after each new word, so they do not pile up before the first question (feedback mazhar-b25b).
+// A card that has to wait goes after a later word. The last word takes all cards that are left.
+function cardSpreader(notes, steps) {
+  const wait = [];
+  return (w, startAt, last) => {
+    notes.filter(n => (n.at === "start" ? w.id === startAt : n.at === w.id)).forEach(n => wait.push(...n.cards));
+    wait.splice(0, last ? wait.length : 1).forEach(c => steps.push({ t: "note", c }));
+  };
+}
 // One part (4 words): MEET each word (card + instant check + a sentence from the words before it) → USE (pairs, gap-fills,
 // a sentence to hear) → SAY IT (hard stretch, easy to hard, ending with a whole sentence from English: tiles, later typed).
 export function vocabBitSteps(item, bit) {
@@ -533,11 +554,11 @@ export function vocabBitSteps(item, bit) {
   const notes = (item.notes || []).filter(n => (n.at === "start" ? bit === 0 : ids.includes(n.at)));
   // a teaching card comes right after the card of the word it explains (feedback 3b12: introduce the word first);
   // "start" cards (e.g. der/die/das in Lesson 1) come after the first noun of the first part
-  const startAt = (ws.find(w => w.g) || ws[0] || {}).id;
+  const startAt = (ws.find(w => w.g) || ws[0] || {}).id, nextCard = cardSpreader(notes, steps);
   const gt = gramTokens(item), learned = knownList([]), ctxAt = k => ({ known: [...learned, ...ws.slice(0, k + 1)], gt }), ctxAll = ctxAt(ws.length - 1);
   ws.forEach((w, i) => {
     add("Meet", st.intro(w));
-    notes.filter(n => (n.at === "start" ? w.id === startAt : n.at === w.id)).forEach(n => n.cards.forEach(c => steps.push({ t: "note", c })));
+    nextCard(w, startAt, i === ws.length - 1);
     add("Meet", i % 2 ? st.en_de(w) : st.de_en(w));
     if (i >= 1) {                                          // mix with an earlier word of this part, in a sentence where possible
       const prev = ws[Math.floor(Math.random() * i)];
@@ -573,11 +594,12 @@ export function vocabBitSteps(item, bit) {
 export function patternBitSteps(item, bit) {
   const ids = bitsOf(item)[bit], ws = ids.map(id => C.word[id]), steps = [], add = (ph, x) => x && steps.push({ ...x, ph });
   const notes = (item.notes || []).filter(n => (n.at === "start" ? bit === 0 : ids.includes(n.at))), startAt = (ws.find(w => w.g) || ws[0] || {}).id;
+  const nextCard = cardSpreader(notes, steps);
   const ctx = { known: [...knownList([]), ...ws], gt: gramTokens(item) }, say = shuffle(ws.filter(w => !w.later)), front = say.length ? say : shuffle(ws);
   ws.forEach((w, i) => {
     add("Meet", st.intro(w));
-    notes.filter(n => (n.at === "start" ? w.id === startAt : n.at === w.id)).forEach(n => n.cards.forEach(c => steps.push({ t: "note", c })));
-    add("Meet", i % 2 && !w.later ? st.en_de(w) : st.de_en(w));
+    nextCard(w, startAt, i === ws.length - 1);
+    add("Meet", i % 2 && !w.later ? st.en_de(w) : w.a && i === Math.min(2, ws.length - 1) ? st.hear(w) : st.de_en(w));
     if (i === 1 || i === 3) { const prev = ws[Math.floor(Math.random() * i)]; add("Meet", canGender(prev) ? st.gender(prev) : prev.a ? st.listen(prev) : st.en_de(prev)); }
   });
   const cl = shuffle(ws).map(w => clozeFor(w, ctx)).find(Boolean);
@@ -589,13 +611,14 @@ export function patternBitSteps(item, bit) {
   front.filter(w => w.type_ans).slice(0, 2).forEach(w => add("Say it", st.type(w)));
   const b = front.map(w => buildFor(w, ws, ctx)).find(Boolean);
   add("Say it", b);
-  add("Say it", sayItStep(front.find(w => speakable(w))));
+  add("Say it", spokenStep(front, fr, ctx));
   const said = (S && S.say) || {}, used = new Set([cl, b].map(x => x && x.ex && x.ex.de));
   for (const w of front) {
     const ex = (w.ex || []).filter(x => !/\s[–—-]\s/.test(x.de) && !used.has(x.de)), e = fairSentence({ ...w, ex }, ws, undefined, ctx);
     const sy = e && sayStep({ de: e.de, en: e.en, a: e.a }, pool, { forceType: !!said[e.de] });
     if (sy) { add("Say it", { ...sy, w }); break; }
   }
+  add("Answer", askStep(item, bit));
   return steps;
 }
 export function vocabSteps(item) { return bitsOf(item).flatMap((_, i) => vocabBitSteps(item, i)); }
@@ -672,7 +695,7 @@ export function mixedReviewSteps(ids, { practice = false } = {}) {
 }
 // "Write the plural" for nouns the learner knows well. Not graded for the schedule (it asks for a second form).
 function pluralCards(ids, { max, practice }) {
-  if (L.code !== "de") return [];
+  if (L.code !== "de" || (practice && pt.on() && !pt.learned("p14"))) return [];   // a test asks no plural before the plural pattern
   const cand = ids.map(id => C.word[id]).filter(w => w && /^die\s+/i.test(w.pl || "") && (practice || repsOf(S.words[w.id] || {}, "recall") >= 2));
   return shuffle(cand).slice(0, max).map(w => ({ t: "gq", label: "Write the plural", key: "pl:" + w.id, q: { q: `${w.de} (${w.en}). Plural, with "die":`, a: w.pl, strict: true } }));
 }
@@ -879,7 +902,7 @@ function leaveLesson(toCaller) {
 export function lessonDebug() {
   if (!R) return null;
   const s = R.steps[R.i] || {};
-  const item = s.w ? { id: s.w.id, de: s.w.de, en: s.w.en } : s.p ? { de: s.p.de, en: s.p.en } : s.de ? { de: s.de, en: s.en } : s.q ? { q: s.q.q } : null;
+  const item = s.w ? { id: s.w.id, de: s.w.de, en: s.w.en } : s.p ? { de: s.p.de, en: s.p.en } : s.de ? { de: s.de, en: s.en } : s.q ? { q: s.q.q || s.q.de } : null;
   return { title: R.title, kind: R.kind, step: R.i + 1, of: R.total, type: s.t, mode: s.mode || s.dir || null, retry: !!s.retry, item, right: R.right, answered: R.answered };
 }
 
@@ -912,9 +935,9 @@ function render() {
   window.scrollTo(0, 0);
   // feedback 11-23: no hearing exercises when you can't listen (Settings switch, or "Can't listen now" for this lesson)
   // can't listen (Settings switch, or "Can't listen now" for this lesson): the same word is asked as text instead, nothing is dropped
-  if ((s.t === "listen" || s.t === "slisten") && ((S.settings && S.settings.noListen) || R.noListen)) { R.steps[R.i] = { t: "mc", w: s.w, dir: s.rv === "recog" ? "de_en" : "en_de", sub: "listen", ph: s.ph, rv: s.rv, key: s.key, _orig: s }; return render(); }
+  if ((s.t === "listen" || s.t === "slisten") && ((S.settings && S.settings.noListen) || R.noListen)) { R.steps[R.i] = { t: "mc", w: s.w, dir: s.rv === "recog" || s.mean ? "de_en" : "en_de", sub: "listen", ph: s.ph, rv: s.rv, key: s.key, _orig: s }; return render(); }
   if (s.w) R.words.add(s.w.id);
-  ({ intro, preview, note, mc, listen, slisten, type, gender, match, gq, gmc, flip, read, recall, build, cloze, say, speak, dictate, trans, scramble, errspot, conj, gpair, pnotice, prule, sayit }[s.t])(s, lb);
+  ({ intro, preview, note, mc, listen, slisten, type, gender, match, gq, gmc, flip, read, recall, build, cloze, say, speak, dictate, trans, scramble, errspot, conj, gpair, pnotice, prule, sayit, ask }[s.t])(s, lb);
   if (!lb.dataset.gwWired) { lb.dataset.gwWired = 1; wireGloss(lb); }
   colorRegister(lb);
   if (s.ph && !s.retry) lb.insertAdjacentHTML("afterbegin", `<div class="phase">${s.ph}</div>`);
@@ -953,7 +976,7 @@ function foot(html) {
 
 // feedback 895a: go back to earlier cards. Word, phrase and teaching cards are kept as you leave them and can be looked at
 // again (read-only, 🔊 works); exercises aren't replayed, so a lesson's score can't change by going back.
-const CARD_STEPS = ["intro", "note", "flip", "recall", "mc", "type", "listen", "slisten", "gender", "match", "gq", "gmc", "read", "build", "cloze", "say", "dictate", "trans", "scramble", "errspot", "conj", "gpair", "pnotice", "prule", "sayit"];
+const CARD_STEPS = ["intro", "note", "flip", "recall", "mc", "type", "listen", "slisten", "gender", "match", "gq", "gmc", "read", "build", "cloze", "say", "dictate", "trans", "scramble", "errspot", "conj", "gpair", "pnotice", "prule", "sayit", "ask"];
 function keepCard() {
   const s = R && R.steps[R.i], lb = document.getElementById("lb");
   if (!s || !lb || !CARD_STEPS.includes(s.t)) return;
@@ -1032,7 +1055,7 @@ function answered(s, ok, { correctHTML = "", note = "", allowOverride = false, g
     pushedRetry = true;
   }
   blip(ok);
-  if (s.w && s.t !== "listen" && s.t !== "slisten" && s.t !== "dictate" && s.t !== "trans" && s.t !== "build" && s.t !== "say" && (s.t !== "mc" || s.dir === "en_de" || !ok)) play(s.w.a, s.w.de);
+  if (s.w && s.t !== "listen" && s.t !== "slisten" && s.t !== "dictate" && s.t !== "trans" && s.t !== "build" && s.t !== "say" && !(s.t === "sayit" && s.p) && (s.t !== "mc" || s.dir === "en_de" || !ok)) play(s.w.a, s.w.de);
   const f = document.createElement("div");
   f.className = "feedback " + (ok ? (warn ? "warn" : "ok") : "bad");
   const said = s.t === "build" ? s.ex : s.t === "say" ? { a: s.a, de: s.de } : null;   // the sentence the learner just built
@@ -1153,6 +1176,7 @@ function speak(s, lb) {
         f.innerHTML = `<div class="feedback ok" style="position:static"><h3>${L.understood} 🎉</h3><p>+1 XP for speaking.</p><button class="btn" id="go">Continue</button></div>`;
         f.querySelector("#go").onclick = next;
       } else heard.innerHTML += `<br><span class="muted">${tries < 2 ? "Close! Listen once more and try again." : "Good effort. Try again, or skip: there's no penalty."}</span>`;
+      soundHelp(lb, s.p.de, alts);
     };
     rec.onerror = e => { heard.textContent = MIC_ERRORS[e.error] || "Couldn't listen just now. Try again or skip."; };
     rec.onend = () => { rec = null; if (mic.isConnected) { mic.disabled = false; mic.textContent = tries ? "🎤 Try again" : "🎤 Tap and speak"; } };
@@ -1190,7 +1214,7 @@ function note(s, lb) {
 // ---------- pattern lesson cards ----------
 const exLine = e => `<div class="ex"><button class="spk sm" data-a="${e.a || ""}" data-t="${esc(e.de)}" aria-label="Listen">🔊</button><div class="t"><div class="pat-ex">${e.html}</div><div class="muted small">${esc(e.en)}</div></div></div>`;
 export const patternCardHTML = p => `<p class="pat-rule">${p.rule}</p><p class="pat-hook">💡 ${p.hook}</p>${p.chant ? `<div class="row" style="gap:8px;margin:8px 0"><button class="spk sm" data-a="${p.chant.a || ""}" data-t="${esc(p.chant.de)}" aria-label="Listen">🔊</button><div class="grow"><b lang="de">${esc(p.chant.de)}</b><div class="tiny muted">Say it aloud in a rhythm. ${esc(p.chant.en)}</div></div></div>` : ""}${S.settings.hindi ? `<p class="hi pat-hi">${p.hi}</p>` : ""}
-    <div class="pat-tabw"><table class="pat-tab">${p.table.map((r, i) => `<tr>${r.map(c => (i ? `<td>${c}</td>` : `<th>${c}</th>`)).join("")}</tr>`).join("")}</table></div>`;
+    <div class="pat-tabw"><table class="pat-tab">${p.table.map((r, i) => `<tr>${r.map(c => (i ? `<td>${c}</td>` : `<th>${c}</th>`)).join("")}</tr>`).join("")}</table></div>${p.but ? `<div class="pat-but"><b>Exceptions</b><ul>${p.but.map(x => `<li>${x}</li>`).join("")}</ul></div>` : ""}`;
 // Look at the examples first and guess the rule. A guess never counts as a mistake.
 function pnotice(s, lb) {
   const p = C.pattern[s.pid];
@@ -1209,15 +1233,15 @@ function prule(s, lb) {
 }
 // Say it: the English is on the screen, the learner says the German. The app listens when it can; else the learner checks it.
 function sayit(s, lb) {
-  const p = s.w || s.p, target = s.w ? s.w.de : s.p.de, art = s.w && L.splitArt(target);
-  lb.innerHTML = `<div class="q-title">Say it in ${L.name}</div>${enPrompt(p.en, s.w && s.w.g ? "Say it with der, die or das." : "")}
+  const one = !s.p && s.w, p = s.p || s.w, target = p.de, art = one && L.splitArt(target);   // one word, or a whole sentence (p)
+  lb.innerHTML = `<div class="q-title">Say it in ${L.name}</div>${enPrompt(p.en, one && one.g ? L.code === "fr" ? "Say it with le, la or l'." : "Say it with der, die or das." : "")}
     <p class="small" id="heard" aria-live="polite">${speakOn() ? "Tap the microphone and say it." : "Say it aloud. Then check."}</p>`;
-  const heard = lb.querySelector("#heard"), shown = s.w ? deHTML(s.w) : esc(target);
+  const heard = lb.querySelector("#heard"), shown = one ? deHTML(one) : esc(target);
   let tries = 0, rec = null, over = false;
   const done = (ok, note = "") => {
     if (over) return; over = true;
     if (rec) rec.abort();
-    if (!s.w) playSoon(p.a, target);
+    if (!one) playSoon(p.a, target);
     answered(s, ok, { correctHTML: shown, html: ok ? `<b>${shown}</b>` : "", note });
   };
   const self = () => {
@@ -1235,7 +1259,8 @@ function sayit(s, lb) {
     mic.disabled = true; mic.textContent = "Listening…";
     rec.onresult = e => {
       const alts = [...e.results[0]].map(a => a.transcript), r = heardCheck(alts, target); tries++;
-      if (r.ok || (s.w && sameMeaningDe(s.w).some(x => heardCheck(alts, x).ok))) return done(true);   // "letter" = der Buchstabe or der Brief
+      if (r.ok || (one && sameMeaningDe(one).some(x => heardCheck(alts, x).ok))) { if (r.ok) soundHelp(lb, target, alts); return done(true); }   // "letter" = der Buchstabe or der Brief
+      soundHelp(lb, target, alts);
       const noun = art && heardCheck(alts, art[1]).ok;
       heard.innerHTML = `I heard: <b>${esc(r.alt || alts[0] || "…")}</b><br>${noun ? "The word is right. Now say it with the article." : tries < 2 ? "Try again." : "Try again, or look at the answer."}`;
     };
@@ -1243,6 +1268,37 @@ function sayit(s, lb) {
     rec.onend = () => { rec = null; if (mic.isConnected) { mic.disabled = false; mic.textContent = tries ? "🎤 Try again" : "🎤 Tap and speak"; } };
     try { rec.start(); } catch { mic.disabled = false; }
   };
+}
+
+// hear a question, answer it in your own words: aloud, or typed. Any answer with a key word of each group is right.
+function ask(s, lb) {
+  const q = s.q, mute = R.noListen || (S.settings && (S.settings.noListen || S.settings.sound === false));
+  const text = `<div class="big" lang="de">${esc(q.de)}</div><div class="small muted">${esc(q.en)}</div>`;
+  lb.innerHTML = `<div class="q-title">Listen and answer</div>
+    <div class="dk-play"><button class="spk xl" id="qp" aria-label="Play the question">🔊</button><button class="spk sm dk-slow" id="qs" aria-label="Play slowly" title="Slowly">🐢</button></div>
+    <div id="qt" style="text-align:center">${mute ? text : `<button class="link" id="show">Show the question</button>`}</div>
+    <p class="small" style="margin:16px 0 6px"><span class="muted">Your answer:</span> <b>${esc(q.cue)}</b></p>
+    ${speakOn() ? `<button class="btn ghost" id="mic">🎤 Tap and speak</button>` : ""}<p class="small" id="heard" aria-live="polite"></p>
+    <input class="type" id="inp" lang="de" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${speakOn() ? "or type it here" : "Type your answer, or say it aloud"}">${keysHTML()}<div id="fb" aria-live="polite"></div>`;
+  const $ = x => lb.querySelector(x), inp = $("#inp");
+  $("#qp").onclick = () => play(q.a, q.de); $("#qs").onclick = () => play(q.s, q.de);
+  const open = () => { $("#qt").innerHTML = text; };
+  if ($("#show")) $("#show").onclick = open;
+  if (!mute) playSoon(q.a, q.de);
+  if ($("#mic")) wireMic($("#mic"), inp, $("#heard"), stopAudio);
+  lb.querySelectorAll(".uml button").forEach(b => (b.onclick = () => { inp.value += b.dataset.c; inp.focus(); }));
+  const f = foot(`<button class="btn" id="chk">Check</button><button class="btn ghost" id="aloud">I said it aloud: show a model</button>`);
+  let tries = 0;
+  const end = (ok, title) => { open(); inp.disabled = true; stopAudio(); playSoon(q.ma, q.model); answered(s, ok, { correctHTML: esc(q.model), title, html: ok ? `One good answer: <b lang="de">${esc(q.model)}</b>` : "", note: ok ? "" : "One good answer" }); };
+  f.querySelector("#chk").onclick = () => {
+    if (!inp.value.trim()) { $("#fb").innerHTML = `<p class="small muted">Say or type an answer first.</p>`; return; }
+    if (understood(inp.value, q.keys)) return end(true, "Understood");
+    const hint = L.loose ? formHint(inp.value, q.model) : "";
+    if (++tries < 2) { open(); $("#fb").innerHTML = `<div class="qfb no"><b>Not clear yet.</b> ${hint ? esc(hint) : "Read the question, and try once more."}</div>`; return; }
+    end(false);
+  };
+  inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); f.querySelector("#chk").click(); } };
+  f.querySelector("#aloud").onclick = () => end(true, "Compare with your answer");
 }
 
 // hear the dialogue of the lesson before its words: tune in first, optional peek & slow speed
@@ -1258,7 +1314,8 @@ function preview(s, lb) {
       <label class="slowtog" style="margin:0"><input type="checkbox" id="pv-slow"> 🐢 Slow</label>
       <div class="tiny muted" id="pos"></div></div>
     <input type="range" id="seek" class="seek" min="0" max="${n - 1}" step="1" value="0" aria-label="Line of the dialogue">
-    <div class="preview-peek card" id="peekbox" hidden style="margin:10px 0 0;padding:10px 12px"></div></div>`;
+    <div class="preview-peek card" id="peekbox" hidden style="margin:10px 0 0;padding:10px 12px"></div></div>
+    <div class="card" id="script" hidden></div>`;
   const player = new Audio(), btn = lb.querySelector("#pv"), seek = lb.querySelector("#seek"), pos = lb.querySelector("#pos");
   const peekBtn = lb.querySelector("#pv-peek"), peekBox = lb.querySelector("#peekbox"), slowEl = lb.querySelector("#pv-slow");
   const len = new Array(n).fill(0);
@@ -1278,10 +1335,19 @@ function preview(s, lb) {
   };
   const stop = () => { playTok++; on = false; clearTimeout(timer); player.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel(); };
   if (R) R.cleanup = stop;
+  // the whole dialogue as text, after the learner heard it (feedback mazhar-16aa). With sound off, it shows at once.
+  const showScript = () => {
+    const box = lb.querySelector("#script");
+    if (!box.hidden) return;
+    box.hidden = false;
+    box.innerHTML = `<h3 style="margin-top:0">What they said</h3>` + d.lines.map(ln => `<div class="ex"><button class="spk sm" data-a="${ln.a}" data-t="${esc(ln.de)}" aria-label="Listen">🔊</button><div class="t"><div class="tiny muted">${esc(ln.sp || "")}</div><div><b>${glossLine(ln.de)}</b></div><div class="muted small">${esc(ln.en)}</div></div></div>`).join("");
+    wireSpeakers(box);
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
   const advance = () => {
     if (!on || !lb.isConnected) return;
     if (k + 1 < n) timer = setTimeout(() => from(k + 1), GAP * 1000);
-    else { on = false; k = 0; loaded = -1; show(); }
+    else { on = false; k = 0; loaded = -1; show(); showScript(); }
   };
   const speakLine = text => {
     if (!("speechSynthesis" in window) || !text) return advance();
@@ -1318,6 +1384,7 @@ function preview(s, lb) {
   seek.oninput = () => { const i = +seek.value; if (on) return from(i); k = i; loaded = -1; show(); };
   d.lines.forEach((_, i) => { const a = new Audio(); a.preload = "metadata"; a.onloadedmetadata = () => { len[i] = a.duration + GAP; show(); }; a.src = src(i); });
   show();
+  if (muted) showScript();
   foot(`<button class="btn" id="go">Learn the words</button>`).querySelector("#go").onclick = () => { stop(); if (R) R.cleanup = null; next(); };
 }
 
@@ -1370,11 +1437,11 @@ function slisten(s, lb) {
 }
 function listen(s, lb) {
   const w = s.w;
-  const opts = shuffle([w, ...distractors(w, "de")]);
-  lb.innerHTML = `<div class="q-title">What do you hear?</div><button class="spk xl" data-a="${w.a || ""}" data-t="${esc(w.de)}">🔊</button>`;
+  const show = o => (s.mean ? o.en : o.de), opts = shuffle([w, ...distractors(w, s.mean ? "en" : "de")]);
+  lb.innerHTML = `<div class="q-title">${s.mean ? "Listen. What does it mean?" : "What do you hear?"}</div><button class="spk xl" data-a="${w.a || ""}" data-t="${esc(w.de)}">🔊</button>`;
   wireSpeakers(lb);
   playSoon(w.a, w.de);
-  options(lb, opts.map(o => esc(o.de)), opts.indexOf(w), ok => answered(s, ok, { correctHTML: `${esc(w.de)} = ${esc(w.en)}`, note: ok ? w.en : "" }));
+  options(lb, opts.map(o => esc(show(o))), opts.indexOf(w), ok => answered(s, ok, { correctHTML: `${esc(w.de)} = ${esc(w.en)}`, note: ok ? (s.mean ? w.de : w.en) : "" }));
   lb.insertAdjacentHTML("beforeend", `<button class="link nolisten" id="nolisten" style="display:block;margin:14px auto 0">🔇 Can't listen now? Skip hearing exercises</button>`);
   lb.querySelector("#nolisten").onclick = () => { stopAudio(); R.noListen = true; R.steps[R.i] = { t: "mc", w: s.w, dir: s.rv === "recog" ? "de_en" : "en_de", sub: "listen", ph: s.ph, rv: s.rv, key: s.key, _orig: s }; saveRun(); render(); };
 }
@@ -1403,7 +1470,7 @@ function type(s, lb) {
     inp.disabled = true;
     const r = checkTyped(inp.value, [w.type_ans || w.de, ...sameMeaningDe(w)]);
     // same rule as the flip card's suggestion: a clean answer = Good, a typo or a wrong article = Hard, else Again
-    answered(s, r.ok, { correctHTML: deHTML(w), note: r.note, g: r.ok ? (r.note ? 2 : 3) : (r.note && /article/i.test(r.note) ? 2 : 1) });
+    answered(s, r.ok, { correctHTML: deHTML(w), note: r.note, g: r.ok ? (r.note && !/spelling/i.test(r.note) ? 2 : 3) : (r.note && /article/i.test(r.note) ? 2 : 1) });
   };
   btn.onclick = go;
   inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
@@ -1458,12 +1525,18 @@ function gq(s, lb) {
     inp.disabled = true;
     // a strict question tests the form itself: "einem" for "einen" is wrong, not a typo
     const vars = answerVariants(s.q.a);
-    const r = s.q.strict ? { ok: vars.some(a => norm(a) === norm(inp.value)) } : checkTyped(inp.value, vars);
+    let r = s.q.strict ? { ok: vars.some(a => norm(a) === norm(inp.value)) } : checkTyped(inp.value, vars);
+    if (s.q.strict) {
+      // a plural and a pattern question test the form: there the two dots are the grammar
+      const formTest = s.pid === "p9" || s.pid === "p14" || String(s.key || "").startsWith("pl:");
+      const hit = vars.find(a => norm(a) === norm(inp.value) || (L.loose && !formTest && dotsOnly(norm(inp.value), norm(a), a)));
+      if (hit) r = germanSpelling(inp.value, norm(inp.value), norm(hit), hit, vars) || { ok: true };
+    }
     if (s.pid && s.q.say) playSoon("", s.q.say);
-    if (s.pid) return answered(s, r.ok, { correctHTML: esc(vars[vars.length > 1 ? 1 : 0]), note: s.q.note, title: !r.ok && vars.some(a => nearly(inp.value, a)) ? "Almost. Look at the form." : "", allowOverride: s.level === 2 });
+    if (s.pid) return answered(s, r.ok, { correctHTML: esc(vars[vars.length > 1 ? 1 : 0]), note: [r.note, s.q.note].filter(Boolean).join(" "), warn: !!r.note, title: r.note ? "Right. Watch the spelling." : !r.ok && vars.some(a => nearly(inp.value, a)) ? "Almost. Look at the form." : "", allowOverride: s.level === 2 });
     if (r.ok && r.note) answered(s, true, { warn: true, title: "Right. Watch the spelling.", note: r.note });
-    else if (!r.ok && vars.some(a => nearly(inp.value, a))) answered(s, false, { title: "Almost. Check the spelling.", correctHTML: esc(s.q.a), note: "If yours is a small typo, tap “I was right”.", allowOverride: true });
-    else answered(s, r.ok, { correctHTML: esc(s.q.a), note: r.note, allowOverride: true });
+    else if (!r.ok && vars.some(a => nearly(inp.value, a)) && !(L.loose && vars.some(a => formHint(inp.value, a)))) answered(s, false, { title: "Almost. Check the spelling.", correctHTML: esc(s.q.a), note: "If yours is a small typo, tap “I was right”.", allowOverride: true });
+    else { const hint = !r.ok && L.loose ? vars.map(a => formHint(inp.value, a)).find(Boolean) : ""; answered(s, r.ok, { correctHTML: esc(s.q.a), note: r.note || hint, allowOverride: !hint }); }
   };
   f.querySelector("#chk").onclick = go;
   inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
@@ -1701,7 +1774,8 @@ function say(s, lb) {
     const sib = !ok && (s.sibs || []).find(x => norm(x.de) === norm(got));
     if (sib) note = `“${esc(sib.de)}” is right too, but it's the ${esc(sib.note || "other")} form. This one asks for: ${esc(s.note || s.ctx || "the form shown")}.`;
     play(s.a, s.de);
-    const typo = ok && /typo|accents/i.test(note);
+    if (!ok && !sib && L.loose) note = s.answers.map(a => formHint(got, a)).find(Boolean) || note;
+    const typo = ok && /typo|accents|spelling/i.test(note);
     answered(s, ok, { correctHTML: esc(s.answers.join("  /  ")), note: note || (ok ? "" : "If yours means the same with a different word order, tap “I was right”."), allowOverride: true, warn: typo, title: typo ? "Right. Watch the spelling." : "" });
   };
   if (s.mode === "tiles") {
@@ -2164,7 +2238,7 @@ const reviewFinish = ids => r => {
 export function startReview(ids) {
   const gram = grammarCards();
   runLesson({
-    title: ids.length ? `${ids.length} words reviewed` : "Grammar review", kind: "review", steps: [...spokenCards(reviewSteps(ids)), ...gram],
+    title: ids.length ? `${ids.length} words reviewed` : "Grammar review", kind: "review", steps: [...spokenCards(reviewSteps(ids)), ...(pt.on() ? sentenceCards(ids, { max: 1, only: ["dictate"] }) : []), ...gram],   // one short sentence to write by ear
     meta: { fn: "review", ids }, onFinish: reviewFinish(ids),
   });
 }
@@ -2190,6 +2264,23 @@ export function startPatternPractice(pids, title = "Pattern practice") {
 
 // ---------- speaking vocabulary: English → say the German aloud ----------
 const sayItStep = w => (w ? { t: "sayit", w, key: w.id + ":say" } : null);
+/** the spoken answer of a lesson part: a whole sentence when there is a fair one, else one word */
+function spokenStep(front, fr, ctx) {
+  const f = fr[1] || fr[0];
+  if (f) return { t: "sayit", p: { de: f.de, en: f.en, a: f.a }, sayDe: f.de, key: "sp:" + f.de };
+  for (const w of front) {
+    const e = fairSentence({ ...w, ex: (w.ex || []).filter(x => x.en && !/[()]/.test(x.en) && !/\s[–—-]\s/.test(x.de)) }, [w], { min: 2, max: 7 }, ctx);
+    if (e) return { t: "sayit", w, p: { de: e.de, en: e.en, a: e.a }, key: w.id + ":say" };
+  }
+  return sayItStep(front.find(w => speakable(w)));
+}
+/** a question of this lesson or an earlier one (questions.md), the least answered first. Its own questions come in the last part. */
+function askStep(item, bit) {
+  const own = item.n, last = bit === bitsOf(item).length - 1, all = C.content.asks || [], said = S.say || {}, mine = all.filter(q => q.lesson === own);
+  const open = [...all.filter(q => q.lesson < own).slice(-12), ...(own === 1 ? mine.slice(0, bit + 1) : last ? mine : [])];
+  const q = open.map(x => [x, (said["q:" + x.de] || 0) * 10 - (x.lesson === own ? 5 : 0) + Math.random()]).sort((a, b) => a[1] - b[1]).map(x => x[0])[0];
+  return q ? { t: "ask", q, sayDe: "q:" + q.de, key: "q:" + q.de } : null;
+}
 const speakFinish = () => r => {
   recordSay(r);
   const xp = Math.round(XPR.recall * r.right + (r.answered && r.right / r.answered >= 0.8 ? XPR.reviewBonus : 0));

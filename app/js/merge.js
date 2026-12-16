@@ -45,7 +45,8 @@ function mergeBits(a = {}, b = {}) {
 const deepUnion = (a = {}, b = {}) => { const o = { ...a }; for (const [k, v] of Object.entries(b)) o[k] = isObj(o[k]) && isObj(v) ? { ...v, ...o[k] } : o[k] ?? v; return o; };
 function bestOf(a = {}, b = {}) {          // quiz / concept-check scores: best score, XP paid once
   const o = { ...a };
-  for (const [k, v] of Object.entries(b)) { const x = o[k]; o[k] = !x ? v : { ...x, ...v, best: Math.max(x.best || 0, v.best || 0), xp: !!(x.xp || v.xp), at: laterDate(x.at, v.at) }; }
+  for (const [k, v] of Object.entries(b)) { const x = o[k]; o[k] = !x ? v : { ...x, ...v, best: Math.max(x.best || 0, v.best || 0), xp: !!(x.xp || v.xp), at: laterDate(x.at, v.at),
+    ...(x.last || v.last ? { st: Math.max(x.st || 0, v.st || 0), last: laterDate(x.last, v.last) } : {}) }; }
   return o;
 }
 function balance(newer, older, key, logKey) {   // e.g. 💎: newer side's balance + the older side's logged changes it doesn't have

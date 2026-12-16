@@ -10,14 +10,14 @@
 1 | Hello, my name, a coffee
 + 1w1 7w3 6w2 1w18 2w1 2w4 5w13 1w19 1w13 2w20 2w21 2w6 1w3 1w4 1w5 1w11 1w20 1w21 1w2 1w6
 2 | Common phrases
-+ * 1w15 1w16 1w17
++ 2w23 2w24 2w25 85w5 * 1w15 1w16 1w17
 5 | The alphabet
 6 | Introducing yourself
 3 | Numbers 0-20
 4 | Numbers 21-100
 7 | Getting to know someone
 8 | How are you?
-+ * 66w1 66w3 52w8 34w11
++ * 66w1 66w3 52w8 34w11 32w16
 == About me and you | make simple sentences and questions | about | u2
 11 | Personal pronouns
 12 | haben and sein
@@ -40,6 +40,7 @@
 75 | nicht or kein?
 24 | Possessive articles
 25 | The family
++ 32w14 32w13 * 69w13
 17 | Adjectives and opposites
 79 | More describing words
 == What I can, want and like | say what I can, want, must and like | modal | u11
@@ -59,13 +60,14 @@
 27 | Possessives in the accusative
 31 | Accusative pronouns
 69 | Prepositions with the accusative
-== My day | tell the time, describe my day and make a plan | day | u6
+== Time and dates | tell the time, say the date and find a time to meet | time | u14
 22 | Official time
 23 | Everyday time
 34 | Time questions
 73 | Time words
 33 | Ordinal numbers
 86 | School and day nursery
+== My day | describe my day, my work and my plans | day | u6
 37 | Separable verbs
 38 | Daily routine
 80 | In class and at work

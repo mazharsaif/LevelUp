@@ -419,7 +419,7 @@ skip: 2.3
 ? 1.4 | Room | Ich ___ gern ein Doppelzimmer mit Frühstück.
 + hätte
 - habe | hätte gern = would like
-- möchte | Use hätte with gern: ich hätte gern …
+- bin | bin is from sein. Here you say: ich hätte gern …
 ? 1.5 | Question | Wie viel ___ es pro Nacht?
 + kostet
 - kosten | es takes -t.
@@ -445,10 +445,10 @@ skip: 2.3
 ? 2.3 | markets and squares | Ich gehe ___ den Markt.
 + auf
 - an | an is for water.
-- nach | nach is for cities and countries.
+- nach | nach is for cities and most countries.
 ? 2.4 | people and shops by name | Ich gehe ___ Anna.
 + zu
-- nach | nach is for cities and countries.
+- nach | nach is for cities and most countries.
 - in | in is for buildings and rooms.
 ? 2.5 | cities and countries | Ich fahre ___ Berlin.
 + nach

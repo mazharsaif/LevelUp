@@ -1,10 +1,12 @@
 // "Use your German": the extras of the German A1 course (dialogues, exam practice, review tests, writing, sounds,
 // "Why ...?"). Data: data/de-los-extra.json (tools/build_los_extra.py). Only the tasks of a unit check count for progress.
+import { marksDiffer } from "./lang.js";
 import { C, S, save, today, COURSE, checkTasks, syncChecks, checkId } from "./store.js";
 import { esc, shuffle, startSoundDrill, startBlockTest, PASS_ACC } from "./lesson.js";
 import { askOn } from "./ask.js";
 import { workbook, speaking, tips, sheets, questions, taskBack, endPanel } from "./workbook.js";
-import { talkList, guidedTalk, numbers, minute } from "./speak.js";
+import { talkList, guidedTalk, numbers, minute, hear } from "./speak.js";
+import { radio, againDue, noiseOn, noiseOff, noisy, setNoise } from "./listen.js";
 import { mock, placement } from "./examtest.js";
 
 const view = () => document.getElementById("view");
@@ -25,6 +27,7 @@ const SECTIONS = [
   ["speak", "🎭", "Guided talks", "The app plays the other person. Works offline"],
   ["talk", "🗣️", "Voice partner", "Talk with an AI partner in real A1 scenes"],
   ["dialogues", "🎧", "Stories and dialogues", "Listen, answer, speak along, tell it again"],
+  ["radio", "📻", "Listen on the go", "All finished stories, hands-free"],
   ["numbers", "🔢", "Numbers by ear", "Prices, times, dates and phone numbers"],
   ["practice", "🎯", "Practice", "Mixed drills with your own words"],
   ["workbook", "📓", "Workbook", "Gaps, tables, sorting, listening and more"],
@@ -47,10 +50,16 @@ export async function extraView(section, id, from) {
   const x = await loadExtra();
   if (!location.hash.startsWith("#/extra")) return;   // the learner left while the file loaded
   if (!x) { view().innerHTML = head("Use your German") + `<p class="muted">This needs the internet once. Connect and open it again.</p>`; return; }
-  const pages = { speak: (d, i, f) => (i ? guidedTalk(d, i, f) : talkList(d, head)), numbers: (d, i, f) => numbers(d, i, f, head), minute: d => minute(d, head), place: placement, unit, tests, exam, write, sounds, why, workbook, tips, sheets: (_, i) => sheets(i) };
+  const pages = { speak: (d, i, f) => (i ? guidedTalk(d, i, f) : talkList(d, head)), numbers: (d, i, f) => numbers(d, i, f, head), minute: d => minute(d, head), radio: d => radio(d, head), again, place: placement, unit, tests, exam, write, sounds, why, workbook, tips, sheets: (_, i) => sheets(i) };
   if (pages[section]) return pages[section](x, id, from);
   view().innerHTML = head("Use your German") + SECTIONS.map(([k, icon, title, sub]) => row(`data-k="${k}"`, icon, title, sub)).join("");
   view().querySelectorAll("[data-k]").forEach(b => (b.onclick = () => (location.hash = b.dataset.k === "dialogues" ? "#/stories" : b.dataset.k === "talk" ? "#/talk" : b.dataset.k === "practice" ? "#/practice" : "#/extra/" + b.dataset.k)));
+}
+
+/** open the story that waits longest for its next time */
+function again(x) {
+  const id = againDue().find(k => [...x.tales, ...x.dialogues].some(d => d.id === k));
+  location.replace(id ? "#/story/" + id : "#/stories");
 }
 
 // ---------- unit check: the tasks at the end of a unit (a path item, see store.js addChecks) ----------
@@ -128,8 +137,10 @@ function exam(x, id) {
   if (kind === "s" && x.speaking[n]) return speaking(x.speaking[n]);
   const set = { h: x.listening, a: x.ads, g: x.signs }[kind]?.[n];
   if (!set) return location.replace("#/extra/exam");
-  view().innerHTML = `<a class="link" href="#/extra/exam">‹ Exam practice</a><h1>${esc(set.title)}</h1><div id="ex"></div><div id="end"></div>`;
+  view().innerHTML = `<a class="link" href="#/extra/exam">‹ Exam practice</a><h1>${esc(set.title)}</h1>${kind === "h" ? `<label class="slowtog" style="margin:0 0 8px"><input type="checkbox" id="noise" ${noisy() ? "checked" : ""}> 🚉 Real noise behind the voice</label>` : ""}<div id="ex"></div><div id="end"></div>`;
+  const nz = view().querySelector("#noise"); if (nz) nz.onchange = () => setNoise(nz.checked);
   questions(set.q, view().querySelector("#ex"), { plays: kind === "h" ? (set.part === 2 ? 1 : 2) : 0,
+    sound: a => noisy() && kind === "h" && S.settings.sound !== false && (noiseOn(set.part), hear(a).then(noiseOff), true),
     onDone: (r, of) => { const passed = r >= 0.6 * of; if (passed) { S.exam = S.exam || {}; S.exam[id] = today(); save(); }
       endPanel(view().querySelector("#end"), { passed, score: `${r} of ${of} right`, list: ["#/extra/exam", "Exam practice"], again: () => exam(x, id) }); } });
 }
@@ -152,7 +163,7 @@ function reading(r, key) {
     }
   })));
 }
-const plain = s => s.toLowerCase().replace(/ß/g, "ss").replace(/\s+/g, " ").replace(/[.\s]+$/, "").trim();
+const plain = s => s.toLowerCase().replace(/ß/g, "ss").replace(/ä|ae/g, "a").replace(/ö|oe/g, "o").replace(/ü|ue/g, "u").replace(/\s+/g, " ").replace(/[.\s]+$/, "").trim();
 function form(f, key) {
   view().innerHTML = `<a class="link" href="#/extra/exam">‹ Exam practice</a><h1>${esc(f.title)}</h1><p>${esc(f.task)}</p>
     <div class="card" lang="de">${f.text.map(t => `<div>${esc(t)}</div>`).join("")}</div>
@@ -166,7 +177,8 @@ function form(f, key) {
       const want = f.fields[+el.dataset.i].a.split(" / "), ok = want.some(a => plain(a) === plain(el.value));
       if (ok) right++;
       const m = view().querySelector(`[data-m="${el.dataset.i}"]`);
-      m.textContent = ok ? "✓ Right" : `✗ ${want[0]}`;
+      const hit = want.find(a => plain(a) === plain(el.value));
+      m.textContent = !ok ? `✗ ${want[0]}` : marksDiffer(el.value, hit) ? `✓ Right. Spelling: ${hit}` : "✓ Right";
       m.className = "tiny " + (ok ? "ex-ok" : "ex-no");
     });
     chk.hidden = true;

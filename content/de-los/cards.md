@@ -281,6 +281,7 @@ einunddreißig;elftausend;hunderttausend;vierte;fünfte;sechste;neunte;zehnte;ei
 tausendste
 # only there for their first letter
 das Xylophon;die Yacht
+entleeren;missbrauchen;zerstören;zerkleinern
 
 ## later
 das Alphabet;die Couch;der Elefant;der Igel;der Löwe;der Nagel;der Pinguin;das Quiz;die Wolke;das Zebra
@@ -292,8 +293,8 @@ die Einkaufsliste;der Einkaufswagen;der Einkaufskorb;der Kassierer;die Kassierer
 das Waschmittel;die Backwaren;die Gewürze;die Tiefkühlkost;die Chips;die Drogerie;der Kassenzettel;das Knabberzeug;die Fleischtheke;das Getreide
 das Gebäck;die Feinkost;trennen;losgehen;zurückfahren;beantworten;die Präsentation;zubereiten;träumen;der Tunnel
 die Verabredung;eine Verabredung treffen;bestätigen;verabredet sein;der Vorschlag;vorschlagen;annehmen;ablehnen;festlegen;der Treffpunkt
-nichts vorhaben;die Vergangenheit;die Gegenwart;die Zukunft;die Philosophie;entscheiden;die Betonung;empfangen;entdecken;entleeren
-erkennen;missbrauchen;missverstehen;zerstören;zerkleinern;sich erholen;Zeit verbringen;rennen;genießen;die Insel
+nichts vorhaben;die Vergangenheit;die Gegenwart;die Zukunft;die Philosophie;entscheiden;die Betonung;empfangen;entdecken
+erkennen;missverstehen;sich erholen;Zeit verbringen;rennen;genießen;die Insel
 die Ostsee;die Natur;die Weltreise;die Jugendherberge;das Zelt;die Gastfamilie;das Souvenir;der Stadtbummel;der Roman;der Kuss
 der Ring;das Haustier;der Knochen;die Friseurin;die Werkstatt;die Hauptstadt;der Flug;das Geschirr;hängen;die Ausstellung
 der Tierpark;abbiegen;der Kreisverkehr;die Bücherei;der Taxistand;die Taxizentrale;das Taxameter;die Quittung;das Stadtzentrum;das Navigationssystem
@@ -435,7 +436,7 @@ anfangen | You catch (fangen) the start.
 aufhören | Stop HEARing it: it stops.
 helfen | The p of help becomes f: hel-F-en.
 der Regen | RAIN with a g in the middle: Re-g-en.
-die Wolke | A cloud WALKs over the sky: WOL-ke.
+die Wolke | A cloud is like WOOL in the sky: VOL-ke.
 der Arzt | The doctor ARTfully heals you: ARTST.
 die Miete | You MEET the landlord to pay the rent.
 die Ampel | An AMPLE light at the crossing.

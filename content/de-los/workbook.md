@@ -216,3 +216,11 @@ Guten Tag! Ich {suche/möchte} eine Jacke.
 Ja, gern. Wo ist {die} Umkleidekabine?
 Dort links. {Wie} gefällt Ihnen die Farbe?
 Sehr gut, {aber} die Jacke ist zu groß.
+
+## gaps | 38 | Sam's day: the small word at the end
+Ich stehe um sieben Uhr {auf}.
+Dann ziehe ich mich {an}.
+Der Bus fährt um acht Uhr {ab}.
+Im Supermarkt kaufe ich {ein}.
+Am Abend rufe ich meine Mutter {an}.
+Um neun Uhr sehe ich {fern}.

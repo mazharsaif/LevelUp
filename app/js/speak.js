@@ -5,9 +5,11 @@ import { C, S, save, today, addXP, syncChecks } from "./store.js";
 import { esc, shuffle, speakOn, wireMic } from "./lesson.js";
 import { stopAudio } from "./audio.js";
 import { taskBack, endPanel } from "./workbook.js";
+import { voices, keepVoice, dropVoices } from "./voicelog.js";
 
 const view = () => document.getElementById("view");
-const plain = s => String(s).toLowerCase().normalize("NFC").replace(/[^\wäöüß ]/g, " ").replace(/\s+/g, " ").trim();
+// u or ue for ü, a or ae for ä, o or oe for ö and ss for ß are the same letter here (answer and keys alike)
+const plain = s => String(s).toLowerCase().normalize("NFC").replace(/ß/g, "ss").replace(/ä|ae/g, "a").replace(/ö|oe/g, "o").replace(/ü|ue/g, "u").replace(/[^\w ]/g, " ").replace(/\s+/g, " ").trim();
 const back = (href, label) => `<a class="link" href="${href}">‹ ${esc(label)}</a>`;
 
 // ---------- sound ----------
@@ -27,7 +29,7 @@ export function hear(a) {
 const wait = ms => { const my = turn; return new Promise(done => setTimeout(() => my === turn && done(), ms)); };
 
 /** a button that records the learner and plays it back. The recording stays in the browser. */
-function recorder(box) {
+function recorder(box, keep = () => {}) {
   if (!navigator.mediaDevices || !window.MediaRecorder) return;
   box.innerHTML = `<div class="row" style="gap:8px"><button class="btn ghost sm" data-r>⏺ Record</button><button class="btn ghost sm" data-m hidden>▶ Me</button></div>`;
   const b = box.querySelector("[data-r]"), mine = box.querySelector("[data-m]");
@@ -43,7 +45,7 @@ function recorder(box) {
       rec = new MediaRecorder(stream);
       rec.ondataavailable = e => parts.push(e.data);
       rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); if (url) URL.revokeObjectURL(url);
-        url = URL.createObjectURL(new Blob(parts, { type: rec.mimeType })); mine.hidden = false; b.textContent = "⏺ Record again"; };
+        const blob = new Blob(parts, { type: rec.mimeType }); url = URL.createObjectURL(blob); keep(blob); mine.hidden = false; b.textContent = "⏺ Record again"; };
       rec.start(); b.textContent = "⏹ Stop";
       window.addEventListener("hashchange", stop, { once: true });   // leaving the page turns the microphone off
     } catch { b.textContent = "No microphone"; b.disabled = true; }
@@ -54,7 +56,7 @@ function recorder(box) {
 /** does the answer hold one key of each group? Short keys must be whole words. */
 export function understood(said, keys) {
   const t = plain(said), words = ` ${t} `;
-  return !!t && keys.every(g => g.some(k => (k.length < 5 ? words.includes(` ${k} `) : t.includes(k))));
+  return !!t && keys.every(g => g.map(plain).some((k, i) => (g[i].length < 5 ? words.includes(` ${k} `) : t.includes(k))));
 }
 export function talkList(x, head) {
   const done = S.talks || {};
@@ -64,18 +66,20 @@ export function talkList(x, head) {
   view().querySelectorAll("[data-i]").forEach(b => (b.onclick = () => (location.hash = "#/extra/speak/" + b.dataset.i)));
 }
 export function guidedTalk(x, id, from) {
+  if (/-friend$/.test(id)) return friendTalk(x, id.replace(/-friend$/, ""));
   const t = x.talks.find(y => y.id === id);
   if (!t) return location.replace("#/extra/speak");
+  const turns = t.turns.flatMap(n => (n.more ? [n, { ...n.more, extra: true }] : [n]));   // "say more": the partner asks on
   let clear = 0;
   const step = k => {
-    if (k >= t.turns.length) return finish();
-    const n = t.turns[k];
+    if (k >= turns.length) return finish();
+    const n = turns[k];
     let tries = 0;
     view().innerHTML = `${taskBack(from, "#/extra/speak", "Guided talks")}<h1>${t.icon} ${esc(t.title)}</h1>
-      <div class="bar"><div style="width:${100 * k / t.turns.length}%"></div></div>
+      <div class="bar"><div style="width:${100 * k / turns.length}%"></div></div>
       <div class="card" style="margin-top:12px"><div class="row" style="gap:8px"><button class="spk" id="hear" aria-label="Hear it again">🔊</button><button class="btn ghost sm" id="slow">🐢 Slow</button><button class="btn ghost sm" id="words">Show the words</button></div>
         <div id="txt" hidden style="margin-top:8px"><div lang="de"><b>${esc(n.de)}</b></div><div class="small muted">${esc(n.en)}</div></div></div>
-      <p class="muted small" style="margin:14px 0 2px">Your answer</p><h3 style="margin:0 0 8px">${esc(n.cue)}</h3>
+      <p class="muted small" style="margin:14px 0 2px">${n.extra ? "Say more. Any answer is right" : "Your answer"}</p><h3 style="margin:0 0 8px">${esc(n.cue)}</h3>
       ${speakOn() ? `<button class="btn ghost" id="mic">🎤 Tap and speak</button>` : ""}<p class="small" id="heard" aria-live="polite"></p>
       <input class="type" id="inp" lang="de" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${speakOn() ? "or type it here" : "Type your answer"}">
       <div id="fb"></div><button class="btn" id="chk">Check</button><button class="btn ghost" id="aloud">I said it aloud. Show a model</button>`;
@@ -87,11 +91,11 @@ export function guidedTalk(x, id, from) {
       $("#txt").hidden = false;
       fb.innerHTML = `<div class="qfb ${cls}"><b>${head}</b><div class="row" style="gap:8px;margin-top:6px"><button class="spk sm" id="mod" aria-label="Hear the model">🔊</button><span lang="de">${esc(n.model)}</span></div><div class="tiny muted">One good answer. Say it aloud once more.</div></div>`;
       $("#mod").onclick = () => hear(n.ma); hear(n.ma);
-      $("#aloud").hidden = true; const c = $("#chk"); c.textContent = k + 1 < t.turns.length ? "Next ›" : "Finish ›"; c.onclick = () => { hush(); step(k + 1); };
+      $("#aloud").hidden = true; const c = $("#chk"); c.textContent = k + 1 < turns.length ? "Next ›" : "Finish ›"; c.onclick = () => { hush(); step(k + 1); };
     };
     $("#chk").onclick = () => {
       if (!inp.value.trim()) { fb.innerHTML = `<p class="small muted">Say or type an answer first.</p>`; return; }
-      if (understood(inp.value, n.keys)) { clear++; return model("✓ Understood", "ok"); }
+      if (understood(inp.value, n.keys)) { if (!n.extra) clear++; return model("✓ Understood", "ok"); }
       if (++tries < 2) { fb.innerHTML = `<div class="qfb no"><b>Not clear yet.</b> Read the task again, and try once more.</div>`; return; }
       model("Here is one way to say it", "no");
     };
@@ -104,11 +108,30 @@ export function guidedTalk(x, id, from) {
     S.talks = S.talks || {}; S.talks[t.id] = today(); if (first) addXP(5); save(); syncChecks();
     view().innerHTML = `${taskBack(from, "#/extra/speak", "Guided talks")}<h1>${t.icon} ${esc(t.title)}</h1>
       <div class="card"><b>You held a whole talk in German.</b><div class="small muted">${clear ? `${clear} of ${t.turns.length} answers were understood.` : "Try it with the microphone next time."}${first ? " +5 XP" : ""}</div></div>
-      <a class="btn ghost" href="#/talk/${t.scene}">🗣️ Now talk freely with the AI partner</a><button class="btn ghost" id="more">↻ Same talk, faster</button><div id="end"></div>`;
+      <a class="btn ghost" href="#/talk/${t.scene}">🗣️ Now talk freely with the AI partner</a><button class="btn ghost" id="more">↻ Same talk, faster</button><a class="btn ghost" href="#/extra/speak/${t.id}-friend">👥 Talk with a friend</a><div id="end"></div>`;
     view().querySelector("#more").onclick = () => step(0);
     endPanel(view().querySelector("#end"), { passed: true, from, list: ["#/extra/speak", "Guided talks"] });
   };
   step(0);
+}
+
+/** two learners, each with a phone or both on one: one is the partner, the other answers. Then they change. */
+function friendTalk(x, id) {
+  const t = x.talks.find(y => y.id === id);
+  if (!t) return location.replace("#/extra/speak");
+  const turns = t.turns.flatMap(n => (n.more ? [n, n.more] : [n]));
+  const draw = role => {
+    view().innerHTML = back("#/extra/speak/" + t.id, t.title) + `<h1>👥 ${esc(t.title)}</h1><p class="muted small">Open this page on both phones. One person takes role A, the other role B. Do not read: look at your line, look up, and say it. Then change roles.</p>
+      <div class="seg"><button data-r="A" class="${role === "A" ? "on" : ""}">Role A: you ask</button><button data-r="B" class="${role === "B" ? "on" : ""}">Role B: you answer</button></div>` +
+      turns.map((n, i) => `<div class="card"><div class="tiny muted">${i + 1}</div>${role === "A"
+        ? `<div class="row" style="gap:8px"><button class="spk sm" data-a="${n.a}" aria-label="Hear it">🔊</button><div class="grow"><b lang="de">${esc(n.de)}</b><div class="small muted">${esc(n.en)}</div></div></div>`
+        : `<b>${esc(n.cue)}</b><details class="small"><summary>Help: one good answer</summary><span lang="de">${esc(n.model)}</span></details>`}</div>`).join("") +
+      `<button class="btn" id="swap">Change roles</button>`;
+    view().querySelectorAll("[data-a]").forEach(b => (b.onclick = () => hear(b.dataset.a)));
+    view().querySelectorAll("[data-r]").forEach(b => (b.onclick = () => draw(b.dataset.r)));
+    view().querySelector("#swap").onclick = () => { draw(role === "A" ? "B" : "A"); window.scrollTo(0, 0); };
+  };
+  draw("A");
 }
 
 // ---------- speak along: hear a line, then say it in the pause ----------
@@ -240,9 +263,20 @@ export function minute(x, head) {
     <div class="card"><div class="row" style="gap:8px"><button class="spk" id="hear" aria-label="Listen">🔊</button><div class="grow"><b lang="de">${esc(n.de)}</b><div class="small muted">${esc(n.en)}</div></div></div></div>
     <p class="small muted">A start: ${esc(n.cue)}</p><div id="rec"></div>
     <button class="btn ghost" id="show">Show a model</button><div id="mod"></div><button class="btn" id="done" ${did ? "disabled" : ""}>${did ? "Done today ✓" : "I said it aloud"}</button>
-    <a class="link" href="#/extra/speak/${n.t.id}">Open the whole talk: ${esc(n.t.title)} ›</a>`;
+    <a class="link" href="#/extra/speak/${n.t.id}">Open the whole talk: ${esc(n.t.title)} ›</a><div id="old"></div>`;
   const $ = s => view().querySelector(s);
-  $("#hear").onclick = () => hear(n.a); recorder($("#rec"));
+  $("#hear").onclick = () => hear(n.a); recorder($("#rec"), b => keepVoice(b, n.de).then(() => progressBox($("#old")))); progressBox($("#old"));
   $("#show").onclick = () => { $("#mod").innerHTML = `<div class="qfb ok" lang="de">${esc(n.model)}</div>`; hear(n.ma); };
   $("#done").onclick = e => { S.talks = S.talks || {}; S.talks.minute = today(); addXP(2); save(); e.target.disabled = true; e.target.textContent = "Done today ✓ +2 XP"; };
+}
+/** the first recording next to the newest one */
+async function progressBox(box) {
+  const all = await voices();
+  if (!box || !box.isConnected || all.length < 2) { if (box && box.isConnected) box.innerHTML = all.length ? `<p class="tiny muted">Your first recording is safe on this phone. After the next one you can compare.</p>` : ""; return; }
+  const show = [all[0], all.at(-1)], urls = show.map(r => URL.createObjectURL(r.blob));
+  box.innerHTML = `<div class="card"><b>📈 Hear your progress</b>${show.map((r, i) => `<div class="row" style="gap:8px;margin-top:8px"><button class="btn ghost sm" data-v="${i}" style="width:auto">▶</button><div class="grow small"><b>${i ? "Newest" : "First"}: ${esc(r.day)}</b><div class="tiny muted" lang="de">${esc(r.text)}</div></div></div>`).join("")}
+    <div class="tiny muted" style="margin-top:8px">The recordings are only on this phone.</div><button class="link" id="drop">Delete my recordings</button></div>`;
+  box.querySelectorAll("[data-v]").forEach(b => (b.onclick = () => { hush(); el.onended = el.onerror = null; el.src = urls[+b.dataset.v]; el.play().catch(() => {}); }));
+  const d = box.querySelector("#drop");
+  d.onclick = async () => { if (!d.dataset.sure) { d.dataset.sure = 1; d.textContent = "Delete all of them? Tap again"; return; } await dropVoices(); box.innerHTML = ""; };
 }

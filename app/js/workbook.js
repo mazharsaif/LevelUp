@@ -4,10 +4,10 @@ import { C, S, COURSE, save, today, syncChecks } from "./store.js";
 import { esc, shuffle, wireSpeakers, deHTML } from "./lesson.js";
 import { play, stopAudio } from "./audio.js";
 import { mountBefore, mountExplain } from "./ask.js";
-import { L } from "./lang.js";
+import { L, marksDiffer } from "./lang.js";
 
 const view = () => document.getElementById("view");
-const plain = s => String(s).toLowerCase().normalize("NFC").replace(/ß/g, "ss").replace(/[.,!?;:]/g, " ").replace(/\s+/g, " ").trim();
+const plain = s => String(s).toLowerCase().normalize("NFC").replace(/ß/g, "ss").replace(/ä|ae/g, "a").replace(/ö|oe/g, "o").replace(/ü|ue/g, "u").replace(/[.,!?;:]/g, " ").replace(/\s+/g, " ").trim();
 const back = (href, label) => `<a class="link" href="${href}">‹ ${esc(label)}</a>`;
 const row = (attrs, icon, title, sub) => `<button class="card storyrow" ${attrs}><span class="sc">${icon}</span>
   <span class="grow"><b>${esc(title)}</b><div class="tiny muted">${esc(sub)}</div></span><span>›</span></button>`;
@@ -74,7 +74,8 @@ function blanks(x, box, done) {
       if (ok) right++;
       i.classList.toggle("ex-ok", ok); i.classList.toggle("ex-no", !ok);
       if (i.nextElementSibling?.className === "fix") i.nextElementSibling.remove();
-      if (!ok) i.insertAdjacentHTML("afterend", `<b class="fix">${esc(want[0])}</b>`);
+      const hit = want.find(a => plain(a) === plain(i.value));
+      if (!ok || marksDiffer(i.value, hit)) i.insertAdjacentHTML("afterend", `<b class="fix">${esc(hit || want[0])}</b>`);
     });
     const s = box.querySelector("#score"); s.hidden = false; s.textContent = `${right} of ${k} right`;
     done(right, k);
@@ -113,7 +114,7 @@ function scene(rel) {
   return `<svg class="scene" viewBox="0 0 200 135" role="img" aria-label="A drawing: a box and a ball">${rel === "behind" ? dot + boxes : boxes + dot}</svg>`;
 }
 /** a list of choice questions; the right option is the first one in the data */
-export function questions(list, box, { plays = 0, onDone } = {}) {
+export function questions(list, box, { plays = 0, onDone, sound = null } = {}) {
   box.innerHTML = list.map((q, i) => {
     const opts = shuffle(q.opts.map((o, k) => ({ o, ok: k === 0 })));
     return `<div class="quiz" data-q="${i}">${q.head ? `<div class="card" lang="de">${q.head.map(t => `<div>${esc(t)}</div>`).join("")}</div>` : ""}
@@ -124,7 +125,7 @@ export function questions(list, box, { plays = 0, onDone } = {}) {
   box.querySelectorAll(".hear").forEach(b => {
     let left = plays;
     b.onclick = () => {
-      play(b.dataset.a, b.dataset.t);
+      if (!sound || !sound(b.dataset.a)) play(b.dataset.a, b.dataset.t);
       if (plays && --left <= 0) { b.disabled = true; b.textContent = "Played"; }
     };
   });

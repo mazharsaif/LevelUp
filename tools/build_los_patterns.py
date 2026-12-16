@@ -23,18 +23,19 @@ def marked(text: str) -> tuple[str, str]:
     return text.replace("*", ""), re.sub(r"\*(.+?)\*", r"<b>\1</b>", html.escape(text, quote=False))
 
 
-def rows(name: str) -> list[str]:
-    return [line.rstrip() for line in (SRC / name).read_text(encoding="utf-8").split("\n")
+def rows(name: str, src: Path = SRC) -> list[str]:
+    return [line.rstrip() for line in (src / name).read_text(encoding="utf-8").split("\n")
             if line.strip() and not line.startswith("# ")]
 
 
-def patterns(say: Say, errors: list[str]) -> list[dict[str, Any]]:
+def patterns(say: Say, errors: list[str], src: Path = SRC, groups: dict[str, str] = GROUPS, number: Callable[[str], Any] = int) -> list[dict[str, Any]]:
+    """number: how to read a lesson. German A1 has file numbers, French has ids of path items."""
     out: list[dict[str, Any]] = []
-    for line in rows("patterns.md"):
+    for line in rows("patterns.md", src):
         if line.startswith("## "):
             cols = [c.strip() for c in line[3:].split("|")]
-            lessons = [int(x) for x in ",".join(cols[3:]).split(",") if x.strip()]
-            out.append({"id": cols[0], "group": GROUPS[cols[1]], "title": cols[2], "lessons": lessons, "ex": [], "vs": [], "table": []})
+            lessons = [number(x.strip()) for x in ",".join(cols[3:]).split(",") if x.strip()]
+            out.append({"id": cols[0], "group": groups[cols[1]], "title": cols[2], "lessons": lessons, "ex": [], "vs": [], "table": []})
             continue
         p = out[-1]
         if line.startswith("|"):
@@ -53,6 +54,8 @@ def patterns(say: Say, errors: list[str]) -> list[dict[str, Any]]:
             p["vs"].append({"q": cols[0], "a": cols[1], "opts": cols[1:-1], "note": cols[-1]})
         elif key == "chant" and len(cols) == 2:
             p["chant"] = {"de": cols[0], "en": cols[1], "a": say(cols[0])}
+        elif key == "but" and len(cols) == 1:
+            p.setdefault("but", []).append(marked(value.strip())[1])
         elif key in ("rule", "hook", "hi"):
             p[key] = marked(value.strip())[1]
         else:
@@ -63,17 +66,17 @@ def patterns(say: Say, errors: list[str]) -> list[dict[str, Any]]:
         for q in [p.get("ask", {"opts": [1]}), *p["vs"]]:
             if len(set(q["opts"])) != len(q["opts"]) or len(q["opts"]) < 2:
                 errors.append(f"patterns.md: {p['id']}: options in {q.get('q')}")
-    if [p["id"] for p in out] != [f"p{n}" for n in range(1, len(out) + 1)]:
+    if src == SRC and [p["id"] for p in out] != [f"p{n}" for n in range(1, len(out) + 1)]:
         errors.append("patterns.md: the ids must be p1, p2, … in order")
     return out
 
 
-def frames(say: Say, errors: list[str]) -> list[dict[str, Any]]:
+def frames(say: Say, errors: list[str], src: Path = SRC, number: Callable[[str], Any] = int) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
-    for line in rows("frames.md"):
+    for line in rows("frames.md", src):
         if line.startswith("## "):
             cols = [c.strip() for c in line[3:].split("|")]
-            out.append({"id": cols[0], "de": cols[1], "en": cols[2], "lesson": int(cols[3]), "items": []})
+            out.append({"id": cols[0], "de": cols[1], "en": cols[2], "lesson": number(cols[3]), "items": []})
             continue
         frame = out[-1]
         for pair in line.split(";"):

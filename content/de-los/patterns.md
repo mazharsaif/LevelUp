@@ -6,6 +6,7 @@
 # ask: question | right | wrong | wrong                 (the learner guesses the rule from the examples)
 # | a | b |                                             a table for the cheat sheet
 # vs: question | right | wrong | [wrong |] why          ("this or that": two forms that are easy to confuse)
+# but: one exception to the rule. Use one line for each. *word* = bold.
 # chant: words | what it helps with          a short rhythm with audio, to say aloud many times
 # New practice questions are made by app/js/patgen.js (one generator per id). Ids never change: saved progress uses them.
 # Groups: A Sounds and free words · B The sentence engine · C Nouns · D Cases · E The past
@@ -32,6 +33,9 @@ vs: "Ich liebe dich": how do you say "ie"? | ee | eye | i-E: say the second lett
 vs: "drei": how do you say "ei"? | eye | ee | e-I: say the second letter, I = "eye".
 vs: "vier" starts like … | f in "four" | v in "very" | German v is usually "f". German w is "v".
 vs: "Wasser" starts like … | v in "very" | w in "water" | German w is always "v".
+but: sp and st sound like “shp” and “sht” only at the start of a word or word part. In *ist* they stay “st”.
+but: In *Familie* and *Italien*, ie sounds like “i-e”, not “ee”.
+but: In some words from other languages, v sounds like English v: *Vase*, *Visum*.
 
 ## p2 | A | Decode it: German words that you know | 2
 rule: English and German are cousins. Change one sound and you often see the English word.
@@ -57,10 +61,9 @@ ask: Compare the first letters. English starts with t. What does German start wi
 | -ty | -tät | university → Universi**tät**, quality → Quali**tät** |
 | -ic, -ical | -isch | fantastic → fantast**isch**, typical → typ**isch** |
 | verb | verb + -ieren | repair → repar**ieren**, reserve → reserv**ieren** |
-vs: "bekommen" means … | to get | to become | A false friend. "to become" is "werden".
-vs: "wer" means … | who | where | They cross: wer = who, wo = where.
-vs: "also" means … | so, therefore | also | A false friend. "also" in the English sense is "auch".
-vs: "fast" means … | almost | fast | A false friend. "fast" in the English sense is "schnell".
+vs: "Pfeffer" is … | pepper | feather | p often becomes pf or f: Pfeffer = pepper.
+vs: "Tür" is … | door | tour | d often becomes t: Tür = door.
+but: False friends look English but are not: *bekommen* = to get, *also* = so, *fast* = almost.
 
 ## p3 | A | Long words are Lego | 25 | 76
 rule: Read a long word from the end. The last part says what it is, and gives the article.
@@ -78,6 +81,8 @@ ask: Which part gives the article of the long word? | the last part | the first 
 vs: der Tisch + die Lampe = | die Tischlampe | der Tischlampe | The last part is "die Lampe".
 vs: die Kinder + der Garten = | der Kindergarten | die Kindergarten | The last part is "der Garten".
 vs: das Auto + die Bahn = | die Autobahn | das Autobahn | The last part is "die Bahn".
+but: Some long words put an s or n in the middle: *Geburtstag*, *Familienname*.
+but: The meaning is not always the sum of the parts: *der Handschuh* (hand + shoe) is a glove.
 
 ## p4 | A | Numbers: build them, do not learn them | 4 | 3, 16, 33
 rule: 13 to 19: number + zehn. 21 to 99: ones + und + tens.
@@ -98,6 +103,8 @@ vs: 53 is … | dreiundfünfzig | fünfunddreißig | The ones come first: three 
 vs: 17 is … | siebzehn | siebenzehn | sieben loses its "en" before zehn and zig.
 vs: 60 is … | sechzig | sechszig | sechs loses its "s" before zehn and zig.
 vs: the 3rd of May: am … Mai | dritten | dreiten | dritte is one of the four odd ones: erste, dritte, siebte, achte.
+but: *elf* (11) and *zwölf* (12) have their own words.
+but: *sechzehn*, *siebzehn*, *dreißig*, *sechzig*, *siebzig* change the spelling.
 
 ## p5 | B | Six endings for nearly every verb | 14 | 13, 10
 rule: ich -e, du -st, er/sie/es -t, wir -en, ihr -t, sie/Sie -en.
@@ -120,6 +127,9 @@ vs: Ihr ___ in Berlin. (wohnen) | wohnt | wohnen | "ihr" takes -t. Only wir and 
 vs: Anna und Tom ___ Deutsch. (lernen) | lernen | lernt | Two people = sie (they), so -en.
 vs: Du ___ viel. (arbeiten) | arbeitest | arbeitst | After t or d, add an e so that you can say it.
 vs: Sie ___ Musik, Frau Weber. (hören) | hören | hört | Polite "Sie" takes -en, also for one person.
+but: After t or d, add e: *du arbeitest*, *er arbeitet*.
+but: After s, ß or z, du takes only t: *du heißt*, *du tanzt*.
+but: *sein*, *haben* and *wissen* do not follow the six endings.
 
 ## p6 | B | sein and haben: the two you learn by heart | 12 | 11
 rule: ich bin, du bist, er ist, wir sind, ihr seid, sie sind. ich habe, du hast, er hat, the rest is regular.
@@ -140,6 +150,8 @@ ask: English uses "am" two times: I am tired, I am hungry. Where does German use
 vs: Ich ___ Durst. (I am thirsty) | habe | bin | Hunger, Durst, Angst and Zeit go with haben.
 vs: Ich ___ 20 Jahre alt. | bin | habe | Age goes with sein, as in English.
 vs: Ihr ___ nett. | seid | sind | "ihr seid". The word "seit" (since) sounds the same.
+but: *haben* loses its b: *du hast*, *er hat*.
+but: Age takes *sein*: *Ich bin 20.*
 
 ## p7 | B | The verb sits on chair 2 | 9
 rule: In a statement the verb is always the second part. The subject can move. The verb cannot.
@@ -157,6 +169,9 @@ ask: What stays in the same place in all three sentences? | the verb | the subje
 vs: Which is right? | Morgen gehe ich ins Kino. | Morgen ich gehe ins Kino. | "Morgen" is chair 1, so the verb comes next.
 vs: Which is right? | Am Abend koche ich. | Am Abend ich koche. | "Am Abend" is one part. The verb is chair 2.
 vs: Which is right? | Jetzt ist sie müde. | Jetzt sie ist müde. | "Jetzt" is chair 1, so "ist" comes next.
+but: *und*, *aber*, *oder*, *denn*, *sondern* do not count as chair 1: *Aber ich lerne.*
+but: *ja* and *nein* with a comma do not count: *Nein, ich komme nicht.*
+but: In yes-or-no questions and requests, the verb is first.
 
 ## p8 | B | Questions: move the verb, or add a W-word | 29 | 7, 34
 rule: Yes or no question: verb first. W-question: W-word, then verb.
@@ -176,6 +191,8 @@ vs: ___ ist dein Lehrer? Das ist Herr Koch. | Wer | Wo | The answer is a person:
 vs: ___ ist dein Lehrer? Er ist in der Schule. | Wo | Wer | The answer is a place: wo = where.
 vs: ___ kommst du? Aus Indien. | Woher | Wohin | "aus" = from, so woher.
 vs: ___ gehst du? Nach Hause. | Wohin | Wo | A movement to a place: wohin.
+but: A small word can come before the W-word: *Mit wem* fährst du? *Um wie viel* Uhr?
+but: In speech, a statement with a rising voice is also a question: *Du kommst?*
 
 ## p9 | B | Some verbs change the vowel, but only twice | 15
 rule: Only du and er/sie/es change: e → i or ie, a → ä. ich, wir, ihr and sie stay regular.
@@ -195,6 +212,9 @@ vs: Ihr ___ gut Deutsch. (sprechen) | sprecht | spricht | "ihr" never changes th
 vs: Er ___ nach Köln. (fahren) | fährt | fahrt | "er" changes: a → ä.
 vs: Ich ___ ein Buch. (lesen) | lese | liese | "ich" never changes the vowel.
 vs: Du ___ einen Apfel. (essen) | isst | esst | "du" changes: e → i.
+but: *nehmen* changes more: *du nimmst*, *er nimmt*.
+but: *gehen* and *stehen* never change: *du gehst*.
+but: *wissen* changes for ich too: *ich weiß*, *er weiß*.
 
 ## p10 | B | The sandwich: one verb on chair 2, one at the end | 28 | 67, 68, 37, 38
 rule: When a sentence has two verb parts, the first is on chair 2 and the second is at the very end.
@@ -213,6 +233,8 @@ vs: Which is right? | Ich muss heute arbeiten. | Ich muss arbeiten heute. | The 
 vs: Which is right? | Er kann gut kochen. | Er kann gut kocht. | The last verb is the dictionary form.
 vs: Er ___ gut schwimmen. | kann | kannt | Modal verbs have no ending for ich and er: ich kann, er kann.
 vs: Which is right? | Ich rufe dich morgen an. | Ich anrufe dich morgen. | The small part "an" goes to the end.
+but: After *weil*, both verbs go to the end: *weil ich heute arbeiten muss*.
+but: *möchte* and *können* can stand alone: *Ich möchte einen Kaffee.* *Ich kann Deutsch.*
 
 ## p11 | B | Joiners that change nothing: ADUSO | 74
 rule: After aber, denn, und, sondern and oder, the next sentence keeps its normal order.
@@ -233,6 +255,8 @@ ask: What happens to the next sentence after "denn"? | Nothing: normal order | T
 vs: Ich trinke keinen Tee, ___ Kaffee. | sondern | aber | After "kein" or "nicht", the correction takes "sondern".
 vs: Ich mag Tee, ___ Kaffee mag ich nicht. | aber | sondern | No "nicht" before it: a normal contrast takes "aber".
 vs: Which is right? | Ich bleibe hier, denn ich bin müde. | Ich bleibe hier, denn ich müde bin. | "denn" does not move the verb.
+but: *weil* also means “because”, but it sends the verb to the end.
+but: *deshalb* (so) takes chair 1: *Deshalb lerne ich.*
 
 ## p12 | B | When, how, where: the order of details | 56 | 65
 rule: Put the time first, then how, then the place: Te-Ka-Mo-Lo.
@@ -248,6 +272,8 @@ ask: What comes first after the verb? | when | where | how
 | heute | zu Fuß | zur Schule |
 vs: Which is right? | Ich fahre heute mit dem Zug nach Bonn. | Ich fahre nach Bonn mit dem Zug heute. | When (heute), how (mit dem Zug), where (nach Bonn).
 vs: Which is right? | Er geht am Montag allein ins Kino. | Er geht ins Kino allein am Montag. | When, how, where.
+but: The time can move to chair 1: *Morgen* fahre ich nach Köln.
+but: A short word such as *dich* comes before the time: *Ich rufe dich morgen an.*
 
 ## p13 | C | der, die, das: the clues | 19 | 20
 rule: -ung, -heit, -keit, -schaft, -ion, -tät = die. -chen, -um, -ment = das. Days, months, seasons = der. Women = die.
@@ -275,9 +301,12 @@ vs: ___ Geschenk | das | der | Ge- at the start is nearly always das: das Gesche
 vs: ___ Essen ist gut. | Das | Die | A verb that becomes a noun is always das: essen → das Essen.
 vs: Der Tisch ist neu. ___ ist groß. | Er | Es | The last letter helps: deR → eR, diE → siE, daS → eS.
 vs: ___ Wasser | das | der | -er is a clue only for people. Learn das Wasser, die Butter, das Zimmer.
+but: der words that end in -e: *der Name*, *der Käse*, *der Kaffee*, *der Junge*.
+but: *die Geschichte* starts with Ge-. *der Moment* ends in -ment.
+but: *das Wasser*, *die Butter*, *die Nummer*: -er is a clue only for people.
 
 ## p14 | C | Plural in five lines | 76
-rule: die words add -n or -en. der and das words add -e. Words on -er, -el, -en stay the same. a, i, o, u add -s.
+rule: die words add -n or -en. der and das words add -e. Words on -er, -el, -en take no ending, but many get two dots. a, i, o, u add -s.
 hook: In the plural everybody is "die". So the plural needs no new article.
 hi: Like लड़का → लड़के and किताब → किताबें: the gender helps you to find the plural.
 ex: die Lampe → die Lampe*n* | lamp, lamps
@@ -289,12 +318,15 @@ ask: What is the article of every plural? | die | der | das
 | ends in a, i, o, u, y | **-s** | das Auto → die Autos |
 | die word | **-n, -en** | die Uhr → die Uhren |
 | woman on -in | **-innen** | die Ärztin → die Ärztinnen |
-| der / das on -er, -el, -en, -chen | **no change** | der Lehrer → die Lehrer |
+| der / das on -er, -el, -en, -chen | **no ending** | der Lehrer → die Lehrer |
 | other der / das words | **-e** | der Tisch → die Tische |
 | short das words (a small group) | **-er** + dots | das Buch → die Bücher |
 vs: das Kind → | die Kinder | die Kinde | The small -er group: Kinder, Bücher, Häuser, Bilder, Kleider, Eier.
 vs: der Lehrer → | die Lehrer | die Lehrers | der words on -er do not change.
 vs: die Freundin → | die Freundinnen | die Freundine | -in becomes -innen.
+but: Many words also get two dots: *Vater → Väter*, *Mutter → Mütter*, *Apfel → Äpfel*, *Bruder → Brüder*.
+but: *Stuhl → Stühle*, *Hand → Hände*, *Stadt → Städte*.
+but: *Mann → Männer*, *Schwester → Schwestern*.
 
 ## p15 | C | The "ein" family: learn one, get seven | 24 | 25, 27, 35, 53, 54
 rule: ein, kein, mein, dein, sein, ihr and unser take the same endings. die words and plurals add -e.
@@ -316,6 +348,8 @@ ask: When do you add -e? | before die words and plurals | before der words | bef
 vs: Das ist Tom. Das ist ___ Schwester. | seine | ihre | The owner is a man: sein-. The sister is "die": -e.
 vs: Das ist Anna. Das ist ___ Bruder. | ihr | sein | The owner is a woman: ihr. The brother is "der": no ending.
 vs: ___ Eltern wohnen in Pune. (my) | Meine | Mein | A plural takes -e.
+but: *euer* loses an e before an ending: *eure Kinder*.
+but: A der word as the object also takes -en: *Ich sehe meinen Bruder.*
 
 ## p16 | C | No: nicht or kein? | 21 | 75
 rule: kein = k + ein. Use it when "ein" or no article stands before the noun. Use nicht for everything else.
@@ -336,6 +370,9 @@ vs: Ich trinke ___ Kaffee. | keinen | nicht | A noun with no article: kein-. Kaf
 vs: Das Haus ist ___ groß. | nicht | kein | An adjective takes nicht.
 vs: Das ist ___ meine Tasche. | nicht | keine | Before mein, dein, der, die, das use nicht.
 vs: Hast du kein Geld? ___, ich habe Geld! | Doch | Ja | "doch" = yes after a "no" question.
+but: Languages take *kein*: *Ich spreche kein Französisch.*
+but: With jobs, both work: *Ich bin kein Arzt.* / *Ich bin nicht Arzt.*
+but: After a “no” question, “yes” is *doch*.
 
 ## p17 | D | The object: only der changes | 26 | 30, 48
 rule: The thing that you see, buy or need is the object. der → den, ein → einen. die and das stay.
@@ -355,6 +392,8 @@ vs: ___ Hund schläft. | Der | Den | The dog does something: it is the subject.
 vs: Ich sehe ___ Hund. | den | der | I do something to the dog: it is the object.
 vs: Das ist ___ Apfel. | ein | einen | After "ist" there is no object. Both sides are the same thing.
 vs: Ich esse ___ Apfel. | einen | ein | The apple is the object, and it is "der".
+but: Some der words also take -n or -en: *den Herrn*, *den Studenten*, *den Jungen*.
+but: After *sein*, nothing changes: *Das ist ein Mann.*
 
 ## p18 | D | The receiver: M, R, M, N | 32 | 35
 rule: Dative: der and das → dem, die → der, plural → den + n on the noun.
@@ -375,6 +414,8 @@ vs: Ich helfe ___ Frau. | der | die | helfen takes the dative: die → der.
 vs: Ich danke ___ Lehrer. | dem | den | danken takes the dative: der → dem.
 vs: Ich sehe ___ Lehrer. | den | dem | sehen takes a normal object: der → den.
 vs: Wir spielen mit den ___. | Kindern | Kinder | Dative plural: den + n on the noun.
+but: *helfen*, *danken*, *gefallen*, *gehören* take the dative, although English uses a normal object.
+but: A plural with -s gets no n: *mit den Autos*.
 
 ## p19 | D | Pronouns copy the article | 36 | 31
 rule: den → ihn, dem → ihm, der (dative) → ihr, die → sie, das → es.
@@ -398,6 +439,8 @@ vs: Kannst du ___ helfen? (me) | mir | mich | helfen takes the dative: mir.
 vs: Kannst du ___ hören? (me) | mich | mir | hören takes a normal object: mich.
 vs: Wo ist der Stuhl? Ich sehe ___ nicht. | ihn | es | der Stuhl → den → ihn. A thing can be "he".
 vs: Wie geht es ___, Herr Koch? | Ihnen | Sie | "Wie geht es …?" takes the dative.
+but: A pronoun follows the article, not the person: *das Mädchen → es*.
+but: *ihr* can also mean “her”, “their” or “you all”.
 
 ## p20 | D | Small words that choose the case | 70 | 69
 rule: durch, ohne, gegen, für, um → den. aus, bei, mit, nach, seit, von, zu → dem.
@@ -419,7 +462,9 @@ ask: "der Bus" becomes "mit dem Bus". What does "mit" take? | the dative (dem) |
 vs: Ich fahre mit ___ Auto. | dem | das | mit takes the dative: das → dem.
 vs: Das Geschenk ist für ___ Vater. (my) | meinen | meinem | für takes the object case: meinen.
 vs: zu + dem = | zum | zur | zu + dem = zum, zu + der = zur.
-vs: Ich fahre ___ Berlin. | nach | zu | Cities and countries take nach. People and places take zu.
+vs: Ich fahre ___ Berlin. | nach | zu | Cities and most countries take nach. People and places take zu.
+but: *zu Hause* (at home) and *nach Hause* (going home) are fixed.
+but: A country with an article takes *in*: *in die Schweiz*.
 
 ## p21 | D | Where, or where to? | 71 | 72
 rule: in, an, auf, unter, über, vor, hinter, neben, zwischen: a place = dative, a movement = object case.
@@ -439,6 +484,8 @@ vs: Wir sind ___ Kino. | im | ins | Wo? Being there: in + dem = im.
 vs: Wir gehen ___ Kino. | ins | im | Wohin? Going there: in + das = ins.
 vs: Ich bin ___ Hause. | zu | nach | zu Hause = at home. nach Hause = going home.
 vs: Ich gehe ___ Hause. | nach | zu | nach Hause = going home.
+but: *zu*, *nach* and *bei* are not two-way words. They always take the dative.
+but: For time, *an*, *in* and *vor* take the dative: *vor einer Woche*.
 
 ## p22 | D | Time: um, am, im | 22 | 23, 73, 50, 57
 rule: um + clock, am + day, im + month or season.
@@ -460,6 +507,9 @@ ask: Which word goes with a clock time? | um | am | im
 vs: "halb acht" is … | 7:30 | 8:30 | Half TO eight.
 vs: ___ Abend lese ich. | Am | Im | Parts of the day take am. Only the night is "in der Nacht".
 vs: "Viertel vor neun" is … | 8:45 | 9:15 | vor = before, nach = after.
+but: The night takes *in der*: *in der Nacht*.
+but: A year alone takes no word: *2026*.
+but: Say *am Wochenende*.
 
 ## p23 | E | The past: ge … t | 44 | 45, 46, 42
 rule: haben + ge- + stem + -t at the end. Movement or a change of state takes sein.
@@ -480,6 +530,8 @@ vs: Ich ___ nach Hause gegangen. | bin | habe | A movement to another place take
 vs: Ich ___ zu Hause gearbeitet. | habe | bin | No movement: haben.
 vs: Ich habe meine Oma ___. (besuchen) | besucht | gebesucht | be- verbs take no ge.
 vs: Wir ___ zu Hause geblieben. | sind | haben | bleiben is the odd one: it takes sein.
+but: *bleiben*, *sein* and *passieren* take *sein*, although nothing moves.
+but: Some verbs end in -t but change the vowel: *gedacht*, *gebracht*, *gewusst*.
 
 ## p24 | E | The -en past: five families | 47
 rule: About 50 common verbs end in -en in the past. They change the vowel in families.
@@ -500,6 +552,7 @@ ask: trinken → getrunken. What is "singen"? | gesungen | gesingt | gesangen
 vs: Ich habe Wasser ___. | getrunken | getrinkt | The i → u family, like English drunk.
 vs: Er hat mir ___. (helfen) | geholfen | gehelft | The e → o family, like sprechen.
 vs: Wir sind nach Wien ___. (fliegen) | geflogen | gefliegt | The ie → o family.
+but: Verbs with be-, ver-, er- take no ge: *verstanden*, *begonnen*, *vergessen*.
 
 ## p25 | A | Small words in front: auf, zu, mit, ab | 80
 rule: The small word in front changes the meaning of the verb. auf = open or up, zu = closed, mit = along, zurück = back.
@@ -524,6 +577,8 @@ vs: The shop closes the door. Which verb? | zumachen | aufmachen | zu = closed, 
 vs: You are on the train and you want to leave it. | aussteigen | einsteigen | aus = out, ein = in.
 vs: Der Zug fährt um neun ab. | It leaves at nine | It arrives at nine | ab = away. "It arrives" is: Er kommt an.
 vs: What helps you to guess the verb "mitsingen"? | mit = along, so: sing along | It has no meaning | It is the past of singen | The small word keeps its idea with most verbs. Check it with the sentence.
+but: You cannot always guess the meaning: *aufhören* = to stop, *aussehen* = to look like.
+but: be-, ver- and er- never split off: *Ich verstehe.*
 
 ## p26 | A | Build new words: un-, -los, -bar, -er, -ung | 79
 rule: un- = not. -los = without. -bar = you can do it. Verb + -er = the person or the tool. Verb + -ung = the thing (die).
@@ -545,6 +600,8 @@ vs: Ein Mann hat keine Arbeit. Er ist … | arbeitslos | unarbeit | -los = witho
 vs: Das Wasser ist trinkbar. | You can drink it | You must drink it | -bar = it can be done.
 vs: prüfen → ___ Prüfung | die | der | -ung is always die.
 vs: Which word is the person? | der Fahrer | die Fahrt | Verb + -er = the person who does it.
+but: Some words also get two dots: *backen → der Bäcker*, *verkaufen → der Verkäufer*.
+but: Not every verb takes -ung: *fahren → die Fahrt*.
 
 ## p27 | B | Me, myself: verbs with sich | 43 | 18, 83, 86, 87, 88
 rule: Some verbs need a second small word for the same person: ich → mich, du → dich, er, sie, es → sich, wir → uns, ihr → euch, sie → sich.
@@ -566,6 +623,7 @@ ask: "Ich freue mich." What is right for "du"? | Du freust dich. | Du freust mic
 vs: Ich interessiere ___ für Musik. | mich | sich | ich goes with mich. sich is for er, sie, es and Sie.
 vs: Möchten Sie ___ anmelden? | sich | Sie | With polite "Sie", the small word is "sich".
 vs: Ich wasche das Auto. Is "mich" missing? | No, I wash the car, not myself | Yes, it always needs mich | The small word comes only when you do it to yourself.
+but: With a body part, ich and du use *mir* and *dir*: *Ich wasche mir die Hände.*
 
 ## p28 | B | To know: kennen, wissen, können | 31 | 15, 28
 rule: kennen = a person, a place or a thing. wissen = a fact or an answer. können = a skill or a language.
@@ -584,6 +642,7 @@ ask: "I know this man." Which verb? | kennen: Ich kenne den Mann. | wissen: Ich 
 vs: Wo ist Anna? Ich ___ es nicht. | weiß | kenne | An answer is a fact: wissen.
 vs: ___ du Berlin? | Kennst | Weißt | A place: kennen.
 vs: ___ Sie Englisch? | Können | Kennen | A language is a skill: können.
+but: *Antwort* and *Name* can take both: *Ich kenne / weiß die Antwort.*
 
 ## p29 | D | Is it there, or do you put it there? | 72 | 71
 rule: liegen, stehen and hängen tell where a thing is. legen, stellen and hängen tell that you put it there.
@@ -602,3 +661,5 @@ ask: You put a bottle on the table. It stands. Which verb? | stellen | stehen | 
 vs: Das Handy ___ auf dem Sofa. | liegt | legt | Nobody moves it: liegen.
 vs: Ich ___ die Lampe neben das Bett. | stelle | stehe | You move it: stellen.
 vs: Come in! (to me) | Kommen Sie herein! | Gehen Sie hinaus! | her = to me. hin = away from me.
+but: *hängen* has one form for both.
+but: A plate or a book on a shelf “stands”: *Der Teller steht auf dem Tisch.*

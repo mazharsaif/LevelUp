@@ -62,7 +62,7 @@ le feu | traffic light; fire | noun:m | FUH | pl=les feux
 le carrefour | crossroads | noun:m | kar-FOOR
   > Au carrefour, tournez à gauche. | At the crossroads, turn left.
   > Il y a un carrefour dangereux. | There's a dangerous crossroads.
-le coin | corner | noun:m | KWAÑ
+le coin | corner | noun:m | KWAÑ | note=A false friend: it does not mean "coin".
   > La boulangerie est au coin de la rue. | The bakery is on the corner of the street.
   > Il y a un café au coin. | There's a café on the corner.
 le plan | (street) map | noun:m | PLAHÑ

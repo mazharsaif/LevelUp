@@ -1,5 +1,5 @@
 // Per-language settings for the language courses. Every content file keeps the target-language text in the
-import { num } from "./patgen.js";
+import { num } from "./patgen-de.js";
 // field `de` (German was first); `L` is the profile of the course that is loaded (set by loadContent in store.js).
 
 // ---------- German (unchanged behaviour of the original code) ----------
@@ -24,7 +24,7 @@ const DE = {
   gtag: { m: "DER", f: "DIE", n: "DAS", pl: "PLURAL" },
   keys: ["ä", "ö", "ü", "ß"],
   norm: s => s.replace(/ß/g, "ss").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue"),
-  fold: null,                          // German folds umlauts in norm (ä = ae), no separate accent check
+  loose: s => s.replace(/ae/g, "a").replace(/oe/g, "o").replace(/ue/g, "u"),   // on normalised text: a word without its two dots                          // German folds umlauts in norm (ä = ae), no separate accent check
   letters: /^[A-Za-zÄÖÜäöüß0-9,.!?'’ \-–]+$/,
   numWord: n => DE_NUM[n] || (n > 0 && n < 1000 ? num(n) : null),
   speechPre: t => t.replace(/[’']s\b/g, " es"),
@@ -201,4 +201,50 @@ export function setLang(code) {
   for (const k of Object.keys(L)) delete L[k];
   Object.assign(L, LANGS[code] || EN);
   return L;
+}
+
+// ---------- German spelling: one rule for every typed answer (feedback 12-16) ----------
+// Accepted, with the correct spelling shown: u or ue for ü (also a / ae, o / oe) and ss for ß.
+// Wrong: another article, pronoun or ending. That is grammar, not a typo.
+const bare = t => String(t).toLowerCase().normalize("NFC").replace(/ß/g, "ss").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/[^a-z0-9]/g, "");
+const dotless = t => t.replace(/ae/g, "a").replace(/oe/g, "o").replace(/ue/g, "u");
+const GRAMMAR = new Set(("der die das den dem des ein eine einen einem einer eines kein keine keinen keinem keiner mein meine meinen meinem meiner " +
+  "dein deine deinen deinem deiner sein seine seinen seinem seiner ihr ihre ihren ihrem ihrer unser unsere unseren euer eure euren " +
+  "ich du er sie es wir mich dich mir dir ihn ihm uns euch am an im in zum zur").split(" "));
+const ENDINGS = ["", "e", "en", "er", "em", "es", "et", "est", "st", "t", "n", "s", "r", "m"];
+/** the nouns of a sentence, as far as the capital letter tells: not the first word */
+const nouns = answer => new Set(String(answer).trim().split(/\s+/).slice(1).filter(t => /^[A-ZÄÖÜ]/.test(t)).map(bare));
+/** the two dots on each word of an answer, ss / ß: true when the learner did not write them */
+export const marksDiffer = (input, answer) => {
+  const m = s => (String(s).toLowerCase().normalize("NFC").match(/[äöüß]/g) || []).join("");
+  return m(input) !== m(answer);
+};
+/** x, y = normalised input and answer. True when they differ only in the two dots.
+ *  A verb on -t or -st keeps its dots: "fahrt" is not "fährt" (du / er change the vowel). */
+export function dotsOnly(x, y, answer) {
+  const a = x.split(" "), b = y.split(" "), n = nouns(answer);
+  return a.length === b.length && a.every((t, i) => t === b[i] || (dotless(t) === dotless(b[i]) && (n.has(b[i]) || !/(ae|oe|ue).*t$/.test(b[i]))));
+}
+/** x, y = normalised input and answer. The place of the first word that differs in its article, pronoun or ending; -1 = none. */
+function formAt(x, y, answer) {
+  const a = x.split(" "), b = y.split(" "), n = nouns(answer);
+  if (a.length !== b.length) return -1;
+  return a.findIndex((t, i) => {
+    const w = b[i];
+    if (dotless(t) === dotless(w)) return t !== w && !n.has(w) && /(ae|oe|ue).*t$/.test(w);   // fahrt / fährt
+    if (GRAMMAR.has(t) || GRAMMAR.has(w)) return true;
+    if (n.has(w)) return false;                       // a noun has no ending that the learner must pick here
+    let p = 0; while (p < t.length && t[p] === w[p]) p++;
+    return p >= 2 && ENDINGS.includes(t.slice(p)) && ENDINGS.includes(w.slice(p));
+  });
+}
+export const wrongForm = (x, y, answer) => formAt(x, y, answer) >= 0;
+/** one line that names the wrong word, for a wrong answer: "" when the mistake is something else */
+export function formHint(input, answer) {
+  const words = s => String(s).replace(/[.,!?;:„“"…]/g, " ").trim().split(/\s+/), a = words(input), b = words(answer);
+  if (a.length !== b.length || a.map(bare).sort().join() === b.map(bare).sort().join()) return "";   // only the order differs
+  const i = formAt(a.map(bare).join(" "), b.map(bare).join(" "), b.join(" "));
+  if (i < 0 || (GRAMMAR.has(bare(b[i])) && !GRAMMAR.has(bare(a[i])))) return "";
+  const what = GRAMMAR.has(bare(b[i])) ? "Check this word" : "Check the ending";
+  return `${what}: “${a[i]}” → “${b[i]}”.`;
 }

@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LevelUp — Comprehensive UX &amp; UI Audit Comparison (Before vs After)</title>
+<style>
+  :root{
+    --bg:#0d1017; --surface:#151923; --card:#1b202d; --ink:#eef2f7; --muted:#97a2b6; --line:#283044;
+    --accent:#4f8cff; --bad:#ef4444; --bad-bg:#38161a; --ok:#22c55e; --ok-bg:#122e1d; --warn:#f59e0b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif}
+  a{color:#77b4ff}
+  .top{position:sticky;top:0;z-index:20;background:rgba(13,16,23,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:14px 20px}
+  .top-in{max-width:1360px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  .title{font-weight:800;font-size:18px;letter-spacing:.2px}
+  .sub{font-size:12px;color:var(--muted)}
+  .filters{display:flex;flex-wrap:wrap;gap:8px}
+  .fbtn{background:var(--card);border:1px solid var(--line);color:var(--ink);padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer}
+  .fbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .wrap{max-width:1360px;margin:0 auto;padding:24px 20px 64px;display:flex;flex-direction:column;gap:28px}
+
+  .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+  .sum-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .sum-card b{display:block;font-size:22px;margin-bottom:2px}
+  .sum-card span{font-size:12px;color:var(--muted)}
+
+  .item{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .item[hidden]{display:none}
+  .item-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .item-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .sev{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:3px 9px;border-radius:999px}
+  .sev.high{background:var(--bad-bg);color:#ff8f8f;border:1px solid #74272d}
+  .sev.med{background:#34250b;color:#ffd067;border:1px solid #6b4b12}
+  .sev.low{background:#152b44;color:#86c1ff;border:1px solid #2b5485}
+  .item-title{font-size:17px;font-weight:800}
+  .files{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--muted)}
+  .desc{padding:12px 20px 0;font-size:13.5px;color:#cbd5e1}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 20px 20px}
+  @media (max-width:940px){.cols{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .panel.before{border-color:#5a282c}
+  .panel.after{border-color:#225c39}
+  .pbar{padding:9px 14px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+  .before .pbar{background:#2d1619;color:#ff9b9b;border-bottom:1px solid #5a282c}
+  .after .pbar{background:#12291c;color:#7ef0a6;border-bottom:1px solid #225c39}
+  .pbody{padding:14px;flex:1;display:flex;flex-direction:column;gap:10px}
+  .delta{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
+  .delta b{color:var(--ink)}
+
+  /* Phone / App miniature mock containers */
+  .phone{background:#f7f7f5;color:#1f2328;border-radius:16px;padding:12px;border:1px solid #d5d8de;font-size:13.5px;position:relative;overflow:hidden}
+  .phone.dark{background:#121417;color:#e8eaed;border-color:#2c3138}
+  .phone.calm-d{background:#1b2026;color:#e8e3da;border-color:#353e48}
+  .phone.calm-l{background:#f6f3ee;color:#22303c;border-color:#e4ddd2}
+  .phone.sl{background:#090d16;color:#eef3ff;border-color:#243150}
+  .phone.ez{background:#000;color:#f4f5f6;border-color:#232733}
+
+  .mcard{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:11px;margin-bottom:8px}
+  .phone.dark .mcard{background:#1c1f24;border-color:#2c3138}
+  .phone.calm-d .mcard{background:#232a31;border-color:#353e48}
+  .phone.calm-l .mcard{background:#fffdf9;border-color:#e4ddd2}
+  .phone.sl .mcard{background:#101728;border-color:#243150}
+  .phone.ez .mcard{background:#0c0e14;border-color:#232733}
+
+  .mbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;font-weight:800;padding:10px 14px;font-size:13px;cursor:default}
+  .tag{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;margin-right:4px}
+  .cr-bad{background:#471418;color:#ffb3b3;border:1px solid #ef4444;padding:1px 6px;border-radius:6px;font-size:11px;font-weight:800}
+  .cr-ok{background:#103820;color:#8ff5b4;border:1px solid #22c55e;padding:1px 6px;border-radius:6px;font-size:11px;font-weight:800}
+
+  .row{display:flex;align-items:center;gap:8px}
+  .grow{flex:1}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .tile{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:8px 4px;text-align:center}
+  .phone.sl .tile{background:#101728;border-color:#243150}
+
+  .ruler-box{position:relative;display:inline-flex;align-items:center;justify-content:center}
+  .box-bad{outline:2px dashed #ef4444;outline-offset:2px}
+  .box-ok{outline:2px dashed #22c55e;outline-offset:2px}
+  .dim{font-family:ui-monospace,monospace;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:4px}
+  .dim.b{background:#471418;color:#ff9b9b}
+  .dim.g{background:#103820;color:#8ff5b4}
+
+  .gw-ex{text-decoration:underline dotted;text-underline-offset:3px}
+  .desk-frame{background:#090c12;border:1px solid #283044;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .focus-demo:focus,.focus-demo.sim{outline:3px solid #38bdf8;outline-offset:2px}
+  @keyframes pulseMic{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}50%{box-shadow:0 0 0 8px rgba(239,68,68,0)}}
+  .mic-live{background:#dc2626;color:#fff;animation:pulseMic 1.4s infinite}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div>
+      <div class="title">LevelUp UX &amp; UI Design Audit — Side-by-Side Comparison</div>
+      <div class="sub">Based on commit <code>b76e6f3</code> (SW v182) · Live Chrome DOM/WCAG telemetry + CSS/Template review across 14 areas</div>
+    </div>
+    <div class="filters">
+      <button class="fbtn on" data-f="all">All (14)</button>
+      <button class="fbtn" data-f="high">High Impact (6)</button>
+      <button class="fbtn" data-f="med">Medium Polish (5)</button>
+      <button class="fbtn" data-f="low">Accessibility &amp; Polish (3)</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="summary-grid">
+    <div class="sum-card"><b style="color:#ff8f8f">2.46 : 1</b><span>Worst measured WCAG button contrast (Calm Dark &amp; Eurozeit)</span></div>
+    <div class="sum-card"><b style="color:#ffd067">19–33 px</b><span>Smallest clickable buttons/links (edit 19px, EN 25px, table 31px)</span></div>
+    <div class="sum-card"><b style="color:#86c1ff">21,742 px</b><span>Current German Path scroll height on mobile without a unit jumper</span></div>
+    <div class="sum-card"><b style="color:#7ef0a6">560 px (44%)</b><span>Content column lock on 1280px desktops while Piano spans 100vw</span></div>
+  </section>
+
+  <!-- ==================== 1. WCAG THEME CONTRAST ==================== -->
+  <article class="item" data-sev="high">
+    <div class="item-head">
+      <div class="item-h"><span class="sev high">High 1.1</span><span class="item-title">WCAG Contrast Failures Across Classic, Calm, and Eurozeit</span></div>
+      <span class="files">app/styles.css:3-4, 31, 36, 74-76, 142, 170, 598-642, 897-916</span>
+    </div>
+    <div class="desc">White text on pastel green/mint (Calm Dark) and bright yellow/orange nodes (Classic Path) drops to 1.58:1–3.08:1, and Classic Dark omits dark overrides on <code>.feedback.warn h3</code> and <code>.spd-t.mid</code>.</div>
+    <div class="cols">
+      <div class="panel before">
+        <div class="pbar"><span>Before · Current Theme Tokens</span><span>Fails WCAG AA</span></div>
+        <div class="pbody">
+          <div class="phone calm-d">
+            <div class="row" style="justify-content:space-between;margin-bottom:8px">
+              <span style="font-weight:800;font-size:12px">CALM DARK</span><span class="cr-bad">2.46:1 FAIL</span>
+            </div>
+            <button class="mbtn" style="width:100%;background:#5fb3ac;color:#fff">Start: Practice 1</button>
+          </div>
+          <div class="phone">
+            <div class="row" style="justify-content:space-between;margin-bottom:8px">
+              <span style="font-weight:800;font-size:12px">CLASSIC PATH / BUTTONS</span><span class="cr-bad">1.58–3.08:1 FAIL</span>
+            </div>
+            <div class="row" style="flex-wrap:wrap">
+              <span class="mbtn" style="background:#58a700;color:#fff;padding:7px 10px">GOT IT (3.08:1)</span>
+              <span style="width:36px;height:36px;border-radius:50%;background:#ffc800;color:#fff;display:inline-grid;place-items:center;font-weight:900">✓</span>
+              <span style="font-size:11px;color:#6b7280">1.58:1 Done node</span>
+            </div>
+          </div>
+          <div class="phone dark">
+            <div class="mcard" style="background:#3a2e10;border-color:#6b4b12;margin:0">
+              <div style="color:#8a5a00;font-weight:800">Close! (feedback.warn h3) <span class="cr-bad">2.35:1</span></div>
+              <div style="color:#6b4300;font-size:12px">Normal speed bar text (.spd-t.mid) <span class="cr-bad">1.63:1</span></div>
+            </div>
+          </div>
+          <div class="delta"><b>Problem:</b> Pastel/yellow fills paired with <code>#fff</code> fail legibility outdoors; Classic Dark amber feedback is dark-brown text on dark-amber background.</div>
+        </div>
+      </div>
+
+      <div class="panel after">
+        <div class="pbar"><span>After · Token-Split &amp; Contrast-Safe Ink</span><span>&ge; 4.5:1 AA</span></div>
+        <div class="pbody">
+          <div class="phone calm-d">
+            <div class="row" style="justify-content:space-between;margin-bottom:8px">
+              <span style="font-weight:800;font-size:12px">CALM DARK (Deep ink or darker fill)</span><span class="cr-ok">7.4:1 PASS</span>
+            </div>
+            <button class="mbtn" style="width:100%;background:#5fb3ac;color:#0e2220">Start: Practice 1</button>
+          </div>
+          <div class="phone">
+            <div class="row" style="justify-content:space-between;margin-bottom:8px">
+              <span style="font-weight:800;font-size:12px">CLASSIC PATH / BUTTONS</span><span class="cr-ok">4.6–11.8:1 PASS</span>
+            </div>
+            <div class="row" style="flex-wrap:wrap">
+              <span class="mbtn" style="background:#3f7a00;color:#fff;padding:7px 10px">GOT IT (5.1:1)</span>
+              <span style="width:36px;height:36px;border-radius:50%;background:#ffc800;color:#1f2328;display:inline-grid;place-items:center;font-weight:900">✓</span>
+              <span style="font-size:11px;color:#4b5563">11.8:1 Done checkmark</span>
+            </div>
+          </div>
+          <div class="phone dark">
+            <div class="mcard" style="background:#3a2e10;border-color:#9a6b0e;margin:0">
+              <div style="color:#fbbf24;font-weight:800">Close! (var(--amber)) <span class="cr-ok">7.8:1</span></div>
+              <div style="color:#fde68a;font-size:12px">Readable amber text in dark mode <span class="cr-ok">10.4:1</span></div>
+            </div>
+          </div>
+          <div class="delta"><b>Result:</b> Separate decorative accent colors from button text/fill tokens; dark ink on amber/teal nodes; crisp <code>var(--amber)</code> overrides in dark mode.</div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== 2. WORDCARD & FEEDBACK DRAWER ==================== -->
+  <article class="item" data-sev="high">
+    <div class="item-head">
+      <div class="item-h"><span class="sev high">High 1.2</span><span class="item-title">Overloaded <code>wordCard</code> &amp; Tall Lesson Feedback Drawer</span></div>
+      <span class="files">app/js/lesson.js:158-201, 967-980 · app/js/ask.js:77-90 · app/styles.css:141-177</span>
+    </div>
+    <div class="desc">A single word card currently stacks 10+ sections simultaneously, and incorrect answers open a ~240–320px fixed feedback sheet whose wrapping AI chips overlap questions above it.</div>
+    <div class="cols">
+      <div class="panel before">
+        <div class="pbar"><span>Before · Everything Expanded at Once</span><span>~10 blocks + ~280px drawer</span></div>
+        <div class="pbody">
+          <div class="phone">
+            <div class="mcard" style="padding:10px">
+              <div style="font-size:11px;color:#6b7280"><span class="tag" style="background:#ddeefe;color:#1c7cd6">fem</span> noun · ★ core</div>
+              <div class="row"><b style="font-size:20px" class="grow">die Tür</b><span style="background:#1c7cd6;color:#fff;border-radius:8px;padding:4px 8px">🔊</span></div>
+              <div style="font-size:12px">🗣 dee TYOO-uh · डी ट्यू-अ</div>
+              <div style="font-size:11px;color:#6b7280">👄 <b>ü</b>: say "ee" with round lips</div>
+              <div style="font-weight:700;margin:3px 0">door</div>
+              <div style="font-size:11px;color:#4b5563"><b>Plural:</b> die Türen</div>
+              <div><span class="tag" style="background:#e5e7eb">🤝 Formal</span><span class="tag" style="background:#e5e7eb">Core A1</span></div>
+              <div style="font-size:11.5px;margin-top:4px;border-top:1px solid #eee;padding-top:4px">
+                <div>🔊 <span class="gw-ex">Mach die Tür zu!</span> — Close the door!</div>
+                <div>🔊 <span class="gw-ex">Die Tür ist auf.</span> — The door is open.</div>
+                <div>🔊 <span class="gw-ex">Wo ist die Tür?</span> — Where is the door?</div>
+              </div>
+              <div style="background:#fff4d6;border-radius:8px;padding:5px;font-size:11px;margin-top:4px">💡 Say "ee" with round lips for ü.</div>
+              <div style="margin-top:5px;display:flex;gap:4px;flex-wrap:wrap"><span class="tag" style="background:#ddeefe;color:#1c7cd6">💬 More about this word</span><span class="tag" style="background:#eee">💡 Fun note</span></div>
+            </div>
+            <div style="background:#ffe4e5;border-top:2px solid #e5484d;padding:8px;border-radius:10px">
+              <b style="color:#a5282c">Not quite · Correct answer: die Tür</b>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;margin:5px 0">
+                <span class="tag" style="background:#fff">Why?</span><span class="tag" style="background:#fff">Example</span><span class="tag" style="background:#fff">Grammar tip</span><span class="tag" style="background:#fff">Compare</span>
+              </div>
+              <button class="mbtn" style="width:100%;background:#e5484d;color:#fff;padding:7px">CONTINUE</button>
+            </div>
+          </div>
+          <div class="delta"><b>Problem:</b> High cognitive load on Day 1; duplicate notes/tips; multi-row feedback drawer hides answer options above it.</div>
+        </div>
+      </div>
+
+      <div class="panel after">
+        <div class="pbar"><span>After · Progressive Card + Slim Drawer</span><span>Clean core triad + &le; 150px drawer</span></div>
+        <div class="pbody">
+          <div class="phone">
+            <div class="mcard" style="padding:12px">
+              <div class="row" style="justify-content:space-between"><span style="font-size:11px;color:#6b7280"><span class="tag" style="background:#ddeefe;color:#1c7cd6">fem</span> noun · ★ core</span><span class="tag" style="background:#eef2ff;color:#1c7cd6">Plural: die Türen</span></div>
+              <div class="row" style="margin:4px 0"><b style="font-size:22px" class="grow">die Tür</b><span style="background:#1c7cd6;color:#fff;border-radius:10px;padding:7px 11px">🔊</span></div>
+              <div style="font-size:12.5px;margin-bottom:4px">🗣 dee TYOO-uh · डी ट्यू-अ</div>
+              <div style="font-size:16px;font-weight:800;margin-bottom:8px">door</div>
+              <div style="font-size:12.5px;background:#f8fafc;border-radius:8px;padding:7px">
+                <div>🔊 <span class="gw-ex">Mach die Tür zu!</span></div>
+                <div style="color:#6b7280;font-size:11.5px;margin-left:24px">Close the door!</div>
+              </div>
+              <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">
+                <span style="color:#1c7cd6;font-size:12px;font-weight:700">+ 2 more examples &amp; tip ▾</span>
+                <span class="tag" style="background:#f1f5f9">💬 Ask AI</span>
+              </div>
+            </div>
+            <div style="background:#ffe4e5;border-top:2px solid #e5484d;padding:8px;border-radius:10px">
+              <div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="color:#a5282c">Not quite · die Tür</b><span class="tag" style="background:#fff;white-space:nowrap">💬 Why? ›</span></div>
+              <button class="mbtn" style="width:100%;background:#e5484d;color:#fff;padding:8px">CONTINUE</button>
+            </div>
+          </div>
+          <div class="delta"><b>Result:</b> Zero-beginner sees word, sound, pronunciation, meaning &amp; 1 example instantly; secondary forms &amp; examples unfold cleanly on tap.</div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== 3. TOUCH TARGETS ==================== -->
+  <article class="item" data-sev="high">
+    <div class="item-head">
+      <div class="item-h"><span class="sev high">High 1.3</span><span class="item-title">Sub-44px Touch Targets on Interactive Controls</span></div>
+      <span class="files">app/styles.css:105, 124, 209, 237, 829, 887, 1746 · app/js/voice.js:91-92</span>
+    </div>
+    <div class="desc">Measured in Chrome at 390px: <code>edit</code> link (24&times;19), Voice Talk <code>EN</code> (28&times;25) and <code>✕</code> (33&times;30), Grammar table controls (31px), Workbook <code>Full table</code> (33px), and <code>.spk.sm</code> (36&times;36) sit well under the 44&times;44px mobile finger target minimum.</div>
+    <div class="cols">
+      <div class="panel before">
+        <div class="pbar"><span>Before · Cramped Hit Areas</span><span>19px–36px targets</span></div>
+        <div class="pbody">
+          <div class="phone">
+            <div class="mcard">
+              <div class="row" style="gap:6px;flex-wrap:wrap">
+                <span class="box-bad" style="padding:0 4px;font-weight:800">✕<span class="dim b">33×30</span></span>
+                <span class="box-bad" style="padding:2px 6px;color:#1c7cd6;font-weight:700;font-size:12px">EN<span class="dim b">28×25</span></span>
+                <span class="box-bad" style="color:#1c7cd6;font-size:12px;font-weight:700">edit<span class="dim b">24×19</span></span>
+                <span class="box-bad" style="background:#1c7cd6;color:#fff;border-radius:8px;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center">🔊</span><span class="dim b">36×36</span>
+              </div>
+              <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+                <span class="box-bad" style="border:1px solid #d1d5db;border-radius:8px;padding:4px 8px;font-size:12px">+ Next row <span class="dim b">h:31</span></span>
+                <span class="box-bad" style="border:1px solid #d1d5db;border-radius:8px;padding:4px 8px;font-size:12px">👁 Test me <span class="dim b">h:31</span></span>
+              </div>
+              <div style="margin-top:10px;font-size:13px">Sentence: <span class="box-bad gw-ex">es</span> <span class="box-bad gw-ex">im</span> <span class="box-bad gw-ex">Café</span> <span class="dim b">h:26</span></div>
+            </div>
+          </div>
+          <div class="delta"><b>Problem:</b> Adjacent small links in headers and tables cause frequent mis-taps on phones.</div>
+        </div>
+      </div>
+
+      <div class="panel after">
+        <div class="pbar"><span>After · &ge; 44&times;44px Ergonomic Targets</span><span>44px minimum</span></div>
+        <div class="pbody">
+          <div class="phone">
+            <div class="mcard">
+              <div class="row" style="gap:10px;flex-wrap:wrap">
+                <span class="box-ok" style="min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;border-radius:10px">✕<span class="dim g">44×44</span></span>
+                <span class="box-ok" style="min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:#1c7cd6;font-weight:700;padding:0 10px;border-radius:10px">EN<span class="dim g">44×44</span></span>
+                <span class="box-ok" style="min-height:44px;display:inline-flex;align-items:center;padding:0 12px;color:#1c7cd6;font-weight:700;border-radius:10px">Edit date<span class="dim g">h:44</span></span>
+                <span class="box-ok" style="background:#1c7cd6;color:#fff;border-radius:10px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center">🔊</span><span class="dim g">44×44</span>
+              </div>
+              <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+                <span class="box-ok" style="border:1.5px solid #d1d5db;border-radius:10px;min-height:42px;padding:0 12px;display:inline-flex;align-items:center;font-size:13px;font-weight:700">+ Next row <span class="dim g">h:42</span></span>
+                <span class="box-ok" style="border:1.5px solid #1c7cd6;border-radius:10px;min-height:42px;padding:0 12px;display:inline-flex;align-items:center;font-size:13px;font-weight:700">👁 Test me <span class="dim g">h:42</span></span>
+              </div>
+              <div style="margin-top:10px;font-size:14px;line-height:2.1">Sentence: <span class="box-ok" style="background:#eef6ff;border-radius:6px;padding:4px 7px">es</span> <span class="box-ok" style="background:#eef6ff;border-radius:6px;padding:4px 7px">im</span> <span class="box-ok" style="background:#eef6ff;border-radius:6px;padding:4px 7px">Café</span> <span class="dim g">h:38+</span></div>
+            </div>
+          </div>
+          <div class="delta"><b>Result:</b> Expanded click padding and generous line-height prevent header, speaker, and gloss mis-taps on touchscreens.</div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== 4. HOME GRID & BOTTOM CTA ==================== -->
+  <article class="item" data-sev="high">
+    <div class="item-head">
+      <div class="item-h"><span class="sev high">High 1.4</span><span class="item-title">Home Grid Cramping (<code>--cols: 4</code>) &amp; Solid <code>.home-cta</code> Clip</span></div>
+      <span class="files">app/js/app.js:324-341, 1459 · app/styles.css:1451-1460, 1683-1695</span>
+    </div>
+    <div class="desc">4-column hub groups shrink tiles to ~76px wide on 360px phones, wrap 3-word titles, hide <code>partySub()</code> in <code>.hg.small</code>, and let SE's solid <code>.home-cta</code> slice scrolled cards abruptly.</div>
+    <div class="cols">
+      <div class="panel before">
+        <div class="pbar"><span>Before · 4-Col Squeeze &amp; Hidden Subtitle</span><span>~76px tiles</span></div>
+        <div class="pbody">
+          <div class="phone" style="max-width:340px">
+            <div style="font-size:10px;font-weight:800;color:#6b7280;margin-bottom:4px">USE IT (4 cols)</div>
+            <div class="grid4" style="margin-bottom:10px">
+              <div class="tile"><div style="font-size:15px">💬</div><b style="font-size:10.5px;line-height:1.1;display:block">Use your German</b></div>
+              <div class="tile"><div style="font-size:15px">🎤</div><b style="font-size:10.5px;line-height:1.1;display:block">Voice talk</b></div>
+              <div class="tile"><div style="font-size:15px">📖</div><b style="font-size:10.5px;line-height:1.1;display:block">Words</b></div>
+              <div class="tile"><div style="font-size:15px">🎮</div><b style="font-size:10.5px;line-height:1.1;display:block">Games</b></div>
+            </div>
+            <div style="font-size:10px;font-weight:800;color:#6b7280;margin-bottom:4px">YOU (.hg.small hides .hub-sub!)</div>
+            <div class="grid4">
+              <div class="tile"><b style="font-size:10.5px">Progress</b></div>
+              <div class="tile"><b style="font-size:10.5px">Party</b><div style="font-size:9px;color:#ef4444">(sub hidden)</div></div>
+              <div class="tile"><b style="font-size:10.5px">Good to know</b></div>
+              <div class="tile"><b style="font-size:10.5px">Settings</b></div>
+            </div>
+          </div>
+          <div class="phone sl" style="max-width:340px">
+            <div class="mcard" style="opacity:.45;margin-bottom:24px">Architecture Branch · 40%</div>
+            <div style="position:absolute;bottom:0;left:0;right:0;background:#050913;border-top:1px solid #243150;padding:8px">
+              <button class="mbtn" style="width:100%;background:#1e6fff;color:#fff">STUDY · SOLID HARD EDGE</button>
+            </div>
+          </div>
+          <div class="delta"><b>Problem:</b> Wrapped 2–3 line mini-labels, missing live Party request counts, and jarring solid-box clipping on scrolled cards.</div>
+        </div>
+      </div>
+
+      <div class="panel after">
+        <div class="pbar"><span>After · 2-Col Spacious Tiles + Soft Fade Bar</span><span>&ge; 150px tiles</span></div>
+        <div class="pbody">
+          <div class="phone" style="max-width:340px">
+            <div style="font-size:10px;font-weight:800;color:#6b7280;margin-bottom:4px">USE IT (2 cols on mobile)</div>
+            <div class="grid2" style="margin-bottom:10px">
+              <div class="tile" style="padding:10px 8px;display:flex;align-items:center;gap:8px;text-align:left"><span>💬</span><div><b style="font-size:12.5px">Use your German</b><div style="font-size:11px;color:#6b7280">Units &amp; exam</div></div></div>
+              <div class="tile" style="padding:10px 8px;display:flex;align-items:center;gap:8px;text-align:left"><span>🎤</span><div><b style="font-size:12.5px">Voice talk</b><div style="font-size:11px;color:#6b7280">AI partner</div></div></div>
+            </div>
+            <div style="font-size:10px;font-weight:800;color:#6b7280;margin-bottom:4px">YOU (live subtitle preserved)</div>
+            <div class="grid2">
+              <div class="tile" style="padding:9px"><b>Progress</b><div style="font-size:11px;color:#6b7280">E-Rank · 4%</div></div>
+              <div class="tile" style="padding:9px"><b>Party</b><div style="font-size:11px;color:#1c7cd6;font-weight:700">2 join requests</div></div>
+            </div>
+          </div>
+          <div class="phone sl" style="max-width:340px">
+            <div class="mcard" style="opacity:.65;margin-bottom:28px">Architecture Branch · 40%</div>
+            <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,#090d16 70%,transparent);padding:16px 8px 8px">
+              <button class="mbtn" style="width:100%;background:#1e6fff;color:#fff">STUDY · GRADIENT FADE</button>
+            </div>
+          </div>
+          <div class="delta"><b>Result:</b> Single-line readable labels, visible Party requests, and uniform gradient clearance (<code>--cta-h</code>).</div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== 5. TOP SAFE-AREA INSET ==================== -->
+  <article class="item" data-sev="high">
+    <div class="item-head">
+      <div class="item-h"><span class="sev high">High 1.5</span><span class="item-title">Missing Top Safe-Area Insets on Edge-to-Edge Views</span></div>
+      <span class="files">app/index.html:5 · app/styles.css:19, 1356-1357, 1388, 1189</span>
+    </div>
+    <div class="desc">When <code>#homebar</code> is hidden (<code>homeView</code>, active Lesson, Voice Chat, overlays), <code>#view</code> has no <code>env(safe-area-inset-top)</code>, placing headers and floating <code>COMBO &times;5</code> pills into notch/status-bar areas.</div>
+    <div class="cols">
+      <div class="panel before">
+        <div class="pbar"><span>Before · Status Bar Collision</span><span>No inset-top on #view</span></div>
+        <div class="pbody">
+          <div class="phone dark" style="padding-top:4px;max-width:320px">
+            <div style="display:flex;justify-content:space-between;font-size:10px;opacity:.75;padding:0 8px;margin-bottom:-8px"><span>9:41</span><span style="background:#000;border-radius:999px;padding:1px 22px;color:#ff8f8f">NOTCH / ISLAND</span><span>5G</span></div>
+            <div class="row" style="position:relative;padding-top:4px">
+              <span style="background:#f59e0b;color:#000;font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px">COMBO ×5 (CLIPPED)</span>
+              <span class="grow"></span><span>✕</span>
+            </div>
+          </div>
+          <div class="delta"><b>Problem:</b> Interactive <code>✕</code>, <code>Aa</code>, and combo pill overlap OS status indicators on notch phones.</div>
+        </div>
+      </div>
+      <div class="panel after">
+        <div class="pbar"><span>After · Full <code>env(safe-area-inset-top)</code></span><span>Clean clearance</span></div>
+        <div class="pbody">
+          <div class="phone dark" style="padding-top:26px;max-width:320px">
+            <div style="position:absolute;top:4px;left:12px;right:12px;display:flex;justify-content:space-between;font-size:10px;opacity:.75"><span>9:41</span><span style="background:#000;border-radius:999px;padding:1px 22px">NOTCH / ISLAND</span><span>5G</span></div>
+            <div class="row">
+              <span style="background:#f59e0b;color:#000;font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px">COMBO ×5</span>
+              <span class="grow" style="height:8px;background:#2c3138;border-radius:999px;overflow:hidden"><i style="display:block;width:55%;height:100%;background:#f59e0b"></i></span>
+              <span>✕</span>
+            </div>
+          </div>
+          <div class="delta"><b>Result:</b> Scoped <code>calc(16px + env(safe-area-inset-top))</code> protects every notch/PWA viewport when <code>#homebar</code> is hidden.</div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== 6. VOICE PARTNER MIC & 100dvh LAYOUT ==================== -->
+  <article class="item" data-sev="high">
+    <div class="item-head">
+      <div class="item-h"><span class="sev high">High 1.6</span><span class="item-title">Voice Partner: Disabled Mic &amp; <code>52vh</code> Scroll Squeeze</span></div>
+      <span class="files">app/js/voice.js:88-120, 201-229 · app/styles.css:1772-1778</span>
+    </div>
+    <div class="desc">Recording disables <code>#vmic</code> into an un-tappable <code>🎙️…</code> button without animation or stop action, while a fixed mission card and static <code>52vh</code> chat box crush messages under mobile keyboards.</div>
+    <div class="cols">
+      <div class="panel before">
+        <div class="pbar"><span>Before · Passive Mic + Static Height</span><span>Keyboard crowds chat</span></div>
+        <div class="pbody">
+          <div class="phone" style="max-width:340px">
+            <div class="row" style="margin-bottom:6px"><b>✕ 👋 First hello</b><span class="grow"></span><span>EN</span><span>🐢</span></div>
+            <div class="mcard" style="padding:7px;font-size:11px"><b>YOUR MISSION</b><div>○ Say hello</div><div>○ Answer how you are</div><div>○ Say goodbye</div></div>
+            <div style="height:64px;overflow:hidden;font-size:12px;margin-bottom:6px">
+              <div class="mcard" style="padding:6px">🔊 Hallo! Wie geht es dir?</div>
+            </div>
+            <div style="color:#1c7cd6;font-size:11.5px;margin-bottom:4px">💡 Example reply: Hallo! Danke, gut! (tap to use)</div>
+            <div class="row">
+              <button class="mbtn" style="background:#e5e7eb;color:#6b7280;padding:8px 10px" disabled>🎙️…</button>
+              <input value="Say or type..." style="flex:1;padding:7px;border:1px solid #d1d5db;border-radius:8px;font-size:12px">
+              <button class="mbtn" style="background:#58a700;color:#fff;padding:8px 10px">Send</button>
+            </div>
+          </div>
+          <div class="delta"><b>Problem:</b> User cannot tell if mic is actively listening or tap to stop early; mission card steals ~140px above chat.</div>
+        </div>
+      </div>
+
+      <div class="panel after">
+        <div class="pbar"><span>After · <code>100dvh</code> Flex + Live Pulsing Mic</span><span>Responsive composer</span></div>
+        <div class="pbody">
+          <div class="phone" style="max-width:340px">
+            <div class="row" style="margin-bottom:6px"><b>✕ 👋 First hello</b><span class="grow"></span><span>EN</span><span>🐢 Slow</span></div>
+            <div class="mcard" style="padding:6px 10px;font-size:11.5px;display:flex;justify-content:space-between;background:#eef6ff">
+              <span><b>Mission:</b> 1/3 complete · Say hello ✅</span><span style="color:#1c7cd6;font-weight:700">Details ▾</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px">
+              <div class="mcard" style="padding:7px;margin:0;align-self:flex-start;max-width:85%">🔊 Hallo! Wie geht es dir?</div>
+              <div style="background:#eef6ff;border:1px solid #bfdbfe;border-radius:10px;padding:7px;align-self:flex-end;font-size:12px">Hallo! Danke, gut!</div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+              <span class="tag" style="background:#fff;border:1px solid #bfdbfe;color:#1c7cd6;padding:4px 9px">💡 Hallo! Danke, gut!</span>
+            </div>
+            <div class="row">
+              <button class="mbtn mic-live" style="padding:8px 10px">● Listening… Tap to stop</button>
+              <button class="mbtn" style="background:#3f7a00;color:#fff;padding:8px 10px">Send</button>
+            </div>
+          </div>
+          <div class="delta"><b>Result:</b> Collapsible mission summary frees vertical space; clear red pulsing mic state with immediate tap-to-stop control.</div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== 7. PATH JUMP BAR, SE BRANCH STACK & QUIZ SCROLL ==================== -->
+  <article class="item" data-sev="med">
+    <div class="item-head">
+      <div class="item-h"><span class="sev med">Med 2.1</span><span class="item-title">21,742px Path Scroll, 400px SE Header Stack &amp; Quiz Feedback Scroll</span></div>
+      <span class="files">app/js/app.js:1466-1510, 1590, 1781-1795 · app/styles.css:859</span>
+    </div>
+    <div class="desc"><code>#/path</code> spans 26 mobile screens with no quick jumper; SE <code>treeView()</code> stacks 5 bars above its SVG; <code>openQuiz()</code> inline <code>#fb</code> can sit below the fold; and <code>.rfig img</code> renders glaring white blocks in dark modes.</div>
+    <div class="cols">
+      <div class="panel before">
+        <div class="pbar"><span>Before · Unanchored Scroll &amp; Stack</span><span>400px overhead + glaring figures</span></div>
+        <div class="pbody">
+          <div class="phone sl" style="max-width:340px;font-size:12px">
+            <div class="mcard" style="padding:6px">‹ All branches · Page Header</div>
+            <div class="mcard" style="padding:6px">Week/Branch switcher</div>
+            <div class="mcard" style="padding:6px">Info card + #dlbar (Map | Path)</div>
+            <div class="mcard" style="padding:6px">About branch nudge</div>
+            <div style="text-align:center;color:#97a2b6;padding:6px">⬇ SVG Tree pushed ~400px down ⬇</div>
+            <div style="background:#fff;color:#111;padding:10px;border-radius:8px;text-align:center;font-weight:700">.rfig img (blinding #fff box in dark theme)</div>
+          </div>
+          <div class="delta"><b>Problem:</b> Long vertical scrolling on German Path (21k px) and SE trees; hidden branch icons on <code>.bcard</code>.</div>
+        </div>
+      </div>
+      <div class="panel after">
+        <div class="pbar"><span>After · Sticky Unit Jumper &amp; 2-Row Compact Header</span><span>Instant jump + dark-friendly figures</span></div>
+        <div class="pbody">
+          <div class="phone sl" style="max-width:340px;font-size:12px">
+            <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px">
+              <span class="tag" style="background:#2563eb;color:#fff;white-space:nowrap">U1 Hello</span>
+              <span class="tag" style="background:#1e293b;white-space:nowrap">U2 Intro</span>
+              <span class="tag" style="background:#1e293b;white-space:nowrap">U3 Time</span>
+              <span class="tag" style="background:#1e293b;white-space:nowrap">U4 Café</span>
+            </div>
+            <div class="mcard" style="padding:8px;display:flex;justify-content:space-between;align-items:center">
+              <span>‹ Branches · <b>🧭 Product Thinking</b> (4/19)</span><span class="tag" style="background:#1e293b">Map ▾</span>
+            </div>
+            <div style="text-align:center;color:#7ef0a6;padding:4px">SVG tree visible above fold · feedback auto-scrolls into view</div>
+            <div style="background:#e2e8f0;color:#111;padding:10px;border-radius:8px;text-align:center;font-weight:700;opacity:.92">.rfig img (soft muted slate frame in dark mode)</div>
+          </div>
+          <div class="delta"><b>Result:</b> One-tap Unit/Week jumper cuts 20+ scrolls; compact 2-row SE header exposes the tree immediately; visible icon + count on <code>.bcard</code>.</div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== 8. DESKTOP PROPORTIONS ==================== -->
+  <article class="item" data-sev="med">
+    <div class="item-head">
+      <div class="item-h"><span class="sev med">Med 2.2</span><span class="item-title">Desktop (<code>1280&times;800</code>) Narrow Column vs <code>100vw</code> Piano Stretch</span></div>
+      <span class="files">app/styles.css:18, 829, 1579, 1596</span>
+    </div>
+    <div class="desc">Chrome desktop telemetry showed <code>#view</code> fixed at <code>560px</code> (44% width) leaving huge side voids on SE prose and grammar tables, while Piano's keyboard stretches to 100% viewport width (~600px tall keys) and <code>#bugbtn</code> floats far away at <code>right: 0</code>.</div>
+    <div class="cols">
+      <div class="panel before">
+        <div class="pbar"><span>Before · 560px Tunnel + Edge 🐞</span><span>44% width on desktop</span></div>
+        <div class="pbody">
+          <div class="desk-frame">
+            <div style="display:flex;justify-content:space-between;align-items:center;position:relative;height:90px">
+              <div style="width:28%;text-align:center;font-size:11px;color:#64748b">empty 360px</div>
+              <div style="width:44%;background:#1e293b;border:1px solid #334155;border-radius:8px;padding:8px;font-size:11px;text-align:center">#app (locked 560px)<br>narrow prose &amp; tight tables</div>
+              <div style="width:28%;text-align:right;font-size:11px;color:#64748b;padding-right:4px">empty 360px<br><span style="background:#ef4444;color:#fff;padding:2px 5px;border-radius:4px">🐞 right:0</span></div>
+            </div>
+            <div style="background:#fff;color:#111;border-radius:6px;padding:6px;text-align:center;font-size:11px;font-weight:700">Piano Keyboard: 100vw edge-to-edge giant keys</div>
+          </div>
+          <div class="delta"><b>Problem:</b> Extreme contrast between cramped reading cards and oversized full-bleed piano keys.</div>
+        </div>
+      </div>
+      <div class="panel after">
+        <div class="pbar"><span>After · Responsive Desktop Breakpoint</span><span>860px layout + bounded Piano</span></div>
+        <div class="pbody">
+          <div class="desk-frame">
+            <div style="display:flex;justify-content:center;align-items:center;position:relative;height:90px">
+              <div style="width:72%;background:#1e293b;border:1px solid #3b82f6;border-radius:8px;padding:10px;font-size:11px;display:flex;gap:10px;align-items:center;justify-content:space-between">
+                <div><b>#app @ 960px+:</b> widens to ~860px for SE reading, Voice Chat (mission left / chat right), and multi-col tables</div>
+                <span style="background:#2563eb;color:#fff;padding:3px 7px;border-radius:6px">🐞 anchored</span>
+              </div>
+            </div>
+            <div style="width:72%;margin:0 auto;background:#fff;color:#111;border-radius:6px;padding:6px;text-align:center;font-size:11px;font-weight:700">Piano Keyboard: max-width 920px, max-height 340px centered</div>
+          </div>
+          <div class="delta"><b>Result:</b> Natural reading comfort on desktop monitors, ergonomic piano key proportions, and anchored utilities.</div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== 9. PARTY .cmp OVERFLOW & GRAMMAR BAR NOISE ==================== -->
+  <article class="item" data-sev="med">
+    <div class="item-head">
+      <div class="item-h"><span class="sev med">Med 2.3</span><span class="item-title">Party Comparison Table Overflow &amp; Grammar Toolbar Noise</span></div>
+      <span class="files">app/js/app.js:783-806, 2892, 3160 · app/styles.css:236, 864, 1745</span>
+    </div>
+    <div class="desc">Up to 10-column <code>.cmp</code> party tables lack horizontal scroll wrappers; <code>.gram table</code> forces <code>display: block</code> breaking short table full width; and 4-button <code>.gtbl-bar</code> toolbars repeat above every table.</div>
+    <div class="cols">
+      <div class="panel before">
+        <div class="pbar"><span>Before · Crushed Party Table &amp; 4-Btn Bar</span><span>No .tablewrap on .cmp</span></div>
+        <div class="pbody">
+          <div class="phone">
+            <div class="mcard" style="overflow:hidden;font-size:11px">
+              <b>Party Compare (overflows card edge →)</b>
+              <div style="white-space:nowrap;border-top:1px solid #eee;margin-top:4px;padding-top:4px">Metric | Ali | Sara | Max | Priya | Omar | Lena | Noah</div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">
+              <span style="font-size:11px;color:#6b7280">2/6 rows</span>
+              <span class="tag" style="background:#eee">+ Next row</span><span class="tag" style="background:#eee">▶ Build</span><span class="tag" style="background:#eee">Show all</span><span class="tag" style="background:#eee">👁 Test me</span>
+            </div>
+          </div>
+          <div class="delta"><b>Problem:</b> Horizontal clipping cuts off party friends; 4 buttons wrap awkwardly over narrow tables.</div>
+        </div>
+      </div>
+      <div class="panel after">
+        <div class="pbar"><span>After · Scrollable Sticky Metric + 2-Control Bar</span><span>Clean tables</span></div>
+        <div class="pbody">
+          <div class="phone">
+            <div class="mcard" style="font-size:11px;overflow-x:auto">
+              <b>Party Compare (.tablewrap + sticky col 0)</b>
+              <div style="border-top:1px solid #eee;margin-top:4px;padding-top:4px"><b style="background:#f8fafc;padding:1px 4px">Metric ◀</b> Ali | Sara | Max | Priya …</div>
+            </div>
+            <div class="row" style="justify-content:space-between;margin-top:6px">
+              <span style="font-size:11px;color:#6b7280"><b>2/6</b> rows</span>
+              <div class="row"><span class="tag" style="background:#eef6ff;color:#1c7cd6">Build steps ▾</span><span class="tag" style="background:#eef6ff;color:#1c7cd6">👁 Test me</span></div>
+            </div>
+          </div>
+          <div class="delta"><b>Result:</b> Clean scrolling for 10-person parties, full-width short grammar tables inside <code>.tablewrap</code>, and half the toolbar clutter.</div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== 10. SETTINGS DUPLICATES & THEME FONT PROSE ==================== -->
+  <article class="item" data-sev="med">
+    <div class="item-head">
+      <div class="item-h"><span class="sev med">Med 2.4</span><span class="item-title">Duplicate Card Headers in Settings &amp; Condensed Reading Font in Hunter Theme</span></div>
+      <span class="files">app/js/app.js:1215-1254 · app/styles.css:282, 299-308</span>
+    </div>
+    <div class="desc"><code>settingsView()</code> renders both <code>.sys-h</code> and a bold heading ("Mode / Quest Mode", "Goal &amp; pace / 🎯 Goal &amp; pace"), and Hunter System applies condensed <code>Rajdhani</code> to long-form SE/DS/Maths reading prose.</div>
+    <div class="cols">
+      <div class="panel before">
+        <div class="pbar"><span>Before · Repeated Titles + Condensed Prose</span></div>
+        <div class="pbody">
+          <div class="phone sl" style="font-family:sans-serif">
+            <div class="mcard" style="padding:10px">
+              <div style="font-size:10px;letter-spacing:.1em;color:#60a5fa;text-transform:uppercase">MODE</div>
+              <div style="font-weight:800;font-size:15px">⚔️ Quest Mode</div>
+              <div style="font-size:10px;letter-spacing:.1em;color:#60a5fa;text-transform:uppercase;margin-top:8px">GOAL &amp; PACE</div>
+              <div style="font-weight:800;font-size:15px">🎯 Goal &amp; pace</div>
+            </div>
+            <div class="mcard" style="font-size:13px;letter-spacing:.04em;text-transform:none">Long SE architecture prose forced into condensed uppercase-leaning UI display font...</div>
+          </div>
+          <div class="delta"><b>Problem:</b> Double labels look accidental; condensed HUD typography fatigues readers on multi-card SE guides.</div>
+        </div>
+      </div>
+      <div class="panel after">
+        <div class="pbar"><span>After · Single Unified Header + Clean Prose Font</span></div>
+        <div class="pbody">
+          <div class="phone sl">
+            <div class="mcard" style="padding:10px">
+              <div style="font-weight:800;font-size:14px;color:#77beff;text-transform:uppercase;letter-spacing:.06em">⚔️ Quest Mode</div>
+              <div style="font-weight:800;font-size:14px;color:#77beff;text-transform:uppercase;letter-spacing:.06em;margin-top:8px">🎯 Goal &amp; pace</div>
+            </div>
+            <div class="mcard" style="font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;line-height:1.55">Keep glowing Hunter HUD chrome &amp; Rajdhani headers, while switching <code>.rcard/.gram</code> body paragraphs to crisp readable sans-serif.</div>
+          </div>
+          <div class="delta"><b>Result:</b> No double-header noise; sharper reading ergonomics while preserving Hunter System visual identity.</div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== 11. SETUP FOLD, PICKER PROGRESS & PIANO TOOLBAR ==================== -->
+  <article class="item" data-sev="med">
+    <div class="item-head">
+      <div class="item-h"><span class="sev med">Med 2.5</span><span class="item-title">Setup Fold, Missing Picker Progress &amp; Piano Control Wrapping</span></div>
+      <span class="files">app/js/app.js:205-214, 1377-1381 · app/js/musicui.js:291-358, 394-406</span>
+    </div>
+    <div class="desc"><code>setupView()</code> pushes "Start learning" below the fold; <code>courseView()</code> hides rank/% on started inactive tracks; and Piano <code>freePlay</code> wraps 6 controls above a 72% keyboard on landscape phones.</div>
+    <div class="cols">
+      <div class="panel before">
+        <div class="pbar"><span>Before · Hidden CTAs &amp; Progress</span></div>
+        <div class="pbody">
+          <div class="phone" style="font-size:12px">
+            <div class="mcard" style="padding:8px">Setup: 5 multi-line pace choices + 3-line XP text<div style="color:#ef4444;margin-top:4px">⬇ "Start learning" pushed off-screen ⬇</div></div>
+            <div class="mcard" style="padding:8px"><b>🇩🇪 German A1</b> · E-Rank (active)<br><b>🇫🇷 French A1</b> · <span style="color:#6b7280">Continue › (hides Rank &amp; %)</span></div>
+            <div class="mcard" style="padding:6px">🎹 Free Play: [Do Re Mi] [C D E] [Sa Re] [None] [Oct −] [Oct +] (wraps 2 rows)</div>
+          </div>
+          <div class="delta"><b>Problem:</b> Onboarding requires scrolling to start; learners forget progress across courses; cramped Piano controls.</div>
+        </div>
+      </div>
+      <div class="panel after">
+        <div class="pbar"><span>After · Compact Above-Fold &amp; Live Pills</span></div>
+        <div class="pbody">
+          <div class="phone" style="font-size:12px">
+            <div class="mcard" style="padding:8px">Setup: 2-line choices + <code>XP details ▾</code><div style="background:#3f7a00;color:#fff;text-align:center;border-radius:8px;padding:6px;margin-top:6px;font-weight:800">START LEARNING (above fold ✓)</div></div>
+            <div class="mcard" style="padding:8px"><b>🇩🇪 German A1</b> · Lv 4 (4%)<br><b>🇫🇷 French A1</b> · <span style="color:#1c7cd6;font-weight:700">Lv 7 · D-Rank · 11% ›</span></div>
+            <div class="mcard" style="padding:6px">🎹 Free Play: <code>[Labels: Do Re Mi ▾]</code> <code>[Oct −]</code> <code>[Oct +]</code> (single slim bar)</div>
+          </div>
+          <div class="delta"><b>Result:</b> Faster Day-1 start, at-a-glance cross-course motivation, and more vertical keyboard room in landscape Piano.</div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== 12. LOCKED & EMPTY STATES ==================== -->
+  <article class="item" data-sev="low">
+    <div class="item-head">
+      <div class="item-h"><span class="sev med">Low/Med 3.1</span><span class="item-title">Inconsistent Locked States &amp; Actionless Empty States</span></div>
+      <span class="files">app/js/app.js:373, 425, 1035, 1612, 2940, 3825 · app/js/extra.js:90 · app/js/musicui.js:120</span>
+    </div>
+    <div class="desc">Locked items in Dialogues, Unit tests, and Piano are dead <code>disabled</code> buttons (silent tap), whereas Path and Grammar explain why &amp; offer a 1-tap jump. Empty Words/Games/Notes/Record screens have no icons or recovery CTAs.</div>
+    <div class="cols">
+      <div class="panel before">
+        <div class="pbar"><span>Before · Dead Locked Taps &amp; Bare Empty Text</span></div>
+        <div class="pbody">
+          <div class="phone" style="font-size:12px">
+            <div class="mcard" style="opacity:.55">🔒 <b>Lesson 4: First intervals</b> (disabled — silent tap, no explanation)</div>
+            <div class="mcard" style="color:#6b7280">No finished gates yet. Cleared, failed and ended gates show here.</div>
+          </div>
+        </div>
+      </div>
+      <div class="panel after">
+        <div class="pbar"><span>After · Helpful Prerequisite Prompt &amp; Empty CTAs</span></div>
+        <div class="pbody">
+          <div class="phone" style="font-size:12px">
+            <div class="mcard" style="display:flex;justify-content:space-between;align-items:center"><span>🔒 <b>Lesson 4</b> · Unlocks after Lesson 3</span><span style="color:#1c7cd6;font-weight:700">Open L3 ›</span></div>
+            <div class="mcard" style="text-align:center"><div style="font-size:22px">🏔️</div><b>No finished gates yet</b><div><span class="tag" style="background:#1c7cd6;color:#fff;margin-top:6px">View active gates ›</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== 13. KEYBOARD FOCUS, ARIA & PINCH ZOOM ==================== -->
+  <article class="item" data-sev="low">
+    <div class="item-head">
+      <div class="item-h"><span class="sev low">A11y 3.2</span><span class="item-title">Missing <code>:focus-visible</code> Rings, ARIA Labels &amp; Global Pinch-Zoom Lock</span></div>
+      <span class="files">app/index.html:5 · app/styles.css:44, 207, 979, 1303 · app/js/app.js:44 · app/js/lesson.js:193</span>
+    </div>
+    <div class="desc"><code>user-scalable=no</code> + global <code>gesturestart</code> lock disables browser zoom across reading pages; speaker <code>🔊</code>, <code>✕</code>, and <code>äöüß</code> buttons omit <code>aria-label</code>s; <code>sheet()</code> lacks <code>role="dialog"</code>/Escape; and buttons/links omit visible keyboard focus rings.</div>
+    <div class="cols">
+      <div class="panel before">
+        <div class="pbar"><span>Before · Invisible Focus &amp; <code>&lt;span&gt;</code> Clicks</span></div>
+        <div class="pbody">
+          <div class="mcard" style="background:#111827;border-color:#334155;font-size:12px">
+            <div><code>&lt;span class="gw"&gt;</code>, <code>&lt;td class="gtbl-spk"&gt;</code>, <code>&lt;div class="wrow"&gt;</code> (unreachable via Tab)</div>
+            <div style="margin-top:6px"><code>outline: none</code> with zero <code>:focus-visible</code> fallback</div>
+            <div style="margin-top:6px;color:#ff8f8f"><code>user-scalable=no</code> blocks reading zoom</div>
+          </div>
+        </div>
+      </div>
+      <div class="panel after">
+        <div class="pbar"><span>After · Full Keyboard Navigation &amp; Screen-Reader Labels</span></div>
+        <div class="pbody">
+          <div class="mcard" style="background:#111827;border-color:#22c55e;font-size:12px">
+            <div class="row"><button class="mbtn focus-demo sim" style="background:#2563eb;color:#fff;padding:6px 10px">Focused Control</button><span>Global <code>3px :focus-visible</code> ring</span></div>
+            <div style="margin-top:8px">Semantic <code>&lt;button&gt;</code> / <code>role="dialog"</code> + Esc + <code>aria-label="Listen"</code></div>
+            <div style="margin-top:4px;color:#8ff5b4">Pinch-zoom unlocked globally (scoped only to Piano keys)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== 14. TYPOGRAPHY, DEVANAGARI & MOTION ==================== -->
+  <article class="item" data-sev="low">
+    <div class="item-head">
+      <div class="item-h"><span class="sev low">Polish 3.3</span><span class="item-title">Hardcoded Micro-Text, Devanagari Clipping &amp; Reduced-Motion Gaps</span></div>
+      <span class="files">app/index.html:27 · app/styles.css:16, 77, 192, 541, 880 · app/js/voice.js:92</span>
+    </div>
+    <div class="desc">~15 CSS rules ignore <code>var(--fs)</code> (dropping as low as <code>8–10.4px</code> on Small text), Devanagari vowels clip at tight <code>line-height: 1.4</code>, <code>🐢</code> toggles omit <code>"Slow"</code> labels in chats/stories, and infinite pulse animations ignore <code>prefers-reduced-motion</code>.</div>
+    <div class="cols">
+      <div class="panel before">
+        <div class="pbar"><span>Before · Sub-11px &amp; Tight Hindi</span></div>
+        <div class="pbody">
+          <div class="phone" style="font-size:12px">
+            <div><span style="font-size:9.5px">Caret ▾ (10.4px) · Calendar date (9px)</span></div>
+            <div style="margin-top:6px;line-height:1.15;font-size:15px">ग्री<span style="border-bottom:1px solid #ef4444">स</span> / आउफ़ वी-डअ-होए-रन <span style="font-size:11px;color:#ef4444">(vowel headroom tight)</span></div>
+            <div style="margin-top:6px"><code>[ ] 🐢</code> (icon only) · pulse animations stay active under reduced-motion</div>
+          </div>
+        </div>
+      </div>
+      <div class="panel after">
+        <div class="pbar"><span>After · Scaled &ge; 11px Floor + Spacious Hindi</span></div>
+        <div class="pbody">
+          <div class="phone">
+            <div><span style="font-size:11.5px">Scaled labels: <code>max(11px, calc(... * var(--fs)))</code></span></div>
+            <div style="margin-top:6px;line-height:1.65;font-size:15.5px">ग्र्यूस / आउफ़ वी-डअ-होए-रन <span style="font-size:11px;color:#15803d">(line-height: 1.6 ✓)</span></div>
+            <div style="margin-top:6px;font-size:12.5px"><code>[ ] 🐢 Slow</code> explicit label · <code>prefers-reduced-motion</code> disables loops</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+</main>
+
+<script>
+document.querySelectorAll(".fbtn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".fbtn").forEach(b => b.classList.remove("on"));
+    btn.classList.add("on");
+    const f = btn.dataset.f;
+    document.querySelectorAll(".item").forEach(el => {
+      el.hidden = f !== "all" && el.dataset.sev !== f;
+    });
+  };
+});
+</script>
+</body>
+</html>

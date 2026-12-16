@@ -9,6 +9,7 @@ import { esc, wordCard, wireSpeakers, wireGloss, grammarXP, startVocab, startRev
 import * as pt from "./patterns.js";
 import { patternsView, patternsSub, speakSub } from "./patternsui.js";
 import { extraView, hasExtra, loadExtra, EXTRA, unitTest } from "./extra.js";
+import { firstSpeed, speedSeg, wireSpeed, againOn, againDue, heardAgain } from "./listen.js";
 import { speakAlong, retell } from "./speak.js";
 import { play, stopAudio } from "./audio.js";
 import { mountSheet } from "./sheet.js";
@@ -280,6 +281,7 @@ const HUB_IC = {
   notes: svg(`<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/>`),
   patterns: svg(`<path d="M10 4a2 2 0 014 0v1h5v5h1a2 2 0 010 4h-1v6h-5v-1a2 2 0 00-4 0v1H5v-5h1a2 2 0 000-4H5V5h5z"/>`),
   speak: svg(`<path d="M4 10v4h3l5 4V6l-5 4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>`),
+  ear: svg(`<path d="M7 9a5 5 0 0110 0c0 4-4 4.5-4 8a3 3 0 01-5.5 1.6"/><path d="M10 9.5a2 2 0 014 0c0 1.5-1.5 2-1.5 3"/>`),
   words: svg(`<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>`),
   games: svg(`<path d="M13 2L5 14h6l-1 8 9-12h-6z"/>`),
   progress: svg(`<path d="M3 20h18M4 16l5-6 4 4 7-9"/>`),
@@ -343,6 +345,7 @@ function homeView() {
   const quest = questMode(), due = dueWords(), it = quest ? nextPick() : nextItem();
   const week = quest ? thisWeek() : 0, added = hasExtra() ? addedWords().length : 0;
   view().innerHTML = homeHead() + apkBanner() + (courseStarted() ? "" : guideCard() + (hasExtra() ? `<a class="card storyrow" href="#/extra/place" style="text-decoration:none"><span class="sc">🧭</span><span class="grow"><b>You know some German already?</b><div class="tiny muted">Take a short test and skip what you know</div></span><span>›</span></a>` : "")) + todayStrip(due)
+    + (hasExtra() && againDue().length ? `<a class="card storyrow" id="again" href="#/extra/again" style="text-decoration:none"><span class="sc">🎧</span><span class="grow"><b>Listen again</b><div class="tiny muted">${againDue().length === 1 ? "One story" : againDue().length + " stories"} from before. No text first</div></span><span>›</span></a>` : "")
     + hubGroup("Study", [
       hubTile("path", quest ? "Path" : "Skills", !quest ? "Any skill" : week >= 1 && week <= weekPlan().nWeeks ? `Week ${week}` : "Lessons", { href: "#/path" }),
       hubTile("review", "Review", reviewTileSub(due), { hot: !!(due.length || rulesDue()) }),
@@ -350,7 +353,8 @@ function homeView() {
     ])
     + (pt.on() ? hubGroup("Speak", [
       hubTile("speak", "Say it aloud", speakSub()),
-      hubTile("talk", "Voice talk", "AI partner", { href: "#/talk" }),
+      hasExtra() && hubTile("talk", "Voice talk", "AI partner", { href: "#/talk" }),
+      C.patterns.sounds && hubTile("ear", "Train your ear", "Two words, one sound?", { href: "#/patterns/sounds" }),
       hasExtra() ? hubTile("minute", "One minute", (S.talks || {}).minute === today() ? "Done today ✓" : "Today's question", { href: "#/extra/minute", hot: (S.talks || {}).minute !== today() }) : hubTile("practice", "Practice", "Mixed drills", { href: "#/practice" }),
     ]) : "")
     + hubGroup("Use it", [
@@ -2725,11 +2729,11 @@ async function storiesView() {
   const st = await loadStories(), n = wordsKnown(), done = S.stories || {};
   view().innerHTML = `<div class="row"><h1 class="grow">🎧 ${hasExtra() ? "Stories and dialogues" : "Stories"}</h1>${hasExtra() ? `<button class="btn ghost xs" id="st-all">${storyAll ? "🔒 Unlock by lesson" : "🔓 Preview all"}</button>` : ""}${userChip()}</div>
     <p class="muted small" style="margin-top:0">${hasExtra() ? "Short scenes to train your ear. Listen first, answer, read along or role-play (+3 XP on first pass)." : "Short scenes to train your ear. Listen first without the text, answer a few questions, then read along. Optional: no XP, and your course progress doesn't change."}</p>
-    ${st.map((x, i) => { const open = storyOpen(x), r = done[x.id], part = hasExtra() && (!i || st[i - 1].long !== x.long) ? `<div class="sys-h" style="margin-top:12px">${x.long ? "Sam in Köln: one long story for each unit" : "Dialogues"}</div>` : "";
+    ${st.map((x, i) => { const open = storyOpen(x), r = done[x.id], part = hasExtra() && (!i || st[i - 1].long !== x.long) ? `<div class="sys-h" style="margin-top:12px">${x.long ? "Sam in Köln: three long stories in each unit" : "Dialogues"}</div>` : "";
       const lockWhy = x.lesson !== undefined ? `Unlocks at Lesson ${x.lesson}` : `Unlocks at ${x.minWords} words · ${x.minWords - n} to go`;
       return `${part}<button class="card storyrow ${open ? "" : "locked"}" data-s="${x.id}" data-locked="${open ? "" : "1"}"><span class="sc">${open ? x.scene : "🔒"}</span>
         <span class="grow"><b>${esc(x.title)}</b><div class="tiny muted">${esc(x.titleEn)} · ${x.lines.length} lines</div>
-        <div class="tiny ${open ? "muted" : ""}">${open ? (r ? `✓ Best ${r.best}/${r.of}${r.xp ? ` · +${r.xp} XP` : ""}` : x.lesson ? `Goes with lesson ${x.lesson}` : "New") : lockWhy}</div></span>${open ? "<span>›</span>" : ""}</button>`; }).join("")}`;
+        <div class="tiny ${open ? "muted" : ""}">${open ? (r ? `${againOn(r) && againOn(r) <= today() ? "🔁 Listen again today · " : ""}✓ Best ${r.best}/${r.of}${r.xp ? ` · +${r.xp} XP` : ""}` : x.lesson ? `Goes with lesson ${x.lesson}` : "New") : lockWhy}</div></span>${open ? "<span>›</span>" : ""}</button>`; }).join("")}`;
   const allBtn = view().querySelector("#st-all");
   if (allBtn) allBtn.onclick = () => { storyAll = !storyAll; storiesView(); };
   view().querySelectorAll("[data-s]").forEach(b => (b.onclick = () => (b.dataset.locked ? toast("Finish that lesson first (or tap Preview all)") : (location.hash = "#/story/" + b.dataset.s))));
@@ -2740,14 +2744,14 @@ async function storyView(id, from) {
   const fromUnit = /^u\d+$/.test(from || "");
   if (!x || (!storyOpen(x) && !fromUnit)) { location.hash = "#/stories"; return; }
   document.body.classList.add("in-lesson");
-  const el = new Audio(); let slow = false, playing = false, plays = 0, stopFlag = 0;
+  const el = new Audio(); let speed = firstSpeed(x), playing = false, plays = 0, stopFlag = 0;
   const stopPlay = () => { stopFlag++; el.pause(); playing = false; };
   const clip = (a, onEnd) => { el.onended = onEnd; el.onerror = onEnd; el.src = `audio/${a}.mp3`; el.play().catch(onEnd); };
   const playLines = (idxs, onLine, onDone) => {           // play lines in order with natural pauses
     stopPlay(); stopAudio(); const my = ++stopFlag; playing = true; let k = 0;
     const step = () => { if (my !== stopFlag) return; if (k >= idxs.length) { playing = false; return onDone && onDone(); }
       const i = idxs[k], ln = x.lines[i]; onLine && onLine(i, k);
-      clip(slow ? ln.s : ln.a, () => { if (my !== stopFlag) return; const nxt = x.lines[idxs[k + 1]]; k++;
+      clip(ln[speed] || ln.a, () => { if (my !== stopFlag) return; const nxt = x.lines[idxs[k + 1]]; k++;
         setTimeout(step, !nxt ? 0 : nxt.sp === ln.sp ? 450 : 750); }); };
     step();
   };
@@ -2770,10 +2774,10 @@ async function storyView(id, from) {
     view().innerHTML = top(30, "2 / 4") + `<div class="reader story" style="text-align:center"><div style="font-size:calc(56px*var(--fs))">${x.scene}</div>
       <div class="q-title">Listen</div><div class="muted small">No text yet. Play it as often as you like.</div>
       <button class="playbig" id="pl" aria-label="Play the story">▶</button><div class="tiny muted" id="pos">${x.lines.length} lines</div>
-      <label class="slowtog"><input type="checkbox" id="slow" ${slow ? "checked" : ""}> 🐢 Slow</label></div>
+      ${speedSeg(x, speed)}</div>
       <div class="lesson-foot"><button class="btn" id="go" style="margin:0" ${plays ? "" : "disabled"}>Questions ›</button></div>`;
     const pl = view().querySelector("#pl"), pos = view().querySelector("#pos"), go = view().querySelector("#go");
-    view().querySelector("#slow").onchange = e => { slow = e.target.checked; };
+    wireSpeed(view(), v => { speed = v; });
     pl.onclick = () => { if (playing) { stopPlay(); pl.textContent = "▶"; return; }
       pl.textContent = "■"; playLines(x.lines.map((_, i) => i), (i, k) => (pos.textContent = `line ${k + 1} of ${x.lines.length}`),
         () => { plays++; pl.textContent = "↻"; pos.textContent = `played ${plays}×`; go.disabled = false; }); };
@@ -2805,13 +2809,14 @@ async function storyView(id, from) {
   // 4. transcript + result (no XP)
   const transcript = res => {
     const got = res.filter(Boolean).length;
-    S.stories = S.stories || {}; const r = S.stories[x.id] || { best: 0, of: x.q.length, plays: 0 };
+    S.stories = S.stories || {}; const before = S.stories[x.id] && { ...S.stories[x.id] }, r = S.stories[x.id] || { best: 0, of: x.q.length, plays: 0 };
+    if (hasExtra() && plays) heardAgain(r, before);
     r.best = Math.max(r.best, got); r.of = x.q.length; r.at = today(); r.plays += plays; plays = 0;
     if (hasExtra() && !r.xp && (got > 0 || !x.q.length)) { r.xp = 3; S.stories[x.id] = r; addXP(3); save(); toast("+3 XP · Dialogue complete"); }
     else { S.stories[x.id] = r; save(); }
     if (hasExtra()) syncChecks();
     view().innerHTML = top(100, "4 / 4") + `<div class="reader story"><div class="q-title">${got} of ${x.q.length} right ${got === x.q.length ? "🏆" : ""}</div>
-      <div class="row" style="justify-content:space-between;align-items:center"><div class="muted small">Now read along. Tap a line to hear it again.</div><label class="slowtog" style="margin:0"><input type="checkbox" id="slow" ${slow ? "checked" : ""}> 🐢 Slow</label></div>
+      <div class="muted small">Now read along. Tap a line to hear it again.</div>${speedSeg(x, speed)}
       <div class="tlines">${x.lines.map((l, i) => `<button class="tline" data-l="${i}"><span class="tiny muted">${esc(l.sp)}</span><div><b>${esc(l.de)}</b></div><div class="small muted">${esc(l.en)}</div></button>`).join("")}</div></div>
       <div class="lesson-foot"><div class="row" style="gap:10px"><button class="btn ghost grow" id="pa" style="margin:0">▶ Play all</button>${x.lines.some(l => l.you) ? `<button class="btn ghost grow" id="role" style="margin:0">🎭 Your turn</button>` : ""}<button class="btn grow" id="dn" style="margin:0">Done</button></div></div>`;
     if (hasExtra()) {
@@ -2822,7 +2827,7 @@ async function storyView(id, from) {
     const role = view().querySelector("#role"); if (role) role.onclick = () => { stopPlay(); turn(0); };
     const mark = i => view().querySelectorAll(".tline").forEach(t => t.classList.toggle("on", +t.dataset.l === i));
     view().querySelectorAll(".tline").forEach(t => (t.onclick = () => playLines([+t.dataset.l], mark, () => mark(-1))));
-    view().querySelector("#slow").onchange = e => { slow = e.target.checked; };
+    wireSpeed(view(), v => { speed = v; });
     view().querySelector("#pa").onclick = () => playLines(x.lines.map((_, i) => i), mark, () => mark(-1));
     view().querySelector("#dn").onclick = leave; wireX();
   };

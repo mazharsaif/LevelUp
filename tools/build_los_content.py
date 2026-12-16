@@ -66,11 +66,11 @@ MANIFEST = ROOT / "tools" / "audio_manifest_los.json"
 CARDS = ROOT / "content" / "de-los" / "cards.md"
 EXTRA = ROOT / "app" / "data" / "de-los-extra.json"
 SPLITS: dict[int, tuple[int, str]] = {}  # file number -> (parts in the first half, date)
-LAYOUT = 3  # change this number when lessons get other words: the app then works out the finished parts again (store.js relayout)
+LAYOUT = 5  # change this number when lessons get other words: the app then works out the finished parts again (store.js relayout)
 # announced once to learners who already have progress (app.js levelWatch)
-ADDED = {"v": "2026-12-15-start", "title": "New in German A1: a better start",
-         "text": "On day 1 you say your name and order a coffee. The useful small words (und, aber, sehr, heute) come early now. "
-                 "Each unit also has a long story and a guided talk.",
+ADDED = {"v": "2026-12-15-speak", "title": "New in German A1: more speaking, more stories",
+         "text": "Each lesson part now asks you a question that you only hear. You answer aloud. There are 39 stories now, and a "
+                 "finished story comes back after 3, 10 and 30 days.",
          "note": "Your words are safe. Your A1 % can be a little lower, because the course is longer now."}
 TYPES = {"noun", "verb", "adj.", "adv.", "number", "prep.", "pron.", "phrase", "question", "exclam.", "conj.", "det.", "article"}
 
@@ -496,20 +496,22 @@ def main() -> None:
         s["from"], s["to"] = min(places), max(places)
     # the unit check: the last dialogue and workbook exercise of the unit, and its writing task (build the extras first)
     extras = json.loads(EXTRA.read_text(encoding="utf-8"))
+    hunts = json.loads((OUT.parent / "de-los-patterns.json").read_text(encoding="utf-8"))["hunts"]
     for s in sections:
         inside = {k: [x["id"] for x in sorted(extras[k], key=lambda x: x["lesson"]) if s["from"] <= x["lesson"] <= s["to"]]
                   for k in ("dialogues", "workbook")}
         if not inside["dialogues"] or not inside["workbook"] or s["write"] not in {w["id"] for w in extras["writing"]}:
             sys.exit(f"unit {s['n']}: the unit check needs a dialogue, a workbook exercise and the writing task {s['write']}")
-        tale = [x["id"] for x in extras["tales"] if s["from"] <= x["lesson"] <= s["to"]]
+        tale = [x["id"] for x in extras["tales"] if x.get("main") and s["from"] <= x["lesson"] <= s["to"]]
         talk = [x["id"] for x in extras["talks"] if x["key"] == s["key"]]
         if len(tale) != 1 or len(talk) != 1:
             sys.exit(f"unit {s['n']}: needs one long story (tales.md) and one guided talk (talks.md), not {tale} and {talk}")
-        s["check"] = {"dialogue": inside["dialogues"][-1], "workbook": inside["workbook"][-1], "write": s.pop("write"), "hunt": f"h{s['n']}",
+        s["check"] = {"dialogue": inside["dialogues"][-1], "workbook": inside["workbook"][-1], "write": s.pop("write"), "hunt": next(h["id"] for h in hunts if h["unit"] == s["n"]),
                       "tale": tale[0], "talk": talk[0]}
     data = {"version": 1, "lang": "de", "ordered": True, "planStart": "2026-11-30", "goals": [], "words": words,
             "grammar": grammar, "phrases": [], "path": path, "roadmap": [], "lessons": len(plan), "planned": planned,
-            "shares": SHARES, "grammarLabel": "Practice", "added": ADDED, "layout": LAYOUT, "patterns": "data/de-los-patterns.json", "sections": sections}
+            "shares": SHARES, "grammarLabel": "Practice", "added": ADDED, "layout": LAYOUT, "patterns": "data/de-los-patterns.json", "sections": sections,
+            "asks": extras["asks"]}
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     MANIFEST.write_text(json.dumps(AUDIO, ensure_ascii=False, indent=0), encoding="utf-8")
     print("wrote", OUT.relative_to(ROOT), "and", MANIFEST.relative_to(ROOT))

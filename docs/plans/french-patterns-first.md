@@ -1,6 +1,6 @@
 # French A1: patterns first
 
-Status: plan only, 2026-12-15. Nothing is built. The user decides first (section 17).
+Status, 2026-12-15: the user said "implement". We use the recommended answers of section 17. Units 1 to 3 are built as a pilot: 13 patterns, 12 frames, 8 ear drills and the new order. The small text corrections are done. Only developer accounts (`_test…`) see it (`pilotOn` in `app/js/store.js`). Next: a French speaker reads the text (`docs/guides/a1-checks-by-people.md`). Then come the other patterns, stories, talks and the exam part.
 All counts come from `app/data/fr-a1.json`, `content/fr-a1/`, `app/js/lesson.js` and scripts. The scripts are in `/tmp/claude-1000/s/188079684271/scratchpad/french/` (`sim.mjs`, `sim2.mjs`, `web/top.txt`). "Estimate" marks a number that is not a count.
 
 ## 0. Short answer

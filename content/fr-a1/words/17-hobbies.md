@@ -71,7 +71,7 @@ le piano | piano | noun:m | pyah-NOH
 le film | film | noun:m | FEELM
   > On regarde un film ce soir. | We're watching a film tonight.
   > C'est un bon film. | It's a good film.
-la lecture | reading | noun:f | lek-TÜR | pl=-
+la lecture | reading | noun:f | lek-TÜR | pl=-; note=A false friend: it does not mean "lecture".
   > J'aime la lecture. | I like reading.
   > La lecture est mon loisir préféré. | Reading is my favourite hobby.
 lire | to read | verb | LEER | forms=je lis, tu lis, il lit, nous lisons, vous lisez, ils lisent; perf=j'ai lu

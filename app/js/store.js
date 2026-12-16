@@ -17,11 +17,13 @@ const cq = (cid = COURSE) => `?c=${encodeURIComponent(cid)}`;
 
 export async function loadContent(courseId = COURSE) {
   const info = courseInfo(courseId);
-  if (C.content && C.course && C.course.id === info.id) return C.content;
+  if (C.content && C.course && C.course.id === info.id && !!C.pilot === pilotOn(info)) return C.content;
   const r = await fetch(info.content || "data/content.json");
   const c = await r.json();
   // the patterns of the course are in their own file. Without it (offline, first start) the course works as a plain word course.
   let pats = null;
+  C.pilot = pilotOn(info);
+  if (C.pilot && c.pilot) c.patterns = c.pilot.patterns;
   if (c.patterns) try { const pr = await fetch(c.patterns); if (pr.ok) pats = await pr.json(); } catch { /* keep null */ }
   C.patterns = pats; C.pattern = Object.fromEntries(((pats || {}).patterns || []).map(x => [x.id, x]));
   C.content = c; C.course = info; COURSE = info.id;
@@ -32,7 +34,7 @@ export async function loadContent(courseId = COURSE) {
   (c.grammar || []).forEach(g => (C.grammar[g.id] = g));
   C.gparts = {};
   // unit content (situation-first roadmap) is already in teaching order: split long chapters into parts but do not re-spread topics (the same for `ordered` content, e.g. the video-lesson course)
-  if (c.grammar && c.path && !c._expanded) { c.path = expandGrammar(c.path); if (!c.units && !c.ordered) c.path = spreadPath(c.path); c.path = addChecks(c, pats); c._expanded = true; }
+  if (c.grammar && c.path && !c._expanded) { c.path = expandGrammar(c.path); if (!c.units && !c.ordered) c.path = spreadPath(c.path); if (pats && pats.order) c.path = pilotPath(c.path, pats.order); c.path = addChecks(c, pats); c._expanded = true; }
   (c.path || []).forEach(p => { if (p.gid) (C.gparts[p.gid] = C.gparts[p.gid] || []).push(p.id); });
   numberTopics(c.path || []);
   (c.path || []).forEach(p => (C.item[p.id] = p));
@@ -106,17 +108,32 @@ function expandGrammar(path) {
 // pattern). The app makes them here, so the data file keeps only the kinds that the Android core knows.
 // A check counts like one lesson of the course, a pattern like half a lesson.
 const PATTERN_SIZE = 0.5;
+/** A pilot of new content: only developer accounts ("_test…") see it, until a speaker of the language has read it. */
+const pilotOn = info => info.id === "fr-a1" && /^_/.test(USER || "");
+/** the first units in the order of the pilot, then the other items as before. The weeks and days stay in their places.
+ *  A grammar chapter starts in its place. Its other parts come after the next lessons, at most two at a time. */
+function pilotPath(path, order) {
+  const when = path.map(p => [p.week, p.day]), first = [], wait = [];
+  for (const id of order) {
+    const [one, ...rest] = path.filter(p => (p.gid || p.id) === id);
+    if (one) first.push(one);
+    if (rest.length) wait.push(...rest); else first.push(...wait.splice(0, 2));
+  }
+  first.push(...wait);
+  return [...first, ...path.filter(p => !first.includes(p))].map((p, i) => ({ ...p, week: when[i][0], day: when[i][1] }));
+}
 const courseSize = c => c.lessons + (c.sections || []).filter(s => s.check).length + PATTERN_SIZE * Object.keys(C.pattern).length;
 export const checkId = s => `u-${s.key || s.n}`;
 function addChecks(c, pats) {
   const units = (c.sections || []).filter(s => s.check), list = (pats || {}).patterns || [];
   if (!units.length && !list.length) return c.path;
   const size = courseSize(c), scale = c.lessons / size, share = 100 / size;
-  const out = c.path.map(it => ({ ...it, weight: it.weight * scale }));
+  const own = !c.lessons;   // a course without "lessons" works out its weights itself (itemWeights): its patterns have no share
+  const out = c.path.map(it => (own ? { ...it } : { ...it, weight: it.weight * scale }));
   for (const p of list) {
-    const k = out.findIndex(it => it.id === `l${p.lessons[0]}v`), first = out[k];
+    const k = out.findIndex(it => (typeof p.lessons[0] === "number" ? it.id === `l${p.lessons[0]}v` : (it.gid || it.id) === p.lessons[0])), first = out[k];
     if (!first) continue;
-    const it = { id: `pt${p.id.slice(1)}`, kind: "pattern", pid: p.id, sec: first.sec, title: p.title, weight: share * PATTERN_SIZE, week: first.week, day: first.day, words: [] };
+    const it = { id: `pt${p.id.slice(1)}`, kind: "pattern", pid: p.id, sec: first.sec, title: p.title, weight: own ? 0 : share * PATTERN_SIZE, week: first.week, day: first.day, words: [] };
     if (first.after) it.after = first.after;
     first.after = it.id;
     out.splice(k, 0, it);
@@ -929,6 +946,7 @@ function relayout(st) {
     if (bits.some(Boolean)) st.bits[it.id] = bits; else delete st.bits[it.id];
     if (bits.every(Boolean)) st.done[it.id] = { date: bits.slice().sort().at(-1), score: null };
   }
+  if (st.done["u-day"] && !st.done["u-time"]) st.done["u-time"] = { ...st.done["u-day"] };   // 12-15: "My day" became two units
   st.layout = v;
 }
 // grammar terms and rare words (content `opt`): learned in their lesson, then never due and never fading

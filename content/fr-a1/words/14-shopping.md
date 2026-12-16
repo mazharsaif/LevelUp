@@ -47,7 +47,7 @@ l'euro | euro | noun:m | uh-ROH
 le centime | cent | noun:m | sahñ-TEEM
   > Ça coûte deux euros cinquante centimes. | It costs two euros fifty.
   > Je n'ai pas un centime ! | I haven't got a cent!
-la monnaie | change (coins); currency | noun:f | moh-NEH
+la monnaie | change (coins); currency | noun:f | moh-NEH | note=A false friend: it does not mean "money" in general. Money = l'argent.
   > Vous avez de la monnaie ? | Do you have change?
   > Voici votre monnaie. | Here's your change.
 la carte bancaire | bank card | noun:f | kart bahñ-KEHR | pl=les cartes bancaires
@@ -95,7 +95,7 @@ la robe | dress | noun:f | ROB
 la jupe | skirt | noun:f | ZHÜP
   > Une jupe noire, taille trente-huit. | A black skirt, size thirty-eight.
   > Elle porte une jupe courte. | She's wearing a short skirt.
-la veste | jacket | noun:f | VEST
+la veste | jacket | noun:f | VEST | note=A false friend: it does not mean "vest".
   > Prends ta veste ! | Take your jacket!
   > Cette veste me va bien. | This jacket suits me.
 le manteau | coat | noun:m | mahñ-TOH

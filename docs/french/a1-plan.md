@@ -129,15 +129,15 @@ Each week mixes ~5–6 vocabulary lessons, 2 grammar chapters and 1–2 phrase t
 11. Ch 22 futur proche / passé composé · Ch 23 connectors and writing · small words · phrases: inviting / accepting / refusing, weather and messages.
 12. DELF A1 practice (see below), reviews, rest.
 
-## DELF A1 exam overview (approximate)
+## DELF A1 exam overview
 
-Figures below are from general knowledge of the DELF A1 "tout public" exam, **not verified against the official page**: France Éducation international's site (france-education-international.fr, DELF A1) blocked automated reading on 2026-11-21. Check the official page or your exam centre before the exam.
+Source: [France Éducation international, DELF tout public A1](https://www.france-education-international.fr/en/diplome/delf-tout-public/niveau-a1), opened on 2026-12-15.
 
 | Part | What you do | Time (approx.) | Points |
 |---|---|---|---|
-| Compréhension de l'oral (listening) | 3–4 short recordings (announcements, messages, dialogues), each played twice; tick answers | ~20 min | /25 |
-| Compréhension des écrits (reading) | 4–5 short texts (notices, messages, a simple letter, an ad); answer questions | ~30 min | /25 |
-| Production écrite (writing) | fill in a form; write a short message / postcard (~40–50 words) | ~30 min | /25 |
+| Compréhension de l'oral (listening) | 4 exercises on short recordings (announcements, messages, dialogues); tick answers | 20 min | /25 |
+| Compréhension des écrits (reading) | 4 exercises on short texts (notices, messages, a simple letter, an ad); answer questions | 30 min | /25 |
+| Production écrite (writing) | fill in a form; write a short message / postcard (at least 40 words) | 30 min | /25 |
 | Production orale (speaking) | 1 guided interview (about you), 2 exchange of information (questions from word cards), 3 role-play (buying something with play money / prices); ~10 min preparation for parts 2–3 | 5–7 min | /25 |
 
 - Total **/100**. Pass: **50/100**, with **at least 5/25 in each part**.

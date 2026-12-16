@@ -1,15 +1,17 @@
 // The patterns of German A1: data access and exercise steps. No screens here (patternsui.js) and no question text (patgen.js).
 // Everything returns "nothing" when the course has no patterns, so other courses and an offline first start work as before.
 import { C, S, patternKeys, patternStrength, duePatterns, dueGrammar } from "./store.js";
-import { make, genderClue, COUSINS } from "./patgen.js";
+import { make, genderClue, cousins } from "./patgen.js";
 
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const on = () => !!C.patterns;
 export const itemId = pid => "pt" + pid.slice(1);
 export const learned = pid => !!(S && S.done[itemId(pid)]);
 export const learnedIds = () => Object.keys(C.pattern).filter(learned);
-const lessonDone = n => !!(S.done[`l${n}v`] || ((S.bits || {})[`l${n}v`] || []).some(Boolean));
-const lessonOf = item => +((/^l(\d+)v/.exec(item && item.id) || [])[1] || 0);
+// a lesson is a file number in German A1 (12 = item "l12v"), and the id of a path item in other courses ("v3", "g1")
+const lessonId = n => (typeof n === "number" ? `l${n}v` : n);
+const lessonDone = n => { const id = lessonId(n); return !!(S.done[id] || ((S.bits || {})[id] || []).some(Boolean) || (C.gparts[id] || []).some(x => S.done[x])); };
+const lessonOf = item => { const id = (item && (item.gid || item.id)) || "", m = /^l(\d+)v/.exec(id); return m ? +m[1] : id; };
 
 // ---------- one question ----------
 let serial = 0;
@@ -57,7 +59,7 @@ export function dueSteps(max) {
 /** old grammar questions: the first comeback is the same question; later ones test the rule with a new question */
 export function renewGrammar(x) {
   if (!on() || !(((S.rev || {})[x.key] || {}).s >= 1)) return null;
-  const n = +x.key.split("|")[0].slice(1), p = shuffle(learnedIds().filter(id => C.pattern[id].lessons.includes(n)))[0];
+  const g = x.key.split("|")[0], n = C.item.l1v ? +g.slice(1) : g, p = shuffle(learnedIds().filter(id => C.pattern[id].lessons.includes(n)))[0];
   return p ? question(p, 1, { gkey: x.key }) : null;
 }
 export const dueRuleCount = () => dueGrammar().length + duePatterns().length;
@@ -99,11 +101,11 @@ function familyOf(id) {
 /** [[icon, text]]: the clues that make this word easy to remember */
 export function wordClues(w) {
   if (!on() || !w) return [];
-  const out = [], bare = String(w.de).replace(/^(der|die|das) /, "");
-  const g = genderClue(w); if (g) out.push(["🧭", g]);
+  const out = [], bare = String(w.de).replace(/^(der|die|das|le|la|les) |^l'/, "");
+  const g = genderClue(w); if (g && (!g.startsWith("Careful") || learned("p13"))) out.push(["🧭", g]);   // no "careful" before the rule is taught
   if (w.hook) out.push(["🧠", w.hook]);
   const parts = C.patterns.lego[w.id]; if (parts) out.push(["🧩", `${parts[0]} + ${parts[1]}`]);
-  const c = COUSINS.find(x => x[0].toLowerCase() === bare.toLowerCase()); if (c) out.push(["🔑", `English cousin: ${c[1]} (${c[2]})`]);
+  const c = cousins().find(x => x[0].toLowerCase() === bare.toLowerCase()); if (c) out.push(["🔑", `English cousin: ${c[1]} (${c[2]})`]);
   const f = familyOf(w.id);
   if (f) { const rest = f.ids.filter(x => x !== w.id).map(x => C.word[x].de).slice(0, 4); out.push(["👪", `Same family: ${[f.root, ...rest].filter(Boolean).join(", ")}`]); }
   return out;
@@ -112,7 +114,7 @@ export function wordClues(w) {
 export const genderNote = w => { const c = on() && genderClue(w); return c ? `Clue: ${c}.` : ""; };
 /** wrong options that look like the right word (same start or same ending), so that a glance is not enough */
 export function lookAlikes(w, pool) {
-  const b = x => String(x.de).replace(/^(der|die|das) /, "").toLowerCase(), me = b(w);
+  const b = x => String(x.de).replace(/^(der|die|das|le|la|les) |^l'/, "").toLowerCase(), me = b(w);
   if (me.length < 4) return [];
   return pool.filter(x => x.id !== w.id && x.type === w.type && b(x) !== me && (b(x).slice(0, 3) === me.slice(0, 3) || (me.length > 5 && b(x).slice(-4) === me.slice(-4))));
 }

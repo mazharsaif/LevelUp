@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LevelUp glow lab</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#15171c;color:#e8eaed;font:15px/1.4 system-ui,sans-serif}
+  .panel{position:sticky;top:0;z-index:5;background:#1e2127;border-bottom:1px solid #333a44;padding:10px 16px;display:grid;gap:8px}
+  .line{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .lbl{width:84px;color:#9aa0a6;font-size:13px}
+  button,select{font:inherit;color:inherit;background:#2a2f38;border:1px solid #3d4552;border-radius:6px;padding:4px 10px;cursor:pointer}
+  button.on{background:#2f8cff;border-color:#7cc4ff}
+  input[type=range]{width:100%;margin:0;accent-color:#2f8cff}
+  .track{flex:1;min-width:220px;max-width:620px}
+  .ticks{position:relative;height:18px;font-size:12px;font-weight:700}
+  .ticks span{position:absolute;transform:translateX(-50%);cursor:pointer;white-space:nowrap}
+  output{font-variant-numeric:tabular-nums}
+  .stage{display:flex;flex-wrap:wrap;justify-content:center;gap:28px;padding:18px}
+  figure{margin:0;text-align:center}
+  figcaption{margin-bottom:8px;font-weight:700}
+  iframe{width:390px;height:780px;border:8px solid #000;border-radius:36px;background:#04060c;box-shadow:0 0 0 1px #444}
+</style>
+</head>
+<body>
+<div class="panel">
+  <div class="line"><span class="lbl">Page</span><span id="pages" class="line"></span></div>
+  <div class="line"><span class="lbl">Intensity</span>
+    <div class="track"><input id="k" type="range" min="0" max="100" value="100" aria-label="Glow intensity"></div>
+    <output id="kout"></output><span id="presets" class="line"></span>
+    <label><input id="cmp" type="checkbox" checked> Compare with current (100%)</label>
+  </div>
+  <div class="line"><span class="lbl">Level</span>
+    <div class="track"><input id="lv" type="range" min="1" max="100" value="1" aria-label="Level"><div class="ticks" id="ticks"></div></div>
+    <output id="lvout"></output>
+  </div>
+  <div class="line"><span class="lbl">Playback</span>
+    <button id="play">▶ Play</button>
+    <select id="speed" aria-label="Speed"><option value="2">2 levels/s</option><option value="5" selected>5 levels/s</option><option value="10">10 levels/s</option><option value="20">20 levels/s</option></select>
+    <label><input id="loop" type="checkbox"> Stay in this rank (loop)</label>
+  </div>
+</div>
+<div class="stage">
+  <figure id="figNow"><figcaption>Current app (100%)</figcaption><iframe id="now" title="Current glow"></iframe></figure>
+  <figure><figcaption id="capNew"></figcaption><iframe id="new" title="Selected glow"></iframe></figure>
+</div>
+
+<script>
+// Copies of app/js/hero.js. A module import does not work from a file:// page.
+const RANKS = [["E",1,"#8a9bb5","Faint"],["D",10,"#57e3a0","Awakening"],["C",25,"#ff9f43","Rising"],["B",45,"#b48cff","Strong"],["A",70,"#ff6b8a","Overflowing"],["S",95,"#ffe066","Sovereign"]];
+function info(lv) {
+  let i = 0; RANKS.forEach((x, n) => { if (lv >= x[1]) i = n; });
+  const [r, min, col, name] = RANKS[i], nx = RANKS[i + 1];
+  return { i, r, min, col, name, nextAt: nx ? nx[1] : null, p: nx ? (lv - min) / (nx[1] - min) : 1, prev: i ? RANKS[i - 1][2] : "transparent" };
+}
+
+// The intensity rules. --a = progress in the rank (sets the colour, no change). --k = intensity. --g = a × k (sets the strength).
+// At k = 1 each rule is equal to the rule in app/styles.css.
+const TUNE = `
+body.theme-sl{--g:calc(var(--a)*var(--k,1));
+  --accent-soft:color-mix(in srgb,var(--accent) calc(30% + var(--g)*30%),transparent);
+  --glow:0 0 0 1px color-mix(in srgb,var(--accent) 70%,transparent),0 0 calc(14px + var(--g)*18px) var(--accent-soft),
+    inset 0 0 calc(18px + var(--g)*10px) color-mix(in srgb,var(--accent) calc(10% + var(--g)*12%),transparent)}
+body.theme-sl::before{opacity:var(--g)}
+body.theme-sl:not(.home-page)::before,body.theme-sl.in-lesson::before{opacity:calc(var(--g)*.5)}
+body.theme-sl h1,body.theme-sl h2,body.theme-sl h3,body.theme-sl .sys-h,body.theme-sl .lv b{text-shadow:0 0 calc(10px + var(--g)*10px) var(--accent)}
+body.theme-sl .btn:not(.red):not(.ghost):not([disabled]){box-shadow:0 0 calc(12px + var(--g)*10px) var(--accent-soft),inset 0 0 10px var(--accent-soft)}
+@keyframes auraPulse{50%{filter:brightness(calc(1 + .35*var(--k,1)))}}
+a,button{pointer-events:none}
+`;
+
+const ic = d => `<span class="hub-ic"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></span>`;
+const IC = { path:"M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14", review:"M4 12a8 8 0 0114-5l2 2M20 4v5h-5M20 12a8 8 0 01-14 5l-2-2M4 20v-5h5",
+  words:"M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14", games:"M13 2L5 14h6l-1 8 9-12h-6z", progress:"M3 20h18M4 16l5-6 4 4 7-9",
+  party:"M2 20c0-4 3-6 7-6s7 2 7 6M16 5a3.5 3.5 0 010 7", today:"M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M9 15l2 2 4-4" };
+const tile = (id, t, s, wide = "") => `<a class="hub-t t-${id} ${wide}">${ic(IC[id] || IC.path)}<span class="hub-tx"><b>${t}</b><span class="hub-sub">${s}</span></span></a>`;
+const cta = `<div class="home-cta"><button class="btn"><span class="cta-t">Continue: Greetings</span><span class="cta-s">Part 2 of 3 · 5 new words</span></button></div>`;
+const emblem = (size, r) => `<div class="emblem ${size}" data-emb="${r || ""}"><div class="halo"></div><div class="rank"></div></div>`;
+
+const PAGES = {
+  Home: { cls: "home-page", html: () => `<div class="row home-head" style="gap:8px"><button class="coursechip">🇩🇪 <span class="nm">German A1</span> ▾</button><span class="grow"></span><span class="home-streak">🔥 12</span></div>
+    <nav class="hub"><a class="hub-t t-today wide"><span class="hub-ring" style="--p:65"><span><b>26</b><small>of 40 XP</small></span></span><span class="hub-tx"><b>Today</b>
+      <span class="hub-line"><span>Lesson parts</span><span>2/3</span></span><span class="hub-line"><span>Reviews</span><span>12/20</span></span><span class="hub-sub">5 h left</span></span></a>
+    ${tile("path","Path","Week 3")}${tile("review","Review","8 words due")}${tile("words","Words","124 learned")}${tile("games","Games","Best 340")}
+    <a class="hub-t t-progress">${ic(IC.progress)}<span class="hub-tx"><b>Progress</b><span class="hub-sub"><span data-t="r"></span>-Rank, level <span data-t="lv"></span></span></span></a>${tile("party","Party","Learn with friends")}</nav>${cta}` },
+  Today: { cls: "home-page", html: () => `<div class="row today-head"><h1 class="grow">Today</h1><button class="gemchip">⚡ <b>1840</b><span class="sep"></span>💎 <b>35</b></button></div>
+    <button class="today-ring" style="--p:65"><span><b>26</b><small>of 40 XP today</small></span></button>
+    <div class="today-state"><b>12-day streak at stake</b><span>5 h left · reward 💎 5</span></div>
+    <div class="q3"><button class="qt"><b>65%</b><span>XP</span></button><button class="qt"><b>2/3</b><span>Lesson parts</span></button><button class="qt"><b>12/20</b><span>Review</span></button></div>
+    <a class="hub-t wide t-plan">${ic(IC.today)}<span class="hub-tx"><b>Plan: about 8 minutes</b><span class="hub-sub">5 new words, 8 words to recall</span></span></a>${cta}` },
+  Progress: { cls: "", html: () => `<h1>Progress</h1><div class="card sl-only"><div class="sys-h">Status</div>${emblem("big")}
+    <div class="hero-cap">German A1 · <span data-t="r"></span>-Rank · Aura: <b data-t="name"></b> · <span data-t="pct"></span>%</div><div style="height:12px"></div>
+    <div class="row" style="margin-bottom:10px"><div class="grow"><div style="font-size:calc(22px*var(--fs));font-weight:700">LEARNER</div><div class="muted small" data-t="next"></div></div>
+    <div style="text-align:right"><div class="lv">Level</div><div style="font-size:calc(34px*var(--fs));font-weight:800;line-height:1;text-shadow:0 0 12px var(--accent)" data-t="lv"></div></div></div>
+    <div class="hbar"><div style="width:60%"></div></div><div class="statgrid" style="margin-top:10px"><div><span>📖 Words</span><b>124</b></div><div><span>🏆 Mastered</span><b>31</b></div><div><span>🔥 Streak</span><b>12</b></div><div><span>🎯 Accuracy</span><b>87%</b></div></div></div>
+    <div class="card"><div class="sys-h">Progress to A1</div><b>📈 A1 progress</b><div class="hbar" style="margin-top:10px"><div style="width:40%"></div></div></div>` },
+  Ranks: { cls: "", html: () => `<h1>German ranks</h1><div class="rladder">${[...RANKS].reverse().map(([r, lv]) =>
+    `<div class="rstep">${emblem("md", r)}<div class="grow"><div class="rs-h"><b class="rk-${r}">${r}-Rank</b></div><div class="rs-m">From level ${lv}</div></div></div>`).join("")}</div>` },
+  Path: { cls: "", html: () => `<div class="week-h"><b>Week 3</b><div class="muted tiny">2/5 done</div></div><div class="nodes">
+    <button class="node vocab done">✓</button><button class="node grammar done">✓</button><button class="node vocab avail cur">Aa</button><button class="node grammar avail">§</button><button class="node phrases">🔒</button></div>` },
+  Lesson: { cls: "in-lesson", html: () => `<div class="lesson-top"><button class="x">✕</button><div class="bar"><div style="width:45%"></div></div></div>
+    <div class="lesson-body"><div class="q-title">Choose the meaning</div><div class="prompt"><span class="big">Guten Morgen</span></div>
+    <div class="opts"><button class="opt">Good night</button><button class="opt sel">Good morning</button><button class="opt">Goodbye</button><button class="opt">Thank you</button></div></div>
+    <div class="lesson-foot"><button class="btn">Check</button></div>` },
+};
+
+const $ = id => document.getElementById(id);
+const css = new URL("../../../app/styles.css", location.href).href;
+let page = "Home", timer = null;
+const frames = [{ el: $("now"), k: () => 1 }, { el: $("new"), k: () => $("k").value / 100 }];
+
+function draw(f) {
+  const d = f.el.contentDocument;
+  d.body.className = "theme-sl " + PAGES[page].cls;
+  d.getElementById("view").innerHTML = PAGES[page].html();
+  d.defaultView.scrollTo(0, 0);
+}
+
+// Same layer and particles as app/js/hero.js. g = progress × intensity.
+function particles(f, g) {
+  const d = f.el.contentDocument, fx = d.getElementById("aura-fx");
+  const n = g < 0.05 ? 0 : 2 + Math.round(g * 10), key = n + ":" + g.toFixed(1);
+  fx.style.setProperty("--a", g.toFixed(3));
+  if (f.key === key) return;   // a new list restarts the movement, so rebuild only on a visible change
+  f.key = key;
+  let h = "";
+  for (let i = 0; i < n; i++) {
+    const r = k => { const x = Math.sin((i + 1) * 12.9898 * (k + 1)) * 43758.5453; return x - Math.floor(x); };
+    const size = 3 + r(1) * 6 * (0.6 + g * 0.6), dur = 9 + r(2) * 10, op = (0.35 + r(3) * 0.5) * (0.5 + g * 0.5);
+    h += `<span class="pt" style="left:${(r(0)*100).toFixed(1)}%;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;--o:${op.toFixed(2)};--dx:${((r(4)-0.5)*80).toFixed(0)}px;animation-duration:${dur.toFixed(1)}s;animation-delay:-${(r(5)*dur).toFixed(1)}s"></span>`;
+  }
+  fx.innerHTML = h;
+}
+
+function update() {
+  const lv = +$("lv").value, o = info(lv), pct = Math.round(o.p * 100);
+  for (const f of frames) {
+    const d = f.el.contentDocument; if (!d || !d.getElementById("view")) continue;
+    const k = f.k(), st = d.body.style;
+    st.setProperty("--aura", o.p.toFixed(3)); st.setProperty("--k", k);
+    st.setProperty("--rk", o.col); st.setProperty("--rkp", o.prev);
+    particles(f, o.p * k);
+    const text = { lv, r: o.r, name: o.name, pct, next: o.nextAt ? `Next rank at level ${o.nextAt}` : "Highest rank" };
+    d.querySelectorAll("[data-t]").forEach(e => (e.textContent = text[e.dataset.t]));
+    d.querySelectorAll("[data-emb]").forEach(e => {   // the Ranks page shows each emblem at 85%, as the app does
+      const fixed = RANKS.find(x => x[0] === e.dataset.emb), r = fixed ? fixed[0] : o.r;
+      e.style.setProperty("--a", ((fixed ? 0.85 : o.p) * k).toFixed(3)); e.style.setProperty("--rc", fixed ? fixed[2] : o.col);
+      const b = e.querySelector(".rank"); b.className = "rank " + r; b.textContent = r;
+    });
+  }
+  $("kout").textContent = $("k").value + "%";
+  $("capNew").textContent = `Selected: ${$("k").value}%`;
+  $("lvout").innerHTML = `<b style="color:${o.col}">Level ${lv} · ${o.r}-Rank</b> · aura ${pct}% · ${o.nextAt ? `${o.nextAt - lv} level${o.nextAt - lv === 1 ? "" : "s"} to ${RANKS[o.i + 1][0]}` : "top rank"}`;
+}
+
+function stop() { clearInterval(timer); timer = null; $("play").textContent = "▶ Play"; }
+function play() {
+  if (!$("loop").checked && +$("lv").value >= 100) $("lv").value = 1;
+  $("play").textContent = "⏸ Pause";
+  timer = setInterval(() => {
+    const lv = +$("lv").value, o = info(lv);
+    if ($("loop").checked) $("lv").value = lv >= (o.nextAt ? o.nextAt - 1 : 100) ? o.min : lv + 1;
+    else if (lv >= 100) return stop();
+    else $("lv").value = lv + 1;
+    update();
+  }, 1000 / $("speed").value);
+}
+
+const button = (box, label, fn) => { const b = document.createElement("button"); b.textContent = label; b.onclick = () => fn(b); $(box).appendChild(b); return b; };
+for (const name of Object.keys(PAGES)) {
+  const b = button("pages", name, () => {
+    page = name; [...$("pages").children].forEach(x => x.classList.toggle("on", x === b)); frames.forEach(draw); update();
+  });
+  if (name === page) b.classList.add("on");
+}
+for (const v of [100, 75, 50, 35, 25]) button("presets", v + "%", () => { $("k").value = v; update(); });
+for (const [r, lv, col] of RANKS) {
+  const s = document.createElement("span");
+  s.textContent = r; s.style.color = col; s.style.left = `calc(8px + (100% - 16px)*${(lv - 1) / 99})`;
+  s.onclick = () => { $("lv").value = lv; update(); };
+  $("ticks").appendChild(s);
+}
+$("k").oninput = update;
+$("lv").oninput = () => { stop(); update(); };
+$("play").onclick = () => (timer ? stop() : play());
+$("speed").onchange = () => { if (timer) { stop(); play(); } };
+$("cmp").onchange = () => ($("figNow").hidden = !$("cmp").checked);
+
+for (const f of frames) {
+  f.el.onload = () => { draw(f); update(); };
+  f.el.srcdoc = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap"><link rel="stylesheet" href="${css}"><style>${TUNE}</style><body class="theme-sl"><div id="app"><main id="view"></main></div><div id="aura-fx"></div></body>`;
+}
+</script>
+</body>
+</html>

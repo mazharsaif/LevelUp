@@ -25,6 +25,9 @@ VOICES = {"A": "de-DE-KatjaNeural", "B": "de-DE-ConradNeural"}
 # Conrad, Killian, Christoph and Florian). Ingrid and Jonas are Austrian, Leni and Jan are Swiss.
 CAST = {"N": VOICES["A"], "S": VOICES["B"], "A": "de-AT-IngridNeural", "L": "de-AT-JonasNeural", "F": "de-CH-LeniNeural", "M": "de-CH-JanNeural"}
 RATE, SLOW, WORD = "-8%", "-30%", "-12%"
+# the third speed of the long stories: the last unit with this speed -> rate (about 115 and 130 words a minute)
+FAST = [(8, "+6%"), (99, "+20%")]
+CALM_UNITS = 4  # up to this unit a story starts with the normal speed, after it with the third speed
 
 CLIPS: dict[str, tuple[str, str, str]] = {}
 ERRORS: list[str] = []
@@ -75,12 +78,16 @@ def tales() -> list[dict[str, Any]]:
     """The long listening stories (tales.md). The app shows them like a dialogue, with "keys" to tell the story again."""
     out: list[dict[str, Any]] = []
     names: dict[str, str] = {}
+    unit, fast = units(), RATE
     for where, line in lines_of("tales.md"):
         key, _, rest = line.partition(":")
         if line.startswith("## "):
             ident, lesson, scene, title, title_en = cols(line[3:])
             out.append({"id": ident, "lesson": int(lesson), "scene": scene, "title": title, "titleEn": title_en,
                         "long": True, "pre": [], "lines": [], "q": [], "keys": []})
+            fast = next(rate for last, rate in FAST if unit[int(lesson)] <= last)
+            if unit[int(lesson)] > CALM_UNITS:
+                out[-1]["quick"] = True
         elif key == "who":
             names = {k.strip(): v.strip() for k, _, v in (p.partition("=") for p in rest.split(","))}
         elif key == "keys":
@@ -88,7 +95,7 @@ def tales() -> list[dict[str, Any]]:
         elif key in CAST and key in names:
             de, en = cols(rest)
             out[-1]["lines"].append({"sp": names[key], "you": False, "de": de, "en": en,
-                                     "a": clip(de, RATE, CAST[key]), "s": clip(de, SLOW, CAST[key])})
+                                     "a": clip(de, RATE, CAST[key]), "s": clip(de, SLOW, CAST[key]), "f": clip(de, fast, CAST[key])})
         elif line.startswith("? "):
             question, *options, number = cols(line[2:])
             if len(options) < 3 or not 1 <= int(number) <= len(out[-1]["lines"]):
@@ -96,6 +103,36 @@ def tales() -> list[dict[str, Any]]:
             out[-1]["q"].append({"t": "mc", "q": question, "o": options, "a": 0, "line": int(number) - 1})
         else:
             ERRORS.append(f"{where}: unknown line")
+    return out
+
+
+def answer(text: str) -> dict[str, Any]:
+    """"what to say | a model answer | key, key / key": the fields of an answer that the learner speaks"""
+    cue, model, keys = cols(text)
+    groups = [] if keys == "*" else [[k.strip().lower() for k in g.split(",")] for g in keys.split(" / ")]
+    return {"cue": cue, "model": model, "keys": groups, "ma": clip(model, RATE, VOICES["A"])}
+
+
+def says_key(model: str, groups: list[list[str]]) -> bool:
+    """Is one key of each group in the model answer?"""
+    said = " " + re.sub(r"\s+", " ", re.sub(r"[^\wäöüß ]", " ", model.lower())) + " "
+    return all(any(f" {k} " in said or (len(k) >= 5 and k in said) for k in g) for g in groups)
+
+
+def asks() -> list[dict[str, Any]]:
+    """Questions that a lesson asks aloud (questions.md). The voices change, so the learner hears more than one person."""
+    out: list[dict[str, Any]] = []
+    voices = list(CAST.values())
+    for k, (where, line) in enumerate(lines_of("questions.md")):
+        parts = cols(line)
+        if len(parts) != 6 or not parts[0].isdigit():
+            ERRORS.append(f"{where}: needs lesson | question | English | what to say | model | keys")
+            continue
+        voice = voices[k % len(voices)]
+        q: dict[str, Any] = {"lesson": int(parts[0]), "de": parts[1], "en": parts[2], "a": clip(parts[1], RATE, voice), "s": clip(parts[1], SLOW, voice), **answer(" | ".join(parts[3:]))}
+        if not says_key(q["model"], q["keys"]):
+            ERRORS.append(f"{where}: the model answer does not have the key words")
+        out.append(q)
     return out
 
 
@@ -112,15 +149,15 @@ def talks() -> list[dict[str, Any]]:
             de, en = cols(line[2:])
             out[-1]["turns"].append({"de": de, "en": en, "a": clip(de, RATE, voice), "s": clip(de, SLOW, voice)})
         elif line.startswith("> "):
-            cue, model, keys = line[2:].split(" | ")
-            groups = [] if keys.strip() == "*" else [[k.strip().lower() for k in g.split(",")] for g in keys.split(" / ")]
-            out[-1]["turns"][-1].update({"cue": cue.strip(), "model": model.strip(), "keys": groups, "ma": clip(model.strip(), RATE, VOICES["A"])})
+            out[-1]["turns"][-1].update(answer(line[2:]))
+        elif line.startswith("+ "):
+            de, en, cue, model = cols(line[2:])
+            out[-1]["turns"][-1]["more"] = {"de": de, "en": en, "a": clip(de, RATE, voice), "s": clip(de, SLOW, voice), **answer(f"{cue} | {model} | *")}
         else:
             ERRORS.append(f"{where}: unknown line")
     for t in out:
         for turn in t["turns"]:
-            said = " " + re.sub(r"[^\wäöüß ]", " ", turn.get("model", "").lower()) + " "
-            if "keys" not in turn or not all(any(f" {k} " in re.sub(r"\s+", " ", said) or k in said for k in g) for g in turn["keys"]):
+            if "keys" not in turn or not says_key(turn["model"], turn["keys"]):
                 ERRORS.append(f"talks.md: {t['id']}: the model answer does not have the key words: {turn.get('model')}")
     return out
 
@@ -404,8 +441,21 @@ def places() -> dict[int, int]:
     return {number: place for place, number in enumerate(numbers, 1)}
 
 
+def units() -> dict[int, int]:
+    """File number -> number of its unit"""
+    out: dict[int, int] = {}
+    unit = 0
+    for r in (SRC / "plan.md").read_text(encoding="utf-8").split("\n"):
+        if r.startswith("=="):
+            unit += 1
+        elif r.strip() and not r.startswith(("#", "+ ")):
+            out[int(r.split("|")[0])] = unit
+    return out
+
+
 def main() -> None:
     scenes = dialogues()
+    asked = asks()
     stories = tales()
     guided = talks()
     trainer = numbers()
@@ -416,7 +466,7 @@ def main() -> None:
     book = workbook()
     advice = tips()
     place = places()
-    for entry in [*scenes, *stories, *writing, *questions, *book]:
+    for entry in [*scenes, *stories, *writing, *questions, *book, *asked]:
         number = entry["lesson"]
         if number:
             entry["g"], entry["lesson"] = f"g{number}", place[number]
@@ -427,7 +477,11 @@ def main() -> None:
         print(*ERRORS, sep="\n  - ")
         sys.exit(1)
     scenes.sort(key=lambda d: d["lesson"])  # the app lists them in course order
-    data = {"dialogues": scenes, "tales": stories, "talks": guided, "numbers": trainer, "reading": reading, "forms": forms, "writing": writing, "sounds": drills, "why": questions, "workbook": book, "tips": advice, **extra}
+    main_story = {units()[int(t["g"][1:])]: t for t in reversed(stories)}  # the first story of a unit in the file is in its unit check
+    for t in main_story.values():
+        t["main"] = True
+    stories.sort(key=lambda t: t["lesson"])
+    data = {"dialogues": scenes, "tales": stories, "talks": guided, "asks": asked, "numbers": trainer, "reading": reading, "forms": forms, "writing": writing, "sounds": drills, "why": questions, "workbook": book, "tips": advice, **extra}
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if "--audio" in sys.argv:
         asyncio.run(fetch())

@@ -41,7 +41,7 @@ comprendre | to understand | verb | kohñ-PRAHÑ-druh | forms=je comprends, tu c
 dire | to say; to tell | verb | DEER | forms=je dis, tu dis, il dit, nous disons, vous dites, ils disent; perf=j'ai dit
   > Comment dit-on « thank you » en français ? | How do you say "thank you" in French?
   > Il dit bonjour. | He says hello.
-demander | to ask | verb | duh-mahñ-DAY | perf=j'ai demandé
+demander | to ask | verb | duh-mahñ-DAY | perf=j'ai demandé; note=A false friend: it does not mean "to demand".
   > Je demande le chemin. | I ask the way.
   > Demande à ton professeur. | Ask your teacher.
 répondre | to answer | verb | ray-POHÑ-druh | forms=je réponds, tu réponds, il répond, nous répondons, vous répondez, ils répondent; perf=j'ai répondu
@@ -59,7 +59,7 @@ regarder | to look (at); to watch | verb | ruh-gar-DAY | perf=j'ai regardé
 voir | to see | verb | VWAR | forms=je vois, tu vois, il voit, nous voyons, vous voyez, ils voient; perf=j'ai vu
   > Je vois la tour Eiffel ! | I can see the Eiffel Tower!
   > On se voit demain ? | Shall we see each other tomorrow?
-attendre | to wait (for) | verb | ah-TAHÑ-druh | forms=j'attends, tu attends, il attend, nous attendons, vous attendez, ils attendent; perf=j'ai attendu; note=No "for": j'attends le bus.
+attendre | to wait (for) | verb | ah-TAHÑ-druh | forms=j'attends, tu attends, il attend, nous attendons, vous attendez, ils attendent; perf=j'ai attendu; note=No "for": j'attends le bus. A false friend: it does not mean "to attend".
   > J'attends le bus. | I'm waiting for the bus.
   > Attendez une minute, s'il vous plaît. | Wait a minute, please.
 entendre | to hear | verb | ahñ-TAHÑ-druh | forms=j'entends, tu entends, il entend, nous entendons, vous entendez, ils entendent; perf=j'ai entendu
@@ -80,7 +80,7 @@ téléphoner | to phone | verb | tay-lay-foh-NAY | perf=j'ai téléphoné; note=
 appeler | to call | verb | ah-PLAY | forms=j'appelle, tu appelles, il appelle, nous appelons, vous appelez, ils appellent; perf=j'ai appelé
   > Je t'appelle ce soir. | I'll call you tonight.
   > Appelez un taxi, s'il vous plaît. | Call a taxi, please.
-rester | to stay | verb | res-TAY | perf=je suis resté
+rester | to stay | verb | res-TAY | perf=je suis resté; note=A false friend: it does not mean "to rest".
   > Je reste à la maison. | I'm staying at home.
   > Nous restons une semaine. | We're staying for a week.
 rentrer | to go / come home; to go back | verb | rahñ-TRAY | perf=je suis rentré

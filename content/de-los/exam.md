@@ -70,14 +70,14 @@ task: You cannot meet your friend Tom today. Write 3 short sentences in German: 
 check: Apologises
 check: Gives a reason
 check: Suggests another day or time
-model: Hallo Tom, es tut mir leid, ich kann heute nicht kommen. Ich bin krank. Hast du am Freitag Zeit? Viele Grüße
+model: Hallo Tom, es tut mir leid, ich kann heute nicht kommen. Ich bin krank. Hast du am Freitag Zeit? Viele Grüße, Sam
 
 ## write | m2 | 0 | Ask a hotel
 task: Write 3 short sentences in German to a hotel: say when you come, ask for a room, ask about the price.
 check: Says when you arrive
 check: Asks for a room
 check: Asks about the price
-model: Guten Tag, ich komme am 5. Juni. Haben Sie ein Einzelzimmer frei? Was kostet das Zimmer pro Nacht?
+model: Sehr geehrte Damen und Herren, ich komme am 5. Juni. Haben Sie ein Einzelzimmer frei? Was kostet das Zimmer pro Nacht? Mit freundlichen Grüßen, Sam Sharma
 
 ## write | w1 | 6 | Write about you
 task: Introduce yourself in 3 German sentences: name, country or city, and job or study.
@@ -286,3 +286,10 @@ text: In der Tasche sind ein Handy und ein Schlüssel. Die Telefonnummer von Eva
 = Buslinie | 8 / Linie 8
 = Farbe der Tasche | braun
 = Telefon | 0221 4455 / 02214455
+
+## write | u14 | 33 | When do you have time?
+task: A friend wants to meet you. Write 3 German sentences: say one day when you have no time, say one day when you have time, and say a clock time.
+check: You say a day when you have no time.
+check: You say a day when you have time.
+check: You say a clock time with "um".
+model: Am Montag habe ich keine Zeit. Am Mittwoch habe ich Zeit. Wir können uns um halb sieben treffen.

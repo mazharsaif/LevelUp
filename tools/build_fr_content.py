@@ -25,6 +25,8 @@ Word line format (one word, then its examples indented with "> "):
 import hashlib, html, json, os, re, sys
 from typing import Any
 
+import build_fr_patterns
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "content", "fr-a1")
 OUT = os.path.join(ROOT, "app", "data", "fr-a1.json")
@@ -438,10 +440,11 @@ def main():
     phrases = parse_phrases()
     path = build_path(grammar, phrases)
     lint(words, phrases, grammar)
+    pilot = build_fr_patterns.build(path, say, ERR)
     for p in phrases:
         del p["key"]
     data = {"version": 1, "lang": "fr", "planStart": "2026-11-23", "goals": GOALS, "words": words, "grammar": grammar,
-            "phrases": phrases, "path": path, "roadmap": []}
+            "phrases": phrases, "path": path, "roadmap": [], "pilot": {"patterns": "data/fr-a1-patterns.json"}}
     nphr = sum(len(p["items"]) for p in phrases)
     print(f"words {len(words)} · topics {len(TOPICS)} · grammar {len(grammar)} · phrase topics {len(phrases)} ({nphr} phrases) · "
           f"path items {len(path)} ({sum(1 for p in path if p['kind'] == 'vocab')} vocab lessons) · audio clips {len(AUDIO)}")
@@ -452,6 +455,7 @@ def main():
         sys.exit(1)
     if CHECK:
         return
+    build_fr_patterns.write(pilot)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     with open(MANIFEST, "w", encoding="utf-8") as f:

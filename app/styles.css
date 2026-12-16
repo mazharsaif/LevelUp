@@ -1806,7 +1806,7 @@ body.theme-sl{--kt:#4fd8df}
 .pat-ex{font-weight:700}.pat-ex b{color:var(--kt)}
 .pat-ask{margin:16px 2px 10px}
 .pat-rule{font-size:calc(19px*var(--fs));font-weight:700;margin:0 0 8px}.pat-rule b,.pat-tab b{color:var(--kt)}
-.pat-hook{margin:0 0 8px}.pat-hi{margin:0 0 8px;line-height:1.6}
+.pat-hook{margin:0 0 8px}.pat-but{margin-top:12px}.pat-but ul{margin:6px 0 0;padding-left:18px}.pat-but li{margin-bottom:6px}.pat-but li b{color:var(--kt)}.pat-hi{margin:0 0 8px;line-height:1.6}
 .pat-fb{margin:0 0 10px;text-align:center}
 .pat-tabw{overflow-x:auto}.pat-tab{border-collapse:collapse;width:100%;font-size:calc(15px*var(--fs))}
 .pat-tab th,.pat-tab td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}

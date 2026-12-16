@@ -2,8 +2,9 @@
 // The exercises are in lesson.js, the data access is in patterns.js.
 import { C, S, save, today, addXP, XPR, patternStrength, sayStats, syncChecks } from "./store.js";
 import * as pt from "./patterns.js";
-import { COUSINS, FALSE_FRIENDS } from "./patgen.js";
-import { esc, shuffle, wireSpeakers, startPatternPractice, patternCardHTML } from "./lesson.js";
+import { cousins, falseFriends } from "./patgen.js";
+import { L } from "./lang.js";
+import { esc, shuffle, wireSpeakers, startPatternPractice, startSoundDrill, patternCardHTML } from "./lesson.js";
 import { stopAudio, blip } from "./audio.js";
 
 const view = () => document.getElementById("view");
@@ -25,7 +26,7 @@ export const speakSub = () => { const s = sayStats(); return s.learned ? `${s.sa
 export function patternsView(page, id, from, { start }) {
   if (!pt.on()) { view().innerHTML = `<h1>Patterns</h1><p class="muted">This needs the internet once. Connect and open it again.</p>`; return; }
   if (page === "story") return hunt(id, from);
-  const pages = { frames: framesPage, cousins: cousinsPage, stories: storiesPage };
+  const pages = { frames: framesPage, cousins: cousinsPage, stories: storiesPage, sounds: soundsPage };
   if (pages[page]) pages[page]();
   else if (C.pattern[page]) one(C.pattern[page], start);
   else list(start);
@@ -44,7 +45,8 @@ function list(start) {
       return `<button class="card patrow ${ok ? "" : "locked"}" data-p="${p.id}"><span class="grow"><b>${esc(p.title)}</b>
         ${ok ? `<span class="hbar" role="img" aria-label="Strength ${pct(s || 0)}%"><span style="width:${Math.max(4, pct(s || 0))}%"></span></span>` : `<span class="tiny muted">Not learned yet</span>`}</span><span>›</span></button>`; }).join("")}`).join("")}
     <div class="sys-h" style="margin-top:14px">Use them</div>
-    ${row("#/patterns/stories", "🔎", "Pattern stories", `Read and find the pattern · ${Object.keys(done).length} of ${C.patterns.hunts.length} done`)}
+    ${C.patterns.sounds ? row("#/patterns/sounds", "👂", "Train your ear", "Hear two words that sound almost the same") : ""}
+    ${C.patterns.hunts.length ? row("#/patterns/stories", "🔎", "Pattern stories", `Read and find the pattern · ${Object.keys(done).length} of ${C.patterns.hunts.length} done`) : ""}
     ${row("#/patterns/frames", "🧱", "Sentence frames", `${pt.frames().length} sentence starts that you can fill with any word`)}
     ${row("#/patterns/cousins", "🔑", "Word cousins and false friends", "Words you can guess, and words that trick you")}`;
   const w = view().querySelector("#weak"); if (w) w.onclick = () => startPatternPractice(pt.weakest(5), "My weak patterns");
@@ -66,11 +68,17 @@ function framesPage() {
     ${pt.frames().map(f => `<details class="card frame"><summary><b>${esc(f.de)}</b><div class="small muted">${esc(f.en)}</div></summary>${f.items.map(ex).join("")}</details>`).join("")}`;
 }
 function cousinsPage() {
-  const by = new Map(); COUSINS.forEach(([de, en, rule]) => by.set(rule, [...(by.get(rule) || []), [de, en]]));
-  view().innerHTML = `${back("#/patterns", "Patterns")}<h1>Word cousins</h1><p class="muted small">English and German are cousins. Learn the sound change, then guess new words.</p>
-    ${[...by].map(([rule, ws]) => `<div class="card"><b>${esc(rule)}</b><div class="small" style="margin-top:4px">${ws.map(([de, en]) => `<span class="cz"><b lang="de">${esc(de)}</b> ${esc(en)}</span>`).join("")}</div></div>`).join("")}
+  const by = new Map(); cousins().forEach(([de, en, rule]) => by.set(rule, [...(by.get(rule) || []), [de, en]]));
+  view().innerHTML = `${back("#/patterns", "Patterns")}<h1>Word cousins</h1><p class="muted small">English and ${L.name} share many words. Learn the change, then guess new words.</p>
+    ${[...by].map(([rule, ws]) => `<div class="card"><b>${esc(rule)}</b><div class="small" style="margin-top:4px">${ws.map(([de, en]) => `<span class="cz"><b lang="${L.code}">${esc(de)}</b> ${esc(en)}</span>`).join("")}</div></div>`).join("")}
     <h2>False friends</h2><p class="muted small">These look like English words, but they mean something else.</p>
-    ${FALSE_FRIENDS.map(x => `<div class="card"><b lang="de">${esc(x[0])}</b> = ${esc(x[1])}<div class="small muted">Not: ${esc(x[2])}${x[3] ? `. ${esc(x[3])}` : ""}</div></div>`).join("")}`;
+    ${falseFriends().map(x => `<div class="card"><b lang="${L.code}">${esc(x[0])}</b> = ${esc(x[1])}<div class="small muted">Not: ${esc(x[2])}${x[3] ? `. ${esc(x[3])}` : ""}</div></div>`).join("")}`;
+}
+/** ear drills of a course that has no "Use your …" page */
+function soundsPage() {
+  view().innerHTML = `${back("#/patterns", "Patterns")}<h1>Train your ear</h1><p class="muted small">Hear a word and choose. Then say the sentence. No effect on your progress.</p>
+    ${(C.patterns.sounds || []).map(d => `<button class="card storyrow" data-i="${d.id}"><span class="sc">👂</span><span class="grow"><b>${esc(d.title)}</b><div class="tiny muted">${esc(d.how)}</div></span><span>›</span></button>`).join("")}`;
+  view().querySelectorAll("[data-i]").forEach(b => (b.onclick = () => startSoundDrill(C.patterns.sounds.find(d => d.id === b.dataset.i))));
 }
 function storiesPage() {
   const done = S.hunt || {};
@@ -87,7 +95,7 @@ function hunt(id, from) {
   let found = 0, wrong = 0, helped = false;
   view().innerHTML = `${back(home, unit ? `Unit ${unit} check` : "Pattern stories")}<h1>${esc(h.title)}</h1><p class="muted small">${esc(h.titleEn)}</p>
     <div class="card hunt-ask"><b>${esc(h.ask)}</b><div class="small muted" id="cnt" aria-live="polite"></div></div>
-    <div class="card hunt" lang="de">${h.lines.map((l, i) => `<div class="hl"><button class="spk sm" data-a="${l.a || ""}" data-t="${esc(l.parts.join("").replace(/[[\]]/g, ""))}" aria-label="Listen">🔊</button><div>${l.sp ? `<b class="small">${esc(l.sp)}</b> ` : ""}${
+    <div class="card hunt" lang="${L.code}">${h.lines.map((l, i) => `<div class="hl"><button class="spk sm" data-a="${l.a || ""}" data-t="${esc(l.parts.join("").replace(/[[\]]/g, ""))}" aria-label="Listen">🔊</button><div>${l.sp ? `<b class="small">${esc(l.sp)}</b> ` : ""}${
       l.parts.map(x => (isT(x) ? `<button class="hw" data-ok="1">${esc(x.slice(1, -1))}</button>` : x.split(/(\s+)/).map(w => (/\p{L}/u.test(w) ? `<button class="hw">${esc(w)}</button>` : esc(w))).join(""))).join("")}
       <div class="small muted hl-en" hidden lang="en">${esc(l.en)}</div></div></div>`).join("")}</div>
     <button class="btn ghost" id="en">Show the English</button><button class="btn ghost" id="rest">Show the ones I missed</button><div id="qs"></div>`;
