@@ -2607,9 +2607,11 @@ function apkSheet() {
       <li>Open LevelUp from your home screen and log in once. Your progress is the same as on the website.</li>
     </ol>
     <p class="muted small">Needs Android 7 or newer. Lessons update by themselves; when a new app version is out, the app offers it at start.</p>
-    <a class="btn" href="${NATIVE_APK_URL}" download="LevelUp.apk" id="apkdl" style="display:block;text-align:center;text-decoration:none">Download (about 3 MB)</a>
+    <a class="btn" href="${NATIVE_APK_URL}" download="LevelUp.apk" id="apkdl" style="display:block;text-align:center;text-decoration:none">Download (about 6 MB)</a>
     <button class="btn ghost" type="button" id="apkc">Close</button>`, el => {
     el.querySelector("#apkc").onclick = closeSheet;
+    // the real size comes from the server, so the text cannot go old again (feedback 674a)
+    fetch(NATIVE_APK_URL, { method: "HEAD" }).then(r => { const n = +r.headers.get("content-length"); if (n > 1e6) el.querySelector("#apkdl").textContent = `Download (about ${Math.round(n / 1e6)} MB)`; }).catch(() => {});
     el.querySelector("#apkdl").onclick = () => setTimeout(() => toast("Downloading… open it from your notifications"), 300);
   });
 }
