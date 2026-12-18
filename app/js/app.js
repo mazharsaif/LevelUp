@@ -10,7 +10,7 @@ import * as pt from "./patterns.js";
 import { patternsView, patternsSub, speakSub } from "./patternsui.js";
 import { extraView, hasExtra, loadExtra, EXTRA, unitTest } from "./extra.js";
 import { firstSpeed, speedSeg, wireSpeed, againOn, againDue, heardAgain } from "./listen.js";
-import { speakAlong, retell } from "./speak.js";
+import { speakAlong, retell, minuteOf } from "./speak.js";
 import { play, stopAudio } from "./audio.js";
 import { mountSheet } from "./sheet.js";
 import { mountTranslator, closeTranslator } from "./translate.js";
@@ -355,7 +355,7 @@ function homeView() {
       hubTile("speak", "Say it aloud", speakSub()),
       hasExtra() && hubTile("talk", "Voice talk", "AI partner", { href: "#/talk" }),
       C.patterns.sounds && hubTile("ear", "Train your ear", "Two words, one sound?", { href: "#/patterns/sounds" }),
-      hasExtra() ? hubTile("minute", "One minute", (S.talks || {}).minute === today() ? "Done today ✓" : "Today's question", { href: "#/extra/minute", hot: (S.talks || {}).minute !== today() }) : hubTile("practice", "Practice", "Mixed drills", { href: "#/practice" }),
+      hasExtra() ? hubTile("minute", "One minute", (S.talks || {}).minute === today() ? "Done today ✓" : EXTRA && !minuteOf(EXTRA) ? "After your first lesson" : "Today's question", { href: "#/extra/minute", hot: (S.talks || {}).minute !== today() && !(EXTRA && !minuteOf(EXTRA)) }) : hubTile("practice", "Practice", "Mixed drills", { href: "#/practice" }),
     ]) : "")
     + hubGroup("Use it", [
       hasExtra() && hubTile("extra", "Use your German", "", { href: "#/extra" }),

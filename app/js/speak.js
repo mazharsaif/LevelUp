@@ -250,15 +250,22 @@ export function numbers(x, id, from, head) {
 }
 
 // ---------- one minute of speaking a day ----------
-/** today's question: from the units that the learner started */
+/** today's question: only from lessons that the learner has finished.
+ *  A unit gives 1 to 4 questions: the more of its lessons are done, the more questions. */
 export function minuteOf(x) {
-  const open = (C.content.sections || []).filter(s => C.content.path.some(i => i.sec === s.n && i.kind === "vocab" && i.words.some(w => S.words[w]))).map(s => s.key);
-  const pool = x.talks.filter((t, i) => open.includes(t.key) || !i).flatMap(t => t.turns.slice(0, 4).map(n => ({ ...n, t })));
+  const path = C.content.path || [], pool = [];
+  for (const sec of C.content.sections || []) {
+    const items = path.filter(i => i.sec === sec.n && i.kind === "vocab"), done = items.filter(i => S.done[i.id]).length;
+    const t = x.talks.find(d => d.key === sec.key);
+    if (t && done) pool.push(...t.turns.slice(0, Math.ceil((4 * done) / items.length)).map(n => ({ ...n, t })));
+  }
+  if (!pool.length) return null;
   const day = Math.floor(Date.parse(today()) / 864e5);
   return pool[(day * 7) % pool.length];
 }
 export function minute(x, head) {
   const n = minuteOf(x), did = (S.talks || {}).minute === today();
+  if (!n) { view().innerHTML = head("One minute of German", "#/extra") + `<div class="card"><p>Your question of the day comes after your first finished lesson.</p><p class="muted small">It only asks about what you have learned.</p></div><a class="btn" href="#/path" style="display:block;text-align:center;text-decoration:none">Go to my path</a>`; return; }
   view().innerHTML = head("One minute of German", "#/extra") + `<p class="muted small">One question a day. Answer aloud and say two or three sentences more. Then compare.</p>
     <div class="card"><div class="row" style="gap:8px"><button class="spk" id="hear" aria-label="Listen">🔊</button><div class="grow"><b lang="de">${esc(n.de)}</b><div class="small muted">${esc(n.en)}</div></div></div></div>
     <p class="small muted">A start: ${esc(n.cue)}</p><div id="rec"></div>
