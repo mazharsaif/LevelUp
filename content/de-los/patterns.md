@@ -39,28 +39,22 @@ but: In some words from other languages, v sounds like English v: *Vase*, *Visum
 
 ## p2 | A | Decode it: German words that you know | 2
 rule: English and German are cousins. Change one sound and you often see the English word.
-hook: T goes to Z or S. P goes to F. TH goes to D. D goes to T. SH goes to SCH.
+hook: T goes to Z or S. P goes to F. TH goes to D. D goes to T.
 hi: The help comes from English here. Say the German word aloud, then think of an English word.
+calm: Look at the three words. | They look like English words. | You do not need to memorize them now.
 ex: *z*ehn | ten
 ex: *z*wei | two
 ex: *z*u | to
 ask: Compare the first letters. English starts with t. What does German start with? | z | d | p
 | English | German | Examples |
 |---|---|---|
-| t | z, ss, ß | ten → **z**ehn, water → Wa**ss**er, foot → Fu**ß** |
-| p | pf, f | apple → A**pf**el, ship → Schi**ff** |
-| th | d | three → **d**rei, brother → Bru**d**er |
-| d | t | day → **T**ag, door → **T**ür |
-| k | ch | milk → Mil**ch**, make → ma**ch**en |
-| v, f | b | have → ha**b**en, half → hal**b** |
-| gh | ch | night → Na**ch**t, eight → a**ch**t |
-| y | g | yellow → **g**elb, yesterday → **g**estern |
-| sh | sch | fish → Fi**sch**, shoe → **Sch**uh |
-| c | k | coffee → **K**affee, camera → **K**amera |
-| -y | -ig | sunny → sonn**ig**, hungry → hungr**ig** |
-| -ty | -tät | university → Universi**tät**, quality → Quali**tät** |
-| -ic, -ical | -isch | fantastic → fantast**isch**, typical → typ**isch** |
-| verb | verb + -ieren | repair → repar**ieren**, reserve → reserv**ieren** |
+| t | z, ss, ß | ten → **z**ehn ;; water → Wa**ss**er |
+| p | pf, f | apple → A**pf**el ;; help → hel**f**en |
+| th | d | three → **d**rei ;; thank → **d**anken |
+| d | t | day → **T**ag ;; door → **T**ür |
+| k | ch | make → ma**ch**en ;; book → Bu**ch** |
+| v, f | b | have → ha**b**en ;; half → hal**b** |
+| sh | sch | fish → Fi**sch** ;; shoe → **Sch**uh |
 vs: "Pfeffer" is … | pepper | feather | p often becomes pf or f: Pfeffer = pepper.
 vs: "Tür" is … | door | tour | d often becomes t: Tür = door.
 but: False friends look English but are not: *bekommen* = to get, *also* = so, *fast* = almost.

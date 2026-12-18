@@ -306,6 +306,7 @@ fotografieren|photograph|verb + -ieren
 gratulieren|congratulate|verb + -ieren
 diskutieren|discuss|verb + -ieren
 kopieren|copy|verb + -ieren`);
+const EASY_RULES = /^(t → (z|ss|ß)|p → (pf|f)|th|d → t|k → ch|[vf] → b|sh)/;
 export const FALSE_FRIENDS = rows(`bekommen|to get|to become|werden = to become
 also|so, therefore|also|auch = also
 fast|almost|fast|schnell = fast
@@ -634,12 +635,12 @@ const G = {
     if (l === 0) return { q: `How do you say “${part}” in “${w}” (${en})?`, a: s.sound, opts: t.opts(s.sound, SOUNDS.map(x => x.sound)), note: `${part} = ${s.sound}.`, say: w };
     const k = w.toLowerCase().indexOf(part), heard = part === "sp" ? "shp" : part === "st" ? "sht" : s.sound;
     const gap = w.slice(0, k) + "___" + w.slice(k + part.length);
-    return { q: `You hear “${heard}”. Write the missing letters: ${gap} (${en})`, a: part, note: `${s.sound} = ${part}: ${w}.`, say: w };
+    return { q: `Write the missing letters. They sound like “${heard}”: ${gap} (${en})`, a: part, note: `${s.sound} = ${part}: ${w}.`, say: w };
   },
   p2(l, t) {
     const met = FALSE_FRIENDS.filter(x => t.known.has(x[0]));   // a trap is asked only about a word that the learner has learned
     if (met.length && t.rnd() < 0.2) { const [de, en, trap, tip] = t.one(met); return { q: `Careful, a false friend: what does “${de}” mean?`, a: en, opts: t.opts(en, [trap, t.one(FALSE_FRIENDS.filter(x => x[0] !== de))[1]]), note: `${de} = ${en}. ${tip}.` }; }
-    const [r, fresh] = t.word(COUSINS, x => x[0]), [de, en, rule] = r;
+    const [r, fresh] = t.word(COUSINS.filter(x => EASY_RULES.test(x[2])), x => x[0]), [de, en, rule] = r;   // only the rules of the rule card
     const note = `${rule}: ${en} → ${de}.`;
     if (l === 0) return { q: `Which English word is the cousin of “${de}”?`, a: en, opts: t.opts(en, COUSINS.filter(x => x[2] !== rule || x[1][0] === en[0]).map(x => x[1])), note, say: de, fresh };
     return { q: `Decode it: “${de}”. Clue: ${rule}. Write the English cousin.`, a: en, note, say: de, fresh };

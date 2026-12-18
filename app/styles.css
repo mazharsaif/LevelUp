@@ -1804,7 +1804,7 @@ body.theme-sl{--kt:#4fd8df}
 .clues{display:grid;gap:4px;margin:8px 0}
 .clue{font-size:calc(14px*var(--fs));line-height:1.35;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--kt) 12%,transparent)}
 .pat-ex{font-weight:700}.pat-ex b{color:var(--kt)}
-.pat-ask{margin:16px 2px 10px}
+.pat-ask{margin:16px 2px 10px;line-height:1.5}.pat-calm{margin:0 2px 10px}.pat-calm p{margin:0 0 4px}.pat-tab td{line-height:1.6}
 .pat-rule{font-size:calc(19px*var(--fs));font-weight:700;margin:0 0 8px}.pat-rule b,.pat-tab b{color:var(--kt)}
 .pat-hook{margin:0 0 8px}.pat-but{margin-top:12px}.pat-but ul{margin:6px 0 0;padding-left:18px}.pat-but li{margin-bottom:6px}.pat-but li b{color:var(--kt)}.pat-hi{margin:0 0 8px;line-height:1.6}
 .pat-fb{margin:0 0 10px;text-align:center}

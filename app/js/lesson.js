@@ -1218,7 +1218,8 @@ export const patternCardHTML = p => `<p class="pat-rule">${p.rule}</p><p class="
 // Look at the examples first and guess the rule. A guess never counts as a mistake.
 function pnotice(s, lb) {
   const p = C.pattern[s.pid];
-  lb.innerHTML = `<div class="q-title">What do you notice?</div><div class="card">${p.ex.map(exLine).join("")}</div><h3 class="pat-ask">${esc(p.ask.q)}</h3>`;
+  const lines = t => (String(t).match(/[^.?!]+[.?!]?/g) || [t]).map(x => x.trim()).filter(Boolean);   // one sentence for each line
+  lb.innerHTML = `<div class="q-title">What do you notice?</div>${p.calm ? `<div class="pat-calm">${p.calm.map(x => `<p>${x}</p>`).join("")}</div>` : ""}<div class="card">${p.ex.map(exLine).join("")}</div><h3 class="pat-ask">${lines(p.ask.q).map(esc).join("<br>")}</h3>`;
   wireSpeakers(lb);
   const opts = shuffle(p.ask.opts);
   options(lb, opts.map(esc), opts.indexOf(p.ask.a), ok => {

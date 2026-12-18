@@ -39,7 +39,7 @@ def patterns(say: Say, errors: list[str], src: Path = SRC, groups: dict[str, str
             continue
         p = out[-1]
         if line.startswith("|"):
-            cells = [marked(c.strip().replace("**", "*"))[1] for c in line.strip().strip("|").split("|")]
+            cells = [marked(c.strip().replace("**", "*"))[1].replace(" ;; ", "<br>") for c in line.strip().strip("|").split("|")]   # " ;; " = a new line in a cell
             if not cells[0].startswith("--"):
                 p["table"].append(cells)
             continue
@@ -48,6 +48,8 @@ def patterns(say: Say, errors: list[str], src: Path = SRC, groups: dict[str, str
         if key == "ex" and len(cols) == 2:
             plain, shown = marked(cols[0])
             p["ex"].append({"de": plain, "html": shown, "en": cols[1], "a": say(re.sub(r"[+=→]", ",", plain))})
+        elif key == "calm":   # short lines above the examples of the first look (optional)
+            p["calm"] = [marked(c)[1] for c in cols if c]
         elif key == "ask" and len(cols) >= 3:
             p["ask"] = {"q": cols[0], "a": cols[1], "opts": cols[1:]}
         elif key == "vs" and len(cols) >= 4:
