@@ -66,7 +66,7 @@ MANIFEST = ROOT / "tools" / "audio_manifest_los.json"
 CARDS = ROOT / "content" / "de-los" / "cards.md"
 EXTRA = ROOT / "app" / "data" / "de-los-extra.json"
 SPLITS: dict[int, tuple[int, str]] = {}  # file number -> (parts in the first half, date)
-LAYOUT = 5  # change this number when lessons get other words: the app then works out the finished parts again (store.js relayout)
+LAYOUT = 6  # change this number when lessons get other words: the app then works out the finished parts again (store.js relayout)
 # announced once to learners who already have progress (app.js levelWatch)
 ADDED = {"v": "2026-12-15-speak", "title": "New in German A1: more speaking, more stories",
          "text": "Each lesson part now asks you a question that you only hear. You answer aloud. There are 39 stories now, and a "

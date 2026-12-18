@@ -13,6 +13,7 @@
 + 2w23 2w24 2w25 85w5 * 1w15 1w16 1w17
 5 | The alphabet
 6 | Introducing yourself
++ * 29w11 55w7 55w8 29w17 83w13
 3 | Numbers 0-20
 4 | Numbers 21-100
 7 | Getting to know someone

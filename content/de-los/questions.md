@@ -11,7 +11,7 @@
 6 | Woher kommst du? | Where do you come from? | Name your country. | Ich komme aus Indien. | komme, aus
 6 | Und wo wohnst du? | And where do you live? | Name your town. | Ich wohne in Köln. | wohne, in
 6 | Bist du Student? | Are you a student? | Say what you are. | Ja, ich bin Student. | bin, ja, nein
-3 | Wie ist deine Telefonnummer? | What is your phone number? | Say four digits. | Null eins sieben sechs. | null, eins, zwei, drei, vier, fünf, sechs, sieben, acht, neun, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+3 | Wie ist deine Handynummer? | What is your mobile number? | Say four digits. | Null eins sieben sechs. | null, eins, zwei, drei, vier, fünf, sechs, sieben, acht, neun, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
 4 | Wie alt bist du? | How old are you? | Say your age. | Ich bin dreißig Jahre alt. | bin, jahre, alt
 7 | Haben Sie Kinder? | Do you have children? | Say yes or no. | Nein, ich habe keine Kinder. | ja, nein, habe, kind, kinder
 7 | Welche Sprachen sprichst du? | Which languages do you speak? | Name two languages. | Ich spreche Hindi und Englisch. | spreche, deutsch, englisch, hindi, französisch, marathi, spanisch

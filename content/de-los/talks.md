@@ -14,7 +14,7 @@ P: Schön! Woher kommst du? | Nice! Where do you come from?
 P: Wie geht es dir? | How are you?
 > Say that you are well. Ask back. | Danke, gut. Und dir? | gut, super, prima, toll, geht / dir, dich, du
 + Schön! Was machst du heute? | Nice! What are you doing today? | Say one thing. Use "ich". | Ich lerne Deutsch.
-P: Auch gut, danke. Wie ist deine Telefonnummer? | Also good, thanks. What is your phone number?
+P: Auch gut, danke. Wie ist deine Handynummer? | Also good, thanks. What is your mobile number?
 > Say a phone number, digit by digit. | Null eins sieben sechs, drei vier fünf. | null, eins, zwei, drei, vier, fünf, sechs, sieben, acht, neun, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
 P: Danke! Bis morgen! | Thank you! See you tomorrow!
 > Say goodbye. | Tschüss, bis morgen! | tschüss, wiedersehen, morgen, bald, ciao
