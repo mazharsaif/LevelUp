@@ -1012,7 +1012,6 @@ function progressView() {
   const pr = progress(), pc = pace(), r = retention();
   const nG = C.content.path.filter(i => i.kind === "grammar"), nP = C.content.path.filter(i => i.kind === "phrases"), nV = C.content.path.filter(i => i.kind === "vocab"), nU = C.content.path.filter(i => i.kind === "practice");
   const cnt = a => a.filter(i => S.done[i.id]).length;
-  const wDone = nV.filter(i => S.done[i.id]).reduce((a, i) => a + i.words.length, 0);
   const bar = (label, val, max, sub, color) => `<div class="b"><div class="row"><span class="grow">${label}</span><span class="muted">${sub}</span></div>
     <div class="hbar"><div style="width:${max ? 100 * val / max : 0}%;background:${color}"></div></div></div>`;
   const w = itemWeights(), maxOf = k => C.content.path.filter(i => i.kind === k).reduce((a, i) => a + w[i.id], 0);
@@ -1025,7 +1024,7 @@ function progressView() {
   <div class="card" style="display:flex;gap:16px;align-items:center">
     <div class="ring big" style="--p:${pr.total}"><div>${pr.total.toFixed(0)}%<small>of A1</small></div></div>
     <div class="grow bars">
-      ${bar("🔤 Vocabulary", pr.vocab, maxV, `${wDone}/${courseWords().length}`, "var(--green)")}
+      ${bar("🔤 Vocabulary", pr.vocab, maxV, `${r.learned}/${r.total}`, "var(--green)")}
       ${maxT ? bar("🧩 Patterns", pr.pattern, maxT, `${pt.learnedIds().length}/${Object.keys(C.pattern).length}`, "var(--kt)") + bar("🗣 Words I can say", say.say, say.total, `${say.say}/${say.total}`, "var(--kt)") : ""}
       ${bar(`📐 ${chapterKind()}`, pr.grammar, maxG, `${chaptersDone()}/${C.content.grammar.length} chapters`, "var(--blue)")}
       ${maxP ? bar("💬 Phrases", pr.phrases, maxP, `${cnt(nP)}/${nP.length}`, "#ce82ff") : ""}
