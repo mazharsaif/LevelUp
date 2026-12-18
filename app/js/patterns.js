@@ -85,11 +85,17 @@ export function seedReview(pid, day) {
 // The frames whose lesson is done. A frame with quotes inside is only shown on the Patterns page.
 export const frames = () => ((C.patterns || {}).frames || []);
 export const openFrames = item => frames().filter(f => !/"/.test(f.items[0].de) && (lessonDone(f.lesson) || f.lesson === lessonOf(item)));
+const SEEN_KEY = "a1.frameSeen";
+const shownFrames = () => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "{}"); } catch { return {}; } };
+/** remember that a frame sentence was used in a part (kept on this phone only) */
+export function markFrame(de) { try { const m = shownFrames(); m[de] = (m[de] || 0) + 1; localStorage.setItem(SEEN_KEY, JSON.stringify(m)); } catch { /* storage blocked */ } }
 /** sentences from frames, least practised first, the frames of this lesson before others */
 export function frameSentences(item) {
-  const n = lessonOf(item), said = S.say || {};
+  const n = lessonOf(item), said = S.say || {}, seen = shownFrames();
+  // own frames first, but a sentence that was shown before gives way to a new one (review 12-18: "A coffee, please!" came 8 times)
+  const score = x => ((said[x.de] || 0) + (seen[x.de] || 0)) * 2 - (x.own ? 1 : 0);
   return openFrames(item).flatMap(f => f.items.map(x => ({ ...x, f: f.id, own: f.lesson === n, r: Math.random() })))
-    .sort((a, b) => b.own - a.own || (said[a.de] || 0) - (said[b.de] || 0) || a.r - b.r);
+    .sort((a, b) => score(a) - score(b) || a.r - b.r);
 }
 
 // ---------- help on a word card ----------

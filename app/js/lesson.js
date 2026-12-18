@@ -607,7 +607,7 @@ export function patternBitSteps(item, bit) {
   add("Use it", shuffle(ws).map(w => slistenFor(w, ctx)).find(Boolean));
   pt.forPart(item, bit).forEach(x => add("Pattern", x));
   const fr = pt.frameSentences(item).filter(f => sentFair(f.de, ctx)).slice(0, 4), pool = [...fr, ...ws.flatMap(x => x.ex || []).filter(x => x.de && x.en)];
-  if (fr[0]) add("Say it", sayStep(fr[0], pool));
+  if (fr[0]) { add("Say it", sayStep(fr[0], pool)); pt.markFrame(fr[0].de); }
   front.filter(w => w.type_ans).slice(0, 2).forEach(w => add("Say it", st.type(w)));
   const b = front.map(w => buildFor(w, ws, ctx)).find(Boolean);
   add("Say it", b);
@@ -859,6 +859,15 @@ function finishFor(meta) {
   if (meta.fn === "practice") return practiceFinish();
   return () => 0;
 }
+/** A part or review that was left open: {title, at, of}, or null. Today offers it, so a closed app does not lose the work. */
+export function savedRun() {
+  if (R || !USER || !COURSE) return null;
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(RUN_KEY) || "null"); } catch { return null; }
+  if (!d || d.user !== USER || d.course !== COURSE || !Array.isArray(d.steps) || d.i >= d.steps.length || !d.i || !finishFor(d.meta)) return null;
+  return { title: d.title, at: d.i, of: d.mainTotal || d.total };
+}
+export const dropSavedRun = clearRun;
 /** Restore an interrupted lesson after a mid-lesson reload or tab kill (if same learner & course). */
 export function restoreLesson() {
   if (R || !USER || !COURSE) return false;
@@ -2278,7 +2287,8 @@ function spokenStep(front, fr, ctx) {
 /** a question of this lesson or an earlier one (questions.md), the least answered first. Its own questions come in the last part. */
 function askStep(item, bit) {
   const own = item.n, last = bit === bitsOf(item).length - 1, all = C.content.asks || [], said = S.say || {}, mine = all.filter(q => q.lesson === own);
-  const open = [...all.filter(q => q.lesson < own).slice(-12), ...(own === 1 ? mine.slice(0, bit + 1) : last ? mine : [])];
+  const finished = q => !!S.done[`l${q.lesson}v`];   // review 12-18: a question must not come before its lesson is finished
+  const open = [...all.filter(q => q.lesson < own && finished(q)).slice(-12), ...(own === 1 ? mine.slice(0, bit + 1) : last ? mine : [])];
   const q = open.map(x => [x, (said["q:" + x.de] || 0) * 10 - (x.lesson === own ? 5 : 0) + Math.random()]).sort((a, b) => a[1] - b[1]).map(x => x[0])[0];
   return q ? { t: "ask", q, sayDe: "q:" + q.de, key: "q:" + q.de } : null;
 }

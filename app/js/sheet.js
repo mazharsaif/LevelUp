@@ -1,9 +1,14 @@
 // "Fill the sheet": a practice page of German A1 starts with a question, and each right answer fills a row of its tables.
 // The questions come from tools/build_los_sheet.py (g.sheet); the page text and the tables are the normal chapter text.
 import { play, blip } from "./audio.js";
+import { USER, COURSE } from "./store.js";
 
 const GAP = "___";
-const run = {}; // chapter id -> { i, miss, full }: where the learner is, until the app closes
+// chapter id -> { i, miss, full }: where the learner is. Kept on this phone, so a closed app does not empty the sheet (review 12-18).
+const RUN_KEY = "a1.sheetRun";
+const run = (() => { try { const r = JSON.parse(localStorage.getItem(RUN_KEY) || "{}"); return r && typeof r === "object" ? r : {}; } catch { return {}; } })();
+const rk = g => `${USER}|${COURSE}|${g.id}`;   // one learner's sheet is not another's on the same phone
+const keep = () => { try { localStorage.setItem(RUN_KEY, JSON.stringify(run)); } catch { /* storage blocked */ } };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const shuffle = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const ICON = {
@@ -86,15 +91,15 @@ function sections(root, sheet) {
 export function mountSheet(o) {
   const { root, host, g } = o, Q = g.sheet, sec = sections(root, Q), rows = buildRows(root, Q, o.clipOf);
   root.classList.add("fs-body");
-  const st = run[g.id] = run[g.id] || { i: 0, miss: 0, full: o.done };
+  const st = run[rk(g)] = run[rk(g)] || { i: 0, miss: 0, full: o.done };
   rows.forEach((rs, t) => rs.forEach((r, i) => { const k = Q.findIndex(x => x.t === t && x.r === i); r.show(st.full || k < 0 || k < st.i); }));
-  const restart = () => { run[g.id] = { i: 0, miss: 0, full: false }; Object.assign(st, run[g.id]); run[g.id] = st;
+  const restart = () => { run[rk(g)] = { i: 0, miss: 0, full: false }; Object.assign(st, run[rk(g)]); run[rk(g)] = st; keep();
     rows.forEach((rs, t) => rs.forEach((r, i) => r.show(!Q.some(x => x.t === t && x.r === i)))); draw(); host.scrollIntoView({ block: "start" }); };
   const fullCard = () => {
     sec.parts.forEach(p => { p.hidden = false; p.style.order = 0; }); o.onState(true);
     const right = Q.length - st.miss;
     host.innerHTML = `<div class="card fs-card"><h2 class="fs-full">Your sheet is full</h2>
-      <p class="small muted">${st.i ? `${right} of ${Q.length} right the first time. ` : ""}Tap the German to hear it.</p>
+      <p class="small muted">${st.i ? `${right} of ${Q.length} right the first time. ` : ""}Tap the German to hear it.${o.done ? "" : " Next, answer the practice questions. They finish this part."}</p>
       <button type="button" class="btn" data-go>${esc(o.label)}</button>
       <button type="button" class="btn ghost" data-again>Fill it again</button></div>`;
     host.querySelector("[data-go]").onclick = o.practise;
@@ -127,9 +132,9 @@ export function mountSheet(o) {
       if (x.q.includes(GAP)) host.querySelector(".fs-q").innerHTML = filled(x.q, x.ok);
       msg.className = "fs-msg small good"; msg.textContent = "Right. It is in your sheet.";
       row.show(true, true); row.el.classList.remove("now");
-      st.i++; host.querySelector(".fs-head .muted").textContent = `${st.i} of ${Q.length}`;
+      st.i++; keep(); host.querySelector(".fs-head .muted").textContent = `${st.i} of ${Q.length}`;
       setTimeout(() => { // the next question comes by itself, also when the learner left this page
-        if (st.i >= Q.length) st.full = true;
+        if (st.i >= Q.length) { st.full = true; keep(); }
         if (host.isConnected) draw();
       }, missed ? 1900 : 1200);
     }));

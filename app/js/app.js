@@ -5,7 +5,7 @@ import { C, S, USERS, USER, SYNC, userInfo, loadUsers, switchUser, signOut, COUR
 import { setAskHost, loadQuota, askOn, askCap, askLimited, openAsk, mountReasons } from "./ask.js";
 import { setRemindHost, remindOn, remindersSheet, pushStatus, getList, moveReminders } from "./remind.js";
 import * as ct from "./cardtime.js";
-import { esc, wordCard, wireSpeakers, wireGloss, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, colorRegister, startPhrases, abortLesson, inLesson, restoreLesson, speakAvailable, confirmQuit, setNextHook, setAfterHook, setBeforeHook, startAddedWords, shuffle, speakOn, wireMic, startPattern, startSpeak, GRAMMAR_MAX } from "./lesson.js";
+import { esc, wordCard, wireSpeakers, wireGloss, grammarXP, startVocab, startReview, startPractice, startGrammarPractice, deHTML, colorArticles, colorRegister, startPhrases, abortLesson, inLesson, restoreLesson, savedRun, dropSavedRun, speakAvailable, confirmQuit, setNextHook, setAfterHook, setBeforeHook, startAddedWords, shuffle, speakOn, wireMic, startPattern, startSpeak, GRAMMAR_MAX } from "./lesson.js";
 import * as pt from "./patterns.js";
 import { patternsView, patternsSub, speakSub } from "./patternsui.js";
 import { extraView, hasExtra, loadExtra, EXTRA, unitTest } from "./extra.js";
@@ -209,7 +209,7 @@ const daysText = to => { const n = daysBetween(today(), to); return n > 0 ? `${n
 function setupView() {
   document.body.classList.add("in-lesson"); // full screen until setup is done
   const tgt = in3Months();
-  view().innerHTML = `<button class="link" id="sw">‹ Not ${esc(userInfo(USER).name)}?</button><h1>${L.welcome}, ${esc(userInfo(USER).name)}! 👋</h1>
+  view().innerHTML = `<button class="link" id="sw">‹ Not ${esc(userInfo(USER).name)}? Log out</button><h1>${L.welcome}, ${esc(userInfo(USER).name)}! 👋</h1>
   <p class="muted">${courseIcon(C.course.icon)} <b>${esc(C.course.title)}</b> · ${esc(C.course.subtitle || "")}</p>
   <div class="card">
     <label class="f" style="margin-top:0">When do you want to finish A1?</label>
@@ -224,7 +224,7 @@ function setupView() {
     <p class="muted small" style="margin:6px 0 0">⚡ <b>1 XP ≈ one new word learned.</b> Each finished part adds +2 (+1 if perfect) and a whole lesson +5. Reviews give a little (+1 per 5 words recalled) and forgetting costs XP. 20 XP ≈ one new lesson a day.</p>
   </div>
   <button class="btn" id="go">Start learning</button>`;
-  view().querySelector("#sw").onclick = () => { if (isGuest()) { leaveGuest(); return route(); } if (AUTH === "on") return doLogout(); signOut(); route(); };
+  view().querySelector("#sw").onclick = () => { if (isGuest()) { leaveGuest(); return route(); } if (AUTH === "on") { const b = view().querySelector("#sw"); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Log out? Tap again"; return; } return doLogout(); } signOut(); route(); };   // review 12-18: one tap logged out
   // feedback 11-21: next to each XP choice, when it would finish A1 and whether that overshoots the target date
   const etas = () => {
     const to = view().querySelector("#tg").value || tgt, left = remainingXP(S);
@@ -341,10 +341,24 @@ const partyRequests = () => (partyOK() && PARTY && PARTY.mine ? PARTY.mine.reque
 const partySub = () => { const n = partyRequests(); return n ? `${n} request${n > 1 ? "s" : ""}` : (partyOK() && PARTY && PARTY.mine && PARTY.mine.name) || "Learn with friends"; };
 const rulesDue = () => pt.dueRuleCount();
 function reviewTileSub(due) { const g = rulesDue(); return due.length || g ? [due.length && `${due.length} word${due.length > 1 ? "s" : ""}`, g && `${g} ${pt.on() ? "rule" + (g > 1 ? "s" : "") : "grammar"}`].filter(Boolean).join(" · ") + " due" : practiceIds().length >= 2 ? "Practise words" : "No words yet"; }
+/** after a missed day: say what happened (review 12-18: streak 0 and "level down" came without a word) */
+function backCard() {
+  const last = ((S.log || []).at(-1) || {}).d, away = last ? daysBetween(last, today()) : 0;
+  let seen = ""; try { seen = localStorage.getItem("a1.backSeen") || ""; } catch { /* ignore */ }
+  if (away < 2 || seen === today() || (S.hit || {})[today()]) return "";
+  return `<div class="card" id="back"><b>👋 Welcome back</b><p class="small" style="margin:6px 0">You did not study for ${away - 1} day${away - 1 === 1 ? "" : "s"}, so your streak went back to 0. That is all: your lessons and words are kept.</p>
+    <p class="small muted" style="margin:0 0 8px">Words that were due may count less for a while. Do your reviews first and they come back.</p><button class="btn ghost" id="backok" style="margin-top:0">Got it</button></div>`;
+}
+/** the part or review that the learner left open (review 12-18: a closed app lost the work) */
+function resumeCard() {
+  const r = savedRun();
+  return r ? `<div class="card" id="resume"><b>▶ Pick up where you stopped</b><div class="muted small" style="margin:4px 0 8px">${esc(r.title)} · card ${r.at + 1} of ${r.of}</div>
+    <button class="btn" id="resumego" style="margin-top:0">Continue</button><button class="link" id="resumedrop">Start this part again instead</button></div>` : "";
+}
 function homeView() {
   const quest = questMode(), due = dueWords(), it = quest ? nextPick() : nextItem();
   const week = quest ? thisWeek() : 0, added = hasExtra() ? addedWords().length : 0;
-  view().innerHTML = homeHead() + apkBanner() + (courseStarted() ? "" : guideCard() + (hasExtra() ? `<a class="card storyrow" href="#/extra/place" style="text-decoration:none"><span class="sc">🧭</span><span class="grow"><b>You know some German already?</b><div class="tiny muted">Take a short test and skip what you know</div></span><span>›</span></a>` : "")) + todayStrip(due)
+  view().innerHTML = homeHead() + apkBanner() + backCard() + resumeCard() + (courseStarted() ? "" : guideCard() + (hasExtra() ? `<a class="card storyrow" href="#/extra/place" style="text-decoration:none"><span class="sc">🧭</span><span class="grow"><b>You know some German already?</b><div class="tiny muted">Take a short test and skip what you know</div></span><span>›</span></a>` : "")) + todayStrip(due)
     + (hasExtra() && againDue().length ? `<a class="card storyrow" id="again" href="#/extra/again" style="text-decoration:none"><span class="sc">🎧</span><span class="grow"><b>Listen again</b><div class="tiny muted">${againDue().length === 1 ? "One story" : againDue().length + " stories"} from before. No text first</div></span><span>›</span></a>` : "")
     + hubGroup("Study", [
       hubTile("path", quest ? "Path" : "Skills", !quest ? "Any skill" : week >= 1 && week <= weekPlan().nWeeks ? `Week ${week}` : "Lessons", { href: "#/path" }),
@@ -370,6 +384,9 @@ function homeView() {
       hubTile("settings", "Settings", "", { href: "#/settings" }),
     ], "small you")
     + (it ? lessonCTA(it) : allDoneCard());
+  const bk = view().querySelector("#backok"); if (bk) bk.onclick = () => { try { localStorage.setItem("a1.backSeen", today()); } catch { /* ignore */ } view().querySelector("#back")?.remove(); };
+  const rg = view().querySelector("#resumego"); if (rg) rg.onclick = () => { location.hash = "#/lesson"; };
+  const rd = view().querySelector("#resumedrop"); if (rd) rd.onclick = () => { dropSavedRun(); view().querySelector("#resume")?.remove(); };
   const nb = view().querySelector("#next"); if (nb) nb.onclick = () => startItem(it);
   const sp = view().querySelector('[data-tile="speak"]'); if (sp) sp.onclick = () => { if (!startSpeak()) toast("Finish a lesson first. Then you can say its words."); };
   view().querySelector('[data-tile="review"]').onclick = () => reviewOrPractise(due);
@@ -976,7 +993,7 @@ function chartSVG(pc) {
     m.setMonth(m.getMonth() + 1);
   }
   const proj = pc.projected && t >= start ? `<line x1="${X(t)}" y1="${Y(pc.actual)}" x2="${X(pc.projected <= end ? pc.projected : end)}" y2="${Y(pc.projected <= end ? 100 : pc.actual + pc.actualPerDay * daysBetween(t, end))}" stroke="#a970ff" stroke-width="2.5" stroke-dasharray="2 4" stroke-linecap="round"/>` : "";
-  const ex = Math.min(100, Math.max(0, 100 * daysBetween(start, t) / Math.max(1, daysBetween(start, target)))), youUp = pc.actual >= ex;
+  const ex = pc.expected, youUp = pc.actual >= ex;   // the same number as the Path and the tile (review 12-18: three different numbers)
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Expected versus actual pace">
     ${grid}${ticks}
     <line x1="${X(target)}" x2="${X(target)}" y1="${T}" y2="${H - B}" stroke="var(--amber)" stroke-dasharray="3 3"/>
