@@ -134,7 +134,9 @@ function addChecks(c, pats) {
     const k = out.findIndex(it => (typeof p.lessons[0] === "number" ? it.id === `l${p.lessons[0]}v` : (it.gid || it.id) === p.lessons[0])), first = out[k];
     if (!first) continue;
     const it = { id: `pt${p.id.slice(1)}`, kind: "pattern", pid: p.id, sec: first.sec, title: p.title, weight: own ? 0 : share * PATTERN_SIZE, week: first.week, day: first.day, words: [] };
-    if (first.after) it.after = first.after;
+    // A pattern waits for what comes before it on the path (feedback be74: "complete the first lesson first").
+    const before = out[k - 1];
+    if (first.after) it.after = first.after; else if (before) it.after = before.gid || before.id;
     first.after = it.id;
     out.splice(k, 0, it);
   }

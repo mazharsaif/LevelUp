@@ -46,8 +46,10 @@ class CourseData(val course: Course, val content: LangContent, val patterns: Lis
             val l = pt.lessons.firstOrNull() ?: continue
             val k = out.indexOfFirst { if (l.isString) (it.gid ?: it.id) == l.content else it.id == "l${l.content}v" }
             val first = out.getOrNull(k) ?: continue
+            val before = out.getOrNull(k - 1)   // a pattern waits for what comes before it on the path (feedback be74)
             val item = PathItem(id = "pt${pt.id.substring(1)}", kind = "pattern", pid = pt.id, sec = first.sec, title = pt.title,
-                weight = if (own) 0.0 else share * PATTERN_SIZE, week = first.week, day = first.day, after = first.after)
+                weight = if (own) 0.0 else share * PATTERN_SIZE, week = first.week, day = first.day,
+                after = first.after ?: before?.let { it.gid ?: it.id })
             first.after = item.id
             out.add(k, item)
         }
