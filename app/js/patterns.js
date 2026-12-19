@@ -112,8 +112,8 @@ export function wordClues(w) {
   if (w.hook) out.push(["🧠", w.hook]);
   const parts = C.patterns.lego[w.id]; if (parts) out.push(["🧩", `${parts[0]} + ${parts[1]}`]);
   const c = cousins().find(x => x[0].toLowerCase() === bare.toLowerCase()); if (c) out.push(["🔑", `English cousin: ${c[1]} (${c[2]})`]);
-  const f = familyOf(w.id);
-  if (f) { const rest = f.ids.filter(x => x !== w.id).map(x => C.word[x].de).slice(0, 4); out.push(["👪", `Same family: ${[f.root, ...rest].filter(Boolean).join(", ")}`]); }
+  const f = familyOf(w.id);   // the clue lists only family words that the learner has met (review 12-19)
+  if (f) { const rest = f.ids.filter(x => x !== w.id && S.words[x]).map(x => C.word[x].de).slice(0, 4); if (rest.length) out.push(["👪", `Same family: ${[f.root, ...rest].filter(Boolean).join(", ")}`]); }
   return out;
 }
 /** what to look at after a wrong gender */
