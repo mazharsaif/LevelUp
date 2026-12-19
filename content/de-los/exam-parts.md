@@ -123,7 +123,7 @@ Hallo, hier ist Nina. Am Samstag geht es nicht, meine Schwester kommt. Passt dir
 
 ## listen | 3 | Messages from offices
 Guten Tag, hier ist die Sprachschule. Ihr Kurs beginnt nicht am ersten, sondern am achten März. | When does the course start? | 8 March | 1 March | 18 March
-Hier ist die Bücherei. Ihr Buch ist da. Wir haben heute bis neunzehn Uhr auf. | How long is the library open today? | Until 7 pm | Until 9 pm | Until 5 pm
+Hier ist die Bücherei. Ihr Buch ist da. Wir sind heute bis neunzehn Uhr geöffnet. | How long is the library open today? | Until 7 pm | Until 9 pm | Until 5 pm
 Guten Tag, Firma Meier. Sie haben Ihre Tasche bei uns vergessen. Sie ist an der Rezeption. | Where is the bag? | At the reception | In the office | In the car
 Guten Tag, hier spricht Doktor Lang. Die Praxis ist diese Woche geschlossen. Bei einem Notfall wählen Sie die eins eins zwei. | What do you do in an emergency? | Call 112 | Go to the practice | Wait until next week
 

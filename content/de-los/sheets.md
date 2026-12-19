@@ -213,7 +213,7 @@ skip: 1
 + gern
 - lieber | lieber compares: you like one thing more.
 - am liebsten | am liebsten is for your favourite.
-? 2.2 | Tea is good, but coffee is better for you. | Ich trinke ___ Kaffee.
+? 2.2 | You like tea, but you prefer coffee. | Ich trinke ___ Kaffee.
 + lieber
 - gern | gern does not compare.
 - am liebsten | am liebsten is for your favourite of all.
@@ -389,7 +389,7 @@ skip: 2
 - nein | nein is the answer to a question.
 ? 1.2 | the opposite of “sehr” | Das gefällt mir ___.
 + gar nicht
-- sehr gut | Say: gefällt mir gut, or gefällt mir sehr.
+- sehr gut | sehr gut is not the opposite. It means the same as sehr.
 - toll | toll goes with: Ich finde das …
 ? 1.3 | the opposite of “ganz toll” | Ich finde das ___.
 + schlecht

@@ -297,6 +297,7 @@ vs: Der Tisch ist neu. ___ ist groß. | Er | Es | The last letter helps: deR →
 vs: ___ Wasser | das | der | -er is a clue only for people. Learn das Wasser, die Butter, das Zimmer.
 but: der words that end in -e: *der Name*, *der Käse*, *der Kaffee*, *der Junge*.
 but: *die Geschichte* starts with Ge-. *der Moment* ends in -ment.
+but: *der Raum*, *der Baum* and *der Traum* end in -um, but they are der.
 but: *das Wasser*, *die Butter*, *die Nummer*: -er is a clue only for people.
 
 ## p14 | C | Plural in five lines | 76
@@ -321,6 +322,7 @@ vs: die Freundin → | die Freundinnen | die Freundine | -in becomes -innen.
 but: Many words also get two dots: *Vater → Väter*, *Mutter → Mütter*, *Apfel → Äpfel*, *Bruder → Brüder*.
 but: *Stuhl → Stühle*, *Hand → Hände*, *Stadt → Städte*.
 but: *Mann → Männer*, *Schwester → Schwestern*.
+but: *die Frau → die Frauen*: a die word with the ending -u still takes -en, not -s.
 
 ## p15 | C | The "ein" family: learn one, get seven | 24 | 25, 27, 35, 53, 54
 rule: ein, kein, mein, dein, sein, ihr and unser take the same endings. die words and plurals add -e.
@@ -365,7 +367,7 @@ vs: Das Haus ist ___ groß. | nicht | kein | An adjective takes nicht.
 vs: Das ist ___ meine Tasche. | nicht | keine | Before mein, dein, der, die, das use nicht.
 vs: Hast du kein Geld? ___, ich habe Geld! | Doch | Ja | "doch" = yes after a "no" question.
 but: Languages take *kein*: *Ich spreche kein Französisch.*
-but: With jobs, both work: *Ich bin kein Arzt.* / *Ich bin nicht Arzt.*
+but: With jobs, say *Ich bin kein Arzt.* Do not say “Ich bin nicht Arzt.”
 but: After a “no” question, “yes” is *doch*.
 
 ## p17 | D | The object: only der changes | 26 | 30, 48
@@ -504,6 +506,7 @@ vs: "Viertel vor neun" is … | 8:45 | 9:15 | vor = before, nach = after.
 but: The night takes *in der*: *in der Nacht*.
 but: A year alone takes no word: *2026*.
 but: Say *am Wochenende*.
+but: With heute, morgen and gestern there is no “am”: *heute Abend*, *morgen früh*, *gestern Abend*.
 
 ## p23 | E | The past: ge … t | 44 | 45, 46, 42
 rule: haben + ge- + stem + -t at the end. Movement or a change of state takes sein.

@@ -31,8 +31,8 @@ das Brot = the bread; der Kaffee = the coffee; die Karte = the ticket; das = tha
 ## f14 | Das ist … | This is … | 19
 mein Bruder = my brother; meine Schwester = my sister; gut = good; sehr schön = very nice; nicht richtig = not right; zu teuer = too expensive; mein Platz = my seat
 ## f15 | Ich habe … | I have … | 21
-keine Zeit = no time; keine Kinder = no children; keinen Hunger = no hunger (I am not hungry); kein Geld = no money; kein Auto = no car; keine Ahnung = no idea
-## f16 | Gibt es hier …? | Is there … here? | 21
+keine Zeit = no time; keine Kinder = no children; kein Problem = no problem; kein Geld = no money; kein Auto = no car; keine Ahnung = no idea
+## f16 | Gibt es hier …? | Is there … here? | 26
 einen Supermarkt = a supermarket; eine Apotheke = a pharmacy; ein Café = a café; eine Toilette = a toilet; einen Bus = a bus; WLAN = wifi
 ## f17 | Ich möchte … | I would like … | 28
 einen Kaffee = a coffee; ein Bier = a beer; eine Suppe = a soup; bezahlen = to pay; Deutsch lernen = to learn German; einen Tisch für zwei = a table for two; nach Hause gehen = to go home

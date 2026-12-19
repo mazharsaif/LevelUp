@@ -12,7 +12,6 @@ arbeiten; die Arbeit
 wohnen; die Wohnung; der Wohnort; das Wohnzimmer; die Wohngemeinschaft
 fragen; die Frage
 antworten; beantworten; die Antwort
-spielen; das Beispiel
 lernen; kennenlernen; der Lehrer; die Lehrerin
 suchen; besuchen; versuchen; untersuchen
 machen; aufmachen; zumachen; anmachen; ausmachen
@@ -31,6 +30,6 @@ das Jahr; die Jahreszeit
 die Zeit; die Zeitung; die Uhrzeit; die Freizeit; die Jahreszeit
 krank; die Krankheit; das Krankenhaus; der Krankenpfleger; die Krankschreibung
 die Stadt; die Hauptstadt; die Innenstadt; der Stadtplan
-der Freund; die Freundin; sich freuen
+der Freund; die Freundin
 das Land; das Ausland; Deutschland
 der Schmerz: die Kopfschmerzen; die Rückenschmerzen; die Zahnschmerzen; die Bauchschmerzen; die Halsschmerzen

@@ -58,12 +58,12 @@
 31 | Siehst du den Bus? | Do you see the bus? | Say: yes, I see it. | Ja, ich sehe ihn. | ihn, ja, nein
 69 | Für wen ist das Geschenk? | Who is the present for? | Name a person with "für". | Das ist für meine Mutter. | für
 22 | Wie spät ist es? | What time is it? | Say: it is ten o'clock. | Es ist zehn Uhr. | uhr, halb, viertel, es ist
-23 | Wann frühstückst du? | When do you have breakfast? | Say a time with "um". | Ich frühstücke um halb acht. | um, uhr, halb, viertel
+38 | Wann frühstückst du? | When do you have breakfast? | Say a time with "um". | Ich frühstücke um halb acht. | um, uhr, halb, viertel
 34 | Wann hast du Zeit? | When do you have time? | Name a day. | Am Montag habe ich Zeit. | montag, dienstag, mittwoch, donnerstag, freitag, samstag, sonntag, heute, morgen
 34 | Wie lange arbeitest du heute? | How long are you working today? | Say until when. | Bis fünf Uhr. | bis, stunden, uhr
 73 | Bist du schon fertig? | Are you ready already? | Say: no, not yet. | Nein, noch nicht. | noch, ja, schon, nein
 33 | Wann hast du Geburtstag? | When is your birthday? | Say a date. | Am dritten Mai. | am, im
-86 | Hast du die Hausaufgaben gemacht? | Have you done the homework? | Say yes or no. | Ja, ich habe sie gemacht. | ja, nein, habe
+46 | Hast du die Hausaufgaben gemacht? | Have you done the homework? | Say yes or no. | Ja, ich habe sie gemacht. | ja, nein, habe
 37 | Wann stehst du auf? | When do you get up? | Say a time. | Ich stehe um sieben Uhr auf. | um, uhr, stehe, halb
 38 | Was machst du am Abend? | What do you do in the evening? | Say two things. | Ich koche und dann lese ich. | ich
 80 | Können Sie mir bitte helfen? | Can you help me, please? | Say yes, gladly. | Ja, gern. | ja, gern, gerne, natürlich, klar
@@ -103,7 +103,7 @@
 82 | Was soll ich mitbringen? | What should I bring? | Name a food or a drink. | Bring bitte einen Salat mit. | salat, kuchen, bring, nichts, getränke, saft, wein
 52 | Wie findest du die Farbe? | What do you think of the colour? | Give your opinion. | Ich finde sie sehr schön. | finde, gefällt, schön, hässlich, gut
 88 | Was siehst du gern im Fernsehen? | What do you like to watch on TV? | Name something. | Ich sehe gern Filme. | gern, film, filme, sehe, nichts
-53 | Welcher Film gefällt dir? | Which film do you like? | Answer with "dieser" or a name. | Der neue Film gefällt mir. | gefällt, film, dieser, der
+53 | Welcher Film gefällt dir? | Which film do you like? | Name a film or say what you like. | Der neue Film gefällt mir. | gefällt, film, dieser, der
 54 | Nimmst du dieses Hemd? | Are you taking this shirt? | Say yes: I'll take it. | Ja, ich nehme es. | nehme, ja, nein
 55 | Welche Größe haben Sie? | What size are you? | Say a size. | Ich habe Größe vierzig. | größe, habe, 40, m, l
 55 | Passt die Jacke? | Does the jacket fit? | Say that it is too small. | Nein, sie ist zu klein. | klein, groß, passt, ja, nein, zu

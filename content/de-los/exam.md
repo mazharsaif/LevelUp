@@ -14,9 +14,8 @@ Viele Grüße, Anna (2. Stock)
 
 ## read | A sign at the doctor
 Praxis Dr. Berger
-Montag bis Donnerstag: 8 bis 17 Uhr
-Freitag: 8 bis 12 Uhr
-Mittwochnachmittag geschlossen.
+Montag, Dienstag, Donnerstag: 8 bis 17 Uhr
+Mittwoch, Freitag: 8 bis 12 Uhr
 ? You can go on Friday at 3 p.m. | false
 ? On Monday at 9 a.m. the practice is open. | true
 ? On Wednesday afternoon it is closed. | true

@@ -60,7 +60,7 @@ Wir haben {keine} Milch und {keinen} Käse.
 Mutter, Vater, Tisch, Bruder | Tisch | A table is not a person in the family.
 Oma, Opa, Tante, Montag | Montag | Montag is a day.
 Sohn, Tochter, Baby, Büro | Büro | An office is a place.
-rot, blau, grün, schnell | schnell | "schnell" is not a colour.
+Tochter, Onkel, Mutter, Stuhl | Stuhl | A chair is not a person in the family.
 
 ## sort | 45 | haben or sein?
 columns: haben, sein
@@ -90,15 +90,15 @@ Annas Woche:
 Montag 9–17 Uhr Arbeit
 Dienstag 18 Uhr Deutschkurs
 Mittwoch frei ab 16 Uhr
-Donnerstag 15 Uhr Zahnarzt
+Donnerstag 15 Uhr Arzt
 Samstag Geburtstag von Max
 ? When can Anna meet you for coffee? | Wednesday at 5 pm | Monday at 10 am | Thursday at 3 pm
-? What does Anna do on Tuesday evening? | She has a German course | She goes to the dentist | She is free
+? What does Anna do on Tuesday evening? | She has a German course | She goes to the doctor | She is free
 
 ## gaps | 67 | What can you do?
 Ich {kann} gut kochen, aber ich {kann} nicht singen.
 Mein Freund {will/möchte} Gitarre lernen.
-{Kannst} du am Samstag kommen? Wir {wollen} eine Party machen.
+{Kannst/Möchtest} du am Samstag kommen? Wir {wollen/möchten/können} eine Party machen.
 
 ## table | 68 | Modal verbs
 Person | können | müssen | dürfen | wollen
@@ -121,7 +121,7 @@ Die Fahrräder sollen in den Keller.
 ## gaps | 69 | For whom?
 Die Blumen sind für {meine} Mutter. Der Kuchen ist für {meinen} Vater.
 Wir gehen durch {den} Park und um {den} See.
-Ich trinke Kaffee {ohne} Milch.
+Ich trinke Kaffee {ohne} Milch. (without)
 
 ## gaps | 70 | A day with the dative
 Ich fahre mit {dem} Bus zur Arbeit. Nach {der} Arbeit gehe ich {zum} Arzt.
@@ -142,7 +142,7 @@ front | Wo ist der Ball? | vor der Kiste | hinter der Kiste | in der Kiste
 between | Wo ist der Ball? | zwischen den Kisten | unter den Kisten | auf den Kisten
 
 ## gaps | 71 | My room
-Mein Bett steht {am/beim} Fenster. {Über} dem Bett hängt ein Bild. (above)
+Mein Bett steht {neben} dem Fenster. (next to) {Über} dem Bett hängt ein Bild. (above)
 Der Computer steht {auf} dem Schreibtisch. (on top)
 {Zwischen} dem Schrank und der Tür ist ein Regal. (between)
 Die Schuhe stehen {unter} dem Stuhl. (under)
@@ -168,7 +168,7 @@ Super, dann am Sonntag!
 ## gaps | 75 | No, not at all
 Ich habe {keine} Zeit und {keinen} Hunger.
 Das ist {nicht} richtig. Ich komme heute {nicht}.
-Kommst du nicht mit? {Doch}, ich komme!
+Kommst du nicht? {Doch}, ich komme!
 
 ## sort | 76 | Guess the article
 columns: der, die, das
@@ -205,9 +205,9 @@ Das kostet zwölf Euro.
 Kann ich mit Karte zahlen?
 Ja, natürlich.
 
-## sort | 49 | What do I wear?
+## sort | 49 | Hot or cold?
 columns: Es ist kalt, Es ist heiß
-der Mantel = Es ist kalt; die Mütze = Es ist kalt; der Schnee = Es ist kalt; die Sonne = Es ist heiß; das T-Shirt = Es ist heiß; der Sommer = Es ist heiß; der Winter = Es ist kalt; das Eis = Es ist heiß
+der Mantel = Es ist kalt; die Mütze = Es ist kalt; der Schnee = Es ist kalt; die Sonne = Es ist heiß; das T-Shirt = Es ist heiß; der Sommer = Es ist heiß; der Winter = Es ist kalt; das Eis = Es ist kalt
 
 ## gaps | 55 | In the clothes shop
 Guten Tag! Ich {suche/möchte} eine Jacke.

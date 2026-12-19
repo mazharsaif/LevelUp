@@ -125,7 +125,7 @@ P: Und wo ist die Katze? | And where is the cat?
 P: Wohin soll ich die Lampe stellen? | Where should I put the lamp?
 > Say: next to the sofa. | Stell sie neben das Sofa. | neben
 P: Wohin gehst du jetzt? | Where are you going now?
-> Say: to the cinema or the park. | Ich gehe ins Kino. | ins, in den, in die, zum, zur, nach
+> Say: to the cinema or the park. | Ich gehe ins Kino. | ins, in das, in den, in die, zum, zur, nach
 + Was kaufst du dort? | What are you buying there? | Name two things, or say: nothing. | Ich kaufe Brot und Milch.
 P: Mit wem gehst du? | Who are you going with?
 > Say: with my friend. | Mit meinem Freund. | mit meinem, mit meiner, mit meinen, allein
@@ -159,7 +159,7 @@ P: Dreimal am Tag. Gute Besserung! | Three times a day. Get well soon!
 
 ## t11 | free | 👗 | Buy clothes | clothes | N
 P: Guten Tag! Kann ich Ihnen helfen? | Hello! Can I help you?
-> Say what you are looking for. | Ja, ich suche eine Jacke. | suche, brauche, möchte
+> Say what you are looking for. | Ja, ich suche eine Jacke. | suche, brauche, möchte, hätte
 P: Welche Größe haben Sie? | Which size are you?
 > Say your size. | Größe vierzig. | größe, 36, 38, 40, 42, 44, vierzig, achtunddreißig, zweiundvierzig, medium, m, l, s
 + Für wen ist die Jacke? | Who is the jacket for? | Say for whom. | Für mich.

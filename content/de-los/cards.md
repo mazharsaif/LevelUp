@@ -144,7 +144,7 @@ genießen | genießt | genießt | hat genossen
 aufräumen | räumst auf | räumt auf | hat aufgeräumt
 eine Verabredung treffen | triffst eine Verabredung | trifft eine Verabredung | hat eine Verabredung getroffen
 bestätigen | bestätigst | bestätigt | hat bestätigt
-verabredet sein | bist verabredet | ist verabredet | ist verabredet gewesen
+verabredet sein | bist verabredet | ist verabredet | -
 vorschlagen | schlägst vor | schlägt vor | hat vorgeschlagen
 ausgehen | gehst aus | geht aus | ist ausgegangen
 tanzen gehen | gehst tanzen | geht tanzen | ist tanzen gegangen
@@ -227,7 +227,7 @@ hängen | hängst | hängt | hat gehangen
 sitzen | sitzt | sitzt | hat gesessen
 stellen | stellst | stellt | hat gestellt
 legen | legst | legt | hat gelegt
-ziehen | ziehst | zieht | ist gezogen
+ziehen | ziehst | zieht | ist gezogen (move), hat gezogen (pull)
 einsteigen | steigst ein | steigt ein | ist eingestiegen
 aussteigen | steigst aus | steigt aus | ist ausgestiegen
 werden | wirst | wird | ist geworden
@@ -264,10 +264,10 @@ sich kümmern | kümmerst dich | kümmert sich | hat sich gekümmert
 sich krankmelden | meldest dich krank | meldet sich krank | hat sich krankgemeldet
 kriegen | kriegst | kriegt | hat gekriegt
 sich interessieren | interessierst dich | interessiert sich | hat sich interessiert
-an sein | bist an | ist an | ist an gewesen
-aus sein | bist aus | ist aus | ist aus gewesen
-auf sein | bist auf | ist auf | ist auf gewesen
-zu sein | bist zu | ist zu | ist zu gewesen
+an sein | bist an | ist an | -
+aus sein | bist aus | ist aus | -
+auf sein | bist auf | ist auf | -
+zu sein | bist zu | ist zu | -
 Rad fahren | fährst Rad | fährt Rad | ist Rad gefahren
 
 ## off path
@@ -399,7 +399,7 @@ der Bahnhof | am Bahnhof
 die Ecke | an der Ecke
 die Straße | in dieser Straße
 die Feuerwehr | die Feuerwehr rufen
-der Notruf | den Notruf wählen
+der Notruf | die 112 anrufen
 das Radio | Radio hören
 die Nachrichten | Nachrichten sehen
 
@@ -418,7 +418,7 @@ das Gepäck | All that you PACK is luggage.
 der Bahnhof | Bahn (train) + Hof (yard): the train yard.
 die Quittung | When you QUIT the shop, you get a receipt.
 die Rechnung | You RECKON up the bill.
-billig | One BILL in your pocket is enough: cheap.
+billig | You pay little: BIL-lig is cheap. (Not "bill". The bill is die Rechnung.)
 teuer | A TOUR of the world is expensive: TOY-er.
 müde | In a tired MOOD: MÜ-de.
 krank | A CRANKy person feels ill.
